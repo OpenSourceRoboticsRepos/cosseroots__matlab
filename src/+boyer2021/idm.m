@@ -1,0 +1,67 @@
+function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, etadot0, F1)
+%% IDM 
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   Q                   Description of argument Q
+%
+%   QDOT                Description of argument QDOT
+%
+%   QDDOT               Description of argument QDDOT
+%
+%   G0                  Description of argument G0
+%
+%   ETA0                Description of argument ETA0
+%
+%   ETADOT0             Description of argument ETADOT0
+%
+%   F1                  Description of argument F1
+%
+% Outputs:
+%
+%   F0                  Description of argument F0
+%
+%   QA                  Description of argument QA
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2021-10-07
+% Changelog:
+%   2021-10-07
+%       * Initial release
+
+
+
+%% Do your code magic here
+
+% Split initial configuration into rotation (as quaternion) and position
+Q0 = g0(0 + [1,2,3,4]);
+r0 = g0(4 + [1,2,3]);
+
+% Forward integrate kinematic field from base (s = 0) to tip (s = 1)
+sol_f = boyer2021.forward(rod, Q0, r0, eta0, etadot0, q, qdot, qddot);
+y_1     = deval(sol_f, 1);
+Q1      = y_1( 0 + [1,2,3,4]);
+r1      = y_1( 4 + [1,2,3]);
+eta1    = y_1( 7 + [1,2,3,4,5,6]);
+eta1dot = y_1(13 + [1,2,3,4,5,6]);
+
+% Backward integrate from tip (s = 1) to base (s = 0);
+sol_b = boyer2021.backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1);
+y_0 = deval(sol_b, 0);
+
+% Evaluate root wrench and generalized internal forces
+F0 = -y_0(  4 + 3 + 6 + 6 + (1:6));
+Qa =  y_0(( 4 + 3 + 6 + 6 + 6 + 1 ):end);
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

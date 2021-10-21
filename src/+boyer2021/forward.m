@@ -1,0 +1,67 @@
+function sol = forward(rod, Q0, r0, eta0, etadot0, q, qdot, qddot, varargin)
+%% FORWARD 
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   Q0                  Description of argument Q0
+%
+%   R0                  Description of argument R0
+%
+%   ETA0                Description of argument ETA0
+%
+%   ETADOT0             Description of argument ETADOT0
+%
+%   Q                   Description of argument Q
+%
+%   QDOT                Description of argument QDOT
+%
+%   QDDOT               Description of argument QDDOT
+%
+% Outputs:
+%
+%   SOL                 Description of argument SOL
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2021-10-07
+% Changelog:
+%   2021-10-07
+%       * Initial release
+
+
+
+%% Do your code magic here
+
+% Parameter state
+p = [ ...
+  rod.M(:) ; ...
+  q ; ...
+  qdot ; ...
+  qddot ; ...
+];
+
+% Initial state
+x0 = [ ...
+  Q0 ; ...
+  r0 ; ...
+  eta0 ; ...
+  etadot0 ; ...
+];
+
+% Span of integration
+xs = [ 0.0 , 1.0 ];
+
+% Integrate
+sol = ode45(@(s, x) boyer2021.forward_oderhs(rod, s, x, p), xs, x0, varargin{:});
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
