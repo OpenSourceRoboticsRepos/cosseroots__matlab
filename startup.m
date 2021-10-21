@@ -19,6 +19,30 @@ p = mtl_projpath();
 addpath(p{:});
 
 
+
+%% Load dependencies
+
+% Find project root directory and create a cleanup object
+mlp = mlproject();
+coBack = onCleanup(@() cd(mlp));
+
+% Definition of dependencies
+deps = {'ed-geo'};
+
+% Loop over all dependencies
+for idep = 1:numel(deps)
+  try
+    wd(deps{idep});
+    startup();
+    
+  catch me
+    warning(me.identifier, '%s', me.message);
+    
+  end
+  
+end
+
+
 end
 
 %------------- END OF CODE --------------
