@@ -1,0 +1,36 @@
+function p = mtl_projpath()
+%% MTL_PROJPATH returns this project's paths for MATLAB search path
+%
+%   Outputs:
+%
+%   P                   1xN cell array of paths needed to be added to MATLAB's
+%                       search path
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2021-09-20
+% Changelog:
+%   2021-09-20
+%       * Initial release
+
+
+
+%% Build all paths
+
+chPath = fullfile(fileparts(fullfile(mfilename('fullpath'))), '..');
+
+p = { ...
+    genpath(fullfile(chPath, 'mex')) ...
+  , genpath(fullfile(chPath, 'src')) ...
+  , fullfile(chPath) ...
+};
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header
