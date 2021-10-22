@@ -1,4 +1,4 @@
-function sol = forward(rod, Q0, r0, eta0, etadot0, q, qdot, qddot, varargin)
+function sol = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargin)
 %% FORWARD 
 %
 % Inputs:
@@ -11,7 +11,7 @@ function sol = forward(rod, Q0, r0, eta0, etadot0, q, qdot, qddot, varargin)
 %
 %   ETA0                Description of argument ETA0
 %
-%   ETADOT0             Description of argument ETADOT0
+%   ETA0DOT             Description of argument ETA0DOT
 %
 %   Q                   Description of argument Q
 %
@@ -49,7 +49,7 @@ x0 = [ ...
   Q0 ; ...
   r0 ; ...
   eta0 ; ...
-  etadot0 ; ...
+  eta0dot ; ...
 ];
 
 % Span of integration

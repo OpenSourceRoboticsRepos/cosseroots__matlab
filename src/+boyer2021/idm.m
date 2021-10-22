@@ -1,4 +1,4 @@
-function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, etadot0, F1)
+function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, eta0dot, F1)
 %% IDM 
 %
 % Inputs:
@@ -15,7 +15,7 @@ function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, etadot0, F1)
 %
 %   ETA0                Description of argument ETA0
 %
-%   ETADOT0             Description of argument ETADOT0
+%   ETA0DOT             Description of argument ETA0DOT
 %
 %   F1                  Description of argument F1
 %
@@ -43,7 +43,7 @@ Q0 = g0(0 + [1,2,3,4]);
 r0 = g0(4 + [1,2,3]);
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1)
-sol_f = boyer2021.forward(rod, Q0, r0, eta0, etadot0, q, qdot, qddot);
+sol_f = boyer2021.forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot);
 y_1     = deval(sol_f, 1);
 Q1      = y_1( 0 + [1,2,3,4]);
 r1      = y_1( 4 + [1,2,3]);
