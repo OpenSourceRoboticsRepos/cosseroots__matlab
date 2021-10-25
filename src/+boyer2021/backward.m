@@ -36,6 +36,16 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 
 
 
+%% Parse arguments
+
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT)
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, [], Name, Value)
+if nargin < 9 || isempty(F1)
+  F1 = rod.F1;
+end
+
+
+
 %% Do your code magic here
 
 % Parameter state
