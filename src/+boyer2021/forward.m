@@ -1,4 +1,4 @@
-function sol = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargin)
+function varargout = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargin)
 %% FORWARD 
 %
 % Inputs:

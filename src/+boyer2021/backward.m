@@ -1,4 +1,4 @@
-function sol = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)
+function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)
 %% BACKWARD 
 %
 % Inputs:
@@ -69,7 +69,7 @@ x0 = [ ...
 xs = [ 1.0 , 0.0 ];
 
 % Integrate
-sol = ode45(@(s, x) boyer2021.backward_oderhs(rod, s, x, p), xs, x0, varargin{:});
+[varargout{1:max(1, nargout)}] = ode45(@(s, x) boyer2021.backward_oderhs(rod, s, x, p), xs, x0, varargin{:});
 
 
 end
