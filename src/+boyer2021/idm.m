@@ -65,6 +65,12 @@ F0 = -y_0( ( idx0 + (1:6) ) );
 Qa =  y_0( ( idx0 + 6 + 1 ):end );
 
 
+% F0Qa = IDM(___)
+if nargout <= 1
+  F0 = [ F0 ; Qa ];
+end
+
+
 end
 
 %------------- END OF CODE --------------
