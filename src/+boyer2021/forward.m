@@ -56,7 +56,7 @@ x0 = [ ...
 xs = [ 0.0 , 1.0 ];
 
 % Integrate
-sol = ode45(@(s, x) boyer2021.forward_oderhs(rod, s, x, p), xs, x0, varargin{:});
+[varargout{1:max(1, nargout)}] = ode45(@(s, x) boyer2021.forward_oderhs(rod, s, x, p), xs, x0, varargin{:});
 
 
 end
