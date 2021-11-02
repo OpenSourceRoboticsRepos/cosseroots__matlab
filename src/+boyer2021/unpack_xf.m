@@ -41,13 +41,13 @@ nargoutchk(4, 4);
 %% Unpack
 
 % Quaternion
-Q    = xf( 0 + (1:4));
+Q     = quatnormalized(xf( 0 + (1:4)));
 % Position
-r    = xf( 4 + (1:3));
+r     = xf( 4 + (1:3));
 % Twist
-n    = xf( 7 + (1:6));
+n     = xf( 7 + (1:6));
 % Twist derivative
-ndot = xf(13 + (1:6));
+ndot  = xf(13 + (1:6));
 
 
 end
