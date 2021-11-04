@@ -39,53 +39,78 @@ classdef LegendreShapeFunction < fem.ShapeFunction
   %% EVALUATION METHODS
   methods
     
-    function v = evaluate(obj, x, t)
+    function v = evaluate(obj, x, ab)
       %% EVALUATE
       %
       % V = EVALUATE(OBJ, X)
       %
-      % V = EVALUATE(OBJ, X, T)
+      % V = EVALUATE(OBJ, X, AB)
       
       
       
       % Default interval boundaries
-      if nargin < 3 || isempty(t)
-        t = [ -1 , 1 ];
+      if nargin < 3 || isempty(ab)
+        ab = [ -1 , 1 ];
         
       end
       
       d = obj.Degree;
       
       % Interval boundaries
-      b = t(end);
-      a = t(1);
+      a = ab(1);
+      b = ab(end);
       
+      % Ensure X is a column vector for faster memory allocations
       x = x(:);
       nx = numel(x);
       
       % Shift given coordinates to lie in [-1, 1] interval
-      t = ( 2 .* x - ( b + a ) ) ./ ( b - a );
+      x = ( 2 .* x - ( b + a ) ) ./ ( b - a );
       
       P = zeros(nx, d + 1);
       P(:,0+1) = ones(nx, 1);
-      P(:,1+1) = t;
+      P(:,1+1) = x;
       
-      for k = 2:d
-% %         P(:,id + 1) = ( (2 * id + 1) .* x .* P(:,id) - id .* P(:,id - 1) ) ./ ( id + 1 ) ;
-        P(:,k + 1) = ( (2 * k - 1) .* t .* P(:,k) - (k - 1) .* P(:,k - 1) ) ./ k;
+      % Original recursive formulation, kept for reference but updated to match
+      % 1-index based arrays
+      % for n = 1:d
+      %   P(:,n+1 + 1) = ( ( 2 * n + 1) .* x .* P(:,n + 1) - n .* P(:,n-1 + 1) ) ./ ( n + 1 );
+      % end
+      
+      % Loop over higher-order polynomials
+      for n = 2:d
+        P(:,n + 1) = ( ( 2 * n - 1 ) .* x .* P(:,n) - (n - 1) .* P(:,n - 1) ) ./ n;
       end
       
-%       for n = 1:d
-%         P(:,n + 1) = ( ( 2 .* n + 1) .* x .* P(:,n) - n .* P(:,n - 1) ) ./ (n + 1);
-%       end
+      % Select only the valid parts of the polynomial coefficients i.e., only
+      % those up until and including the polynomial degree 
+      v = permute(P(:,1 + (0:obj.Degree)), [2, 1]);
       
-%       for n = 3:(d + 1)
-% %         P(:,n) = ( (2 * n - 1) .* x .* P(:,n - 1) - (n - 1) .* P(:,n - 2) ) ./ (n - 1);
-% %         P(:,n + 1) = ( ( 2 .* n + 1) .* x .* P(:,n) - n .* P(:,n - 1) ) ./ (n + 1);
-%       end
+    end
+    
+    
+    function c = coeffs(obj)
+      %% COEFFS Evaluate coefficients of polynomial in ascending power order
+      %
+      % C = COEFFS(OBJ)
       
-      P = P(:,1:(obj.Degree + 1));
-      v = permute(P, [2, 1]);
+      
+      
+      c = [ ...
+        [  +1      0 ,     0 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   1 ; ...
+        [   0 ,   +1 ,     0 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   1 ; ...
+        [  -1 ,    0 ,    +3 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   2 ; ...
+        [   0 ,   -3 ,     0 ,    +5 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   2 ; ...
+        [  +3 ,    0,    -30 ,     0 ,    +35 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   8 ; ...
+        [   0 ,  +15 ,     0 ,   -70 ,      0 ,    +63 ,      0 ,      0 ,       0 ,     0 ,      0 ] ./   8 ; ...
+        [  -5 ,    0 ,  +105 ,     0 ,   -315 ,      0 ,   +231 ,      0 ,       0 ,     0 ,      0 ] ./  16 ; ...
+        [   0 ,  -35 ,     0 ,  +315 ,      0 ,   -693 ,      0 ,   +429 ,       0 ,     0 ,      0 ] ./  16 ; ...
+        [ +35 ,    0 , -1260 ,     0 ,  +6930 ,      0 , -12012 ,      0 ,   +6435 ,     0 ,      0 ] ./ 128 ; ...
+        [   0 , +315 ,     0 , -4620 ,      0 , +18018 ,      0 , -25740 ,       0 , 12155 ,      0 ] ./ 128 ; ...
+        [ -63 ,    0 , +3465 ,     0 , -30030 ,      0 , +90090 ,      0 , -109395 ,     0 , +46189 ] ./ 256 ; ...
+      ];
+      
+      c = c(obj.Degree + 1,1 + (0:obj.Degree));
       
     end
     
