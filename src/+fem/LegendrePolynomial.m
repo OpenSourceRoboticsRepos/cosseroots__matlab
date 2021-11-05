@@ -1,18 +1,6 @@
-classdef LegendrePolynomial < fem.ShapeFunction
+classdef LegendrePolynomial < fem.ShapeFunction ...
+    & fem.PolynomialShapeFunction
   %% LEGENDREPOLYNOMIAL
-  
-  
-  
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
-    
-    % Degree of Legendre polynomial
-    Degree
-    
-    % Order of Legendre polynomial, per definition equals to `DEGREE + 1`
-    Order
-    
-  end
   
   
   
@@ -26,10 +14,11 @@ classdef LegendrePolynomial < fem.ShapeFunction
       
       
       
-      obj = obj@fem.ShapeFunction();
+      narginchk(1, 1);
+      nargoutchk(0, 1);
       
-      obj.Degree = d;
-      obj.Order = d + 1;
+      obj@fem.ShapeFunction();
+      obj@fem.PolynomialShapeFunction(d);
       
     end
     

@@ -11,7 +11,10 @@ classdef ( Abstract ) ShapeFunction < handle
       
       
       
-      obj = obj@handle();
+      narginchk(0, 0);
+      nargoutchk(0, 1);
+      
+      obj@handle();
       
     end
     

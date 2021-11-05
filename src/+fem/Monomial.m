@@ -1,18 +1,6 @@
-classdef Monomial < fem.ShapeFunction
+classdef Monomial < fem.ShapeFunction ...
+    & fem.PolynomialShapeFunction
   %% MONOMIAL
-  
-  
-  
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
-    
-    % Degree of monomial
-    Degree
-    
-    % Order of monomial, per definition equals to `DEGREE + 1`
-    Order
-    
-  end
   
   
   
@@ -26,10 +14,11 @@ classdef Monomial < fem.ShapeFunction
       
       
       
-      obj = obj@fem.ShapeFunction();
+      narginchk(1, 1);
+      nargoutchk(0, 1);
       
-      obj.Degree = d;
-      obj.Order = d + 1;
+      obj@fem.ShapeFunction();
+      obj@fem.PolynomialShapeFunction(d);
       
     end
     
@@ -49,6 +38,18 @@ classdef Monomial < fem.ShapeFunction
       d = 0:obj.Degree;
       
       v = x .^ ( d(:) );
+      
+    end
+    
+    
+    function c = coeffs(obj)
+      %% COEFFS Evaluate coefficients of polynomial in ascending power order
+      %
+      % C = COEFFS(OBJ)
+      
+      
+      c = zeros(1, obj.Order);
+      c(obj.Degree + 1) = 1;
       
     end
     

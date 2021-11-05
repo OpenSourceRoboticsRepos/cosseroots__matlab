@@ -1,4 +1,5 @@
-classdef GegenbauerPolynomial < fem.ShapeFunction
+classdef GegenbauerPolynomial < fem.ShapeFunction ...
+    & fem.PolynomialShapeFunction
   %% GEGENBAUERPOLYNOMIAL
   
   
@@ -6,13 +7,7 @@ classdef GegenbauerPolynomial < fem.ShapeFunction
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    % Degree of Gegenbauer polynomial
-    Degree
-    
-    % Order of Gegenbauer polynomial, per definition equals to `DEGREE + 1`
-    Order
-    
-    % Alpha parameter
+    % Alpha parameter of Gegenbauer polynomial
     Alpha
     
   end
@@ -31,14 +26,16 @@ classdef GegenbauerPolynomial < fem.ShapeFunction
       
       
       
+      narginchk(1, 2);
+      nargoutchk(0, 1);
+      
       if nargin < 2 || isempty(a)
         a = 1;
       end
       
-      obj = obj@fem.ShapeFunction();
+      obj@fem.ShapeFunction();
+      obj@fem.PolynomialShapeFunction(d);
       
-      obj.Degree = d;
-      obj.Order = d + 1;
       obj.Alpha = a;
       
     end
@@ -92,6 +89,17 @@ classdef GegenbauerPolynomial < fem.ShapeFunction
       % Select only the valid parts of the polynomial coefficients i.e., only
       % those up until and including the polynomial degree
       v = permute(C(:,1:obj.Order), [2, 1]);
+      
+    end
+    
+    
+    function c = coeffs(obj)
+      %% COEFFS Evaluate coefficients of polynomial in ascending power order
+      %
+      % C = COEFFS(OBJ)
+      
+      
+      c = zeros(1, obj.Order);
       
     end
     

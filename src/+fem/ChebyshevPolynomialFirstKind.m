@@ -1,19 +1,6 @@
-classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction
+classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction ...
+    & fem.PolynomialShapeFunction
   %% CHEBYSHEVPOLYNOMIALFIRSTKIND
-  
-  
-  
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
-    
-    % Degree of Chebyshev polynomial of the first kind
-    Degree
-    
-    % Order of Chebyshev polynomial of the first kind, per definition equals to
-    % `DEGREE + 1`
-    Order
-    
-  end
   
   
   
@@ -27,10 +14,11 @@ classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction
       
       
       
-      obj = obj@fem.ShapeFunction();
+      narginchk(1, 1);
+      nargoutchk(0, 1);
       
-      obj.Degree = d;
-      obj.Order = d + 1;
+      obj@fem.ShapeFunction();
+      obj@fem.PolynomialShapeFunction(d);
       
     end
     
