@@ -43,7 +43,7 @@ nargoutchk(0, 5);
 
 % Unpack state vector into separate variables
 [Qs, ~, etas, etasdot] = boyer2021.unpack_xf(x);
-Rs = quat2rotm(Qs);
+Rs = quat2rotm(quatnormalized(Qs));
 
 % Split ODE parameters into separate variables
 [~, q, qdot, qddot] = boyer2021.unpack_p(p);
