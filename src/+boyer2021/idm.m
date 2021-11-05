@@ -38,6 +38,16 @@ function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, eta0dot, F1)
 
 %% Do your code magic here
 
+% IDM(ROD, Q, QDOT, QDDOT, G0, ETA0, ETA0DOT)
+% IDM(ROD, Q, QDOT, QDDOT, G0, ETA0, ETA0DOT, F1)
+narginchk(7, 8);
+
+% IDM(___)
+% F0QA = IDM(___)
+% [F0, QA] = IDM(___)
+nargoutchk(0, 2);
+
+% IDM(ROD, Q, QDOT, QDDOT, G0, ETA0, ETA0DOT)
 if nargin < 8 || isempty(F1)
   F1 = rod.F1;
 end
@@ -60,13 +70,13 @@ eta1dot = y_1(13 + [1,2,3,4,5,6]);
 y_0     = transpose(y_0(end,:));
 
 % Evaluate root wrench and generalized internal forces
-% [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
+% Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
 idx0 = 4 + 3 + 6 + 6;
 F0 = -y_0( ( idx0 + (1:6) ) );
 Qa =  y_0( ( idx0 + 6 + 1 ):end );
 
 
-% F0Qa = IDM(___)
+% F0QA = IDM(___)
 if nargout <= 1
   F0 = [ F0 ; Qa ];
 end
