@@ -72,7 +72,7 @@ y_0     = transpose(y_0(end,:));
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
 idx0 = 4 + 3 + 6 + 6;
-F0 = -y_0( ( idx0 + (1:6) ) );
+F0 = -y_0( ( idx0 + ([1,2,3,4,5,6]) ) );
 Qa =  y_0( ( idx0 + 6 + 1 ):end );
 
 
