@@ -6,9 +6,10 @@ classdef GegenbauerShapeFunction < fem.ShapeFunction
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    % Degree of the monomial
+    % Degree of Gegenbauer polynomial
     Degree
     
+    % Order of Gegenbauer polynomial, per definition equals to `DEGREE + 1`
     Order
     
     % Alpha parameter
@@ -37,7 +38,7 @@ classdef GegenbauerShapeFunction < fem.ShapeFunction
       obj = obj@fem.ShapeFunction();
       
       obj.Degree = d;
-      obj.Order = d;
+      obj.Order = d + 1;
       obj.Alpha = a;
       
     end
@@ -89,33 +90,8 @@ classdef GegenbauerShapeFunction < fem.ShapeFunction
       end
       
       % Select only the valid parts of the polynomial coefficients i.e., only
-      % those up until and including the polynomial degree 
-      v = permute(C(:,1 + (0:obj.Degree)), [2, 1]);
-      
-    end
-    
-    
-    function c = coeffs(obj)
-      %% COEFFS Evaluate coefficients of polynomial in ascending power order
-      %
-      % C = COEFFS(OBJ)
-      
-      
-      c = [ ...
-        [ +1      0 ,     0 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [  0 ,   +1 ,     0 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [ -1 ,    0 ,    +2 ,     0 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [  0 ,   -3 ,     0 ,    +4 ,      0 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [ +1 ,    0,     -8 ,     0 ,     +8 ,      0 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [  0 ,   +5 ,     0 ,   -20 ,      0 ,    +16 ,      0 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [ -1 ,    0 ,   +18 ,     0 ,    -48 ,      0 ,    +32 ,      0 ,       0 ,     0 ,      0 ] ; ...
-        [  0 ,   -7 ,     0 ,   +56 ,      0 ,   -112 ,      0 ,    +64 ,       0 ,     0 ,      0 ] ; ...
-        [ +1 ,    0 ,   -32 ,     0 ,   +160 ,      0 ,   -256 ,      0 ,    +128 ,     0 ,      0 ] ; ...
-        [  0 ,   +9 ,     0 ,  -120 ,      0 ,   +432 ,      0 ,   -576 ,       0 ,   256 ,      0 ] ; ...
-        [ -1,     0 ,   +50 ,     0 ,   -400 ,      0 ,  +1120 ,      0 ,   -1280 ,     0 ,   +512 ] ; ...
-      ];
-      
-      c = c(obj.Degree + 1,1 + (0:obj.Degree));
+      % those up until and including the polynomial degree
+      v = permute(C(:,1:obj.Order), [2, 1]);
       
     end
     

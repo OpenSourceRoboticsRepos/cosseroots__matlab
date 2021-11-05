@@ -6,9 +6,10 @@ classdef LegendreShapeFunction < fem.ShapeFunction
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    % Degree of the monomial
+    % Degree of Legendre polynomial
     Degree
     
+    % Order of Legendre polynomial, per definition equals to `DEGREE + 1`
     Order
     
   end
@@ -28,7 +29,7 @@ classdef LegendreShapeFunction < fem.ShapeFunction
       obj = obj@fem.ShapeFunction();
       
       obj.Degree = d;
-      obj.Order = d;
+      obj.Order = d + 1;
       
     end
     
@@ -83,8 +84,8 @@ classdef LegendreShapeFunction < fem.ShapeFunction
       end
       
       % Select only the valid parts of the polynomial coefficients i.e., only
-      % those up until and including the polynomial degree 
-      v = permute(P(:,1 + (0:obj.Degree)), [2, 1]);
+      % those up until and including the polynomial degree
+      v = permute(P(:,1:obj.Order), [2, 1]);
       
     end
     
@@ -110,7 +111,7 @@ classdef LegendreShapeFunction < fem.ShapeFunction
         [ -63 ,    0 , +3465 ,     0 , -30030 ,      0 , +90090 ,      0 , -109395 ,     0 , +46189 ] ./ 256 ; ...
       ];
       
-      c = c(obj.Degree + 1,1 + (0:obj.Degree));
+      c = c(obj.Order,1:obj.Order);
       
     end
     

@@ -6,9 +6,11 @@ classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    % Degree of the monomial
+    % Degree of Chebyshev polynomial of the first kind
     Degree
     
+    % Order of Chebyshev polynomial of the first kind, per definition equals to
+    % `DEGREE + 1`
     Order
     
   end
@@ -28,7 +30,7 @@ classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
       obj = obj@fem.ShapeFunction();
       
       obj.Degree = d;
-      obj.Order = d;
+      obj.Order = d + 1;
       
     end
     
@@ -77,8 +79,8 @@ classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
       end
       
       % Select only the valid parts of the polynomial coefficients i.e., only
-      % those up until and including the polynomial degree 
-      v = permute(T(:,1 + (0:obj.Degree)), [2, 1]);
+      % those up until and including the polynomial degree
+      v = permute(T(:,1:obj.Order), [2, 1]);
       
     end
     
@@ -103,7 +105,7 @@ classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
         [ -1,     0 ,   +50 ,     0 ,   -400 ,      0 ,  +1120 ,      0 ,   -1280 ,     0 ,   +512 ] ; ...
       ];
       
-      c = c(obj.Degree + 1,1 + (0:obj.Degree));
+      c = c(obj.Order,1:obj.Order);
       
     end
     

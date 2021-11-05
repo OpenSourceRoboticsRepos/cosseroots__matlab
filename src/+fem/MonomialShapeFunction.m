@@ -6,9 +6,10 @@ classdef MonomialShapeFunction < fem.ShapeFunction
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    % Maximum degree of the monomial
+    % Degree of monomial
     Degree
     
+    % Order of monomial, per definition equals to `DEGREE + 1`
     Order
     
   end
@@ -28,7 +29,7 @@ classdef MonomialShapeFunction < fem.ShapeFunction
       obj = obj@fem.ShapeFunction();
       
       obj.Degree = d;
-      obj.Order = d;
+      obj.Order = d + 1;
       
     end
     
