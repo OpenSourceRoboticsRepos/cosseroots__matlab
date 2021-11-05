@@ -1,4 +1,4 @@
-function Dee = generalized_damping(rod, varargin)
+function Dee = generalized_damping(rod, mode, varargin)
 %% GENERALIZED_DAMPING 
 %
 % Inputs:
@@ -15,6 +15,9 @@ function Dee = generalized_damping(rod, varargin)
 % Outputs:
 %
 %   DEE                 Description of argument DEE
+%
+% See als:
+%   ODE45 INTEGRAL
 
 
 
@@ -40,9 +43,17 @@ narginchk(1, Inf);
 % DEE = GENERALIZED_DAMPING(___)
 nargoutchk(0, 1);
 
+% Default integration `MODE`
+if nargin < 2 || isempty(mode)
+  mode = 'ode';
+end
+
 
 
 %% Calculate
+
+% Number of generalized coordinates needed for reshaping
+nq = rod.NQ;
 
 switch lower(mode)
   case 'ode'

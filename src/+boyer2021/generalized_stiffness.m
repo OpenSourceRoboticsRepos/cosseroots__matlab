@@ -44,6 +44,7 @@ narginchk(1, Inf);
 % KEE = GENERALIZED_STIFFNESS(___)
 nargoutchk(0, 1);
 
+% Default integration `MODE`
 if nargin < 2 || isempty(mode)
   mode = 'integral';
 end
