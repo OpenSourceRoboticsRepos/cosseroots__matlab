@@ -27,10 +27,26 @@ function varargout = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargi
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-05
 % Changelog:
+%   2021-11-05
+%       * Move into package `boyer2021.kinematics`
 %   2021-10-07
 %       * Initial release
+
+
+
+%% Parse arguments
+
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT)
+% FORWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, Name, Value)
+narginchk(8, Inf);
+
+% FORWARD(___)
+% SOL = FORWARD(___)
+% [T, Y] = FORWARD(___)
+% [T, Y, TE, YE, IE] = FORWARD(___)
+nargoutchk(0, 5);
 
 
 
@@ -52,7 +68,7 @@ xspan = [ 0.0 , 1.0 ];
 
 % Integrate
 [varargout{1:max(1, nargout)}] = ode45( ...
-    @(s, x) boyer2021.forward_oderhs(rod, s, x, p) ...
+    @(s, x) boyer2021.kinematics.forward_oderhs(rod, s, x, p) ...
   , xspan ...
   , x0 ...
   , varargin{:} ...

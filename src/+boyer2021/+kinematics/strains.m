@@ -25,8 +25,10 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-21
+% Date: 2021-11-05
 % Changelog:
+%   2021-11-05
+%       * Move into package `boyer2021.kinematics`
 %   2021-10-21
 %       * Add `narginchk` and `nargoutchk`
 %   2021-10-07

@@ -1,5 +1,5 @@
-function dx_ds = forward_oderhs(rod, s, x, p)
-%% FODE_RHS Right-hand side of the path-forward ODE
+function dxds = backward_oderhs(rod, s, x, p)
+%% BACKWARD_ODERHS Right-hand side of the path-backward ODE
 %
 % Inputs:
 %
@@ -19,42 +19,60 @@ function dx_ds = forward_oderhs(rod, s, x, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-05
 % Changelog:
+%   2021-11-05
+%       * Move into package `boyer2021.kinematics`
 %   2021-10-07
 %       * Initial release
+
+
+
+%% Parse arguments
+
+% BACKWARD_ODERHS(ROD, S, X, P)
+narginchk(4, 4);
+
+% BACKWARD_ODERHS(___)
+% DXDS = BACKWARD_ODERHS(___)
+nargoutchk(0, 5);
 
 
 
 %% Do your code magic here
 
 % Unpack state vector into separate variables
-[Qs, ~, etas, etasdot] = boyer2021.unpack_xf(x);
-Rs = quat2rotm(Qs);
+[Qs, rs, etas, etasdot, Ls, ~] = boyer2021.unpack_xb(x);
+% Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[~, q, qdot, qddot] = boyer2021.unpack_p(p);
+[M, q, qdot, qddot] = boyer2021.unpack_p(p);
 
 % Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot, xiddot] = boyer2021.strains(rod, s, q, qdot, qddot);
+[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, q, qdot, qddot);
 
 % Split strains into angular and linear strains
 K = xi([1,2,3],1);
 G = xi([4,5,6],1);
 
+% Evaluate basis functions
+phi = rod.Basis(rod, s);
+
 % Change of state
-dx_ds = rod.L * [ ...
+dxds = rod.L * [
   1.0 / 2.0 * quatmul([0; K], Qs) ; ... ...
-  ... 1.0 / 2.0 * quatmul([0; Rs * K], Qs) ; ...
-  ... quaternion_dot(Qs, K) ; ...
-  ... G ; ...
   Rs * G ; ...
-  ... r_dot(Qs, G) ; ...
   -boyer2021.ady(xi) * etas + ...
     + xidot ; ...
   -boyer2021.ady(xi) * etasdot + ...
     - boyer2021.ady(xidot) * etas + ...
     + xiddot ; ...
+  transpose(boyer2021.ady(xi)) * Ls + ...
+    + M * etasdot + ...
+    - transpose(boyer2021.ady(etas)) * M * etas + ...
+    + rod.FBar(s, Qs, rs, etas, etasdot) ; ... % CHANGED PAPER: subtraction to addition
+                                               % ADDED PAPER: transformation from global to local frame
+  -transpose(phi)* transpose(rod.B) * Ls ; ...
 ];
 
 
