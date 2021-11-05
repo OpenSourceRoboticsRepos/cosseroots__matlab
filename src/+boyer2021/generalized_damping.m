@@ -1,9 +1,16 @@
-function Dee = generalized_damping(rod)
+function Dee = generalized_damping(rod, varargin)
 %% GENERALIZED_DAMPING 
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
+%
+%   MODE                Mode to calculate generalized stiffness. Can be one of
+%                       the following values (case-insensitive):
+%                       
+%                       "integral"  Using MATLAB's `INTEGRAL` function
+%                       
+%                       "ode"       Using MATLAB's `ODE45` function.
 %
 % Outputs:
 %
@@ -13,17 +20,72 @@ function Dee = generalized_damping(rod)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-29
+% Date: 2021-11-04
 % Changelog:
+%   2021-11-04
+%       * Add argument `MODE`
+%       * Add `VARARGIN` to be passed to either `INTEGRAL` or `ODE45` call.
 %   2021-10-29
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
 
-Dee = 0 .* boyer2021.generalized_stiffness(rod);
+% GENERALIZED_DAMPING(ROD)
+% GENERALIZED_DAMPING(ROD, Name, Value, ...)
+narginchk(1, Inf);
 
+% GENERALIZED_DAMPING(___)
+% DEE = GENERALIZED_DAMPING(___)
+nargoutchk(0, 1);
+
+
+
+%% Calculate
+
+switch lower(mode)
+  case 'ode'
+    % Calculate generalized damping formulating it as an ODE-problem
+    [~, Dee] = ode45( ...
+        @(s, ~) ode_rhs(rod, s) ...
+      , [0, 1] ...
+      , zeros(nq * nq, 1) ...
+      , odeset(varargin{:}) ...
+    );
+    Dee = permute(Dee(end,:), [2, 1]);
+  
+  otherwise
+    % Calculate generalized damping using the standard `INTEGRAL` form
+    Dee = integral( ...
+        @(s) ode_rhs(rod, s) ...
+        , 0, 1 ...
+        , varargin{:} ...
+        , 'ArrayValued', true ...
+      );
+  
+end
+
+% Reshape into proper square matrix form
+Dee = reshape(Dee, nq, nq);
+
+
+end
+
+
+function dddx = ode_rhs(rod, s)
+%% ODE_RHS
+
+
+% Evaluate basis function
+phi = rod.Basis(rod, s);
+
+% Integrand part (in matrix form)
+dddx = rod.L * transpose(phi) * rod.Da * phi;
+
+% Turn integrand into a column vector
+dddx = reshape(dddx, [], 1);
+% dkdx = dkdx(:);
 
 
 end

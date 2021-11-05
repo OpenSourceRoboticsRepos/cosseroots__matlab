@@ -1,58 +1,102 @@
-function Kee = generalized_stiffness(rod)
+function Kee = generalized_stiffness(rod, mode, varargin)
 %% GENERALIZED_STIFFNESS 
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
+%   MODE                Mode to calculate generalized stiffness. Can be one of
+%                       the following values (case-insensitive):
+%                       
+%                       "integral"  Using MATLAB's `INTEGRAL` function
+%                       
+%                       "ode"       Using MATLAB's `ODE45` function.
+%
 % Outputs:
 %
 %   KEE                 Description of argument KEE
+%
+% See als:
+%   ODE45 INTEGRAL
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-29
+% Date: 2021-11-04
 % Changelog:
+%   2021-11-04
+%       * Add argument `MODE`
+%       * Add `VARARGIN` to be passed to either `INTEGRAL` or `ODE45` call.
 %   2021-10-29
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
+
+% GENERALIZED_STIFFNESS(ROD)
+% GENERALIZED_STIFFNESS(ROD, MODE)
+% GENERALIZED_STIFFNESS(ROD, MODE, Name, Value, ...)
+narginchk(1, Inf);
+
+% GENERALIZED_STIFFNESS(___)
+% KEE = GENERALIZED_STIFFNESS(___)
+nargoutchk(0, 1);
+
+if nargin < 2 || isempty(mode)
+  mode = 'integral';
+end
 
 
 
+%% Calculate
+
+% Number of generalized coordinates needed for reshaping
 nq = rod.NQ;
 
-% K = rod.L * integral(@(s) transpose(bss(rod, s)) * rod.Ha * bss(rod, s), 0, 1, 'ArrayValued', true);
+switch lower(mode)
+  case 'ode'
+    % Calculate generalized stiffness formulating it as an ODE-problem
+    [~, Kee] = ode45( ...
+        @(s, ~) ode_rhs(rod, s) ...
+      , [0, 1] ...
+      , zeros(nq * nq, 1) ...
+      , odeset(varargin{:}) ...
+    );
+    Kee = permute(Kee(end,:), [2, 1]);
+  
+  otherwise
+    % Calculate generalized stiffness using the standard `INTEGRAL` form
+    Kee = integral( ...
+        @(s) ode_rhs(rod, s) ...
+        , 0, 1 ...
+        , varargin{:} ...
+        , 'ArrayValued', true ...
+      );
+  
+end
 
-Kee_1 = integral(@(s) ode_rhs(rod, s, []), 0, 1, 'ArrayValued', true);
-
-[~, Kee_2] = ode45(@(s, y) ode_rhs(rod, s, []), [0, 1], zeros(nq*nq, 1));
-Kee_2 = permute(Kee_2(end,:), [2, 1]);
-
-
-Kee_1 = reshape(Kee_1, nq, nq);
-Kee_2 = reshape(Kee_2, nq, nq);
-
-Kee = Kee_1;
+% Reshape into proper square matrix form
+Kee = reshape(Kee, nq, nq);
 
 
 end
 
 
-function dkdx = ode_rhs(rod, s, x)
+function dkdx = ode_rhs(rod, s)
 %% ODE_RHS
 
 
-
+% Evaluate basis function
 phi = rod.Basis(rod, s);
 
+% Integrand part (in matrix form)
 dkdx = rod.L * transpose(phi) * rod.Ha * phi;
 
-dkdx = dkdx(:);
+% Turn integrand into a column vector
+dkdx = reshape(dkdx, [], 1);
+% dkdx = dkdx(:);
 
 
 end
