@@ -1,5 +1,5 @@
-classdef MonomialShapeFunction < fem.ShapeFunction
-  %% MONOMIALSHAPEFUNCTION
+classdef Monomial < fem.ShapeFunction
+  %% MONOMIAL
   
   
   
@@ -19,10 +19,10 @@ classdef MonomialShapeFunction < fem.ShapeFunction
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = MonomialShapeFunction(d)
-      %% MONOMIALSHAPEFUNCTION
+    function obj = Monomial(d)
+      %% MONOMIAL
       %
-      % MONOMIALSHAPEFUNCTION(D)
+      % MONOMIAL(D)
       
       
       

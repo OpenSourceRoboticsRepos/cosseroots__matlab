@@ -1,5 +1,5 @@
-classdef LegendreShapeFunction < fem.ShapeFunction
-  %% LEGENDRESHAPEFUNCTION
+classdef LegendrePolynomial < fem.ShapeFunction
+  %% LEGENDREPOLYNOMIAL
   
   
   
@@ -19,10 +19,10 @@ classdef LegendreShapeFunction < fem.ShapeFunction
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = LegendreShapeFunction(d)
-      %% LEGENDRESHAPEFUNCTION
+    function obj = LegendrePolynomial(d)
+      %% LEGENDREPOLYNOMIAL
       %
-      % LEGENDRESHAPEFUNCTION(D)
+      % LEGENDREPOLYNOMIAL(D)
       
       
       

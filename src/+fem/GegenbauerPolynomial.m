@@ -1,5 +1,5 @@
-classdef GegenbauerShapeFunction < fem.ShapeFunction
-  %% GEGENBAUERSHAPEFUNCTION
+classdef GegenbauerPolynomial < fem.ShapeFunction
+  %% GEGENBAUERPOLYNOMIAL
   
   
   
@@ -22,12 +22,12 @@ classdef GegenbauerShapeFunction < fem.ShapeFunction
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = GegenbauerShapeFunction(d, a)
-      %% GEGENBAUERSHAPEFUNCTION
+    function obj = GegenbauerPolynomial(d, a)
+      %% GEGENBAUERPOLYNOMIAL
       %
-      % GEGENBAUERSHAPEFUNCTION(D)
+      % GEGENBAUERPOLYNOMIAL(D)
       %
-      % GEGENBAUERSHAPEFUNCTION(D, A)
+      % GEGENBAUERPOLYNOMIAL(D, A)
       
       
       

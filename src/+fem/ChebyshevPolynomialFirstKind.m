@@ -1,5 +1,5 @@
-classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
-  %% CHEBYSHEVFIRSTKINDSHAPEFUNCTION
+classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction
+  %% CHEBYSHEVPOLYNOMIALFIRSTKIND
   
   
   
@@ -20,10 +20,10 @@ classdef ChebyshevFirstKindShapeFunction < fem.ShapeFunction
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = ChebyshevFirstKindShapeFunction(d)
-      %% CHEBYSHEVFIRSTKINDSHAPEFUNCTION
+    function obj = ChebyshevPolynomialFirstKind(d)
+      %% CHEBYSHEVPOLYNOMIALFIRSTKIND
       %
-      % CHEBYSHEVFIRSTKINDSHAPEFUNCTION(D)
+      % CHEBYSHEVPOLYNOMIALFIRSTKIND(D)
       
       
       
