@@ -69,50 +69,56 @@ FcQc = boyer2021.idm( ...
 );
 
 % Velocity-dependent terms
-FvQv = boyer2021.idm( ...
-    rod ...
-  , q ...             # q
-  , qdot ...          # qdot
-  , zero_q ...        # qddot
-  , g0 ...            # g
-  , eta0 ...          # eta0
-  , zero_eta ...      # eta0dot
-) - FcQc;
-
-% Columns of mass matrix of reference frame
-MoMeo = zeros(6 + n, 6);
-Di = eye(6, 6);
-for di = 1:6
-  MoMeo(:,di) = boyer2021.idm( ...
+if nargout > 1
+  FvQv = boyer2021.idm( ...
       rod ...
     , q ...             # q
-    , zero_q ...        # qdot
+    , qdot ...          # qdot
     , zero_q ...        # qddot
     , g0 ...            # g
-    , zero_eta ...      # eta0
-    , Di(:,di) ...      # eta0dot
-  ) - FcQc;
-
-end
-
-% Columns of mass matrix of generalized strain coordinates
-M0eMee = zeros(6 + n, n);
-Da = eye(n, n);
-for da = 1:n
-  M0eMee(:,da) = boyer2021.idm( ...
-      rod ...
-    , q ...             # q
-    , zero_q ...        # qdot
-    , Da(:,da) ...      # qddot
-    , g0 ...            # g
-    , zero_eta ...      # eta0
+    , eta0 ...          # eta0
     , zero_eta ...      # eta0dot
   ) - FcQc;
   
 end
 
-% Stack sub-mass matrices along rows
-M = [ MoMeo , M0eMee ];
+% Columns of mass matrix of reference frame
+if nargout > 2
+  MoMeo = zeros(6 + n, 6);
+  Di = eye(6, 6);
+  for di = 1:6
+    MoMeo(:,di) = boyer2021.idm( ...
+        rod ...
+      , q ...             # q
+      , zero_q ...        # qdot
+      , zero_q ...        # qddot
+      , g0 ...            # g
+      , zero_eta ...      # eta0
+      , Di(:,di) ...      # eta0dot
+    ) - FcQc;
+
+  end
+
+  % Columns of mass matrix of generalized strain coordinates
+  M0eMee = zeros(6 + n, n);
+  Da = eye(n, n);
+  for da = 1:n
+    M0eMee(:,da) = boyer2021.idm( ...
+        rod ...
+      , q ...             # q
+      , zero_q ...        # qdot
+      , Da(:,da) ...      # qddot
+      , g0 ...            # g
+      , zero_eta ...      # eta0
+      , zero_eta ...      # eta0dot
+    ) - FcQc;
+
+  end
+
+  % Stack sub-mass matrices along rows
+  M = [ MoMeo , M0eMee ];
+
+end
 
 
 end
