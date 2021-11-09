@@ -1,4 +1,4 @@
-function [M, q, qdot, qddot] = unpack_p(p)%#codegen
+function [M, q, qdot, qddot] = unpack_p(rod, p)%#codegen
 %% UNPACK_P 
 %
 % Inputs:
@@ -30,10 +30,10 @@ function [M, q, qdot, qddot] = unpack_p(p)%#codegen
 
 %% Parse arguments
 
-% [M, Q, QDOT, QDDOT] = UNPACK_P(P)
-narginchk(1, 1);
+% [M, Q, QDOT, QDDOT] = UNPACK_P(ROD, P)
+narginchk(2, 2);
 
-% [M, Q, QDOT, QDDOT] = UNPACK_P(P)
+% [M, Q, QDOT, QDDOT] = UNPACK_P(___)
 nargoutchk(4, 4);
 
 
@@ -41,12 +41,12 @@ nargoutchk(4, 4);
 %% Unpack
 
 % Count number of generalized coordinates
-numq = (numel(p) - 36) / 3;
+nq = rod.NQ;
 
 % Mass matrix
 M = reshape(p(1:36), 6, 6);
 
-idxQ = 1:numq;
+idxQ = 1:nq;
 
 % Generalized strain coordinates
 q     = p(36 +               idxQ);

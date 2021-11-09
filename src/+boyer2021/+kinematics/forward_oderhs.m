@@ -41,12 +41,15 @@ nargoutchk(0, 5);
 
 %% Do your code magic here
 
+% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
+nq = rod.NQ;
+
 % Unpack state vector into separate variables
-[Qs, ~, etas, etasdot] = boyer2021.unpack_xf(x);
+[Qs, ~, etas, etasdot] = unpack(x, 4, 3, 6, 6);
 Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[~, q, qdot, qddot] = boyer2021.unpack_p(p);
+[~, q, qdot, qddot] = unpack(p, [6, 6], nq, nq, nq);
 
 % Calculate strains from generalized coordinates at current path coordinate
 [xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, q, qdot, qddot);

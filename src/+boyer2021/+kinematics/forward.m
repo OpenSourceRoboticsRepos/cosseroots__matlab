@@ -53,7 +53,7 @@ nargoutchk(0, 5);
 %% Do your code magic here
 
 % Parameter state
-p = boyer2021.pack_p(rod, q, qdot, qddot);
+p = pack(rod.M, q, qdot, qddot);
 
 % Initial state
 x0 = [ ...

@@ -1,4 +1,4 @@
-function [Q, r, n, ndot] = unpack_xf(xf)%#codegen
+function [Q, r, n, ndot] = unpack_xf(rod, xf)%#codegen
 %% UNPACK_XF 
 %
 % Inputs:
@@ -30,10 +30,10 @@ function [Q, r, n, ndot] = unpack_xf(xf)%#codegen
 
 %% Parse arguments
 
-% [Q, R, N, NDOT] = UNPACK_XF(P)
-narginchk(1, 1);
+% [Q, R, N, NDOT] = UNPACK_XF(ROD, P)
+narginchk(2, 2);
 
-% [Q, R, N, NDOT] = UNPACK_XF(P)
+% [Q, R, N, NDOT] = UNPACK_XF(___)
 nargoutchk(4, 4);
 
 
@@ -41,13 +41,13 @@ nargoutchk(4, 4);
 %% Unpack
 
 % Quaternion
-Q     = quatnormalized(xf( 0 + (1:4)));
+Q     = quatnormalized(xf( 0 + [1,2,3,4]));
 % Position
-r     = xf( 4 + (1:3));
+r     = xf( 4 + [1,2,3]);
 % Twist
-n     = xf( 7 + (1:6));
+n     = xf( 7 + [1,2,3,4,5,6]);
 % Twist derivative
-ndot  = xf(13 + (1:6));
+ndot  = xf(13 + [1,2,3,4,5,6]);
 
 
 end

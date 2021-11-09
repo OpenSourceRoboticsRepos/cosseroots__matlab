@@ -1,4 +1,4 @@
-function [Q, r, n, ndot, L, Qa] = unpack_xb(xb)%#codegen
+function [Q, r, n, ndot, L, Qa] = unpack_xb(rod, xb)%#codegen
 %% UNPACK_XB 
 %
 % Inputs:
@@ -34,10 +34,10 @@ function [Q, r, n, ndot, L, Qa] = unpack_xb(xb)%#codegen
 
 %% Parse arguments
 
-% [Q, R, N, NDOT, LAMBDA, QA] = UNPACK_XB(P)
-narginchk(1, 1);
+% [Q, R, N, NDOT, LAMBDA, QA] = UNPACK_XB(ROD, P)
+narginchk(2, 2);
 
-% [Q, R, N, NDOT, LAMBDA, QA] = UNPACK_XB(P)
+% [Q, R, N, NDOT, LAMBDA, QA] = UNPACK_XB(___)
 nargoutchk(6, 6);
 
 
@@ -45,19 +45,19 @@ nargoutchk(6, 6);
 %% Unpack
 
 % Total number of states
-numx = numel(xb);
+nx = numel(xb);
 % Number of state coordinates
-num_xf = 4 + 3 + 6 + 6;
+nxf = 4 + 3 + 6 + 6;
 % Number of generalized coordinates
-numq = (numx - (num_xf + 6)) / 3;
+nq = (nx - (nxf + 6)) / 3;
 
 % Unpack what's in common with the forward state
-[Q, r, n, ndot] = boyer2021.unpack_xf(xb);
+[Q, r, n, ndot] = boyer2021.unpack_xf(rod, xb);
 
 % Internal wrenches of cross section
-L  = xb(num_xf +     (1:6));
+L  = xb(nxf +     (1:6));
 % Generalized internal forces of cross section
-Qa = xb(num_xf + 6 + (1:numq));
+Qa = xb(nxf + 6 + (1:nq));
 
 
 end
