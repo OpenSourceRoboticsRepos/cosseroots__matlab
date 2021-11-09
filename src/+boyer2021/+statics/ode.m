@@ -49,7 +49,7 @@ end
 %%% Initialize ODE options
 oopts = odeset();
 % Mass matrix
-% oopts.Mass = 1e-3 * rod.Kee;
+oopts.Mass = 1e-3 * rod.Kee;
 
 % Tracking of initial states
 y0seq = zeros(rod.NQ, n + 1);
