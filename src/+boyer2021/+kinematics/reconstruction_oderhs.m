@@ -1,0 +1,75 @@
+function dx_ds = reconstruction_oderhs(rod, s, x, p)
+%% RECONSTRUCTION_ODERHS Right-hand side of the path-forward ODE
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   S                   Description of argument S
+%
+%   X                   Description of argument X
+%
+%   P                   Description of argument P
+%
+% Outputs:
+%
+%   DX_DS               Description of argument DX_DS
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2021-11-05
+% Changelog:
+%   2021-11-05
+%       * Move into package `boyer2021.kinematics`
+%   2021-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% RECONSTRUCTION_ODERHS(ROD, S, X, P)
+narginchk(4, 4);
+
+% RECONSTRUCTION_ODERHS(___)
+% DXDS = RECONSTRUCTION_ODERHS(___)
+nargoutchk(0, 5);
+
+
+
+%% Do your code magic here
+
+% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
+nq = rod.NQ;
+
+% Unpack state vector into separate variables
+[Qs, ~, etas] = unpack(x, 4, 3, 6);
+Rs = quat2rotm(Qs);
+
+% Split ODE parameters into separate variables
+[~, q, qdot] = unpack(p, [6, 6], nq, nq);
+
+% Calculate strains from generalized coordinates at current path coordinate
+[xi, xidot, ~] = boyer2021.kinematics.strains(rod, s, q, qdot, 0 .* q);
+
+% Split strains into angular and linear strains
+K = xi([1,2,3],1);
+G = xi([4,5,6],1);
+
+% Change of state
+dx_ds = rod.L * [ ...
+  1.0 / 2.0 * quatmul([0; K], Qs) ; ... ...
+  Rs * G ; ...
+  -boyer2021.ady(xi) * etas + ...
+    + xidot ; ...
+];
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
