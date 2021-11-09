@@ -79,7 +79,8 @@ idx0 = 4 + 3 + 6 + 6;
 % Qa = +y_0( ( idx0 + 6 + 1 ):end );
 [~, F0, Qa] = unpack(y_0, idx0, 6, nq);
 F0 = -F0;
-Qa = +Qa;
+Qa = +Qa; % TODO: unstable but correct
+Qa = -Qa; % TODO: stable but incorrect
 
 % F0QA = IDM(___)
 if nargout <= 1
