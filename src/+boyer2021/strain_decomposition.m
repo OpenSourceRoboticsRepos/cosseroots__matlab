@@ -1,4 +1,4 @@
-function [B, Bbar] = strain_decomposition(xia)
+function [B, Bbar] = strain_decomposition(xia)%#codegen
 %% STRAIN_DECOMPOSITION 
 %
 % Inputs:

@@ -1,4 +1,4 @@
-function d = delta(idx, dim)
+function d = delta(idx, dim)%#codegen
 %% DELTA 
 %
 % Inputs:

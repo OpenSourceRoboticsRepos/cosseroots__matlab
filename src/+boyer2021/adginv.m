@@ -1,4 +1,4 @@
-function adi = adginv(r, R)
+function adi = adginv(r, R)%#codegen
 %% ADGINV 
 %
 % Inputs:

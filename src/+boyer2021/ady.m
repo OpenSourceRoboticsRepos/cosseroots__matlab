@@ -1,4 +1,4 @@
-function ad = ady(Y)
+function ad = ady(Y)%#codegen
 %% ADY 
 %
 % Inputs:

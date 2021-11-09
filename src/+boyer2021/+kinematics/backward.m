@@ -1,4 +1,4 @@
-function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)
+function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
 % Inputs:

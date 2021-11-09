@@ -1,4 +1,4 @@
-function dqds = ode_rhs(rod, t, q, scl, varargin)
+function dqds = ode_rhs(rod, t, q, F1, varargin)%#codegen
 %% ODE_RHS 
 %
 % Inputs:

@@ -1,4 +1,4 @@
-function [M, q, qdot, qddot] = unpack_p(p)
+function [M, q, qdot, qddot] = unpack_p(p)%#codegen
 %% UNPACK_P 
 %
 % Inputs:

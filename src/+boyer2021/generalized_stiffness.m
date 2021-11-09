@@ -1,4 +1,4 @@
-function Kee = generalized_stiffness(rod, mode, varargin)
+function Kee = generalized_stiffness(rod, mode, varargin)%#codegen
 %% GENERALIZED_STIFFNESS 
 %
 % Inputs:

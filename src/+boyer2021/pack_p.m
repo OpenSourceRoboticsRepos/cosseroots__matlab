@@ -1,4 +1,4 @@
-function p = pack_p(rod, q, qdot, qddot)
+function p = pack_p(rod, q, qdot, qddot)%#codegen
 %% PACK_P 
 %
 % Inputs:

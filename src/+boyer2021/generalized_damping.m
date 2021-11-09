@@ -1,4 +1,4 @@
-function Dee = generalized_damping(rod, mode, varargin)
+function Dee = generalized_damping(rod, mode, varargin)%#codegen
 %% GENERALIZED_DAMPING 
 %
 % Inputs:

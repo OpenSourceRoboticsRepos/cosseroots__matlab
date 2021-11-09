@@ -1,4 +1,4 @@
-function xia = model2allowedstrains(varargin)
+function xia = model2allowedstrains(varargin)%#codegen
 %% MODEL2ALLOWEDSTRAINS Turns a rod model into set of allowed strains
 %
 % XIA = MODEL2ALLOWEDSTRAINS(MODEL) creates the set of allowed strains for the

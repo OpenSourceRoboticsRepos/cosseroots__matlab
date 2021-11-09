@@ -1,4 +1,4 @@
-function [Q, r, n, ndot] = unpack_xf(xf)
+function [Q, r, n, ndot] = unpack_xf(xf)%#codegen
 %% UNPACK_XF 
 %
 % Inputs:

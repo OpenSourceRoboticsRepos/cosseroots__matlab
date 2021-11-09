@@ -1,4 +1,4 @@
-function ad = adg(r, R)
+function ad = adg(r, R)%#codegen
 %% ADG 
 %
 % Inputs:

@@ -1,4 +1,4 @@
-function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, eta0dot, F1)
+function [F0, Qa] = idm(rod, q, qdot, qddot, g0, eta0, eta0dot, F1)%#codegen
 %% IDM 
 %
 % Inputs:

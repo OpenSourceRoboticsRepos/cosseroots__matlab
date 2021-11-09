@@ -1,4 +1,4 @@
-function [Q, r, n, ndot, L, Qa] = unpack_xb(xb)
+function [Q, r, n, ndot, L, Qa] = unpack_xb(xb)%#codegen
 %% UNPACK_XB 
 %
 % Inputs:
