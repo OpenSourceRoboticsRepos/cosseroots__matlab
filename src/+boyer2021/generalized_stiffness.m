@@ -23,8 +23,10 @@ function Kee = generalized_stiffness(rod, mode, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-04
+% Date: 2021-11-09
 % Changelog:
+%   2021-11-09
+%       * Change default value of `MODE` to `ODE`
 %   2021-11-04
 %       * Add argument `MODE`
 %       * Add `VARARGIN` to be passed to either `INTEGRAL` or `ODE45` call.
@@ -46,7 +48,7 @@ nargoutchk(0, 1);
 
 % Default integration `MODE`
 if nargin < 2 || isempty(mode)
-  mode = 'integral';
+  mode = 'ode';
 end
 
 
