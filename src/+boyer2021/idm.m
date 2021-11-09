@@ -49,7 +49,7 @@ nargoutchk(0, 2);
 
 % IDM(ROD, Q, QDOT, QDDOT, G0, ETA0, ETA0DOT)
 if nargin < 8 || isempty(F1)
-  F1 = rod.F1;
+  F1 = zeros(6, 1);
 end
 
 % Split initial configuration into rotation (as quaternion) and position
