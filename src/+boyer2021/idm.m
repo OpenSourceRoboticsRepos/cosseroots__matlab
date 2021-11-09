@@ -52,6 +52,9 @@ if nargin < 8 || isempty(F1)
   F1 = zeros(6, 1);
 end
 
+% Number of generalized coordiantes
+nq = rod.NQ;
+
 % Split initial configuration into rotation (as quaternion) and position
 Q0 = g0(0 + [1,2,3,4]);
 r0 = g0(4 + [1,2,3]);
@@ -72,9 +75,11 @@ y_0     = transpose(y_0(end,:));
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
 idx0 = 4 + 3 + 6 + 6;
-F0 = -y_0( ( idx0 + ([1,2,3,4,5,6]) ) );
-Qa =  y_0( ( idx0 + 6 + 1 ):end );
-
+% F0 = -y_0( ( idx0 + ([1,2,3,4,5,6]) ) );
+% Qa = +y_0( ( idx0 + 6 + 1 ):end );
+[~, F0, Qa] = unpack(y_0, idx0, 6, nq);
+F0 = -F0;
+Qa = +Qa;
 
 % F0QA = IDM(___)
 if nargout <= 1
