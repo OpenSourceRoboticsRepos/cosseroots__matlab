@@ -52,7 +52,7 @@ if nargin < 8 || isempty(F1)
   F1 = zeros(6, 1);
 end
 
-% Number of generalized coordiantes
+% Number of generalized coordinates
 nq = rod.NQ;
 
 % Split initial configuration into rotation (as quaternion) and position
@@ -79,8 +79,8 @@ idx0 = 4 + 3 + 6 + 6;
 % Qa = +y_0( ( idx0 + 6 + 1 ):end );
 [~, F0, Qa] = unpack(y_0, idx0, 6, nq);
 F0 = -F0;
-Qa = +Qa; % TODO: unstable but correct
 Qa = -Qa; % TODO: stable but incorrect
+% Qa = +Qa; % TODO: unstable but correct
 
 % F0QA = IDM(___)
 if nargout <= 1
