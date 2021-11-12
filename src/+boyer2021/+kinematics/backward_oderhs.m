@@ -19,8 +19,11 @@ function dxds = backward_oderhs(rod, s, x, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-05
+% Date: 2021-11-12
 % Changelog:
+%   2021-11-12
+%       * Use `QUATMAT` instead of `QUATMUL` to calculate change of rate of
+%       quaternion
 %   2021-11-05
 %       * Move into package `boyer2021.kinematics`
 %   2021-10-07
@@ -63,7 +66,7 @@ phi = rod.Basis(rod, s);
 
 % Change of state
 dxds = rod.L * [
-  1.0 / 2.0 * quatmul([0; K], Qs) ; ... ...
+  1.0 / 2.0 * quatmat([0; K]) * Qs; ...
   Rs * G ; ...
   -boyer2021.ady(xi) * etas + ...
     + xidot ; ...
@@ -74,7 +77,6 @@ dxds = rod.L * [
     + M * etasdot + ...
     - transpose(boyer2021.ady(etas)) * M * etas + ...
     + rod.FBar(s, Qs, rs, etas, etasdot) ; ... % CHANGED PAPER: subtraction to addition
-                                               % ADDED PAPER: transformation from global to local frame
   -transpose(phi)* transpose(rod.B) * Ls ; ...
 ];
 
