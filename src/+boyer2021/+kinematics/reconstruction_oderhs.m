@@ -58,8 +58,7 @@ Rs = quat2rotm(Qs);
 [xi, xidot, ~] = boyer2021.kinematics.strains(rod, s, q, qdot, 0 .* q);
 
 % Split strains into angular and linear strains
-K = xi([1,2,3],1);
-G = xi([4,5,6],1);
+[K, G] = unpack(xi, 3, 3);
 
 % Change of state
 dxds = rod.L * [ ...
