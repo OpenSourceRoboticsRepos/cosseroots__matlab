@@ -1,7 +1,7 @@
-function M = odefun_mass(rod, t, x, Qad)
+function M = odefun_mass(rod, ~, y, ~)
 %% ODEFUN_MASS 
 %
-% M = ODEFUN_MASS(ROD, T, X, QAD)
+% M = ODEFUN_MASS(ROD, T, Y, QAD)
 %
 % Inputs:
 %
@@ -9,53 +9,60 @@ function M = odefun_mass(rod, t, x, Qad)
 %
 %   T                   Description of argument T
 %
-%   X                   State vector defined as X = [Q0, R0, Q, Eta0, Qdot]
+%   Y                   State vector defined as Y = [Q0, R0, Q, ETA0, QDOT]
 %
 %   QAD                 Description of argument QAD
 %
 % Outputs:
 %
-%   DXDT                Description of argument DXDT
+%   DYDT                Description of argument DYDT
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-11-15
 % Changelog:
+%   2021-11-15
+%       * Better structuring and sectioning of code
 %   2021-11-12
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
+
+% ODEFUN_MASS(ROD, T, Y, QAD)
+narginchk(4, 4);
+
+% ODEFUN_MASS(___)
+% M = ODEFUN_MASS(___)
+nargoutchk(0, 1);
+
+
+
+%% Calculate mass matrix
 
 % Number of states of positions
 ny = 4 + 3 + rod.NQ;
 
 % Split state into position and velocity components
-y = x(1:ny);
-ydot = x((ny + 1):end);
+x = y(1:ny);
+xdot = y((ny + 1):end);
 
 % Position of reference frame
-g0 = y([1,2,3,4, 5,6,7]);
+g0 = x([1,2,3,4, 5,6,7]);
 % r0 = g0([5,6,7]);
-Q0 = g0([1,2,3,4]);
+% Q0 = g0([1,2,3,4]);
 % Position of generalized strain parameters
-q = y((7 + 1):end);
+q = x((7 + 1):end);
 
 % Twist of reference frame
-eta0 = ydot([1,2,3,4,5,6]);
+eta0 = xdot([1,2,3,4,5,6]);
 % Velocities of generalized strain parameters
-qdot = ydot((6 + 1):end);
+qdot = xdot((6 + 1):end);
 
-% Vector of generalized external acceleration forces
-F0Qa = [ ...
-  zeros(6, 1) ; ...
-  Qad ; ...
-];
-
-% Call the inverse NE algorithm to calculate matrices of the system
+% Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, Mx] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
 
 % Mass matrix padded with integrator chain

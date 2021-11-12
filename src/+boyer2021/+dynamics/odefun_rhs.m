@@ -1,7 +1,7 @@
-function dxdt = odefun_rhs(rod, t, y, Qad)
+function dydt = odefun_rhs(rod, ~, y, Qad)
 %% ODEFUN_RHS 
 %
-% DYDT = ODEFUN_RHS(ROD, T, X, QAD)
+% DYDT = ODEFUN_RHS(ROD, T, Y, QAD)
 %
 % Inputs:
 %
@@ -9,13 +9,13 @@ function dxdt = odefun_rhs(rod, t, y, Qad)
 %
 %   T                   Description of argument T
 %
-%   X                   State vector defined as X = [Q0, R0, Q, Eta0, Qdot]
+%   Y                   State vector defined as Y = [Q0, R0, Q, ETA0, QDOT]
 %
 %   QAD                 Description of argument QAD
 %
 % Outputs:
 %
-%   DXDT                Description of argument DXDT
+%   DYDT                Description of argument DYDT
 
 
 
@@ -33,7 +33,18 @@ function dxdt = odefun_rhs(rod, t, y, Qad)
 
 
 
-%% Do your code magic here
+%% Parse arguments
+
+% ODEFUN_RHS(ROD, T, Y, QAD)
+narginchk(4, 4);
+
+% ODEFUN_RHS(___)
+% DYDT = ODEFUN_RHS(___)
+nargoutchk(0, 1);
+
+
+
+%% Calculate right-hand side
 
 % Number of states of positions
 nq = 4 + 3 + rod.NQ;
@@ -64,7 +75,8 @@ F0Qa = [ ...
   Qad ; ...
 ];
 
-% Call the inverse NE algorithm to calculate matrices of the system
+% Call the inverse NE algorithm to calculate constant and velocity-dependent
+% forces
 [FcQc, FvQv] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
 
 % Extract angular and linear velocity of the reference cross-section frame
@@ -92,7 +104,7 @@ dvdt = F0Qa + ...
       - F0Qq;
 
 % Build vector of all changes of state
-dxdt = [ ...
+dydt = [ ...
   dpdt ; ...
   dvdt ; ...
 ];
