@@ -1,6 +1,12 @@
 function varargout = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargin)%#codegen
 %% FORWARD 
 %
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT)
+%
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, F1)
+%
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, F1, Name, Value)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -19,16 +25,24 @@ function varargout = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargi
 %
 %   QDDOT               Description of argument QDDOT
 %
+%   F1                  Description of argument F1
+%
 % Outputs:
 %
 %   SOL                 Description of argument SOL
+%
+% See also:
+%   BOYER2021.KINEMATICS.BACKWARD BOYER2021.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-05
+% Date: 2021-11-12
 % Changelog:
+%   2021-11-12
+%       * Add "fake" argument `F1` to have interface be same with
+%       `BOYER2021.KINEMATICS.BACKWARD`
 %   2021-11-05
 %       * Move into package `boyer2021.kinematics`
 %   2021-10-07
@@ -39,7 +53,8 @@ function varargout = forward(rod, Q0, r0, eta0, eta0dot, q, qdot, qddot, varargi
 %% Parse arguments
 
 % FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT)
-% FORWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, Name, Value)
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, F1)
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, F1, Name, Value)
 narginchk(8, Inf);
 
 % FORWARD(___)
@@ -48,9 +63,14 @@ narginchk(8, Inf);
 % [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
+% FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, [], Name, Value)
+if nargin > 9
+  varargin{1} = ();
+end
 
 
-%% Do your code magic here
+
+%% Integrate
 
 % Parameter state
 p = pack(rod.M, q, qdot, qddot);

@@ -18,6 +18,9 @@ function varargout = reconstruction(rod, Q0, r0, eta0, q, qdot, varargin)%#codeg
 % Outputs:
 %
 %   SOL                 Description of argument SOL
+%
+% See also:
+%   BOYER2021.KINEMATICS.BACKWARD BOYER2021.KINEMATICS.FORWARD
 
 
 
@@ -46,7 +49,7 @@ nargoutchk(0, 5);
 
 
 
-%% Do your code magic here
+%% Integrate
 
 % Parameter state
 p = pack(rod.M, q, qdot);

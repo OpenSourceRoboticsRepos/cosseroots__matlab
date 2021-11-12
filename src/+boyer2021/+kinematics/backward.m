@@ -1,6 +1,12 @@
 function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT)
+%
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
+%
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1, Name, Value)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -24,13 +30,18 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 % Outputs:
 %
 %   SOL                 Description of argument SOL
+%
+% See also:
+%   BOYER2021.KINEMATICS.FORWARD BOYER2021.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-05
+% Date: 2021-11-12
 % Changelog:
+%   2021-11-12
+%       * Add default value for `F1`
 %   2021-11-05
 %       * Move into package `boyer2021.kinematics`
 %   2021-10-07
@@ -41,7 +52,8 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 %% Parse arguments
 
 % BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT)
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, [], Name, Value)
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
+% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1, Name, Value)
 narginchk(8, Inf);
 
 % BACKWARD(___)
@@ -50,9 +62,13 @@ narginchk(8, Inf);
 % [T, Y, TE, YE, IE] = BACKWARD(___)
 nargoutchk(0, 5);
 
+if nargin < 9 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
 
 
-%% Do your code magic here
+
+%% Integrate
 
 % Parameter state
 p = pack(rod.M, q, qdot, qddot);
