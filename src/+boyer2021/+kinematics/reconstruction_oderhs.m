@@ -55,7 +55,7 @@ Rs = quat2rotm(Qs);
 [~, q, qdot] = unpack(p, [6, 6], nq, nq);
 
 % Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot, ~] = boyer2021.kinematics.strains(rod, s, q, qdot, 0 .* q);
+[xi, xidot] = boyer2021.kinematics.strains(rod, s, q, qdot);
 
 % Split strains into angular and linear strains
 [K, G] = unpack(xi, 3, 3);
