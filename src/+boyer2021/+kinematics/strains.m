@@ -1,6 +1,12 @@
 function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 %% STRAINS 
 %
+% STRAINS(ROD, S, Q)
+%
+% [XI, XIDOT] = STRAINS(ROD, S, Q, QDOT)
+%
+% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -25,36 +31,62 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-05
+% Date: 2021-11-12
 % Changelog:
+%   2021-11-12
+%     * Update `NARGINCHK` to match correctly the number of inputs given and
+%     outputs requested
+%     * Allow for only some of the strains and strain rates to be calculated
+%     * Introduce vectorized calculation of strains
 %   2021-11-05
-%       * Move into package `boyer2021.kinematics`
+%     * Move into package `boyer2021.kinematics`
 %   2021-10-21
-%       * Add `narginchk` and `nargoutchk`
+%     * Add `narginchk` and `nargoutchk`
 %   2021-10-07
-%       * Initial release
+%     * Initial release
 
 
 
 %% Parse arguments
 
-% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT)
-narginchk(5, 5);
+% STRAINS(ROD, S, Q)
+% STRAINS(ROD, S, Q, QDOT)
+% STRAINS(ROD, S, Q, QDOT, QDDOT)
+% We calculate the number of input arguments by the number of output arguments:
+%                       STRAINS(ROD, S, Q)              => [3, 5]
+%  XI                 = STRAINS(ROD, S, Q)              => [3, 5]
+% [XI, XIDOT]         = STRAINS(ROD, S, Q, QDOT)        => [4, 5]
+% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT) => [5, 5]
+narginchk(max(3, 2 + nargout), 5);
 
 % XI = STRAINS(___)
 % [XI, XIDOT] = STRAINS(___)
 % [XI, XIDOT, XIDDOT] = STRAINS(___)
-nargoutchk(1, 3);
+nargoutchk(0, 3);
+
+nq = rod.NQ;
+
+% STRAINS(ROD, S, Q)
+if nargin < 4 || isempty(qdot)
+  qdot = zeros(nq, 0);
+end
+
+% STRAINS(ROD, S, Q, QDOT)
+if nargin < 5 || isempty(qddot)
+  qddot = zeros(nq, 0);
+end
 
 
 
 %% Calculate strains
 
+% Count length of path coordinate
 ns = numel(s);
-xi     = zeros(6, ns);
-xidot  = zeros(6, ns);
-xiddot = zeros(6, ns);
 
+% Evaluate basis function along path coordinates
+phi = rod.Basis(rod, s);
+
+% Selector matrices of rod
 B    = rod.B;
 Bbar = rod.Bbar;
 
@@ -63,18 +95,26 @@ xi_a0 = rod.xi_a0;
 % Constrained strains
 xi_c  = rod.xi_c;
 
-% Loop over all values of `s`
-for is = 1:ns
-  % Evaluate basis
-  phi = rod.Basis(rod, s(is));
-  
-  % Strain
-  xi(:,is)     = B * (phi * q + xi_a0) + Bbar * xi_c;
-  % Strain rate
-  xidot(:,is)  = B * phi * qdot;
-  % Strain acceleration
-  xiddot(:,is) = B * phi * qddot;
-  
+% Strains (vectorized code)
+xi = B * ( ...
+  permute( ...
+      sum(phi .* permute(q, [2, 1]), 2) ...
+    , [1, 3, 2] ...
+  ) + ...
+  + xi_a0 ...
+) + ...
++ Bbar * xi_c;
+
+% Strain rates
+xidot = zeros(6, ns);
+if ~isempty(qdot)
+  xidot = B * permute(sum(phi .* permute(qdot, [2, 1]), 2), [1, 3, 2]);
+end
+
+% Strain accelerations
+xiddot = zeros(6, ns);
+if ~isempty(qddot)
+  xiddot = B * permute(sum(phi .* permute(qddot, [2, 1]), 2), [1, 3, 2]);
 end
 
 
