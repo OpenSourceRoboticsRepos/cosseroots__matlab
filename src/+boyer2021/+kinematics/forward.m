@@ -65,7 +65,7 @@ nargoutchk(0, 5);
 
 % FORWARD(ROD, Q0, R0, ETA0, ETA0DOT, Q, QDOT, QDDOT, [], Name, Value)
 if nargin > 9
-  varargin{1} = ();
+  varargin{1} = [];
 end
 
 

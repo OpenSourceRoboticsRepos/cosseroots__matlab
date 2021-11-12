@@ -74,9 +74,10 @@ end
 p = pack(rod.M, q, qdot, qddot);
 
 % Transformation from global to body coordinates
-R1 = quat2rotm(Q1);
-leverF1 = zeros(3, 1);
-Ad = boyer2021.adginv(leverF1, R1);
+Ad = boyer2021.adginv( ...
+  [ 0.0 ; 0.0 ; 0.0 ] ...
+  , quat2rotm(Q1) ...
+);
 
 % Initial state
 x0 = [ ...
