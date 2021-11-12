@@ -1,7 +1,7 @@
-function dxdt = odefun(rod, t, x, Qad)
-%% ODEFUN 
+function M = odefun_mass(rod, t, x, Qad)
+%% ODEFUN_MASS 
 %
-% ODEFUN(ROD, T, X, QAD)
+% M = ODEFUN_MASS(ROD, T, X, QAD)
 %
 % Inputs:
 %
@@ -21,9 +21,9 @@ function dxdt = odefun(rod, t, x, Qad)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-21
+% Date: 2021-11-12
 % Changelog:
-%   2021-10-21
+%   2021-11-12
 %       * Initial release
 
 
@@ -56,33 +56,10 @@ F0Qa = [ ...
 ];
 
 % Call the inverse NE algorithm to calculate matrices of the system
-[FcQc, FvQv, M] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
+[~, ~, Mx] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
 
-% Calculate change of positions
-dpdt = [ ...
-  1.0 / 2.0 * quatmul([0; eta0([1;2;3])], Q0) ; ...
-  quat2rotm(Q0) * eta0([4;5;6]) ; ...
-  qdot ; ...
-];
-
-% Calculate change of velocities
-dvdt = M \ ( ...
-    F0Qa + ...
-  - FcQc + ...
-  - FvQv + ...
-  - cat( ...
-        1 ...
-      , zeros(6, 1) ...
-      , rod.Kee * q + ...
-        + rod.Dee * qdot ...
-    ) ...
-);
-
-% Build vector of all changes of state
-dxdt = [ ...
-  dpdt ; ...
-  dvdt ; ...
-];
+% Mass matrix padded with integrator chain
+M = blkdiag(eye(ny, ny), Mx);
 
 
 end
