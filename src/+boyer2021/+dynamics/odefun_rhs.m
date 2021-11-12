@@ -21,13 +21,15 @@ function dxdt = odefun_rhs(rod, t, y, Qad)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-11-15
 % Changelog:
+%   2021-11-15
+%     * Replace `QUATMUL` with `QUATMAT` in time-reconstruction equation
 %   2021-11-12
-%       * Rename to `ODEFUN_RHS` and calculate only right-hand side of ODE i.e.,
-%       not including the mass matrix.
+%     * Rename to `ODEFUN_RHS` and calculate only right-hand side of ODE i.e.,
+%     not including the mass matrix
 %   2021-10-21
-%       * Initial release
+%     * Initial release
 
 
 
@@ -71,7 +73,7 @@ V = eta0([4,5,6]);
 
 % Change of positions including the time-reconstruction equation
 dpdt = [ ...
-  1.0 / 2.0 * quatmul(Q0, [0; O]) ; ...
+  1.0 / 2.0 * quatmat([0; O]) * Q0 ; ...
   R0 * V ; ...
   qdot ; ...
 ];
