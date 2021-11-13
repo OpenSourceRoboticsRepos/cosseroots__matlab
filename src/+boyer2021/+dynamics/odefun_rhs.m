@@ -51,11 +51,10 @@ nq = rod.NQ;
 
 % Split state into position and velocity components
 [x, xdot] = unpack(y, 4 + 3 + nq, 3 + 3 + nq);
-% x    = y(1:nq);
-% xdot = y((nq + 1):end);
 
 % Position of reference frame and generalized strain parameters
-[Q0, ~, q] = unpack(x, 4, 3, rod.NQ);
+[g0, q]  = unpack(x, 4 + 3, nq);
+[Q0, r0] = unpack(g0, 4, 3);
 R0 = quat2rotm(Q0);
 
 % Twist of reference frame and generalized strain rates

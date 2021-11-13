@@ -44,23 +44,16 @@ nargoutchk(0, 1);
 %% Calculate mass matrix
 
 % Number of states of positions
-ny = 4 + 3 + rod.NQ;
+nq = rod.NQ;
 
 % Split state into position and velocity components
-x = y(1:ny);
-xdot = y((ny + 1):end);
+[x, xdot] = unpack(y, 4 + 3 + nq, 3 + 3 + nq);
 
-% Position of reference frame
-g0 = x([1,2,3,4, 5,6,7]);
-% r0 = g0([5,6,7]);
-% Q0 = g0([1,2,3,4]);
-% Position of generalized strain parameters
-q = x((7 + 1):end);
+% Position of reference frame and generalized strain parameters
+[g0, q]  = unpack(x, 4 + 3, nq);
 
-% Twist of reference frame
-eta0 = xdot([1,2,3,4,5,6]);
-% Velocities of generalized strain parameters
-qdot = xdot((6 + 1):end);
+% Twist of reference frame and generalized strain rates
+[eta0, qdot] = unpack(xdot, 6, nq);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, Mx] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
