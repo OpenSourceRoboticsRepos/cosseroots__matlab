@@ -56,7 +56,7 @@ rod = args{1};
 args(1) = [];
 
 if isstruct(args{1})
-  s = linspace(0.0, 1.0, 11);
+  s = linspace(0.0, 1.0, 101);
   y = deval(args{1}, s);
   args(1) = [];
   
