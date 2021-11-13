@@ -1,0 +1,186 @@
+function varargout = strains(rod, s, q, varargin)
+%% STRAINS Plot rod strains
+%
+% STRAINS(ROD, S, Q) plots strains recovered from strain coordinates Q over path
+% coordinate S.
+%
+% STRAINS(AX, ___) plots into the given axis object
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   S                   Description of argument S
+%
+%   Q                   Description of argument Q
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2021-11-13
+% Changelog:
+%   2021-11-13
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% STRAINS(ROD, ...)
+% STRAINS(AX, ...)
+narginchk(1, Inf);
+
+% Get axes handle, if exists
+[ax, args, nargs] = axescheck(rod, s, q, varargin{:});
+
+if isempty(ax)
+  % STRAINS(ROD, S, Q)
+  % STRAINS(ROD, S, Q, Name, Value)
+  narginchk(3, Inf);
+  
+else
+  % STRAINS(AX, ROD, S, Q)
+  % STRAINS(AX, ROD, S, Q, Name, Value)
+  narginchk(4, Inf);
+  
+end
+
+% STRAINS(___)
+% HP = STRAINS(___)
+nargoutchk(0, 1);
+
+
+
+%% Prepare arguments
+
+% Get rod object
+rod = args{1};
+args(1) = [];
+
+s = args{1};
+q = args{2};
+args([1,2]) = [];
+
+args = KWArgs(args{:});
+
+
+
+%% Prepare axis
+
+% New axis object
+ax = newplot(ax);
+
+% Check old hold status and make sure we are adding to the axes
+if ~ishold(ax)
+  coRelease = onCleanup(@() hold(ax, 'off'));
+end
+hold(ax, 'on');
+
+
+
+%% Plot
+
+% Calculate strains
+xi = boyer2021.kinematics.strains(rod, s, q);
+
+% Indices for markers of plots
+idxM = fix(linspace(1, numel(s), 11));
+
+% A plot group
+hg = hggroup('Parent', ax, 'Tag', pop(args, 'Tag', 'Strains'));
+
+% Array of graphics objects to hold plot objects
+hxi = gobjects(3,2);
+
+% Angular strains
+kargs = pop(args, 'Angular', {});
+yyaxis(ax, 'left');
+ax.LineStyleOrder = {'-', '-', '-'};
+for ix = 1:3
+  hxi(ix,1) = plot( ...
+      ax ...
+    , s, xi(0 + ix,:) ...
+    , 'Color', evec3(ix) ...
+    , 'LineWidth', 2 ...
+    , 'LineStyle', '-' ...
+    , 'Marker', 'o' ...
+    , 'MarkerIndices', idxM ...
+    , 'Tag', sprintf('Angular%d', ix) ...
+    , kargs{:} ...
+  );
+end
+
+% Linear strains
+gargs = pop(args, 'Linear', {});
+yyaxis(ax, 'right');
+for ix = 1:3
+  hxi(ix,2) = plot( ...
+    ax ...
+    , s, xi(3 + ix,:) ...
+    , 'Color', evec3(ix) ...
+    , 'LineWidth', 2 ...
+    , 'LineStyle', '--' ...
+    , 'Marker', 'd' ...
+    , 'MarkerIndices', idxM ...
+    , 'Tag', sprintf('Linear%d', ix) ...
+    , gargs{:} ...
+  );
+end
+
+hxi = hxi(:);
+
+% Set parent for both plot objects to be the hg-group
+set(hxi, 'Parent', hg);
+
+
+
+%% Finalization
+
+% Adjust x-axis
+ax.XAxis.Label.String = '$X / \mathrm{m}$';
+ax.XAxis.Label.Interpreter = 'latex';
+ax.XAxis.Label.FontSize = 18;
+ax.XAxis.Limits = [ 0.0 , 1.0 ];
+
+% Adjust left y-axis
+ax.YAxis(1).Color = [ 0.0 , 0.0 , 0.0 ];
+ax.YAxis(1).Label.String = '$K / \left( \cdot \right)$';
+ax.YAxis(1).Label.Interpreter = 'latex';
+ax.YAxis(1).Label.FontSize = 18;
+ax.YAxis(1).Limits = [ -1.05 , +1.05 ] * max(abs(ax.YAxis(1).Limits));
+
+% Adjust right y-axis
+ax.YAxis(2).Color = [ 0.0 , 0.0 , 0.0 ];
+ax.YAxis(2).Label.String = '$\Gamma / \left( \cdot \right)$';
+ax.YAxis(2).Label.Interpreter = 'latex';
+ax.YAxis(2).Label.FontSize = 18;
+ax.YAxis(2).Limits = [ -1.05 , +1.05 ] * max(abs(ax.YAxis(2).Limits));
+
+% Axis title
+ax.Title.String = 'Strains';
+
+% Add a legend
+legend(hxi);
+ax.Legend.Interpreter = 'latex';
+ax.Legend.Location = 'south';
+ax.Legend.Orientation = 'horizontal';
+ax.Legend.NumColumns = 3;
+ax.Legend.String = { ...
+    '$K_{1}$', '$K_{2}$', '$K_{3}$' ...
+  , '$\Gamma_{1}$', '$\Gamma_{2}$', '$\Gamma_{3}$' ...
+};
+
+
+% Assign output(s)
+if nargout > 0
+  varargout{1} = hg;
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
