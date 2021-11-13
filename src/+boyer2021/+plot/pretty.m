@@ -36,7 +36,9 @@ kwargs = KWArgs(args{:});
 %% Prepare axis
 
 % New axis object
-ax = newplot(ax);
+if isempty(ax)
+  ax = gca();
+end
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
