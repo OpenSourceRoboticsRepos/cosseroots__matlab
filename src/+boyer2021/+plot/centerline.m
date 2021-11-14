@@ -84,9 +84,10 @@ hold(ax, 'on');
 
 %% Plot
 
+% Centerline corodinates extracted
 rs = y(4 + [1,2,3],:);
 
-% Plot directors
+% Plot centerline
 hg = plot3( ...
     ax ...
   , rs(1,:) , rs(2,:), rs(3,:) ...
