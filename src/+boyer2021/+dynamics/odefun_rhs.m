@@ -1,4 +1,4 @@
-function dydt = odefun_rhs(rod, ~, y, Qad)
+function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 %% ODEFUN_RHS 
 %
 % DYDT = ODEFUN_RHS(ROD, T, Y, QAD)
@@ -36,7 +36,11 @@ function dydt = odefun_rhs(rod, ~, y, Qad)
 %% Parse arguments
 
 % ODEFUN_RHS(ROD, T, Y, QAD)
-narginchk(4, 4);
+% ODEFUN_RHS(ROD, T, Y, QAD, F1)
+narginchk(4, 5);
+if nargin < 5 || isempty(F1)
+  F1 = zeros(6, 1);
+end
 
 % ODEFUN_RHS(___)
 % DYDT = ODEFUN_RHS(___)
@@ -71,7 +75,7 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
+[FcQc, FvQv] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0, F1);
 
 % Extract angular and linear velocity of the reference cross-section frame
 O = eta0([1,2,3]);

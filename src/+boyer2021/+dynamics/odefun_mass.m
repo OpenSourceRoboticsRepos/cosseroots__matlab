@@ -1,7 +1,7 @@
-function M = odefun_mass(rod, ~, y, ~)
+function M = odefun_mass(rod, ~, y, ~, F1)
 %% ODEFUN_MASS 
 %
-% M = ODEFUN_MASS(ROD, T, Y, QAD)
+% M = ODEFUN_MASS(ROD, T, Y, QAD, F1)
 %
 % Inputs:
 %
@@ -33,7 +33,10 @@ function M = odefun_mass(rod, ~, y, ~)
 %% Parse arguments
 
 % ODEFUN_MASS(ROD, T, Y, QAD)
-narginchk(4, 4);
+narginchk(4, 5);
+if nargin < 4 || isempty(F1)
+  F1 = zeros(6, 1);
+end
 
 % ODEFUN_MASS(___)
 % M = ODEFUN_MASS(___)
@@ -59,7 +62,7 @@ nxdot = 3 + 3 + nq;
 [eta0, qdot] = unpack(xdot, 6, nq);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, Mxdot] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0);
+[~, ~, Mxdot] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0, F1);
 
 % Mass matrix padded with integrator chain
 M = blkdiag(eye(nx, nx), Mxdot);

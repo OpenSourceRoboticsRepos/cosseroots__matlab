@@ -1,4 +1,4 @@
-function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0)
+function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0, F1)
 %% INE 
 %
 % INE(ROD, Q, QDOT, G0, ETA0)
@@ -38,7 +38,11 @@ function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0)
 
 
 % INE(ROD, Q, QDOT, G0, ETA0)
-narginchk(5, 5);
+% INE(ROD, Q, QDOT, G0, ETA0, F1)
+narginchk(5, 6);
+if nargin < 6 || isempty(F1)
+  F1 = zeros(6, 1);
+end
 
 % INE(___)
 % [FCQC] = INE(___)
@@ -66,6 +70,7 @@ FcQc = boyer2021.idm( ...
   , g0 ...            # g
   , zero_eta ...      # eta0
   , zero_eta ...      # eta0dot
+  , F1 ...            # F1
 );
 
 % Velocity-dependent terms
@@ -78,6 +83,7 @@ if nargout > 1
     , g0 ...            # g
     , eta0 ...          # eta0
     , zero_eta ...      # eta0dot
+    , F1 ...            # F1
   ) - FcQc;
   
 end
@@ -95,6 +101,7 @@ if nargout > 2
       , g0 ...            # g
       , zero_eta ...      # eta0
       , Di(:,di) ...      # eta0dot
+      , F1 ...            # F1
     ) - FcQc;
 
   end
@@ -111,6 +118,7 @@ if nargout > 2
       , g0 ...            # g
       , zero_eta ...      # eta0
       , zero_eta ...      # eta0dot
+      , F1 ...            # F1
     ) - FcQc;
 
   end
