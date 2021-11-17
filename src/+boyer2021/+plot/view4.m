@@ -93,7 +93,7 @@ end
 %% Plot
 
 % Set up a 2x2 tiled layout to display all viewports
-ht = tiledlayout(2, 2, 'Padding', 'compact', 'TileSpacing', 'compact');
+ht = tiledlayout(hf, 2, 2, 'Padding', 'compact', 'TileSpacing', 'compact');
 
 % Plot center-line: ISO view
 isoargs = pop(args, 'ISO', {});
