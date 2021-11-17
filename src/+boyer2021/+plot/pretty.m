@@ -5,8 +5,12 @@ function pretty(varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-11-16
 % Changelog:
+%   2021-11-16
+%       * Add defaults for axis title
+%       * Change default axis label font size to 12
+%       * Add axis label interpreter
 %   2021-11-12
 %       * Initial release
 
@@ -54,20 +58,30 @@ hold(ax, 'on');
 ax.DataAspectRatio = [ 1 , 1 , 1 ];
 ax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
 
+% Axis title defaults
+ax.Title.Interpreter = 'latex';
+ax.Title.FontSize = 16;
+
 % X-Axis
 ax.XAxis.Label.Interpreter = 'latex';
 ax.XAxis.Label.String = '$x / \mathrm{m}$';
-ax.XAxis.Label.FontSize = 16;
+ax.XAxis.Label.FontSize = 12;
+ax.XAxis.TickLabelInterpreter = 'latex';
+ax.XAxis.FontSize = 12;
 
 % Y-Axis
 ax.YAxis.Label.Interpreter = 'latex';
 ax.YAxis.Label.String = '$y / \mathrm{m}$';
-ax.YAxis.Label.FontSize = 16;
+ax.YAxis.Label.FontSize = 12;
+ax.YAxis.TickLabelInterpreter = 'latex';
+ax.YAxis.FontSize = 12;
 
 % Z-Axis
 ax.ZAxis.Label.Interpreter = 'latex';
 ax.ZAxis.Label.String = '$z / \mathrm{m}$';
-ax.ZAxis.Label.FontSize = 16;
+ax.ZAxis.Label.FontSize = 12;
+ax.ZAxis.TickLabelInterpreter = 'latex';
+ax.ZAxis.FontSize = 12;
 
 
 end
