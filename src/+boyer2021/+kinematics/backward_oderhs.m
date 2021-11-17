@@ -48,17 +48,17 @@ nargoutchk(0, 5);
 nq = rod.NQ;
 
 % Unpack state vector into separate variables
-[Qs, rs, etas, etasdot, Ls] = unpack(x, 4, 3, 6, 6, 6);
+[Qs, rs, etas, etasdot, Ls] = unbundle(x, 4, 3, 6, 6, 6);
 Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[M, q, qdot, qddot] = unpack(p, [6, 6], nq, nq, nq);
+[M, q, qdot, qddot] = unbundle(p, [6, 6], nq, nq, nq);
 
 % Calculate strains from generalized coordinates at current path coordinate
 [xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, q, qdot, qddot);
 
 % Split strains into angular and linear strains
-[K, G] = unpack(xi, 3, 3);
+[K, G] = unbundle(xi, 3, 3);
 
 % Evaluate basis functions
 phi = rod.Basis(rod, s);

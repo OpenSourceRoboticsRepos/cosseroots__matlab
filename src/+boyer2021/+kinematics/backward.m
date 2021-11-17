@@ -71,7 +71,7 @@ end
 %% Integrate
 
 % Parameter state
-p = pack(rod.M, q, qdot, qddot);
+p = bundle(rod.M, q, qdot, qddot);
 
 % Transformation from global to body coordinates
 Ad = boyer2021.adginv( ...

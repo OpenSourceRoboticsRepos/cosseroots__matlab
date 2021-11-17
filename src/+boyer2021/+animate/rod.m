@@ -84,7 +84,7 @@ ntp = numel(idxTP);
 % If the state is a manipulator-like rod, we will pad the fixed proximal
 % position, orientation, and twist in
 if size(y, 1) == 2 * nq
-  [Q0, r0] = unpack(rod.g0, 4, 3);
+  [Q0, r0] = unbundle(rod.g0, 4, 3);
   y = cat( ...
       1 ...
     , repmat(Q0(:), 1, nt) ...
@@ -105,8 +105,8 @@ parfor it = 1:nt
   yt = y(:,it);
   
   % Split state vector into its components
-  [g0, q, eta0, qdot] = unpack(yt, 3 + 4, nq, 6, nq);
-  [Q0, r0] = unpack(g0, 4, 3);
+  [g0, q, eta0, qdot] = unbundle(yt, 3 + 4, nq, 6, nq);
+  [Q0, r0] = unbundle(g0, 4, 3);
   
   % Reconstruct rod shape
   sol_r = boyer2021.kinematics.reconstruction(rod, Q0, r0, eta0, q, qdot);

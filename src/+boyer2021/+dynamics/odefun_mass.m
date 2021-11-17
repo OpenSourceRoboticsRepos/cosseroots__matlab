@@ -53,13 +53,13 @@ nx    = 4 + 3 + nq;
 nxdot = 3 + 3 + nq;
 
 % Split state into position and velocity components
-[x, xdot] = unpack(y, nx, nxdot);
+[x, xdot] = unbundle(y, nx, nxdot);
 
 % Position of reference frame and generalized strain parameters
-[g0, q]  = unpack(x, 4 + 3, nq);
+[g0, q]  = unbundle(x, 4 + 3, nq);
 
 % Twist of reference frame and generalized strain rates
-[eta0, qdot] = unpack(xdot, 6, nq);
+[eta0, qdot] = unbundle(xdot, 6, nq);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, Mxdot] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0, F1);

@@ -73,7 +73,7 @@ end
 %% Integrate
 
 % Parameter state
-p = pack(rod.M, q, qdot, qddot);
+p = bundle(rod.M, q, qdot, qddot);
 
 % Initial state
 x0 = [ ...

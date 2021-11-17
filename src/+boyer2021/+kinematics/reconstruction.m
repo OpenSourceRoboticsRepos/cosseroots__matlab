@@ -52,7 +52,7 @@ nargoutchk(0, 5);
 %% Integrate
 
 % Parameter state
-p = pack(rod.M, q, qdot);
+p = bundle(rod.M, q, qdot);
 
 % Initial state
 x0 = [ ...

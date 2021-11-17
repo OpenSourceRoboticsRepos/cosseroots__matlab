@@ -54,15 +54,15 @@ nargoutchk(0, 1);
 nq = rod.NQ;
 
 % Split state into position and velocity components
-[x, xdot] = unpack(y, 4 + 3 + nq, 3 + 3 + nq);
+[x, xdot] = unbundle(y, 4 + 3 + nq, 3 + 3 + nq);
 
 % Position of reference frame and generalized strain parameters
-[g0, q]  = unpack(x, 4 + 3, nq);
-[Q0, r0] = unpack(g0, 4, 3);
+[g0, q]  = unbundle(x, 4 + 3, nq);
+[Q0, r0] = unbundle(g0, 4, 3);
 R0 = quat2rotm(Q0);
 
 % Twist of reference frame and generalized strain rates
-[eta0, qdot] = unpack(xdot, 6, nq);
+[eta0, qdot] = unbundle(xdot, 6, nq);
 
 % 6x1 vector of zeros for faster calculation
 z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
