@@ -23,8 +23,11 @@ function [q, fval, exitflag, output, jacobian] = fsolve(rod, F1, q0, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-20
+% Date: 2021-11-18
 % Changelog:
+%   2021-11-18
+%       * Set `UseParallel` of `fsolve` options to `true`
+%       * Increase `FunctionTolerance` of `fsolve` to `1e-12`
 %   2021-10-20
 %       * Initial release
 
@@ -58,10 +61,11 @@ end
 fopts = optimoptions('fsolve');
 fopts.Algorithm = 'levenberg-marquardt';
 fopts.Display = 'iter-detailed';
-fopts.PlotFcn = {@optimplotx, @optimplotfval, @optimplotstepsize};
-fopts.FunctionTolerance = 1e-16;
+fopts.FunctionTolerance = 1e-12;
 fopts.OptimalityTolerance = 1e-12;
+fopts.PlotFcn = {@optimplotx, @optimplotfval, @optimplotstepsize};
 fopts.StepTolerance = 1e-12;
+fopts.UseParallel = true;
 
 % Find generalized strains for load case
 q = fsolve( ...
