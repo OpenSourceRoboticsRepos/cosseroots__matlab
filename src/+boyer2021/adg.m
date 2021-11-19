@@ -1,34 +1,54 @@
-function ad = adg(r, R)%#codegen
+function ad = adg(p, R)%#codegen
 %% ADG 
+%
+% AD = ADG(P, R)
 %
 % Inputs:
 %
-%   R                   Description of argument R
+%   P                   3xN vector of positions.
 %
-%   R                   Description of argument R
+%   R                   3x3xN vector of rotations.
 %
 % Outputs:
 %
-%   AD                  Description of argument AD
+%   AD                  6x6xN array of adjoint transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-19
 % Changelog:
+%   2021-11-19
+%       * Update H1 documentation
+%       * Rename argument `R` (position) to `P`
+%       * Add support for vectorized operations
 %   2021-10-07
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
 
-ad = zeros(6, 6);
+% ADG(P, R)
+narginchk(2, 2);
 
-ad([1,2,3],[1,2,3]) = R;
-ad([4,5,6],[1,2,3]) = vec2skew(r) * R;
-ad([4,5,6],[4,5,6]) = R;
+% ADG(___)
+% AD = ADG(___)
+nargoutchk(0, 1);
+
+% Count number of variables
+n = size(p, 2);
+
+
+
+%% Algorithm
+
+ad = zeros(6, 6, n);
+
+ad([1,2,3],[1,2,3],:) = R;
+ad([4,5,6],[1,2,3],:) = pagemult(vec2skew(p), R);
+ad([4,5,6],[4,5,6],:) = R;
 
 
 end

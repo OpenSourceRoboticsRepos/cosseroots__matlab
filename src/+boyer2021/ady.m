@@ -3,32 +3,49 @@ function ad = ady(Y)%#codegen
 %
 % Inputs:
 %
-%   Y                   Description of argument Y
+%   Y                   6xN vector.
 %
 % Outputs:
 %
-%   AD                  Description of argument AD
+%   AD                  6x6xN matrix of adjoint matrix.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-19
 % Changelog:
+%   2021-11-19
+%       * Update H1 documentation
+%       * Add support for vectorized operations
 %   2021-10-07
 %       * Initial release
 
 
 
+%% Parse arguments
+
+% ADY(Y)
+narginchk(1, 1);
+
+% ADY(___)
+% AD = ADY(___)
+nargoutchk(0, 1);
+
+% Count number of variables
+n = size(Y, 2);
+
+
+
 %% Do your code magic here
 
-Y1 = Y([1,2,3]);
-Y2 = Y([4,5,6]);
+Y1 = Y([1,2,3],:);
+Y2 = Y([4,5,6],:);
 
-ad = zeros(6, 6);
-ad([1,2,3],[1,2,3]) = vec2skew(Y1);
-ad([4,5,6],[1,2,3]) = vec2skew(Y2);
-ad([4,5,6],[4,5,6]) = vec2skew(Y1);
+ad = zeros(6, 6, n);
+ad([1,2,3],[1,2,3],:) = vec2skew(Y1);
+ad([4,5,6],[1,2,3],:) = vec2skew(Y2);
+ad([4,5,6],[4,5,6],:) = ad([1,2,3],[1,2,3],:);
 
 
 end

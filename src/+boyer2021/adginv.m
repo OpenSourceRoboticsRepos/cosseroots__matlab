@@ -1,36 +1,56 @@
-function adi = adginv(r, R)%#codegen
+function adi = adginv(p, R)%#codegen
 %% ADGINV 
+%
+% ADI = ADGINV(P, R)
 %
 % Inputs:
 %
-%   R                   Description of argument R
+%   P                   3xN vector of positions.
 %
-%   R                   Description of argument R
+%   R                   3x3xN vector of rotations.
 %
 % Outputs:
 %
-%   AD                  Description of argument AD
+%   AD                  6x6xN array of inverse adjoint transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-19
 % Changelog:
+%   2021-11-19
+%       * Update H1 documentation
+%       * Rename argument `R` (position) to `P`
+%       * Add support for vectorized operations
 %   2021-10-07
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
 
-adi = zeros(6, 6);
+% ADGINV(P, R)
+narginchk(2, 2);
 
-Rt = transpose(R);
+% ADGINV(___)
+% ADI = ADGINV(___)
+nargoutchk(0, 1);
 
-adi([1,2,3],[1,2,3]) = Rt;
-adi([4,5,6],[1,2,3]) = -Rt * vec2skew(r);
-adi([4,5,6],[4,5,6]) = Rt;
+% Count number of variables
+n = size(p, 2);
+
+
+
+%% Algorithm
+
+adi = zeros(6, 6, n);
+
+Rt = permute(R, [2, 1, 3]);
+
+adi([1,2,3],[1,2,3],:) = Rt;
+adi([4,5,6],[1,2,3],:) = pagemult(-Rt, vec2skew(p));
+adi([4,5,6],[4,5,6],:) = Rt;
 
 
 end
