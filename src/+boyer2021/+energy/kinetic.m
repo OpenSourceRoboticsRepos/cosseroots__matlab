@@ -46,7 +46,7 @@ nargoutchk(0, 1);
 % calculate the kinetic energy
 nq = rod.NQ;
 [Q0, r0, q, eta0, qdot] = unbundle(y, 4, 3, nq, 6, nq);
-sol = boyer2021.kinematics.reconstruction(rod, Q0, r0, eta0, q, qdot);
+sol = boyer2021.kinematics.reconstruction(rod, Q0, r0, q, eta0, qdot);
 
 % Dispatch to private method
 e = integrate_energy( ...

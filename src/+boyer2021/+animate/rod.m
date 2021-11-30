@@ -109,7 +109,7 @@ parfor it = 1:nt
   [Q0, r0] = unbundle(g0, 4, 3);
   
   % Reconstruct rod shape
-  sol_r = boyer2021.kinematics.reconstruction(rod, Q0, r0, eta0, q, qdot);
+  sol_r = boyer2021.kinematics.reconstruction(rod, Q0, r0, q, eta0, qdot);
   
   % Evaluate rod shape along path
   ys = deval(sol_r, s);
