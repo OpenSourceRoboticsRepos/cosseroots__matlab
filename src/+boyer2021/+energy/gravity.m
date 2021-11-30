@@ -11,7 +11,7 @@ function e = gravity(rod, y, varargin)
 %
 %   ROD                 Description of argument ROD
 %
-%   Y                   Description of argument Y
+%   Y                   Rod state as [ G0 , Q , ETA0 , DQ ]
 %
 % Outputs:
 %

@@ -11,8 +11,10 @@ function varargout = rod(rod, sol, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-14
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-14
 %       * Initial release
 
@@ -84,11 +86,9 @@ ntp = numel(idxTP);
 % If the state is a manipulator-like rod, we will pad the fixed proximal
 % position, orientation, and twist in
 if size(y, 1) == 2 * nq
-  [Q0, r0] = unbundle(rod.g0, 4, 3);
   y = cat( ...
       1 ...
-    , repmat(Q0(:), 1, nt) ...
-    , repmat(r0(:), 1, nt) ...
+    , repmat(rod.g0(:), 1, nt) ...
     , y( 0 + (1:nq),:) ...
     , repmat(rod.eta0(:), 1, nt) ...
     , y(nq + (1:nq),:) ...
@@ -106,10 +106,9 @@ parfor it = 1:nt
   
   % Split state vector into its components
   [g0, q, eta0, qdot] = unbundle(yt, 3 + 4, nq, 6, nq);
-  [Q0, r0] = unbundle(g0, 4, 3);
   
   % Reconstruct rod shape
-  sol_r = boyer2021.kinematics.reconstruction(rod, Q0, r0, q, eta0, qdot);
+  sol_r = boyer2021.kinematics.reconstruction(rod, g0, q, eta0, qdot);
   
   % Evaluate rod shape along path
   ys = deval(sol_r, s);

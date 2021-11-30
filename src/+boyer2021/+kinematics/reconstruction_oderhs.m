@@ -23,6 +23,7 @@ function dxds = reconstruction_oderhs(rod, s, x, p)
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-12
 %       * Use `QUATMAT` instead of `QUATMUL` to calculate change of rate of
 %       quaternion
@@ -50,7 +51,8 @@ nargoutchk(0, 5);
 nq = rod.NQ;
 
 % Unpack state vector into separate variables
-[Qs, ~, etas] = unbundle(x, 4, 3, 6);
+[gs, etas] = unbundle(x, 4 + 3, 6);
+[Qs, rs] = unbundle(gs, 4, 3);
 Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables

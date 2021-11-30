@@ -1,9 +1,9 @@
-function varargout = forward(rod, Q0, r0, q, eta0, qdot, eta0dot, qddot, F1, varargin)%#codegen
+function varargout = forward(rod, g0, q, eta0, qdot, eta0dot, qddot, F1, varargin)%#codegen
 %% FORWARD 
 %
-% FORWARD(ROD, Q0, R0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
+% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
 %
-% FORWARD(ROD, Q0, R0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
 %
 % FORWARD(___, Name, Value)
 %
@@ -11,9 +11,7 @@ function varargout = forward(rod, Q0, r0, q, eta0, qdot, eta0dot, qddot, F1, var
 %
 %   ROD                 Description of argument ROD
 %
-%   Q0                  Description of argument Q0
-%
-%   R0                  Description of argument R0
+%   G0                  Description of argument G0
 %
 %   Q                   Description of argument Q
 %
@@ -42,6 +40,7 @@ function varargout = forward(rod, Q0, r0, q, eta0, qdot, eta0dot, qddot, F1, var
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-12
 %       * Add "fake" argument `F1` to have interface be same with
 %       `BOYER2021.KINEMATICS.BACKWARD`
@@ -54,10 +53,10 @@ function varargout = forward(rod, Q0, r0, q, eta0, qdot, eta0dot, qddot, F1, var
 
 %% Parse arguments
 
-% FORWARD(ROD, Q0, R0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
-% FORWARD(ROD, Q0, R0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
+% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
 % FORWARD(___, Name, Value)
-narginchk(8, Inf);
+narginchk(7, Inf);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
@@ -65,8 +64,8 @@ narginchk(8, Inf);
 % [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
-% FORWARD(ROD, Q0, R0, Q, ETA0, QDOT, ETA0DOT, QDDOT, [], Name, Value)
-if nargin < 9 || isempty(F1)
+% FORWARD(ROD, GO, Q, ETA0, QDOT, ETA0DOT, QDDOT, [], Name, Value)
+if nargin < 8 || isempty(F1)
   F1 = [];
 end
 
@@ -79,8 +78,7 @@ p = bundle(rod.M, q, qdot, qddot);
 
 % Initial state
 x0 = [ ...
-  Q0 ; ...
-  r0 ; ...
+  g0 ; ...
   eta0 ; ...
   eta0dot ; ...
 ];

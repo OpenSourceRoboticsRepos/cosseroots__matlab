@@ -35,6 +35,7 @@ function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-10-22
 %       * Initial release
 

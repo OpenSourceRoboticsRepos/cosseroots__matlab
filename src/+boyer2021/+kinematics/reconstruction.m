@@ -1,7 +1,7 @@
-function varargout = reconstruction(rod, Q0, r0, q, eta0, qdot, varargin)%#codegen
+function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, Q0, R0, Q, ETA0, QDOT)
+% RECONSTRUCTION(ROD, G0, Q, ETA0, QDOT)
 %
 % RECONSTRUCTION(___, Name, Value)
 %
@@ -9,9 +9,7 @@ function varargout = reconstruction(rod, Q0, r0, q, eta0, qdot, varargin)%#codeg
 %
 %   ROD                 Description of argument ROD
 %
-%   Q0                  Description of argument Q0
-%
-%   R0                  Description of argument R0
+%   G0                  Description of argument G0
 %
 %   Q                   Description of argument Q
 %
@@ -34,6 +32,7 @@ function varargout = reconstruction(rod, Q0, r0, q, eta0, qdot, varargin)%#codeg
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-05
 %       * Move into package `boyer2021.kinematics`
 %   2021-10-07
@@ -43,9 +42,9 @@ function varargout = reconstruction(rod, Q0, r0, q, eta0, qdot, varargin)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, Q0, R0, Q, ETA0, QDOT)
+% RECONSTRUCTION(ROD, G0, Q, ETA0, QDOT)
 % RECONSTRUCTION(___, Name, Value)
-narginchk(6, Inf);
+narginchk(5, Inf);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
@@ -62,8 +61,7 @@ p = bundle(rod.M, q, qdot);
 
 % Initial state
 x0 = [ ...
-  Q0 ; ...
-  r0 ; ...
+  g0 ; ...
   eta0 ; ...
 ];
 

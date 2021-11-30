@@ -1,9 +1,9 @@
-function varargout = backward(rod, Q1, r1, q, eta1, qdot, eta1dot, qddot, F1, varargin)%#codegen
+function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
+% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
 %
-% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
+% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
 %
 % BACKWARD(___, Name, Value)
 %
@@ -11,9 +11,7 @@ function varargout = backward(rod, Q1, r1, q, eta1, qdot, eta1dot, qddot, F1, va
 %
 %   ROD                 Description of argument ROD
 %
-%   Q1                  Description of argument Q1
-%
-%   R1                  Description of argument R1
+%   G1                  Description of argument G1
 %
 %   Q                   Description of argument Q
 %
@@ -42,6 +40,7 @@ function varargout = backward(rod, Q1, r1, q, eta1, qdot, eta1dot, qddot, F1, va
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-12
 %       * Add default value for `F1`
 %   2021-11-05
@@ -53,10 +52,10 @@ function varargout = backward(rod, Q1, r1, q, eta1, qdot, eta1dot, qddot, F1, va
 
 %% Parse arguments
 
-% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
-% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
+% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
+% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
 % BACKWARD(___, Name, Value)
-narginchk(8, Inf);
+narginchk(7, Inf);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
@@ -64,13 +63,16 @@ narginchk(8, Inf);
 % [T, Y, TE, YE, IE] = BACKWARD(___)
 nargoutchk(0, 5);
 
-if nargin < 9 || isempty(F1)
+if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
 
 
 %% Integrate
+
+% Split distal configuration into rotation and position
+[Q1, ~] = unbundle(g1, 4, 3);
 
 % Parameter state
 p = bundle(rod.M, q, qdot, qddot);
@@ -83,8 +85,7 @@ Ad = boyer2021.adginv( ...
 
 % Initial state
 x0 = [ ...
-  Q1 ; ...
-  r1 ; ...
+  g1 ; ...
   eta1 ; ...
   eta1dot ; ...
   Ad * F1 ; ...

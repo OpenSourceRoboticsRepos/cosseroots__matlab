@@ -11,7 +11,7 @@ function e = internal(rod, y, varargin)
 %
 %   ROD                 Description of argument ROD
 %
-%   Y                   Rod state as [ Q0 , R0 , Q , ETA0 , DQ ]
+%   Y                   Rod state as [ G0 , Q , ETA0 , DQ ]
 %
 %   MODE                Description of argument MODE
 %

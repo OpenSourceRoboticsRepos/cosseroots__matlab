@@ -9,7 +9,7 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 %
 %   T                   Description of argument T
 %
-%   Y                   State vector defined as Y = [Q0, R0, Q, ETA0, QDOT]
+%   Y                   State vector defined as Y = [ G0 , Q , ETA0 , QDOT ]
 %
 %   QAD                 Description of argument QAD
 %
@@ -25,6 +25,7 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-15
 %       * Better structuring and sectioning of code
 %   2021-11-12

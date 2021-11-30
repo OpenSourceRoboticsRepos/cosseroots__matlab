@@ -23,6 +23,7 @@ function dxds = forward_oderhs(rod, s, x, p)
 % Changelog:
 %   2021-11-30
 %       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-12
 %       * Use `QUATMAT` instead of `QUATMUL` to calculate change of rate of
 %       quaternion

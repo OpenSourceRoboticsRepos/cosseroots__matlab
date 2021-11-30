@@ -11,7 +11,7 @@ function e = kinetic(rod, y, varargin)
 %
 %   ROD                 Description of argument ROD
 %
-%   Y                   Rod state as [ Q0 , R0 , Q , ETA0 , DQ ]
+%   Y                   Rod state as [ G0 , Q , ETA0 , DQ ]
 %
 %   MODE                Description of argument MODE
 %
@@ -45,8 +45,8 @@ nargoutchk(0, 1);
 % Thus, we reconstruct the rod's state for the given configuration and then
 % calculate the kinetic energy
 nq = rod.NQ;
-[Q0, r0, q, eta0, qdot] = unbundle(y, 4, 3, nq, 6, nq);
-sol = boyer2021.kinematics.reconstruction(rod, Q0, r0, q, eta0, qdot);
+[g0, q, eta0, qdot] = unbundle(y, 4 + 3, nq, 6, nq);
+sol = boyer2021.kinematics.reconstruction(rod, g0, q, eta0, qdot);
 
 % Dispatch to private method
 e = integrate_energy( ...
