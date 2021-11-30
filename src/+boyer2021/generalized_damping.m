@@ -1,6 +1,12 @@
 function Dee = generalized_damping(rod, mode, varargin)%#codegen
 %% GENERALIZED_DAMPING 
 %
+% DEE = GENERALIZED_DAMPING(ROD)
+%
+% DEE = GENERALIZED_DAMPING(ROD, MODE)
+%
+% GENERALIZED_DAMPING(___, Name, Value)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD

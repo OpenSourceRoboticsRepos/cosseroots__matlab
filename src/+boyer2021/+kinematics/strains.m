@@ -1,7 +1,7 @@
 function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 %% STRAINS 
 %
-% STRAINS(ROD, S, Q)
+% XI = STRAINS(ROD, S, Q)
 %
 % [XI, XIDOT] = STRAINS(ROD, S, Q, QDOT)
 %

@@ -85,8 +85,8 @@ hold(ax, 'on');
 
 %% Plot
 
-rs = y(4 + [1,2,3],:);
 Qs = y(0 + [1,2,3,4],:);
+rs = y(4 + [1,2,3],:);
 Rs = quat2rotm(Qs);
 
 % Sweep the cross section shape along the curve

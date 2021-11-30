@@ -1,6 +1,12 @@
 function Kee = generalized_stiffness(rod, mode, varargin)%#codegen
 %% GENERALIZED_STIFFNESS 
 %
+% KEE = GENERALIZED_STIFFNESS(ROD)
+%
+% KEE = GENERALIZED_STIFFNESS(ROD, MODE)
+%
+% GENERALIZED_STIFFNESS(___, Name, Value)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
