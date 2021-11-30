@@ -80,7 +80,7 @@ fopts.Algorithm = 'levenberg-marquardt';
 fopts.Display = 'iter-detailed';
 fopts.FunctionTolerance = 1e-12;
 fopts.OptimalityTolerance = 1e-12;
-fopts.PlotFcn = {@optimplotx, @optimplotfval, @optimplotstepsize};
+fopts.PlotFcn = { @optimplotfval , @optimplotx , @optimplotstepsize };
 fopts.StepTolerance = 1e-12;
 fopts.UseParallel = true;
 
