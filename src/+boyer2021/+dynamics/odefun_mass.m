@@ -21,8 +21,10 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-15
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-11-15
 %       * Better structuring and sectioning of code
 %   2021-11-12
@@ -62,7 +64,7 @@ nxdot = 3 + 3 + nq;
 [eta0, qdot] = unbundle(xdot, 6, nq);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, Mxdot] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0, F1);
+[~, ~, Mxdot] = boyer2021.dynamics.ine(rod, g0, q, eta0, qdot, F1);
 
 % Mass matrix padded with integrator chain
 M = blkdiag(eye(nx, nx), Mxdot);

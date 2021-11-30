@@ -1,11 +1,21 @@
-function [q, fval, exitflag, output, jacobian] = fsolve(rod, F1, q0, varargin)
+function varargout = fsolve(rod, q0, F1 ,varargin)
 %% FSOLVE 
+%
+% FSOLVE(ROD)
+%
+% FSOLVE(ROD, Q0)
+%
+% FSOLVE(ROD, Q0, F1)
+%
+% FSOLVE(___, Name, Value)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
 %   Q0                  Description of argument Q0
+%
+%   F1                  Description of argument F1
 %
 % Outputs:
 %
@@ -18,13 +28,19 @@ function [q, fval, exitflag, output, jacobian] = fsolve(rod, F1, q0, varargin)
 %   OUTPUT              Description of argument OUTPUT
 %
 %   JACOBIAN            Description of argument JACOBIAN
+%
+% See also:
+%   BOYER2021.STATICS.FSOLVE_RESIDUAL BOYER2021.STATICS.ODE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-18
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
+%       * Unify arguments with `BOYER2021.STATICS.ODE`
 %   2021-11-18
 %       * Set `UseParallel` of `fsolve` options to `true`
 %       * Increase `FunctionTolerance` of `fsolve` to `1e-12`
@@ -37,6 +53,7 @@ function [q, fval, exitflag, output, jacobian] = fsolve(rod, F1, q0, varargin)
 
 % FSOLVE(ROD)
 % FSOLVE(ROD, Q0)
+% FSOLVE(ROD, Q0, F1)
 % FSOLVE(___, Name, Value)
 narginchk(1, Inf);
 % FSOLVE(___)
@@ -48,7 +65,7 @@ narginchk(1, Inf);
 nargoutchk(0, 5);
 
 % Default initial guess
-if nargin < 2 || isempty(q0)
+if nargin < 1 || isempty(q0)
   q0 = 1e-6 * ( rand(nrod.NQ, 1) - 0.5 );
   
 end
@@ -68,8 +85,8 @@ fopts.StepTolerance = 1e-12;
 fopts.UseParallel = true;
 
 % Find generalized strains for load case
-q = fsolve( ...
-    @(qe) boyer2021.statics.fsolve_residual(rod, F1, qe) ...
+[varargout{1:nargout}] = fsolve( ...
+    @(qe) boyer2021.statics.fsolve_residual(rod, qe, F1) ...
   , q0 ...
   , optimoptions(fopts, varargin{:}) ...
 );

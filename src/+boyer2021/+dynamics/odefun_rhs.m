@@ -21,8 +21,10 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-15
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-11-15
 %     * Replace `QUATMUL` with `QUATMAT` in time-reconstruction equation
 %   2021-11-12
@@ -75,7 +77,7 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = boyer2021.dynamics.ine(rod, q, qdot, g0, eta0, F1);
+[FcQc, FvQv] = boyer2021.dynamics.ine(rod, g0, q, eta0, qdot, F1);
 
 % Extract angular and linear velocity of the reference cross-section frame
 O = eta0([1,2,3]);

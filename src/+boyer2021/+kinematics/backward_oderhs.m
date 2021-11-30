@@ -19,8 +19,10 @@ function dxds = backward_oderhs(rod, s, x, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-11-12
 %       * Use `QUATMAT` instead of `QUATMUL` to calculate change of rate of
 %       quaternion

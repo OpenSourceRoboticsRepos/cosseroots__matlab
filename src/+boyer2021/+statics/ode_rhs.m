@@ -19,8 +19,10 @@ function dqds = ode_rhs(rod, t, q, F1, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-20
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-10-20
 %       * Initial release
 
@@ -34,20 +36,18 @@ zeroQ = 0 .* q;
 % Calculate generalized external forces Qc
 [~, Qc] = boyer2021.idm( ...
     rod...
-  , q ...
-  , zeroQ ...
-  , zeroQ ...
-  , rod.g0 ...
-  , rod.eta0 ...
-  , rod.eta0dot ...
-  , F1 ...
+  , rod.g0 ...          # G0
+  , q ...               # Q
+  , rod.eta0 ...        # ETA0
+  , zeroQ ...           # QDOT
+  , rod.eta0dot ...     # ETA0DOT
+  , zeroQ ...           # QDDOT
+  , F1 ...              # F1
 );
 
 % Calculate ODE's right-hand side of Dee * dq + Kee * q = -Qc
 dqds = -Qc + ...
-  - rod.Kee * q;
-
-% dqds = rod.Dee \ dqds;
+      - rod.Kee * q;
 
 
 end

@@ -1,24 +1,42 @@
-function q = ode(rod, F1, n, q0, varargin)
+function q = ode(rod, q0, F1, n, varargin)
 %% ODE 
+%
+% ODE(ROD)
+%
+% ODE(ROD, Q0)
+%
+% ODE(ROD, Q0, F1)
+%
+% ODE(ROD, Q0, F1, N)
+%
+% ODE(___, Name, Value)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
-%   N                   Description of argument N
-%
 %   Q0                  Description of argument Q0
+%
+%   F1                  Description of argument F1
+%
+%   N                   Description of argument N
 %
 % Outputs:
 %
 %   Q                   Description of argument Q
+%
+% See also:
+%   BOYER2021.STATICS.ODE_RHS BOYER2021.STATICS.FSOLVE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-20
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
+%       * Unify arguments with `BOYER2021.STATICS.FSOLVE`
 %   2021-10-20
 %       * Initial release
 
@@ -26,8 +44,9 @@ function q = ode(rod, F1, n, q0, varargin)
 
 %% Parse arguments
 
-% ODE(ROD, N)
-% ODE(ROD, N, Q0)
+% ODE(ROD, Q0)
+% ODE(ROD, Q0, F1)
+% ODE(ROD, Q0, F1, N)
 % ODE(___, Name, Value)
 narginchk(2, Inf);
 
@@ -35,11 +54,20 @@ narginchk(2, Inf);
 % Q = ODE(___)
 nargoutchk(0, 1);
 
-% Default initial guess
-if nargin < 3 || isempty(q0)
-%   q0 = 1e-6 * ( rand(rod.NQ, 1) - 0.5 );
+% ODE(ROD)
+if nargin < 2 || isempty(q0)
   q0 = zeros(rod.NQ, 1);
   
+end
+
+% ODE(ROD, Q0)
+if nargin < 3 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% ODE(ROD, Q0)
+if nargin < 4 || isempty(n)
+  n = 10;
 end
 
 
@@ -59,9 +87,6 @@ y0seq(:,1) = q0;
 T = 5;
 % Timespan of load increase
 dt = 1.00;
-
-hf = figure();
-tiledlayout('flow', 'Padding', 'compact', 'TileSpacing', 'compact');
 
 % Integrate ODE until a static state is achieved
 for in = 0:n
@@ -85,11 +110,6 @@ for in = 0:n
     ... % ODE options merged with user-supplied options
     , odeset(oopts, varargin{:}) ...
   );
-  
-  nexttile();
-  plot(t, y);
-  title(sprintf('$%d / %d$', in + 1, n + 1), 'Interpreter', 'latex');
-  drawnow();
   
   % Update new initial state from current initial state
   y0seq(:,in + 2) = y(end,:);

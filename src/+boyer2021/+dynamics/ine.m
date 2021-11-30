@@ -1,19 +1,23 @@
-function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0, F1)
+function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 %% INE 
 %
-% INE(ROD, Q, QDOT, G0, ETA0)
+% INE(ROD, G0, Q, ETA0, QDOT)
+%
+% INE(ROD, G0, Q, ETA0, QDOT, F1)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
+%   G0                  Description of argument G0
+%
 %   Q                   Description of argument Q
+%
+%   ETA0                Description of argument ETA0
 %
 %   QDOT                Description of argument QDOT
 %
-%   G0                  Description of argument G0
-%
-%   ETA0                Description of argument ETA0
+%   F1                  Description of argument F1
 %
 % Outputs:
 %
@@ -27,8 +31,10 @@ function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-22
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-10-22
 %       * Initial release
 
@@ -37,8 +43,8 @@ function [FcQc, FvQv, M] = ine(rod, q, qdot, g0, eta0, F1)
 %% Parse arguments
 
 
-% INE(ROD, Q, QDOT, G0, ETA0)
-% INE(ROD, Q, QDOT, G0, ETA0, F1)
+% INE(ROD, G0, Q, ETA0, QDOT)
+% INE(ROD, G0, Q, ETA0, QDOT, F1)
 narginchk(5, 6);
 if nargin < 6 || isempty(F1)
   F1 = zeros(6, 1);
@@ -64,12 +70,12 @@ zero_eta  = 0 .* eta0;
 % Constant terms
 FcQc = boyer2021.idm( ...
     rod ...
-  , q ...             # q
-  , zero_q ...        # qdot
-  , zero_q ...        # qddot
   , g0 ...            # g
+  , q ...             # q
   , zero_eta ...      # eta0
+  , zero_q ...        # qdot
   , zero_eta ...      # eta0dot
+  , zero_q ...        # qddot
   , F1 ...            # F1
 );
 
@@ -77,12 +83,12 @@ FcQc = boyer2021.idm( ...
 if nargout > 1
   FvQv = boyer2021.idm( ...
       rod ...
-    , q ...             # q
-    , qdot ...          # qdot
-    , zero_q ...        # qddot
     , g0 ...            # g
+    , q ...             # q
     , eta0 ...          # eta0
+    , qdot ...          # qdot
     , zero_eta ...      # eta0dot
+    , zero_q ...        # qddot
     , F1 ...            # F1
   ) - FcQc;
   
@@ -95,12 +101,12 @@ if nargout > 2
   for di = 1:6
     MoMeo(:,di) = boyer2021.idm( ...
         rod ...
+      , g0 ...            # g0
       , q ...             # q
-      , zero_q ...        # qdot
-      , zero_q ...        # qddot
-      , g0 ...            # g
       , zero_eta ...      # eta0
+      , zero_q ...        # qdot
       , Di(:,di) ...      # eta0dot
+      , zero_q ...        # qddot
       , F1 ...            # F1
     ) - FcQc;
 
@@ -112,12 +118,12 @@ if nargout > 2
   for da = 1:n
     M0eMee(:,da) = boyer2021.idm( ...
         rod ...
+      , g0 ...            # g0
       , q ...             # q
-      , zero_q ...        # qdot
-      , Da(:,da) ...      # qddot
-      , g0 ...            # g
       , zero_eta ...      # eta0
+      , zero_q ...        # qdot
       , zero_eta ...      # eta0dot
+      , Da(:,da) ...      # qddot
       , F1 ...            # F1
     ) - FcQc;
 

@@ -1,11 +1,11 @@
-function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, varargin)%#codegen
+function varargout = backward(rod, Q1, r1, q, eta1, qdot, eta1dot, qddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT)
+% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
 %
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
+% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
 %
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1, Name, Value)
+% BACKWARD(___, Name, Value)
 %
 % Inputs:
 %
@@ -15,13 +15,13 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 %
 %   R1                  Description of argument R1
 %
-%   ETA1                Description of argument ETA1
-%
-%   ETA1DOT             Description of argument ETA1DOT
-%
 %   Q                   Description of argument Q
 %
+%   ETA1                Description of argument ETA1
+%
 %   QDOT                Description of argument QDOT
+%
+%   ETA1DOT             Description of argument ETA1DOT
 %
 %   QDDOT               Description of argument QDDOT
 %
@@ -38,8 +38,10 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-11-12
 %       * Add default value for `F1`
 %   2021-11-05
@@ -51,9 +53,9 @@ function varargout = backward(rod, Q1, r1, eta1, eta1dot, q, qdot, qddot, F1, va
 
 %% Parse arguments
 
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT)
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
-% BACKWARD(ROD, Q1, R1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1, Name, Value)
+% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
+% BACKWARD(ROD, Q1, R1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
+% BACKWARD(___, Name, Value)
 narginchk(8, Inf);
 
 % BACKWARD(___)

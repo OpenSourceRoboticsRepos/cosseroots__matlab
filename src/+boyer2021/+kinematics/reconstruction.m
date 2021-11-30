@@ -1,5 +1,9 @@
-function varargout = reconstruction(rod, Q0, r0, eta0, q, qdot, varargin)%#codegen
+function varargout = reconstruction(rod, Q0, r0, q, eta0, qdot, varargin)%#codegen
 %% RECONSTRUCTION 
+%
+% RECONSTRUCTION(ROD, Q0, R0, Q, ETA0, QDOT)
+%
+% RECONSTRUCTION(___, Name, Value)
 %
 % Inputs:
 %
@@ -9,9 +13,9 @@ function varargout = reconstruction(rod, Q0, r0, eta0, q, qdot, varargin)%#codeg
 %
 %   R0                  Description of argument R0
 %
-%   ETA0                Description of argument ETA0
-%
 %   Q                   Description of argument Q
+%
+%   ETA0                Description of argument ETA0
 %
 %   QDOT                Description of argument QDOT
 %
@@ -26,8 +30,10 @@ function varargout = reconstruction(rod, Q0, r0, eta0, q, qdot, varargin)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-05
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Update to new order of arguments
 %   2021-11-05
 %       * Move into package `boyer2021.kinematics`
 %   2021-10-07
@@ -37,8 +43,8 @@ function varargout = reconstruction(rod, Q0, r0, eta0, q, qdot, varargin)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, Q0, R0, ETA0, Q, QDOT)
-% RECONSTRUCTION(ROD, Q1, R1, ETA1, Q, QDOT, Name, Value)
+% RECONSTRUCTION(ROD, Q0, R0, Q, ETA0, QDOT)
+% RECONSTRUCTION(___, Name, Value)
 narginchk(6, Inf);
 
 % RECONSTRUCTION(___)
