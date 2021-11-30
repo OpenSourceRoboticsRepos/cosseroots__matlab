@@ -1,31 +1,49 @@
 function d = delta(idx, dim)%#codegen
 %% DELTA 
 %
+% D = DELTA(IDX, DIM) creates a DIM-dimensional vector D where the IDX-th entry
+% is 1.
+%
 % Inputs:
 %
-%   IDX                 Description of argument IDX
+%   IDX                 Kx1 vector of (row)-indices that should be 1.
 %
-%   DIM                 Description of argument DIM
+%   DIM                 Scalar value defining the dimension of the returning
+%                       vector/array D.
 %
 % Outputs:
 %
-%   D                   Description of argument D
+%   D                   NxK arary with 1s in the IDX'th row(s).
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-10-07
+% Date: 2021-11-30
 % Changelog:
+%   2021-11-30
+%       * Add H1 documentation
+%       * Add `NARGINCHK` and `NARGOUTCHK`
+%       * Add support for IDX being an Nx1 vector
 %   2021-10-07
 %       * Initial release
 
 
 
-%% Do your code magic here
+%% Parse arguments
 
-d = zeros(dim, 1);
-d(idx) = 1;
+% DELTA(IDX, DIM)
+narginchk(2, 2);
+
+% DELTA(___)
+nargoutchk(0, 1);
+
+
+
+%% Algorithm
+
+d = eye(dim, dim);
+d = d(:,idx);
 
 
 end
