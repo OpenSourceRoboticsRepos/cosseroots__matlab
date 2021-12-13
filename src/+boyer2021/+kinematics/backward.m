@@ -23,7 +23,7 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 %
 %   QDDOT               Description of argument QDDOT
 %
-%   F1                  Description of argument F1
+%   F1                  Force on bar at S = L in local frame.
 %
 % Outputs:
 %
@@ -40,6 +40,7 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 % Changelog:
 %   2021-12-13
 %       * Change default values of `AbsTol` and `RelTol` to 1e-6
+%       * Ensure F1 is a local force in the algorithm
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -73,26 +74,17 @@ end
 
 %% Algorithm
 
-% Split distal configuration into rotation and position
-Q1 = unbundle(g1, 4);
-
-% Parameter state
-p = bundle(rod.M, q, qdot, qddot);
-
-% Transformation from global to body coordinates
-Ad = boyer2021.adginv( ...
-  [ 0.0 ; 0.0 ; 0.0 ] ...
-  , quat2rotm(Q1) ...
-);
-
 % Initial state
 x0 = [ ...
   g1 ; ...
   eta1 ; ...
   eta1dot ; ...
-  Ad * F1 ; ...
+  F1 ; ...
   zeros(numel(q), 1) ; ...
 ];
+
+% Parameter state
+p = bundle(rod.M, q, qdot, qddot);
 
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
