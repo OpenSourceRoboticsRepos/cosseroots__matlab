@@ -45,7 +45,7 @@ function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
 
 
 
-%% Do your code magic here
+%% Algorithm
 
 % IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
 % IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
@@ -67,12 +67,12 @@ nq = rod.NQ;
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
 [~, y_1] = boyer2021.kinematics.forward(rod, g0, q, eta0, qdot, eta0dot, qddot);
-y_1     = transpose(y_1(end,:));
+y_1      = transpose(y_1(end,:));
 [g1, eta1, eta1dot] = unbundle(y_1, 4 + 3, 6, 6);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 [~, y_0] = boyer2021.kinematics.backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1);
-y_0     = transpose(y_0(end,:));
+y_0      = transpose(y_0(end,:));
 
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]

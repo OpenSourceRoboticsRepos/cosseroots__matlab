@@ -22,7 +22,7 @@ function p = monomial(d, x)
 
 
 
-%% Do your code magic here
+%% Algorithm
 
 p = x .^ d;
 

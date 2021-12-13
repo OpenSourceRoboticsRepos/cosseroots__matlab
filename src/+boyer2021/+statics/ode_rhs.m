@@ -28,7 +28,7 @@ function dqds = ode_rhs(rod, t, q, F1, varargin)%#codegen
 
 
 
-%% Do your code magic here
+%% Algorithm
 
 % Vector of zeros of size of Q
 zeroQ = 0 .* q;

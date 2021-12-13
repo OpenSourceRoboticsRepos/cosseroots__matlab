@@ -37,7 +37,7 @@ n = size(Y, 2);
 
 
 
-%% Do your code magic here
+%% Algorithm
 
 Y1 = Y([1,2,3],:);
 Y2 = Y([4,5,6],:);

@@ -59,7 +59,7 @@ nargoutchk(0, 3);
 
 
 
-%% Do your code magic here
+%% Algorithm
 
 % Number of generalized coordinates
 n = rod.NQ;
