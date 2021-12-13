@@ -1,13 +1,13 @@
-function ad = adg(p, R)%#codegen
+function ad = adg(R, p)%#codegen
 %% ADG 
 %
-% AD = ADG(P, R)
+% AD = ADG(R, P)
 %
 % Inputs:
 %
-%   P                   3xN vector of positions.
-%
 %   R                   3x3xN vector of rotations.
+%
+%   P                   3xN vector of positions.
 %
 % Outputs:
 %
@@ -17,8 +17,10 @@ function ad = adg(p, R)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-19
+% Date: 2021-12-13
 % Changelog:
+%   2021-12-13
+%       * Change order of arguments to match screw-theory order of notations
 %   2021-11-19
 %       * Update H1 documentation
 %       * Rename argument `R` (position) to `P`
@@ -30,7 +32,7 @@ function ad = adg(p, R)%#codegen
 
 %% Parse arguments
 
-% ADG(P, R)
+% ADG(R, P)
 narginchk(2, 2);
 
 % ADG(___)
