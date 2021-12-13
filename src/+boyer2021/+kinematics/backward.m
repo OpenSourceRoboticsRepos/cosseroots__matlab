@@ -36,8 +36,10 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-13
 % Changelog:
+%   2021-12-13
+%       * Change default values of `AbsTol` and `RelTol` to 1e-6
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -69,10 +71,10 @@ end
 
 
 
-%% Integrate
+%% Algorithm
 
 % Split distal configuration into rotation and position
-[Q1, ~] = unbundle(g1, 4, 3);
+Q1 = unbundle(g1, 4);
 
 % Parameter state
 p = bundle(rod.M, q, qdot, qddot);
@@ -101,8 +103,8 @@ xspan = [ 1.0 , 0.0 ];
   , xspan ...
   , x0 ...
   , odeset( ...
-      'AbsTol', 1e-9 ...
-    , 'RelTol', 1e-9 ...
+      'AbsTol', 1e-6 ...
+    , 'RelTol', 1e-6 ...
     , varargin{:} ...
   ) ...
 );

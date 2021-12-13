@@ -28,8 +28,10 @@ function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-13
 % Changelog:
+%   2021-12-13
+%       * Change default values of `AbsTol` and `RelTol` to 1e-6
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -54,7 +56,7 @@ nargoutchk(0, 5);
 
 
 
-%% Integrate
+%% Algorithm
 
 % Parameter state
 p = bundle(rod.M, q, qdot);
@@ -74,8 +76,8 @@ xspan = [ 0.0 , 1.0 ];
   , xspan ...
   , x0 ...
   , odeset( ...
-      'AbsTol', 1e-9 ...
-    , 'RelTol', 1e-9 ...
+      'AbsTol', 1e-6 ...
+    , 'RelTol', 1e-6 ...
     , varargin{:} ...
   ) ...
 );
