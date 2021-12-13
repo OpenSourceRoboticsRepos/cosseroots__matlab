@@ -19,8 +19,12 @@ function dxds = reconstruction_oderhs(rod, s, x, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-13
 % Changelog:
+%   2021-12-13
+%       * Out-source components of ODE into separate functions in package's
+%       private functions for easier re-use and code de-duplication
+%       * Fix `NARGOUTCHK`
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -41,38 +45,16 @@ narginchk(4, 4);
 
 % RECONSTRUCTION_ODERHS(___)
 % DXDS = RECONSTRUCTION_ODERHS(___)
-nargoutchk(0, 5);
+nargoutchk(0, 1);
 
 
 
-%% Do your code magic here
-
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
-
-% Unpack state vector into separate variables
-[gs, etas] = unbundle(x, 4 + 3, 6);
-[Qs, rs] = unbundle(gs, 4, 3);
-Rs = quat2rotm(Qs);
-
-% Split ODE parameters into separate variables
-[~, q, qdot] = unbundle(p, [6, 6], nq, nq);
-
-% Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot] = boyer2021.kinematics.strains(rod, s, q, qdot);
-
-% Split strains into angular and linear strains
-[K, G] = unbundle(xi, 3, 3);
-
-% Calculate quaternion multiplication matrix of angular strain
-[~, A] = quatmat([0;K]);
+%% Algorithm
 
 % Change of state
-dxds = rod.L * [ ...
-  1.0 / 2.0 * A * Qs ; ...
-  Rs * G ; ...
-  -boyer2021.ady(xi) * etas + ...
-    + xidot ; ...
+dxds = rod.L .* [ ...
+  ode_g(rod, s, x, p) ; ...
+  ode_eta(rod, s, x, p) ; ...
 ];
 
 
