@@ -10,8 +10,10 @@ function p = mtl_projpath()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-09-20
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Add directory `dev` to paths
 %   2021-09-20
 %       * Initial release
 
@@ -19,10 +21,11 @@ function p = mtl_projpath()
 
 %% Build all paths
 
-chPath = fullfile(fileparts(fullfile(mfilename('fullpath'))), '..');
+chPath = fullpath(fullfile(fileparts(fullfile(mfilename('fullpath'))), '..'));
 
 p = { ...
-    genpath(fullfile(chPath, 'mex')) ...
+    genpath(fullfile(chPath, 'dev')) ...
+  , genpath(fullfile(chPath, 'mex')) ...
   , genpath(fullfile(chPath, 'src')) ...
   , fullfile(chPath) ...
 };
