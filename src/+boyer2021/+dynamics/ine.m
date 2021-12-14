@@ -26,18 +26,29 @@ function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 %   FVQV                Description of argument FVQV
 %
 %   M                   Description of argument M
+%
+% See also:
+%   BOYER2021.DYNAMICS.IDM
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Respect new location of IDM algorithm
+%       * Add section "See also" in H1
+%       * Update internal variable names for mass matrix columns to be the same
+%       * Use pre-calculated for-loop arguments in mass matrix for-loops
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-10-22
 %       * Initial release
+% Todo:
+%   * Find correct name for this function as it is not the Inverse Newton-Euler
+%   algorithm
 
 
 
@@ -69,7 +80,7 @@ zero_q    = 0 .* q;
 zero_eta  = 0 .* eta0;
 
 % Constant terms
-FcQc = boyer2021.idm( ...
+FcQc = boyer2021.dynamics.idm( ...
     rod ...
   , g0 ...            # g
   , q ...             # q
@@ -82,7 +93,7 @@ FcQc = boyer2021.idm( ...
 
 % Velocity-dependent terms
 if nargout > 1
-  FvQv = boyer2021.idm( ...
+  FvQv = boyer2021.dynamics.idm( ...
       rod ...
     , g0 ...            # g
     , q ...             # q
@@ -97,10 +108,11 @@ end
 
 % Columns of mass matrix of reference frame
 if nargout > 2
-  MoMeo = zeros(6 + n, 6);
+  M0Me0 = zeros(6 + n, 6);
   Di = eye(6, 6);
-  for di = 1:6
-    MoMeo(:,di) = boyer2021.idm( ...
+  
+  for di = [1,2,3,4,5,6]
+    M0Me0(:,di) = boyer2021.dynamics.idm( ...
         rod ...
       , g0 ...            # g0
       , q ...             # q
@@ -116,8 +128,9 @@ if nargout > 2
   % Columns of mass matrix of generalized strain coordinates
   M0eMee = zeros(6 + n, n);
   Da = eye(n, n);
-  for da = 1:n
-    M0eMee(:,da) = boyer2021.idm( ...
+  dax = 1:n;
+  for da = dax
+    M0eMee(:,da) = boyer2021.dynamics.idm( ...
         rod ...
       , g0 ...            # g0
       , q ...             # q
@@ -131,7 +144,7 @@ if nargout > 2
   end
 
   % Stack sub-mass matrices along rows
-  M = [ MoMeo , M0eMee ];
+  M = [ M0Me0 , M0eMee ];
 
 end
 

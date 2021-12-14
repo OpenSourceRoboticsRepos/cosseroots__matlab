@@ -30,13 +30,19 @@ function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
 %   F0                  Description of argument F0
 %
 %   QA                  Description of argument QA
+%
+% See also:
+%   BOYER2021.KINEMATICS.FORWARD BOYER2021.KINEMATICS.BACKWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Move into package `BOYER2021.DYNAMICS`
+%       * Add section "See also" in H1
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`

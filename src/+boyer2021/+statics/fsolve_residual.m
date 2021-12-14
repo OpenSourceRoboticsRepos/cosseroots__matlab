@@ -12,13 +12,19 @@ function e = fsolve_residual(rod, qe, F1)
 % Outputs:
 %
 %   E                   Description of argument E
+%
+% See also:
+%   BOYER2021.STATICS.FSOLVE BOYER2021.STATICS.ODE BOYER2021.DYNAMICS.IDM
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Respect new location of IDM algorithm
+%       * Add section "See also" in H1
 %   2021-11-30
 %       * Update to new order of arguments
 %   2021-10-20
@@ -31,7 +37,7 @@ function e = fsolve_residual(rod, qe, F1)
 zero_q = 0 .* qe;
 
 % Call IDM to calculate generalized strain forces
-[~, Qc] = boyer2021.idm( ...
+[~, Qc] = boyer2021.dynamics.idm( ...
     rod...
   , rod.g0 ...          # G0
   , qe ...              # Q

@@ -14,13 +14,19 @@ function dqds = ode_rhs(rod, t, q, F1, varargin)%#codegen
 % Outputs:
 %
 %   DQDS                Description of argument DQDS
+%
+% See also:
+%   BOYER2021.STATICS.ODE BOYER2021.STATICS.FSOLVE BOYER2021.DYNAMICS.IDM
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Respect new location of IDM algorithm
+%       * Add section "See also" in H1
 %   2021-11-30
 %       * Update to new order of arguments
 %   2021-10-20
@@ -34,7 +40,7 @@ function dqds = ode_rhs(rod, t, q, F1, varargin)%#codegen
 zeroQ = 0 .* q;
 
 % Calculate generalized external forces Qc
-[~, Qc] = boyer2021.idm( ...
+[~, Qc] = boyer2021.dynamics.idm( ...
     rod...
   , rod.g0 ...          # G0
   , q ...               # Q
