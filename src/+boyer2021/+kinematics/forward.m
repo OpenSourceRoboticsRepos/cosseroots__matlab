@@ -1,9 +1,9 @@
-function varargout = forward(rod, g0, q, eta0, qdot, eta0dot, qddot, F1, varargin)%#codegen
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, varargin)%#codegen
 %% FORWARD 
 %
-% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 %
 % FORWARD(___, Name, Value)
 %
@@ -13,15 +13,15 @@ function varargout = forward(rod, g0, q, eta0, qdot, eta0dot, qddot, F1, varargi
 %
 %   G0                  Description of argument G0
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   ETA0                Description of argument ETA0
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
 %   ETA0DOT             Description of argument ETA0DOT
 %
-%   QDDOT               Description of argument QDDOT
+%   QEDDOT              Description of argument QEDDOT
 %
 %   F1                  Description of argument F1
 %
@@ -36,8 +36,12 @@ function varargout = forward(rod, g0, q, eta0, qdot, eta0dot, qddot, F1, varargi
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Change default values of `AbsTol` and `RelTol` to 1e-6
 %   2021-11-30
@@ -55,8 +59,8 @@ function varargout = forward(rod, g0, q, eta0, qdot, eta0dot, qddot, F1, varargi
 
 %% Parse arguments
 
-% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
-% FORWARD(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 % FORWARD(___, Name, Value)
 narginchk(7, Inf);
 
@@ -66,7 +70,7 @@ narginchk(7, Inf);
 % [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
-% FORWARD(ROD, GO, Q, ETA0, QDOT, ETA0DOT, QDDOT, [], Name, Value)
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], Name, Value)
 if nargin < 8 || isempty(F1)
   F1 = [];
 end
@@ -76,7 +80,7 @@ end
 %% Algorithm
 
 % Parameter state
-p = bundle(rod.M, q, qdot, qddot);
+p = bundle(rod.M, qe, qedot, qeddot);
 
 % Initial state
 x0 = [ ...

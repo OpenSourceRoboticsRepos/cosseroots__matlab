@@ -11,7 +11,7 @@ function e = angular_strain(rod, y, varargin)
 %
 %   ROD                 Description of argument ROD
 %
-%   Y                   Rod state as [ G0 , Q , ETA0 , DQ ]
+%   Y                   Rod state as [ G0 , QE , ETA0 , QEDOT ]
 %
 %   MODE                Description of argument MODE
 %
@@ -23,8 +23,12 @@ function e = angular_strain(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Initial release
 
@@ -63,14 +67,14 @@ if isempty(sel)
   sel = diag([ 1.0 , 1.0 , 1.0 , 0.0 , 0.0 , 0.0 ]);
 end
 
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
 % Split ODE parameters into separate variables
-[~, q, ~, qdot] = unbundle(y, 3 + 4, nq, 6, nq);
+[~, qe, ~, qedot] = unbundle(y, 3 + 4, nqe, 6, nqe);
 
 % Calculate strains
-e = boyer2021.kinematics.strains(rod, s, q, qdot);
+e = boyer2021.kinematics.strains(rod, s, qe, qedot);
 
 % And change of strains
 deds = 0.5 .* sel * transpose(e) * rod.Ha * e;

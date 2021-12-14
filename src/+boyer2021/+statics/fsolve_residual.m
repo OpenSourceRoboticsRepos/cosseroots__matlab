@@ -1,4 +1,4 @@
-function e = fsolve_residual(rod, qe, F1)
+function e = fsolve_residual(rod, qek, F1)
 %% FSOLVE_RESIDUAL 
 %
 % Inputs:
@@ -7,7 +7,7 @@ function e = fsolve_residual(rod, qe, F1)
 %
 %   
 %
-%   QE                  Description of argument QE
+%   QEK                 Description of argument QEK
 %
 % Outputs:
 %
@@ -23,6 +23,10 @@ function e = fsolve_residual(rod, qe, F1)
 % Date: 2021-12-14
 % Changelog:
 %   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
+%   2021-12-14
 %       * Respect new location of IDM algorithm
 %       * Add section "See also" in H1
 %   2021-11-30
@@ -34,22 +38,22 @@ function e = fsolve_residual(rod, qe, F1)
 
 %% Algorithm
 
-zero_q = 0 .* qe;
+zero_qe = 0 .* qek;
 
 % Call IDM to calculate generalized strain forces
 [~, Qc] = boyer2021.dynamics.idm( ...
     rod...
   , rod.g0 ...          # G0
-  , qe ...              # Q
+  , qek ...             # QE
   , rod.eta0 ...        # ETA0
-  , zero_q ...          # QDOT
+  , zero_qe ...         # QEDOT
   , rod.eta0dot ...     # ETA0DOT
-  , zero_q ...          # QDDOT
+  , zero_qe ...         # QEDDOT
   , F1 ...              # F1
 );
 
 % Residual error
-e = rod.Kee * qe + Qc;
+e = rod.Kee * qek + Qc;
 
 
 end

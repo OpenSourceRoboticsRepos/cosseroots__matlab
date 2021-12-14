@@ -19,8 +19,12 @@ function dgds = ode_g(rod, s, x, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Initial release
 
@@ -39,18 +43,18 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
 % Unpack state vector into separate variables
 Qs = unbundle(x, 4);
 Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[~, q] = unbundle(p, [6, 6], nq);
+[~, qe] = unbundle(p, [6, 6], nqe);
 
 % Calculate strains from generalized coordinates at current path coordinate
-xi = boyer2021.kinematics.strains(rod, s, q);
+xi = boyer2021.kinematics.strains(rod, s, qe);
 
 % Split strains into angular and linear strains
 [K, G] = unbundle(xi, 3, 3);

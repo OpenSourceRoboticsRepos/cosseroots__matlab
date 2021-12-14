@@ -1,9 +1,9 @@
-function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, varargin)%#codegen
+function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 %
-% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
 % BACKWARD(___, Name, Value)
 %
@@ -13,15 +13,15 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 %
 %   G1                  Description of argument G1
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   ETA1                Description of argument ETA1
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
 %   ETA1DOT             Description of argument ETA1DOT
 %
-%   QDDOT               Description of argument QDDOT
+%   QEDDOT              Description of argument QEDDOT
 %
 %   F1                  Force on bar at S = L in local frame.
 %
@@ -36,8 +36,12 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Change default values of `AbsTol` and `RelTol` to 1e-6
 %       * Ensure F1 is a local force in the algorithm
@@ -55,8 +59,8 @@ function varargout = backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1, vararg
 
 %% Parse arguments
 
-% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT)
-% BACKWARD(ROD, G1, Q, ETA1, QDOT, ETA1DOT, QDDOT, F1)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 % BACKWARD(___, Name, Value)
 narginchk(7, Inf);
 
@@ -66,6 +70,7 @@ narginchk(7, Inf);
 % [T, Y, TE, YE, IE] = BACKWARD(___)
 nargoutchk(0, 5);
 
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
@@ -80,11 +85,11 @@ x0 = [ ...
   eta1 ; ...
   eta1dot ; ...
   F1 ; ...
-  zeros(numel(q), 1) ; ...
+  zeros(numel(qe), 1) ; ...
 ];
 
 % Parameter state
-p = bundle(rod.M, q, qdot, qddot);
+p = bundle(rod.M, qe, qedot, qeddot);
 
 % Span of integration
 xspan = [ 1.0 , 0.0 ];

@@ -19,8 +19,12 @@ function detadotds = ode_etadot(rod, s, x, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Initial release
 
@@ -39,17 +43,17 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
 % Unpack state vector into separate variables
 [~, etas, etasdot] = unbundle(x, 4 + 3, 6, 6);
 
 % Split ODE parameters into separate variables
-[~, q, qdot, qddot] = unbundle(p, [6, 6], nq, nq, nq);
+[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
 
 % Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, q, qdot, qddot);
+[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Pre-calculate adjoint matrices
 adxi    = boyer2021.ady(xi);

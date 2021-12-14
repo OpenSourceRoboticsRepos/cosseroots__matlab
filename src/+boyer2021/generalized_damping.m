@@ -59,7 +59,7 @@ end
 %% Calculate
 
 % Number of generalized coordinates needed for reshaping
-nq = rod.NQ;
+nq = rod.NQe;
 
 switch lower(mode)
   case 'ode'

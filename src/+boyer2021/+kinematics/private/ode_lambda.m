@@ -19,8 +19,12 @@ function dlambdads = ode_lambda(rod, s, x, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Initial release
 
@@ -39,22 +43,22 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
 % Unpack state vector into separate variables
 [Qs, rs, etas, etasdot, Ls] = unbundle(x, 4, 3, 6, 6, 6);
 Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[M, q] = unbundle(p, [6, 6], nq);
+[M, qe] = unbundle(p, [6, 6], nqe);
 
 % Calculate strains from generalized coordinates at current path coordinate
-xi = boyer2021.kinematics.strains(rod, s, q);
+xi = boyer2021.kinematics.strains(rod, s, qe);
 
 % Pre-calculate adjoint matrices
-adxi    = boyer2021.ady(xi);
-adeta   = boyer2021.ady(etas);
+adxi  = boyer2021.ady(xi);
+adeta = boyer2021.ady(etas);
 
 % Change of state
 dlambdads = transpose(adxi) * Ls + ...

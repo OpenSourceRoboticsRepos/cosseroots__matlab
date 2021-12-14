@@ -11,8 +11,12 @@ function varargout = rod(rod, sol, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-11-14
@@ -67,7 +71,7 @@ y = deval(sol, t);
 %% Prepare data
 
 % Number of generalized strain coordinates of rod
-nq = rod.NQ;
+nq = rod.NQe;
 
 % Path abscissae
 ns = pop(args, 'NPath', 101);
@@ -105,10 +109,10 @@ parfor it = 1:nt
   yt = y(:,it);
   
   % Split state vector into its components
-  [g0, q, eta0, qdot] = unbundle(yt, 3 + 4, nq, 6, nq);
+  [g0, qe, eta0, qedot] = unbundle(yt, 3 + 4, nq, 6, nq);
   
   % Reconstruct rod shape
-  sol_r = boyer2021.kinematics.reconstruction(rod, g0, q, eta0, qdot);
+  sol_r = boyer2021.kinematics.reconstruction(rod, g0, qe, eta0, qedot);
   
   % Evaluate rod shape along path
   ys = deval(sol_r, s);

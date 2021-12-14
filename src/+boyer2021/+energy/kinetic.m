@@ -11,7 +11,7 @@ function e = kinetic(rod, y, varargin)
 %
 %   ROD                 Description of argument ROD
 %
-%   Y                   Rod state as [ G0 , Q , ETA0 , DQ ]
+%   Y                   Rod state as [ G0 , QE , ETA0 , QEDOT ]
 %
 %   MODE                Description of argument MODE
 %
@@ -23,8 +23,12 @@ function e = kinetic(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Initial release
 
@@ -44,9 +48,9 @@ nargoutchk(0, 1);
 % cross-section of the rod i.e., we need to get the solution of ETA at every S.
 % Thus, we reconstruct the rod's state for the given configuration and then
 % calculate the kinetic energy
-nq = rod.NQ;
-[g0, q, eta0, qdot] = unbundle(y, 4 + 3, nq, 6, nq);
-sol = boyer2021.kinematics.reconstruction(rod, g0, q, eta0, qdot);
+nqe = rod.NQe;
+[g0, qe, eta0, qedot] = unbundle(y, 4 + 3, nqe, 6, nqe);
+sol = boyer2021.kinematics.reconstruction(rod, g0, qe, eta0, qedot);
 
 % Dispatch to private method
 e = integrate_energy( ...
@@ -71,11 +75,11 @@ if isempty(sel)
   sel = diag([ 0.0 , 0.0 , 0.0 , 1.0 , 1.0 , 1.0 ]);
 end
 
-% Number of generalized coordinates to extract Q, QDOT, QDDOT from X
-nq = rod.NQ;
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
 % Evaluate velocities at current path coordinate
-eta = deval(sol, s, 4 + 3 + nq + [1,2,3,4,5,6]);
+eta = deval(sol, s, 4 + 3 + nqe + [1,2,3,4,5,6]);
 
 % And change of velocities
 deds = 0.5 .* transpose(eta) * rod.M * eta;

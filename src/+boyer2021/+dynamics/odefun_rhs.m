@@ -9,7 +9,7 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 %
 %   T                   Description of argument T
 %
-%   Y                   State vector defined as Y = [ G0 , Q , ETA0 , QDOT ]
+%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ]
 %
 %   QAD                 Description of argument QAD
 %
@@ -21,8 +21,12 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -54,18 +58,18 @@ nargoutchk(0, 1);
 %% Calculate right-hand side
 
 % Number of states of positions
-nq = rod.NQ;
+nqe = rod.NQe;
 
 % Split state into position and velocity components
-[x, xdot] = unbundle(y, 4 + 3 + nq, 3 + 3 + nq);
+[x, xdot] = unbundle(y, 4 + 3 + nqe, 3 + 3 + nqe);
 
 % Position of reference frame and generalized strain parameters
-[g0, q]  = unbundle(x, 4 + 3, nq);
+[g0, qe]  = unbundle(x, 4 + 3, nqe);
 [Q0, r0] = unbundle(g0, 4, 3);
 R0 = quat2rotm(Q0);
 
 % Twist of reference frame and generalized strain rates
-[eta0, qdot] = unbundle(xdot, 6, nq);
+[eta0, qedot] = unbundle(xdot, 6, nqe);
 
 % 6x1 vector of zeros for faster calculation
 z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
@@ -78,7 +82,7 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = boyer2021.dynamics.ine(rod, g0, q, eta0, qdot, F1);
+[FcQc, FvQv] = boyer2021.dynamics.ine(rod, g0, qe, eta0, qedot, F1);
 
 % Extract angular and linear velocity of the reference cross-section frame
 O = eta0([1,2,3]);
@@ -91,14 +95,14 @@ V = eta0([4,5,6]);
 dpdt = [ ...
   1.0 / 2.0 * A * Q0 ; ...
   R0 * V ; ...
-  qdot ; ...
+  qedot ; ...
 ];
 
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...
   z6 ; ...
-  rod.Kee * q + ...
-    + rod.Dee * qdot ; ...
+  rod.Kee * qe + ...
+    + rod.Dee * qedot ; ...
 ];
 
 % Calculate change of velocities

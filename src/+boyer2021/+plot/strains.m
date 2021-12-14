@@ -1,8 +1,8 @@
-function varargout = strains(rod, s, q, varargin)
+function varargout = strains(rod, s, qe, varargin)
 %% STRAINS Plot rod strains
 %
-% STRAINS(ROD, S, Q) plots strains recovered from strain coordinates Q over path
-% coordinate S.
+% STRAINS(ROD, S, QE) plots strains recovered from strain coordinates QE over
+% path coordinate S.
 %
 % STRAINS(AX, ___) plots into the given axis object
 %
@@ -12,14 +12,18 @@ function varargout = strains(rod, s, q, varargin)
 %
 %   S                   Description of argument S
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-13
 %       * Initial release
 
@@ -32,16 +36,16 @@ function varargout = strains(rod, s, q, varargin)
 narginchk(1, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, q, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, qe, varargin{:});
 
 if isempty(ax)
-  % STRAINS(ROD, S, Q)
-  % STRAINS(ROD, S, Q, Name, Value)
+  % STRAINS(ROD, S, QE)
+  % STRAINS(ROD, S, QE, Name, Value)
   narginchk(3, Inf);
   
 else
-  % STRAINS(AX, ROD, S, Q)
-  % STRAINS(AX, ROD, S, Q, Name, Value)
+  % STRAINS(AX, ROD, S, QE)
+  % STRAINS(AX, ROD, S, QE, Name, Value)
   narginchk(4, Inf);
   
 end
@@ -59,7 +63,7 @@ rod = args{1};
 args(1) = [];
 
 s = args{1};
-q = args{2};
+qe = args{2};
 args([1,2]) = [];
 
 args = KWArgs(args{:});
@@ -82,7 +86,7 @@ hold(ax, 'on');
 %% Plot
 
 % Calculate strains
-xi = boyer2021.kinematics.strains(rod, s, q);
+xi = boyer2021.kinematics.strains(rod, s, qe);
 
 % Indices for markers of plots
 idxM = fix(linspace(1, numel(s), 11));

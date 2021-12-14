@@ -1,11 +1,11 @@
-function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
+function [F0, Qa] = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 %% IDM 
 %
-% F0Qa = IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% F0Qa = IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 %
-% [F0, Qa] = IDM(___)
+% [F0, QA] = IDM(___)
 %
 % Inputs:
 %
@@ -13,15 +13,15 @@ function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
 %
 %   G0                  Description of argument G0
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   ETA0                Description of argument ETA0
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
 %   ETA0DOT             Description of argument ETA0DOT
 %
-%   QDDOT               Description of argument QDDOT
+%   QEDDOT              Description of argument QEDDOT
 %
 %   F1                  Description of argument F1
 %
@@ -43,6 +43,9 @@ function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
 %   2021-12-14
 %       * Move into package `BOYER2021.DYNAMICS`
 %       * Add section "See also" in H1
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -53,8 +56,8 @@ function [F0, Qa] = idm(rod, g0, q, eta0, qdot, eta0dot, qddot, F1)%#codegen
 
 %% Algorithm
 
-% IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
-% IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT, F1)
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 narginchk(7, 8);
 
 % IDM(___)
@@ -62,27 +65,27 @@ narginchk(7, 8);
 % [F0, QA] = IDM(___)
 nargoutchk(0, 2);
 
-% IDM(ROD, G0, Q, ETA0, QDOT, ETA0DOT, QDDOT)
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
 % Number of generalized coordinates
-nq = rod.NQ;
+nqe = rod.NQe;
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, y_1] = boyer2021.kinematics.forward(rod, g0, q, eta0, qdot, eta0dot, qddot);
+[~, y_1] = boyer2021.kinematics.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot);
 y_1      = transpose(y_1(end,:));
 [g1, eta1, eta1dot] = unbundle(y_1, 4 + 3, 6, 6);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
-[~, y_0] = boyer2021.kinematics.backward(rod, g1, q, eta1, qdot, eta1dot, qddot, F1);
+[~, y_0] = boyer2021.kinematics.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1);
 y_0      = transpose(y_0(end,:));
 
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
-[~, F0, Qa] = unbundle(y_0, 4 + 3 + 6 + 6, 6, nq);
+[~, F0, Qa] = unbundle(y_0, 4 + 3 + 6 + 6, 6, nqe);
 F0 = -F0;
 Qa = -Qa; % TODO: stable but incorrect
 % Qa = +Qa; % TODO: unstable but correct

@@ -1,4 +1,4 @@
-function varargout = fsolve(rod, q0, F1 ,varargin)
+function varargout = fsolve(rod, qe0, F1 ,varargin)
 %% FSOLVE 
 %
 % FSOLVE(ROD)
@@ -19,7 +19,7 @@ function varargout = fsolve(rod, q0, F1 ,varargin)
 %
 % Outputs:
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   FVAL                Description of argument FVAL
 %
@@ -36,8 +36,12 @@ function varargout = fsolve(rod, q0, F1 ,varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Unify arguments with `BOYER2021.STATICS.ODE`
@@ -57,16 +61,16 @@ function varargout = fsolve(rod, q0, F1 ,varargin)
 % FSOLVE(___, Name, Value)
 narginchk(1, Inf);
 % FSOLVE(___)
-% Q = FSOLVE(___)
-% [Q, FVAL] = FSOLVE(___)
-% [Q, FVAL, EXITFLAG] = FSOLVE(___)
-% [Q, FVAL, EXITFLAG, OUTPUT] = FSOLVE(___)
-% [Q, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
+% QE = FSOLVE(___)
+% [QE, FVAL] = FSOLVE(___)
+% [QE, FVAL, EXITFLAG] = FSOLVE(___)
+% [QE, FVAL, EXITFLAG, OUTPUT] = FSOLVE(___)
+% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 nargoutchk(0, 5);
 
 % Default initial guess
-if nargin < 1 || isempty(q0)
-  q0 = 1e-6 * ( rand(nrod.NQ, 1) - 0.5 );
+if nargin < 1 || isempty(qe0)
+  qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
   
 end
 
@@ -86,8 +90,8 @@ fopts.UseParallel = true;
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qe) boyer2021.statics.fsolve_residual(rod, qe, F1) ...
-  , q0 ...
+    @(qek) boyer2021.statics.fsolve_residual(rod, qek, F1) ...
+  , qe0 ...
   , optimoptions(fopts, varargin{:}) ...
 );
 

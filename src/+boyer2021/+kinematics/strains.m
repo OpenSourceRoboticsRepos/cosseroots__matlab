@@ -1,11 +1,11 @@
-function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
+function [xi, xidot, xiddot] = strains(rod, s, qe, qedot, qeddot)
 %% STRAINS 
 %
-% XI = STRAINS(ROD, S, Q)
+% XI = STRAINS(ROD, S, QE)
 %
-% [XI, XIDOT] = STRAINS(ROD, S, Q, QDOT)
+% [XI, XIDOT] = STRAINS(ROD, S, QE, QEDOT)
 %
-% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT)
+% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, QE, QEDOT, QEDDOT)
 %
 % Inputs:
 %
@@ -13,11 +13,11 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 %
 %   S                   Description of argument S
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
-%   QDDOT               Description of argument QDDOT
+%   QEDDOT              Description of argument QEDDOT
 %
 % Outputs:
 %
@@ -31,8 +31,12 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-12
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-12
 %     * Update `NARGINCHK` to match correctly the number of inputs given and
 %     outputs requested
@@ -49,14 +53,14 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% Parse arguments
 
-% STRAINS(ROD, S, Q)
-% STRAINS(ROD, S, Q, QDOT)
-% STRAINS(ROD, S, Q, QDOT, QDDOT)
+% STRAINS(ROD, S, QE)
+% STRAINS(ROD, S, QE, QEDOT)
+% STRAINS(ROD, S, QE, QEDOT, QEDDOT)
 % We calculate the number of input arguments by the number of output arguments:
-%                       STRAINS(ROD, S, Q)              => [3, 5]
-%  XI                 = STRAINS(ROD, S, Q)              => [3, 5]
-% [XI, XIDOT]         = STRAINS(ROD, S, Q, QDOT)        => [4, 5]
-% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT) => [5, 5]
+%                       STRAINS(ROD, S, QE)                => [3, 5]
+%  XI                 = STRAINS(ROD, S, QE)                => [3, 5]
+% [XI, XIDOT]         = STRAINS(ROD, S, QE, QEDOT)         => [4, 5]
+% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, QE, QEDOT, QEDDOT) => [5, 5]
 narginchk(max(3, 2 + nargout), 5);
 
 % XI = STRAINS(___)
@@ -64,16 +68,16 @@ narginchk(max(3, 2 + nargout), 5);
 % [XI, XIDOT, XIDDOT] = STRAINS(___)
 nargoutchk(0, 3);
 
-nq = rod.NQ;
+nqe = rod.NQe;
 
-% STRAINS(ROD, S, Q)
-if nargin < 4 || isempty(qdot)
-  qdot = zeros(nq, 0);
+% STRAINS(ROD, S, QE)
+if nargin < 4 || isempty(qedot)
+  qedot = zeros(nqe, 0);
 end
 
-% STRAINS(ROD, S, Q, QDOT)
-if nargin < 5 || isempty(qddot)
-  qddot = zeros(nq, 0);
+% STRAINS(ROD, S, QE, QEDOT)
+if nargin < 5 || isempty(qeddot)
+  qeddot = zeros(nqe, 0);
 end
 
 
@@ -98,7 +102,7 @@ xi_c  = rod.xi_c;
 % Strains (vectorized code)
 xi = B * ( ...
   permute( ...
-      sum(phi .* permute(q, [2, 1]), 2) ...
+      sum(phi .* permute(qe, [2, 1]), 2) ...
     , [1, 3, 2] ...
   ) + ...
   + xi_a0 ...
@@ -107,14 +111,14 @@ xi = B * ( ...
 
 % Strain rates
 xidot = zeros(6, ns);
-if ~isempty(qdot)
-  xidot = B * permute(sum(phi .* permute(qdot, [2, 1]), 2), [1, 3, 2]);
+if ~isempty(qedot)
+  xidot = B * permute(sum(phi .* permute(qedot, [2, 1]), 2), [1, 3, 2]);
 end
 
 % Strain accelerations
 xiddot = zeros(6, ns);
-if ~isempty(qddot)
-  xiddot = B * permute(sum(phi .* permute(qddot, [2, 1]), 2), [1, 3, 2]);
+if ~isempty(qeddot)
+  xiddot = B * permute(sum(phi .* permute(qeddot, [2, 1]), 2), [1, 3, 2]);
 end
 
 

@@ -1,7 +1,7 @@
-function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
+function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, G0, Q, ETA0, QDOT)
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
 % RECONSTRUCTION(___, Name, Value)
 %
@@ -11,11 +11,11 @@ function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
 %
 %   G0                  Description of argument G0
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   ETA0                Description of argument ETA0
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
 % Outputs:
 %
@@ -28,8 +28,12 @@ function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-12-13
 %       * Change default values of `AbsTol` and `RelTol` to 1e-6
 %   2021-11-30
@@ -44,7 +48,7 @@ function varargout = reconstruction(rod, g0, q, eta0, qdot, varargin)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, G0, Q, ETA0, QDOT)
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 % RECONSTRUCTION(___, Name, Value)
 narginchk(5, Inf);
 
@@ -59,7 +63,7 @@ nargoutchk(0, 5);
 %% Algorithm
 
 % Parameter state
-p = bundle(rod.M, q, qdot);
+p = bundle(rod.M, qe, qedot);
 
 % Initial state
 x0 = [ ...

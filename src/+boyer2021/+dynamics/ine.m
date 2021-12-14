@@ -1,9 +1,9 @@
-function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
+function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
 %% INE 
 %
-% INE(ROD, G0, Q, ETA0, QDOT)
+% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT)
 %
-% INE(ROD, G0, Q, ETA0, QDOT, F1)
+% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT, F1)
 %
 % Inputs:
 %
@@ -11,11 +11,11 @@ function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 %
 %   G0                  Description of argument G0
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 %   ETA0                Description of argument ETA0
 %
-%   QDOT                Description of argument QDOT
+%   QEDOT               Description of argument QEDOT
 %
 %   F1                  Description of argument F1
 %
@@ -41,6 +41,9 @@ function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 %       * Add section "See also" in H1
 %       * Update internal variable names for mass matrix columns to be the same
 %       * Use pre-calculated for-loop arguments in mass matrix for-loops
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
@@ -55,8 +58,8 @@ function [FcQc, FvQv, M] = ine(rod, g0, q, eta0, qdot, F1)
 %% Parse arguments
 
 
-% INE(ROD, G0, Q, ETA0, QDOT)
-% INE(ROD, G0, Q, ETA0, QDOT, F1)
+% INE(ROD, G0, QE, ETA0, QEDOT)
+% INE(ROD, G0, QE, ETA0, QEDOT, F1)
 narginchk(5, 6);
 if nargin < 6 || isempty(F1)
   F1 = zeros(6, 1);
@@ -73,21 +76,21 @@ nargoutchk(0, 3);
 %% Algorithm
 
 % Number of generalized coordinates
-n = rod.NQ;
+n = rod.NQe;
 
 % Vectors of zeros of size of generalized coordinates and reference frame twists
-zero_q    = 0 .* q;
+zero_qe   = 0 .* qe;
 zero_eta  = 0 .* eta0;
 
 % Constant terms
 FcQc = boyer2021.dynamics.idm( ...
     rod ...
   , g0 ...            # g
-  , q ...             # q
+  , qe ...            # qe
   , zero_eta ...      # eta0
-  , zero_q ...        # qdot
+  , zero_qe ...       # qedot
   , zero_eta ...      # eta0dot
-  , zero_q ...        # qddot
+  , zero_qe ...       # qeddot
   , F1 ...            # F1
 );
 
@@ -96,11 +99,11 @@ if nargout > 1
   FvQv = boyer2021.dynamics.idm( ...
       rod ...
     , g0 ...            # g
-    , q ...             # q
+    , qe ...            # qe
     , eta0 ...          # eta0
-    , qdot ...          # qdot
+    , qedot ...         # qedot
     , zero_eta ...      # eta0dot
-    , zero_q ...        # qddot
+    , zero_qe ...       # qeddot
     , F1 ...            # F1
   ) - FcQc;
   
@@ -115,11 +118,11 @@ if nargout > 2
     M0Me0(:,di) = boyer2021.dynamics.idm( ...
         rod ...
       , g0 ...            # g0
-      , q ...             # q
+      , qe ...            # qe
       , zero_eta ...      # eta0
-      , zero_q ...        # qdot
+      , zero_qe ...       # qedot
       , Di(:,di) ...      # eta0dot
-      , zero_q ...        # qddot
+      , zero_qe ...       # qeddot
       , F1 ...            # F1
     ) - FcQc;
 
@@ -133,11 +136,11 @@ if nargout > 2
     M0eMee(:,da) = boyer2021.dynamics.idm( ...
         rod ...
       , g0 ...            # g0
-      , q ...             # q
+      , qe ...            # qe
       , zero_eta ...      # eta0
-      , zero_q ...        # qdot
+      , zero_qe ...       # qedot
       , zero_eta ...      # eta0dot
-      , Da(:,da) ...      # qddot
+      , Da(:,da) ...      # qeddot
       , F1 ...            # F1
     ) - FcQc;
 

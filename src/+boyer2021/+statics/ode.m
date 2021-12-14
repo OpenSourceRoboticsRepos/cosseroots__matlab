@@ -1,21 +1,21 @@
-function q = ode(rod, q0, F1, n, varargin)
+function qe = ode(rod, qe0, F1, n, varargin)
 %% ODE 
 %
-% ODE(ROD)
+% QE = ODE(ROD)
 %
-% ODE(ROD, Q0)
+% QE = ODE(ROD, QE0)
 %
-% ODE(ROD, Q0, F1)
+% QE = ODE(ROD, QE0, F1)
 %
-% ODE(ROD, Q0, F1, N)
+% QE = ODE(ROD, QE0, F1, N)
 %
-% ODE(___, Name, Value)
+% QE = ODE(___, Name, Value)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
-%   Q0                  Description of argument Q0
+%   QE0                 Description of argument QE0
 %
 %   F1                  Description of argument F1
 %
@@ -23,7 +23,7 @@ function q = ode(rod, q0, F1, n, varargin)
 %
 % Outputs:
 %
-%   Q                   Description of argument Q
+%   QE                  Description of argument QE
 %
 % See also:
 %   BOYER2021.STATICS.ODE_RHS BOYER2021.STATICS.FSOLVE
@@ -32,8 +32,12 @@ function q = ode(rod, q0, F1, n, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-30
+% Date: 2021-12-14
 % Changelog:
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
 %   2021-11-30
 %       * Update to new order of arguments
 %       * Unify arguments with `BOYER2021.STATICS.FSOLVE`
@@ -44,28 +48,28 @@ function q = ode(rod, q0, F1, n, varargin)
 
 %% Parse arguments
 
-% ODE(ROD, Q0)
-% ODE(ROD, Q0, F1)
-% ODE(ROD, Q0, F1, N)
+% ODE(ROD, QE0)
+% ODE(ROD, QE0, F1)
+% ODE(ROD, QE0, F1, N)
 % ODE(___, Name, Value)
 narginchk(2, Inf);
 
 % ODE(___)
-% Q = ODE(___)
+% QE = ODE(___)
 nargoutchk(0, 1);
 
 % ODE(ROD)
-if nargin < 2 || isempty(q0)
-  q0 = zeros(rod.NQ, 1);
+if nargin < 2 || isempty(qe0)
+  qe0 = zeros(rod.NQe, 1);
   
 end
 
-% ODE(ROD, Q0)
+% ODE(ROD, QE0)
 if nargin < 3 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% ODE(ROD, Q0)
+% ODE(ROD, QE0, F1s)
 if nargin < 4 || isempty(n)
   n = 10;
 end
@@ -80,8 +84,8 @@ oopts = odeset();
 oopts.Mass = 1e-3 * rod.Kee;
 
 % Tracking of initial states
-y0seq = zeros(rod.NQ, n + 1);
-y0seq(:,1) = q0;
+y0seq = zeros(rod.NQe, n + 1);
+y0seq(:,1) = qe0;
 
 % Total time of integration
 T = 5;
@@ -117,7 +121,7 @@ for in = 0:n
 end
 
 % And take last value
-q = y0seq(:,end);
+qe = y0seq(:,end);
 
 
 end
