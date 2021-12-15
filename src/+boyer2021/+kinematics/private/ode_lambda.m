@@ -48,7 +48,7 @@ nqe = rod.NQe;
 
 % Unpack state vector into separate variables
 [Qs, rs, etas, etasdot, Ls] = unbundle(x, 4, 3, 6, 6, 6);
-Rs = quat2rotm(Qs);
+gs = boyer2021.cart2tform(quat2rotm(Qs), rs);
 
 % Split ODE parameters into separate variables
 [M, qe] = unbundle(p, [6, 6], nqe);

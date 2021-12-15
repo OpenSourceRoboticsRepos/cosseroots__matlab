@@ -1,13 +1,12 @@
-function adi = adginv(R, p)%#codegen
-%% ADGINV 
+function adi = adginv(g)%#codegen
+%% ADGINV Calculate inverse adjoint transformation matrix
 %
-% ADI = ADGINV(R, P)
+% ADI = ADGINV(G) calculates inverse adjoint transformation matrix ADI from
+% homogeneous transformation matrix G.
 %
 % Inputs:
 %
-%   R                   3x3xN vector of rotations.
-%
-%   P                   3xN vector of positions.
+%   G                   4x4xN homogeneous transformation matrices.
 %
 % Outputs:
 %
@@ -17,8 +16,11 @@ function adi = adginv(R, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2021-12-15
 % Changelog:
+%   2021-12-15
+%       * Change to accepting the actual transformation matrix G instead of
+%       separate arguments (R, P)
 %   2021-12-13
 %       * Change order of arguments to match screw-theory order of notations
 %   2021-11-19
@@ -32,26 +34,32 @@ function adi = adginv(R, p)%#codegen
 
 %% Parse arguments
 
-% ADGINV(R, P)
-narginchk(2, 2);
+% ADGINV(G)
+narginchk(1, 1);
 
 % ADGINV(___)
 % ADI = ADGINV(___)
 nargoutchk(0, 1);
 
 % Count number of variables
-n = size(p, 2);
+n = size(g, 3);
 
 
 
 %% Algorithm
 
+% Initialize adjoint matrix
 adi = zeros(6, 6, n);
 
+% Extract rotations and translations from homogenous transformation
+[R, r] = boyer2021.tform2cart(g);
+
+% Pre-calculate transposed rotation matrices
 Rt = permute(R, [2, 1, 3]);
 
+% Fill content
 adi([1,2,3],[1,2,3],:) = Rt;
-adi([4,5,6],[1,2,3],:) = pagemult(-Rt, vec2skew(p));
+adi([4,5,6],[1,2,3],:) = pagemult(-Rt, vec2skew(r));
 adi([4,5,6],[4,5,6],:) = Rt;
 
 
