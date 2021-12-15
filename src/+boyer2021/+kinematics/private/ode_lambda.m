@@ -19,8 +19,11 @@ function dlambdads = ode_lambda(rod, s, x, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2021-12-15
 % Changelog:
+%   2021-12-15
+%       * Introduce `BOYER2021.FORCES.EXTERNAL` into ODE to better handle
+%       external forces on the rod at all points of S
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -64,7 +67,7 @@ adeta = boyer2021.ady(etas);
 dlambdads = transpose(adxi) * Ls + ...
     + M * etasdot + ...
     - transpose(adeta) * M * etas + ...
-    + rod.FBar(s, Rs, rs, etas, etasdot);
+    + boyer2021.forces.external(rod, s, gs, etas);
 
 
 end

@@ -79,6 +79,9 @@ end
 
 %% Algorithm
 
+% Evaluate distal force
+F1 = boyer2021.forces.external(rod, 1, g1, eta1);
+
 % Initial state
 x0 = [ ...
   g1 ; ...
