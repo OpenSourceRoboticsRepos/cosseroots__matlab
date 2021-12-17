@@ -20,7 +20,8 @@ function Dee = generalized_damping(rod, mode, varargin)%#codegen
 %
 % Outputs:
 %
-%   DEE                 Description of argument DEE
+%   DEE                 NQExNQE matrix of generalized damping of the elastic
+%                       part of the rod dynamics.
 %
 % See als:
 %   ODE45 INTEGRAL
@@ -29,8 +30,12 @@ function Dee = generalized_damping(rod, mode, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-04
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Changes of internal variable names to be consistent with other
+%       functions
+%       * Update H1 documentation
 %   2021-11-04
 %       * Add argument `MODE`
 %       * Add `VARARGIN` to be passed to either `INTEGRAL` or `ODE45` call.
@@ -59,7 +64,7 @@ end
 %% Calculate
 
 % Number of generalized coordinates needed for reshaping
-nq = rod.NQe;
+nqe = rod.NQe;
 
 switch lower(mode)
   case 'ode'
@@ -67,7 +72,7 @@ switch lower(mode)
     [~, Dee] = ode45( ...
         @(s, ~) ode_rhs(rod, s) ...
       , [0, 1] ...
-      , zeros(nq * nq, 1) ...
+      , zeros(nqe * nqe, 1) ...
       , odeset(varargin{:}) ...
     );
     Dee = permute(Dee(end,:), [2, 1]);
@@ -84,7 +89,7 @@ switch lower(mode)
 end
 
 % Reshape into proper square matrix form
-Dee = reshape(Dee, nq, nq);
+Dee = reshape(Dee, nqe, nqe);
 
 
 end

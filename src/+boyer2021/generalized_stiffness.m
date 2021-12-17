@@ -20,7 +20,8 @@ function Kee = generalized_stiffness(rod, mode, varargin)%#codegen
 %
 % Outputs:
 %
-%   KEE                 Description of argument KEE
+%   KEE                 NQExNQE matrix of generalized stiffness of the elastic
+%                       part of the rod dynamics.
 %
 % See als:
 %   ODE45 INTEGRAL
@@ -29,8 +30,12 @@ function Kee = generalized_stiffness(rod, mode, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-09
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Changes of internal variable names to be consistent with other
+%       functions
+%       * Update H1 documentation
 %   2021-11-09
 %       * Change default value of `MODE` to `ODE`
 %   2021-11-04
@@ -62,7 +67,7 @@ end
 %% Calculate
 
 % Number of generalized coordinates needed for reshaping
-nq = rod.NQe;
+nqe = rod.NQe;
 
 switch lower(mode)
   case 'ode'
@@ -70,7 +75,7 @@ switch lower(mode)
     [~, Kee] = ode45( ...
         @(s, ~) ode_rhs(rod, s) ...
       , [0, 1] ...
-      , zeros(nq * nq, 1) ...
+      , zeros(nqe * nqe, 1) ...
       , odeset(varargin{:}) ...
     );
     Kee = permute(Kee(end,:), [2, 1]);
@@ -87,7 +92,7 @@ switch lower(mode)
 end
 
 % Reshape into proper square matrix form
-Kee = reshape(Kee, nq, nq);
+Kee = reshape(Kee, nqe, nqe);
 
 
 end
