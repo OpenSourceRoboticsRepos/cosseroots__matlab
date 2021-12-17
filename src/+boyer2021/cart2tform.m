@@ -18,8 +18,11 @@ function g = cart2tform(R, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-15
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Add support for no arguments returning the unit homogeneous
+%       transformation matrix
 %   2021-12-15
 %       * Initial release
 
@@ -27,11 +30,28 @@ function g = cart2tform(R, p)%#codegen
 
 %% Parse arguments
 
+% CART2TFORM()
+% CART2TFORM(R)
 % CART2TFORM(R, P)
-narginchk(2, 2);
+narginchk(0, 2);
 
 % G = CART2TFORM(___)
 nargoutchk(0, 1);
+
+% CART2TFORM()
+if nargin < 1 || isempty(R)
+  R = [ ...
+    1.0 , 0.0 , 0.0 ; ...
+    0.0 , 1.0 , 0.0 ; ...
+    0.0 , 0.0 , 1.0 ; ...
+  ];
+
+end
+
+% CART2TFORM(R)
+if nargin < 2 || isempty(p)
+  p = [ 0.0 ; 0.0 ; 0.0 ];
+end
 
 % Count number of variables
 n = size(R, 3);
