@@ -19,8 +19,11 @@ function dlambdads = ode_lambda(rod, s, x, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-15
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Revert positive sign of $\bar{F}$ to negative sign to match paper and
+%       to match consideration of the rod
 %   2021-12-15
 %       * Introduce `BOYER2021.FORCES.EXTERNAL` into ODE to better handle
 %       external forces on the rod at all points of S
@@ -67,7 +70,7 @@ adeta = boyer2021.ady(etas);
 dlambdads = transpose(adxi) * Ls + ...
     + M * etasdot + ...
     - transpose(adeta) * M * etas + ...
-    + boyer2021.forces.external(rod, s, gs, etas);
+    - boyer2021.forces.external(rod, s, gs, etas);
 
 
 end
