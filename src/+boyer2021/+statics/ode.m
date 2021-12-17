@@ -1,19 +1,23 @@
-function qe = ode(rod, qe0, F1, n, varargin)
+function qe = ode(rod, g0, qe0, F1, n, varargin)
 %% ODE 
 %
 % QE = ODE(ROD)
 %
-% QE = ODE(ROD, QE0)
+% QE = ODE(ROD, G0)
+% 
+% QE = ODE(ROD, G0, QE0)
 %
-% QE = ODE(ROD, QE0, F1)
+% QE = ODE(ROD, G0, QE0, F1)
 %
-% QE = ODE(ROD, QE0, F1, N)
+% QE = ODE(ROD, G0, QE0, F1, N)
 %
 % QE = ODE(___, Name, Value)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
+%
+%   G0                  Description of argument G0
 %
 %   QE0                 Description of argument QE0
 %
@@ -26,14 +30,18 @@ function qe = ode(rod, qe0, F1, n, varargin)
 %   QE                  Description of argument QE
 %
 % See also:
-%   BOYER2021.STATICS.ODE_RHS BOYER2021.STATICS.FSOLVE
+%   ODE34 BOYER2021.STATICS.ODE_RHS BOYER2021.STATICS.FSOLVE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Add parameter `G0` to know the proximal cross-section's transformation
+%       and remove use of property `ROD.G0`
+%       * Update H1 documentation
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -48,9 +56,10 @@ function qe = ode(rod, qe0, F1, n, varargin)
 
 %% Parse arguments
 
-% ODE(ROD, QE0)
-% ODE(ROD, QE0, F1)
-% ODE(ROD, QE0, F1, N)
+% ODE(ROD, G0)
+% ODE(ROD, G0, QE0)
+% ODE(ROD, G0, QE0, F1)
+% ODE(ROD, G0, QE0, F1, N)
 % ODE(___, Name, Value)
 narginchk(2, Inf);
 
@@ -59,18 +68,23 @@ narginchk(2, Inf);
 nargoutchk(0, 1);
 
 % ODE(ROD)
-if nargin < 2 || isempty(qe0)
+if nargin < 2 || isempty(g0)
+  g0 = boyer2021.cart2tform(eye(3, 3), zeros(3, 1));
+end
+
+% ODE(ROD, G0)
+if nargin < 3 || isempty(qe0)
   qe0 = zeros(rod.NQe, 1);
   
 end
 
-% ODE(ROD, QE0)
-if nargin < 3 || isempty(F1)
+% ODE(ROD, G0, QE0)
+if nargin < 4 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% ODE(ROD, QE0, F1s)
-if nargin < 4 || isempty(n)
+% ODE(ROD, G0, QE0, F1)
+if nargin < 5 || isempty(n)
   n = 10;
 end
 
@@ -102,6 +116,7 @@ for in = 0:n
     @(t_, y_) boyer2021.statics.ode_rhs( ...
         rod ...
       , t_ ...
+      , g0 ...
       , y_ ...
       , lerp( ...
           limit((in - 1) / n, 0, 1) ...

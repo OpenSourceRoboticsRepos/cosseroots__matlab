@@ -1,19 +1,25 @@
-function varargout = fsolve(rod, qe0, F1 ,varargin)
+function varargout = fsolve(rod, g0, qe0, F1 ,varargin)
 %% FSOLVE 
 %
-% FSOLVE(ROD)
+% QE = FSOLVE(ROD)
 %
-% FSOLVE(ROD, Q0)
+% QE = FSOLVE(ROD, G0)
 %
-% FSOLVE(ROD, Q0, F1)
+% QE = FSOLVE(ROD, G0, QE0)
 %
-% FSOLVE(___, Name, Value)
+% QE = FSOLVE(ROD, G0, QE0, F1)
+%
+% QE = FSOLVE(___, Name, Value)
+%
+% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)s
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
-%   Q0                  Description of argument Q0
+%   G0                  Description of argument G0
+%
+%   QE0                 Description of argument QE0
 %
 %   F1                  Description of argument F1
 %
@@ -30,14 +36,18 @@ function varargout = fsolve(rod, qe0, F1 ,varargin)
 %   JACOBIAN            Description of argument JACOBIAN
 %
 % See also:
-%   BOYER2021.STATICS.FSOLVE_RESIDUAL BOYER2021.STATICS.ODE
+%   FSOLVE BOYER2021.STATICS.FSOLVE_RESIDUAL BOYER2021.STATICS.ODE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Add parameter `G0` to know the proximal cross-section's transformation
+%       and remove use of property `ROD.G0`
+%       * Update H1 documentation
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -56,10 +66,12 @@ function varargout = fsolve(rod, qe0, F1 ,varargin)
 %% Parse arguments
 
 % FSOLVE(ROD)
-% FSOLVE(ROD, Q0)
-% FSOLVE(ROD, Q0, F1)
+% FSOLVE(ROD, G0)
+% FSOLVE(ROD, G0, QE0)
+% FSOLVE(ROD, G0, QE0, F1)
 % FSOLVE(___, Name, Value)
 narginchk(1, Inf);
+
 % FSOLVE(___)
 % QE = FSOLVE(___)
 % [QE, FVAL] = FSOLVE(___)
@@ -68,10 +80,20 @@ narginchk(1, Inf);
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 nargoutchk(0, 5);
 
-% Default initial guess
-if nargin < 1 || isempty(qe0)
+% FSOLVE(ROD)
+if nargin < 2 || isempty(g0)
+  g0 = boyer2021.cart2tform();
+end
+
+% FSOLVE(ROD, G0)
+if nargin < 3 || isempty(qe0)
   qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
   
+end
+
+% FSOLVE(ROD, G0, QE0)
+if nargin < 4 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0];
 end
 
 
@@ -89,8 +111,8 @@ fopts.StepTolerance = 1e-12;
 fopts.UseParallel = true;
 
 % Find generalized strains for load case
-[varargout{1:nargout}] = fsolve( ...
-    @(qek) boyer2021.statics.fsolve_residual(rod, qek, F1) ...
+[varargout{1:max(1, nargout)}] = fsolve( ...
+    @(qek) boyer2021.statics.fsolve_residual(rod, g0, qek, F1) ...
   , qe0 ...
   , optimoptions(fopts, varargin{:}) ...
 );

@@ -1,4 +1,4 @@
-function dqds = ode_rhs(rod, t, qe, F1, varargin)%#codegen
+function dqds = ode_rhs(rod, t, g0, qe, F1, varargin)%#codegen
 %% ODE_RHS 
 %
 % Inputs:
@@ -7,9 +7,11 @@ function dqds = ode_rhs(rod, t, qe, F1, varargin)%#codegen
 %
 %   T                   Description of argument T
 %
+%   G0                  Description of argument G0
+%
 %   QE                  Description of argument QE
 %
-%   SCL                 Description of argument SCL
+%   F1                  Description of argument F1
 %
 % Outputs:
 %
@@ -22,8 +24,13 @@ function dqds = ode_rhs(rod, t, qe, F1, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Add `G0` as function argument
+%       * Replace use of `ROD.G0` with argument `G0`
+%       * Replace use of `ROD.ETA0DOT` with 0 (zero)
+%       * Fix H1 documentation
 %   2021-12-14
 %       * Respect new location of IDM algorithm
 %       * Add section "See also" in H1
@@ -39,24 +46,26 @@ function dqds = ode_rhs(rod, t, qe, F1, varargin)%#codegen
 
 %% Algorithm
 
-% Vector of zeros of size of QE
+% Zero strain velocities and accelerations
 zero_qe = 0 .* qe;
+% Zero twist velocities and twist accelerations on proximal end
+zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
-% Calculate generalized external forces Qc
+% Calculate generalized strain forces Qc
 [~, Qc] = boyer2021.dynamics.idm( ...
     rod...
-  , rod.g0 ...          # G0
-  , qe ...              # QEs
-  , rod.eta0 ...        # ETA0
+  , g0 ...              # G0
+  , qe ...              # QE
+  , zero_eta0 ...       # ETA0
   , zero_qe ...         # QEDOT
-  , rod.eta0dot ...     # ETA0DOT
+  , zero_eta0 ...       # ETA0DOT
   , zero_qe ...         # QEDDOT
   , F1 ...              # F1
 );
 
 % Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc
 dqds = -Qc + ...
-      - rod.Kee * qe;
+        - rod.Kee * qe;
 
 
 end
