@@ -76,14 +76,15 @@ nqe = rod.NQe;
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
 [~, y_1] = boyer2021.kinematics.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot);
-y_1      = y_1(end,:);
-[g1, eta1, eta1dot] = unbundle(y_1, 4 + 3, 6, 6);
+y_1      = transpose(y_1(end,:));
+[Q1, r1, eta1, eta1dot] = unbundle(y_1, 4, 3, 6, 6);
+g1 = boyer2021.cart2tform(quat2rotm(Q1), r1);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
 % [s_0, y_0] = boyer2021.kinematics.backward(...);
 [~, y_0] = boyer2021.kinematics.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1);
-y_0      = y_0(end,:);
+y_0      = transpose(y_0(end,:));
 
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]

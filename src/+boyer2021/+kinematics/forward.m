@@ -1,4 +1,4 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, varargin)%#codegen
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin)%#codegen
 %% FORWARD 
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
@@ -71,8 +71,8 @@ narginchk(7, Inf);
 nargoutchk(0, 5);
 
 % FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], Name, Value)
-if nargin < 8 || isempty(F1)
-  F1 = [];
+if nargin < 8 || isempty(F0)
+  F0 = [];
 end
 
 
@@ -82,11 +82,16 @@ end
 % Parameter state
 p = bundle(rod.M, qe, qedot, qeddot);
 
+% Convert transformation of rode basis into rotation matrix and into position
+[R0, r0] = boyer2021.tform2cart(g0);
+Q0 = rotm2quat(R0);
+
 % Initial state
 x0 = [ ...
-  g0 ; ...
-  eta0 ; ...
-  eta0dot ; ...
+  Q0(:) ; ...
+  r0(:) ; ...
+  eta0(:) ; ...
+  eta0dot(:) ; ...
 ];
 
 % Span of integration
