@@ -1,6 +1,10 @@
 function varargout = rod(rod, sol, varargin)
 %% ROD 
 %
+% ROD(ROD, SOL)
+%
+% ROD(ROD, SOL, Name, Value, ...)
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -11,8 +15,11 @@ function varargout = rod(rod, sol, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2021-12-17
 % Changelog:
+%   2021-12-17
+%       * Add name/value-pair `G0` to allow animation of manipulator-like rods
+%       while also removing use of parameter `rod.g0`
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -71,7 +78,7 @@ y = deval(sol, t);
 %% Prepare data
 
 % Number of generalized strain coordinates of rod
-nq = rod.NQe;
+nqe = rod.NQe;
 
 % Path abscissae
 ns = pop(args, 'NPath', 101);
@@ -87,20 +94,46 @@ idxTP(idxTP < 0) = ns + idxTP(idxTP < 0) + 1;
 % idxTP = [ 1 , ns ];
 ntp = numel(idxTP);
 
+% Position of proximal end; only needed for manipulator-like rods
+g0 = pop(args, 'G0', []);
+
 % If the state is a manipulator-like rod, we will pad the fixed proximal
 % position, orientation, and twist in
-if size(y, 1) == 2 * nq
+if size(y, 1) == 2 * nqe
+  % Check the user provided 'G0' as an argument
+  if isempty(g0)
+    throw(MException( ...
+      'COSSEROOTS:ANIMATE:ROD:MissingG0' ...
+      , [ 'Missing `g0` for animation of a manipulator-like rod. Please pass ' ...
+          , 'name/value-pair ''G0'' to the function call.' ] ...
+      ));
+  end
+  
+  % If g0 is only given for one time instance, we will repeat it over all frame
+  % counts
+  if size(g0, 3) == 1
+    g0 = repmat(g0, 1, 1, nt);
+  end
+  
+  % Convert homogeneous transformation matrices into rotation and transformation
+  [R0, r0] = boyer2021.tform2cart(g0);
+  % And convert rotation matrix into quaternions
+  Q0 = rotm2quat(R0);
+  
+  % Build extended state vector with the given data
   y = cat( ...
       1 ...
-    , repmat(rod.g0(:), 1, nt) ...
-    , y( 0 + (1:nq),:) ...
-    , repmat(rod.eta0(:), 1, nt) ...
-    , y(nq + (1:nq),:) ...
+    , Q0 ...
+    , r0 ...
+    , y( 0 + (1:nqe),:) ...
+    , zeros(6, nt) ...
+    , y(nqe + (1:nqe),:) ...
   );
-  
+
 end
 
 % Array of evaluated rod orientations and rod centerline positions over time
+% Coordinate x Space x Time
 yf = nan(4 + 3, ns, nt);
 
 % Prepare all data
@@ -109,7 +142,9 @@ parfor it = 1:nt
   yt = y(:,it);
   
   % Split state vector into its components
-  [g0, qe, eta0, qedot] = unbundle(yt, 3 + 4, nq, 6, nq);
+  [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
+  % State to homogeneous transformation matrix
+  g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
   
   % Reconstruct rod shape
   sol_r = boyer2021.kinematics.reconstruction(rod, g0, qe, eta0, qedot);
