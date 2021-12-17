@@ -42,11 +42,17 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 
 %% Parse arguments
 
+persistent z6
+if isempty(z6)
+  % 6x1 vector of zeros for faster calculation
+  z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
 % ODEFUN_RHS(ROD, T, Y, QAD)
 % ODEFUN_RHS(ROD, T, Y, QAD, F1)
 narginchk(4, 5);
 if nargin < 5 || isempty(F1)
-  F1 = zeros(6, 1);
+  F1 = z6;
 end
 
 % ODEFUN_RHS(___)
@@ -64,15 +70,12 @@ nqe = rod.NQe;
 [x, xdot] = unbundle(y, 4 + 3 + nqe, 3 + 3 + nqe);
 
 % Position of reference frame and generalized strain parameters
-[g0, qe]  = unbundle(x, 4 + 3, nqe);
-[Q0, r0] = unbundle(g0, 4, 3);
+[Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
 R0 = quat2rotm(Q0);
+g0 = boyer2021.cart2tform(R0, r0);
 
 % Twist of reference frame and generalized strain rates
 [eta0, qedot] = unbundle(xdot, 6, nqe);
-
-% 6x1 vector of zeros for faster calculation
-z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 
 % Vector of generalized external acceleration forces
 F0Qa = [ ...

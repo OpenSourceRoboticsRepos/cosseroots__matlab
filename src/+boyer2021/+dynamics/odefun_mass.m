@@ -42,7 +42,7 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 % ODEFUN_MASS(ROD, T, Y, QAD)
 narginchk(4, 5);
 if nargin < 4 || isempty(F1)
-  F1 = zeros(6, 1);
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
 % ODEFUN_MASS(___)
@@ -57,13 +57,15 @@ nargoutchk(0, 1);
 nqe = rod.NQe;
 % Number of position states
 nx    = 4 + 3 + nqe;
+% Number of velocity states
 nxdot = 3 + 3 + nqe;
 
 % Split state into position and velocity components
 [x, xdot] = unbundle(y, nx, nxdot);
 
 % Position of reference frame and generalized strain parameters
-[g0, qe]  = unbundle(x, 4 + 3, nqe);
+[Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
+g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
 
 % Twist of reference frame and generalized strain rates
 [eta0, qedot] = unbundle(xdot, 6, nqe);
