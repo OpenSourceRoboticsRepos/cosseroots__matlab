@@ -1,7 +1,9 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
+function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%#codegen
 %% RECONSTRUCTION 
 %
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+%
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
 %
 % RECONSTRUCTION(___, Name, Value)
 %
@@ -17,6 +19,9 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 %   QEDOT               Description of argument QEDOT
 %
+%   SOLVER              Name of solver for reconstruction kinematics. Either
+%                       `INTEGRAL` or `SPECTRAL`.
+%
 % Outputs:
 %
 %   SOL                 Description of argument SOL
@@ -28,8 +33,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-18
 % Changelog:
+%   2022-01-18
+%       * Add support for spectral integration of reconstruction ODE
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -49,6 +56,7 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %% Parse arguments
 
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
 % RECONSTRUCTION(___, Name, Value)
 narginchk(5, Inf);
 
@@ -57,6 +65,12 @@ narginchk(5, Inf);
 % [T, Y] = RECONSTRUCTION(___)
 % [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
 nargoutchk(0, 5);
+
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, [], Name, Value, ...)
+if nargin < 6 || isempty(solver)
+  solver = 'integral';
+end
 
 
 
@@ -76,20 +90,26 @@ x0 = [ ...
   eta0(:) ; ...
 ];
 
-% Span of integration
-xspan = [ 0.0 , 1.0 ];
+switch lower(solver)
+  case 'spectral'
+    [varargout{1:nargout}] = boyer2021.kinematics.reconstruction_spectral(rod, p, x0, varargin{:});
+    
+  otherwise
+    % Span of integration
+    xspan = [ 0.0 , 1.0 ];
 
-% Integrate
-[varargout{1:max(1, nargout)}] = ode45( ...
-    @(s, x) boyer2021.kinematics.reconstruction_oderhs(rod, s, x, p) ...
-  , xspan ...
-  , x0 ...
-  , odeset( ...
-      'AbsTol', 1e-6 ...
-    , 'RelTol', 1e-6 ...
-    , varargin{:} ...
-  ) ...
-);
+    % Integrate
+    [varargout{1:nargout}] = ode45( ...
+        @(s, x) boyer2021.kinematics.reconstruction_oderhs(rod, s, x, p) ...
+      , xspan ...
+      , x0 ...
+      , odeset( ...
+          'AbsTol', 1e-6 ...
+        , 'RelTol', 1e-6 ...
+        , varargin{:} ...
+      ) ...
+    );
+end
 
 
 end

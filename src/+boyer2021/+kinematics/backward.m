@@ -1,9 +1,11 @@
-function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, varargin)%#codegen
+function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, solver, varargin)%#codegen
 %% BACKWARD 
 %
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 %
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+%
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, SOLVER)
 %
 % BACKWARD(___, Name, Value)
 %
@@ -25,6 +27,9 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 %
 %   F1                  Force on bar at S = L in local frame.
 %
+%   SOLVER              Name of solver for reconstruction kinematics. Either
+%                       `INTEGRAL` or `SPECTRAL`.
+%
 % Outputs:
 %
 %   SOL                 Description of argument SOL
@@ -36,8 +41,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-18
 % Changelog:
+%   2022-01-18
+%       * Add support for spectral integration of reconstruction ODE
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -71,8 +78,15 @@ narginchk(7, Inf);
 nargoutchk(0, 5);
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], ...)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, [], Name, Value, ...)
+if nargin < 9 || isempty(solver)
+  solver = 'integral';
 end
 
 
@@ -81,6 +95,9 @@ end
 
 % Evaluate distal force
 F1 = boyer2021.forces.external(rod, 1.00, g1, eta1);
+
+% Parameter state
+p = bundle(rod.M, qe, qedot, qeddot);
 
 % Convert transformation of rode basis into rotation matrix and into position
 [R1, r1] = boyer2021.tform2cart(g1);
@@ -96,23 +113,26 @@ x0 = [ ...
   zeros(rod.NQe, 1) ; ...
 ];
 
-% Parameter state
-p = bundle(rod.M, qe, qedot, qeddot);
+switch lower(solver)
+  case 'spectral'
+    [varargout{1:nargout}] = boyer2021.kinematics.backward_spectral(rod, p, x0, varargin{:});
+    
+  otherwise
+    % Span of integration
+    xspan = [ 1.0 , 0.0 ];
 
-% Span of integration
-xspan = [ 1.0 , 0.0 ];
-
-% Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) boyer2021.kinematics.backward_oderhs(rod, s, x, p) ...
-  , xspan ...
-  , x0 ...
-  , odeset( ...
-      'AbsTol', 1e-6 ...
-    , 'RelTol', 1e-6 ...
-    , varargin{:} ...
-  ) ...
-);
+    % Integrate
+    [varargout{1:nargout}] = ode45( ...
+        @(s, x) boyer2021.kinematics.backward_oderhs(rod, s, x, p) ...
+      , xspan ...
+      , x0 ...
+      , odeset( ...
+          'AbsTol', 1e-6 ...
+        , 'RelTol', 1e-6 ...
+        , varargin{:} ...
+      ) ...
+    );
+end
 
 
 end

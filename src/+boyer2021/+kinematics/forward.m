@@ -1,9 +1,11 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin)%#codegen
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, solver, varargin)%#codegen
 %% FORWARD 
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+%
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, SOLVER)
 %
 % FORWARD(___, Name, Value)
 %
@@ -23,7 +25,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F0                  Description of argument F0
+%   F0                  Force on bar at S = 0 in local frame.
+%
+%   SOLVER              Name of solver for reconstruction kinematics. Either
+%                       `INTEGRAL` or `SPECTRAL`.
 %
 % Outputs:
 %
@@ -38,6 +43,8 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
 % Date: 2022-01-18
 % Changelog:
+%   2022-01-18
+%       * Add support for spectral integration of reconstruction ODE
 %   2022-01-18
 %       * Rename argument `F1` to `F0` to correctly match model variable name
 %   2021-12-14
@@ -72,9 +79,16 @@ narginchk(7, Inf);
 % [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], Name, Value)
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
 if nargin < 8 || isempty(F0)
   F0 = [];
+end
+
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [])
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [], Name, Value, ...)
+if nargin < 9 || isempty(solver)
+  solver = 'integral';
 end
 
 
@@ -99,20 +113,26 @@ x0 = [ ...
   eta0dot(:) ; ...
 ];
 
-% Span of integration
-xspan = [ 0.0 , 1.0 ];
+switch lower(solver)
+  case 'spectral'
+    [varargout{1:nargout}] = boyer2021.kinematics.forward_spectral(rod, p, x0, varargin{:});
+    
+  otherwise
+    % Span of integration
+    xspan = [ 0.0 , 1.0 ];
 
-% Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) boyer2021.kinematics.forward_oderhs(rod, s, x, p) ...
-  , xspan ...
-  , x0 ...
-  , odeset( ...
-      'AbsTol', 1e-6 ...
-    , 'RelTol', 1e-6 ...
-    , varargin{:} ...
-  ) ...
-);
+    % Integrate
+    [varargout{1:nargout}] = ode45( ...
+        @(s, x) boyer2021.kinematics.forward_oderhs(rod, s, x, p) ...
+      , xspan ...
+      , x0 ...
+      , odeset( ...
+          'AbsTol', 1e-6 ...
+        , 'RelTol', 1e-6 ...
+        , varargin{:} ...
+      ) ...
+    );
+end
 
 
 end
