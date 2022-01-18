@@ -3,7 +3,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
 % FORWARD(___, Name, Value)
 %
@@ -23,7 +23,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F1                  Description of argument F1
+%   F0                  Description of argument F0
 %
 % Outputs:
 %
@@ -36,8 +36,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-18
 % Changelog:
+%   2022-01-18
+%       * Rename argument `F1` to `F0` to correctly match model variable name
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -60,7 +62,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %% Parse arguments
 
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 % FORWARD(___, Name, Value)
 narginchk(7, Inf);
 
