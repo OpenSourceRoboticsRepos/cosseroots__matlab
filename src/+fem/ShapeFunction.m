@@ -35,23 +35,6 @@ classdef ( Abstract ) ShapeFunction < handle
   %% GENERAL METHODS
   methods
     
-    function varargout = subsref(obj, s)
-      %% SUBSREF
-      
-      
-      
-      % OBJECT(X)
-      if strcmp(s(1).type, '()') && length(s) == 1
-        [varargout{1:nargout}] = evaluate(obj, s.subs{:});
-        
-      % Any other case
-      else
-        [varargout{1:nargout}] = builtin('subsref', obj, s);
-        
-      end
-       
-    end
-    
   end
   
 end
