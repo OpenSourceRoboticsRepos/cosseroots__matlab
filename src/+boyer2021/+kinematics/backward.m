@@ -80,7 +80,7 @@ end
 %% Algorithm
 
 % Evaluate distal force
-F1 = boyer2021.forces.external(rod, 1, g1, eta1);
+F1 = boyer2021.forces.external(rod, 1.00, g1, eta1);
 
 % Convert transformation of rode basis into rotation matrix and into position
 [R1, r1] = boyer2021.tform2cart(g1);

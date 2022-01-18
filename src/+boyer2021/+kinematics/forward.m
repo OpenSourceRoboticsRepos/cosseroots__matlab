@@ -81,6 +81,9 @@ end
 
 %% Algorithm
 
+% Evaluate proximal force
+F0 = boyer2021.forces.external(rod, 0.00, g0, eta0);
+
 % Parameter state
 p = bundle(rod.M, qe, qedot, qeddot);
 
