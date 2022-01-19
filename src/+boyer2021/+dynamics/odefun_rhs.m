@@ -21,8 +21,11 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-19
 % Changelog:
+%   2022-01-19
+%       * Use `UNBUNDLE` more often
+%       * Fix variable names to make them more expressive
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -88,16 +91,15 @@ F0Qa = [ ...
 [FcQc, FvQv] = boyer2021.dynamics.ine(rod, g0, qe, eta0, qedot, F1);
 
 % Extract angular and linear velocity of the reference cross-section frame
-O = eta0([1,2,3]);
-V = eta0([4,5,6]);
+[O0, V0] = unbundle(eta0, 3, 3);
 
 % Calculate quaternion multiplication matrix of angular velocity
-[~, A] = quatmat([0; O]);
+[~, A] = quatmat([0; O0]);
 
 % Change of positions including the time-reconstruction equation
 dpdt = [ ...
   1.0 / 2.0 * A * Q0 ; ...
-  R0 * V ; ...
+  R0 * V0 ; ...
   qedot ; ...
 ];
 
