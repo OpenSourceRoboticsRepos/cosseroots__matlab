@@ -1,5 +1,5 @@
-function dgds = ode_g(rod, s, x, p)%#codegen
-%% ODE_G
+function detadotds = etadot(rod, s, x, p)%#codegen
+%% ETADOT
 %
 % Inputs:
 %
@@ -13,17 +13,16 @@ function dgds = ode_g(rod, s, x, p)%#codegen
 %
 % Outputs:
 %
-%   DGDS                    Description of argument DGDS
+%   DETADOTDS               Description of argument DETADOTDS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-18
+% Date: 2022-01-20
 % Changelog:
-%   2022-01-18
-%       * Split code into two separate functions `ODE_Q` and `ODE_R` for easier
-%       re-use of the code with spectral integration
+%   2022-01-20
+%       * Move from `private` directory into its own packgae at `boyer2021.ode`
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -35,24 +34,37 @@ function dgds = ode_g(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% ODE_G(ROD, S, X, P)
+% ETADOT(ROD, S, X, P)
 narginchk(4, 4);
 
-% ODE_G(___)
-% DGDS = ODE_G(___)
+% ETADOT(___)
+% DETADTDS = ETADOT(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-dgds = [ ...
-  ... % d Q / d s
-  ode_q(rod, s, x, p) ; ...
-  ... % d r / d s
-  ode_r(rod, s, x, p) ; ...
-];
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
 
+% Unpack state vector into separate variables
+[~, etas, etasdot] = unbundle(x, 4 + 3, 6, 6);
+
+% Split ODE parameters into separate variables
+[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+
+% Calculate strains from generalized coordinates at current path coordinate
+[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
+
+% Pre-calculate adjoint matrices
+adxi    = boyer2021.ady(xi);
+adxidot = boyer2021.ady(xidot);
+
+% Change of state
+detadotds = -adxi * etasdot + ...
+    - adxidot * etas + ...
+    + xiddot;
 
 
 end

@@ -1,5 +1,5 @@
-function dqds = ode_q(rod, s, x, p)%#codegen
-%% ODE_Q
+function dqads = qa(rod, s, x, p)%#codegen
+%% QA
 %
 % Inputs:
 %
@@ -13,52 +13,42 @@ function dqds = ode_q(rod, s, x, p)%#codegen
 %
 % Outputs:
 %
-%   DGDS                    Description of argument DGDS
+%   DQADS                   Description of argument DQADS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-18
+% Date: 2022-01-20
 % Changelog:
-%   2022-01-18
+%   2022-01-20
+%       * Move from `private` directory into its own packgae at `boyer2021.ode`
+%   2021-12-13
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% ODE_Q(ROD, S, X, P)
+% QA(ROD, S, X, P)
 narginchk(4, 4);
 
-% ODE_Q(___)
-% DGDS = ODE_Q(___)
+% QA(___)
+% DQADS = QA(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
 % Unpack state vector into separate variables
-Qs = unbundle(x, 4);
+[~, Ls] = unbundle(x, 4 +3 + 6 + 6, 6);
 
-% Split ODE parameters into separate variables
-[~, qe] = unbundle(p, [6, 6], nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-xi = boyer2021.kinematics.strains(rod, s, qe);
-
-% Extract angular strains
-K = unbundle(xi, 3);
-
-% Calculate quaternion multiplication matrix of angular strain
-[~, A] = quatmat([0 ; K]);
+% Evaluate basis functions
+phi = rod.Basis(rod, s);
 
 % Change of state
-dqds = 1.0 / 2.0 * A * Qs;
+dqads = -transpose(rod.B * phi) * Ls;
 
 
 end

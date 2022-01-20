@@ -1,5 +1,5 @@
-function dlambdads = ode_lambda(rod, s, x, p)%#codegen
-%% ODE_LAMBDA
+function dlambdads = lambda(rod, s, x, p)%#codegen
+%% LAMBDA
 %
 % Inputs:
 %
@@ -13,14 +13,16 @@ function dlambdads = ode_lambda(rod, s, x, p)%#codegen
 %
 % Outputs:
 %
-%   DGDS                    Description of argument DGDS
+%   DLAMBDADS               Description of argument DLAMBDADS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-20
 % Changelog:
+%   2022-01-20
+%       * Move from `private` directory into its own packgae at `boyer2021.ode`
 %   2021-12-17
 %       * Revert positive sign of $\bar{F}$ to negative sign to match paper and
 %       to match consideration of the rod
@@ -38,11 +40,11 @@ function dlambdads = ode_lambda(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% ODE_LAMBDA(ROD, S, X, P)
+% LAMBDA(ROD, S, X, P)
 narginchk(4, 4);
 
-% ODE_LAMBDA(___)
-% DLAMBDADS = ODE_LAMBDA(___)
+% LAMBDA(___)
+% DLAMBDADS = LAMBDA(___)
 nargoutchk(0, 1);
 
 

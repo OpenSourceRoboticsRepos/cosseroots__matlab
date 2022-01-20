@@ -1,5 +1,5 @@
-function detadotds = ode_etadot(rod, s, x, p)%#codegen
-%% ODE_ETADOT
+function drds = r(rod, s, x, p)%#codegen
+%% R
 %
 % Inputs:
 %
@@ -13,30 +13,28 @@ function detadotds = ode_etadot(rod, s, x, p)%#codegen
 %
 % Outputs:
 %
-%   DGDS                    Description of argument DGDS
+%   DRDS                    Description of argument DRDS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-20
 % Changelog:
-%   2021-12-14
-%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
-%       respectively to reduce ambiguity of variable with conventional
-%       generalized coordinates Q or with a quaternion Q
-%   2021-12-13
+%   2022-01-20
+%       * Move from `private` directory into its own packgae at `boyer2021.ode`
+%   2022-01-18
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% ODE_ETADOT(ROD, S, X, P)
+% R(ROD, S, X, P)
 narginchk(4, 4);
 
-% ODE_ETADOT(___)
-% DETADTDS = ODE_ETADOT(___)
+% R(___)
+% DGDS = R(___)
 nargoutchk(0, 1);
 
 
@@ -47,22 +45,20 @@ nargoutchk(0, 1);
 nqe = rod.NQe;
 
 % Unpack state vector into separate variables
-[~, etas, etasdot] = unbundle(x, 4 + 3, 6, 6);
+Qs = unbundle(x, 4);
+Rs = quat2rotm(Qs);
 
 % Split ODE parameters into separate variables
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+[~, qe] = unbundle(p, [6, 6], nqe);
 
 % Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
+xi = boyer2021.kinematics.strains(rod, s, qe);
 
-% Pre-calculate adjoint matrices
-adxi    = boyer2021.ady(xi);
-adxidot = boyer2021.ady(xidot);
+% Extract linear strains
+[~, G] = unbundle(xi, 3, 3);
 
 % Change of state
-detadotds = -adxi * etasdot + ...
-    - adxidot * etas + ...
-    + xiddot;
+drds = Rs * G;
 
 
 end
