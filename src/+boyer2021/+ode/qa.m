@@ -22,6 +22,7 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas
 % Date: 2022-01-20
 % Changelog:
 %   2022-01-20
+%       * Use `BOYER2021.BASIS` for evaluation of the shape/basis function
 %       * Move from `private` directory into its own packgae at `boyer2021.ode`
 %   2021-12-13
 %       * Initial release
@@ -42,7 +43,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Evaluate basis functions
-phi = rod.Basis(rod, s);
+phi = boyer2021.basis(rod, s);
 
 % Change of state
 dqads = -transpose(rod.B * phi) * Ls;
