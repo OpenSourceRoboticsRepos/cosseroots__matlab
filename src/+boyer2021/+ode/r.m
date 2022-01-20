@@ -1,4 +1,4 @@
-function drds = r(rod, s, x, p)%#codegen
+function drds = r(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 %% R
 %
 % Inputs:
@@ -30,8 +30,8 @@ function drds = r(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% R(ROD, S, X, P)
-narginchk(4, 4);
+% R(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+narginchk(9, 9);
 
 % R(___)
 % DGDS = R(___)
@@ -41,24 +41,14 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Unpack state vector into separate variables
-Qs = unbundle(x, 4);
+% Quaternion to rotation matrix
 Rs = quat2rotm(Qs);
 
-% Split ODE parameters into separate variables
-[~, qe] = unbundle(p, [6, 6], nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-xi = boyer2021.kinematics.strains(rod, s, qe);
-
 % Extract linear strains
-[~, G] = unbundle(xi, 3, 3);
+[~, Gs] = unbundle(xis, 3, 3);
 
 % Change of state
-drds = Rs * G;
+drds = Rs * Gs;
 
 
 end

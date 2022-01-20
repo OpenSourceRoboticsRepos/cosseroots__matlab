@@ -1,4 +1,4 @@
-function detadotds = etadot(rod, s, x, p)%#codegen
+function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 %% ETADOT
 %
 % Inputs:
@@ -34,8 +34,8 @@ function detadotds = etadot(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% ETADOT(ROD, S, X, P)
-narginchk(4, 4);
+% ETADOT(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+narginchk(9, 9);
 
 % ETADOT(___)
 % DETADTDS = ETADOT(___)
@@ -45,26 +45,14 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Unpack state vector into separate variables
-[~, etas, etasdot] = unbundle(x, 4 + 3, 6, 6);
-
-% Split ODE parameters into separate variables
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot, xiddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
-
 % Pre-calculate adjoint matrices
-adxi    = boyer2021.ady(xi);
-adxidot = boyer2021.ady(xidot);
+adxis    = boyer2021.ady(xis);
+adxisdot = boyer2021.ady(xisdot);
 
 % Change of state
-detadotds = -adxi * etasdot + ...
-    - adxidot * etas + ...
-    + xiddot;
+detadotds = -adxis * etasdot + ...
+    - adxisdot * etas + ...
+    + xisddot;
 
 
 end

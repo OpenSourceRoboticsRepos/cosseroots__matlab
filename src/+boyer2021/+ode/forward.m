@@ -1,5 +1,5 @@
-function dxds = forward_oderhs(rod, s, x, p)
-%% FORWARD_ODERHS Right-hand side of the path-forward ODE
+function dxds = forward(rod, s, x, p)
+%% FORWARD Right-hand side of the path-forward ODE
 %
 % Inputs:
 %
@@ -40,22 +40,34 @@ function dxds = forward_oderhs(rod, s, x, p)
 
 %% Parse arguments
 
-% FORWARD_ODERHS(ROD, S, X, P)
+% FORWARD(ROD, S, X, P)
 narginchk(4, 4);
 
-% FORWARD_ODERHS(___)
-% DXDS = FORWARD_ODERHS(___)
+% FORWARD(___)
+% DXDS = FORWARD(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
+% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
+nqe = rod.NQe;
+
+% Unpack state vector into separate variables
+[Qs, rs, etas, etasdot] = unbundle(x, 4, 3, 6, 6);
+
+% Split ODE parameters into separate variables
+[M, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+
+% Calculate strains from generalized coordinates at current path coordinate
+[xis, xisdot, xisddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
+
 % Change of state
 dxds = rod.L .* [ ...
-  boyer2021.ode.g(rod, s, x, p) ; ...
-  boyer2021.ode.eta(rod, s, x, p) ; ...
-  boyer2021.ode.etadot(rod, s, x, p) ; ...
+       boyer2021.ode.g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
+     boyer2021.ode.eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
+  boyer2021.ode.etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
 ];
 
 

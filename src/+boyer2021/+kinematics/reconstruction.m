@@ -76,39 +76,14 @@ end
 
 %% Algorithm
 
-% Parameter state
-p = bundle(rod.M, qe, qedot);
-
-% Convert transformation of rode basis into rotation matrix and into position
-[R0, r0] = boyer2021.tform2cart(g0);
-Q0 = rotm2quat(R0);
-
-% Initial state
-x0 = [ ...
-  Q0(:) ; ...
-  r0(:) ; ...
-  eta0(:) ; ...
-];
-
+% Dispatch
 switch lower(solver)
   case 'spectral'
-    [varargout{1:nargout}] = boyer2021.kinematics.reconstruction_spectral(rod, p, x0, varargin{:});
+    [varargout{1:nargout}] = boyer2021.kinematics.spectral.reconstruction(rod, g0, qe, eta0, qedot, varargin{:});
     
   otherwise
-    % Span of integration
-    xspan = [ 0.0 , 1.0 ];
-
-    % Integrate
-    [varargout{1:nargout}] = ode45( ...
-        @(s, x) boyer2021.kinematics.reconstruction_oderhs(rod, s, x, p) ...
-      , xspan ...
-      , x0 ...
-      , odeset( ...
-          'AbsTol', 1e-6 ...
-        , 'RelTol', 1e-6 ...
-        , varargin{:} ...
-      ) ...
-    );
+    [varargout{1:nargout}] = boyer2021.kinematics.integral.reconstruction(rod, g0, qe, eta0, qedot, varargin{:});
+    
 end
 
 

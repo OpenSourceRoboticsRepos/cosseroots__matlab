@@ -31,8 +31,10 @@ function [xi, xidot, xiddot] = strains(rod, s, qe, qedot, qeddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-20
 % Changelog:
+%   2022-01-20
+%       * Use `BOYER2021.BASIS` for evaluation of the shape/basis function
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -88,7 +90,7 @@ end
 ns = numel(s);
 
 % Evaluate basis function along path coordinates
-phi = rod.Basis(rod, s);
+phi = boyer2021.basis(rod, s);
 
 % Selector matrices of rod
 B    = rod.B;

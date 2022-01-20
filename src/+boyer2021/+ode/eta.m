@@ -1,4 +1,4 @@
-function detads = eta(rod, s, x, p)%#codegen
+function detads = eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 %% ETA
 %
 % Inputs:
@@ -34,8 +34,8 @@ function detads = eta(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% ETA(ROD, S, X, P)
-narginchk(4, 4);
+% ETA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+narginchk(9, 9);
 
 % ETA(___)
 % DETAS = ETA(___)
@@ -45,24 +45,12 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Unpack state vector into separate variables
-[~, etas] = unbundle(x, 4 + 3, 6);
-
-% Split ODE parameters into separate variables
-[~, qe, qedot] = unbundle(p, [6, 6], nqe, nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-[xi, xidot] = boyer2021.kinematics.strains(rod, s, qe, qedot);
-
 % Pre-calculate adjoint matrices
-adxi = boyer2021.ady(xi);
+adxis = boyer2021.ady(xis);
 
 % Change of state
-detads = -adxi * etas + ...
-    + xidot;
+detads = -adxis * etas + ...
+    + xisdot;
 
 
 end

@@ -1,5 +1,5 @@
-function varargout = backward_spectral(rod, p, x0, varargin)
-%% BACKWARD_SPECTRAL
+function varargout = backward(rod, p, x0, varargin)
+%% BACKWARD
 %
 % Inputs:
 %
@@ -19,8 +19,10 @@ function varargout = backward_spectral(rod, p, x0, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-18
+% Date: 2022-01-20
 % Changelog:
+%   2022-01-20
+%       * Use `BOYER2021.BASIS` for evaluation of the shape/basis function
 %   2022-01-18
 %       * Initial release
 
@@ -28,14 +30,14 @@ function varargout = backward_spectral(rod, p, x0, varargin)
 
 %% Parse arguments
 
-% BACKWARD_SPECTRAL(ROD, X0)
-% BACKWARD_SPECTRAL(___, Name, Value)
+% BACKWARD(ROD, X0)
+% BACKWARD(___, Name, Value)
 narginchk(2, Inf);
 
-% BACKWARD_SPECTRAL(___)
-% SOL = BACKWARD_SPECTRAL(___)
-% [T, Y] = BACKWARD_SPECTRAL(___)
-% [T, Y, TE, YE, IE] = BACKWARD_SPECTRAL(___)
+% BACKWARD(___)
+% SOL = BACKWARD(___)
+% [T, Y] = BACKWARD(___)
+% [T, Y, TE, YE, IE] = BACKWARD(___)
 nargoutchk(0, 5);
 
 
@@ -223,7 +225,7 @@ sol_lambda = odespec( ...
 
   function [A, b] = ode_qa(rod, s)
     % Evaluate basis functions
-    phi = rod.Basis(rod, s);
+    phi = boyer2021.basis(rod, s);
     
     % Evaluate internal stresses
     Ls = deval(sol_lambda, s);

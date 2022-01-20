@@ -1,4 +1,4 @@
-function dlambdads = lambda(rod, s, x, p)%#codegen
+function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls)%#codegen
 %% LAMBDA
 %
 % Inputs:
@@ -40,8 +40,8 @@ function dlambdads = lambda(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(ROD, S, X, P)
-narginchk(4, 4);
+% LAMBDA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS)
+narginchk(10, 10);
 
 % LAMBDA(___)
 % DLAMBDADS = LAMBDA(___)
@@ -51,27 +51,21 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
 % Unpack state vector into separate variables
-[Qs, rs, etas, etasdot, Ls] = unbundle(x, 4, 3, 6, 6, 6);
 gs = boyer2021.cart2tform(quat2rotm(Qs), rs);
 
 % Split ODE parameters into separate variables
-[M, qe] = unbundle(p, [6, 6], nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-xi = boyer2021.kinematics.strains(rod, s, qe);
+% M = unbundle(p, [6, 6]);
+M = rod.M;
 
 % Pre-calculate adjoint matrices
-adxi  = boyer2021.ady(xi);
-adeta = boyer2021.ady(etas);
+adxis  = boyer2021.ady(xis);
+adetas = boyer2021.ady(etas);
 
 % Change of state
-dlambdads = transpose(adxi) * Ls + ...
+dlambdads = transpose(adxis) * Ls + ...
     + M * etasdot + ...
-    - transpose(adeta) * M * etas + ...
+    - transpose(adetas) * M * etas + ...
     - boyer2021.forces.external(rod, s, gs, etas);
 
 

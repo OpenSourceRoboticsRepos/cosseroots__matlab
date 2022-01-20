@@ -1,4 +1,4 @@
-function dgds = g(rod, s, x, p)%#codegen
+function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 %% G
 %
 % Inputs:
@@ -37,8 +37,8 @@ function dgds = g(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% G(ROD, S, X, P)
-narginchk(4, 4);
+% G(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+narginchk(9, 9);
 
 % G(___)
 % DGDS = G(___)
@@ -50,9 +50,9 @@ nargoutchk(0, 1);
 
 dgds = [ ...
   ... % d Q / d s
-  boyer2021.ode.q(rod, s, x, p) ; ...
+  boyer2021.ode.q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
   ... % d r / d s
-  boyer2021.ode.r(rod, s, x, p) ; ...
+  boyer2021.ode.r(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
 ];
 
 

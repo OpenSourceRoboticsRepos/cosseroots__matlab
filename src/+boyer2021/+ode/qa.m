@@ -1,4 +1,4 @@
-function dqads = qa(rod, s, x, p)%#codegen
+function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas)%#codegen
 %% QA
 %
 % Inputs:
@@ -30,8 +30,8 @@ function dqads = qa(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% QA(ROD, S, X, P)
-narginchk(4, 4);
+% QA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+narginchk(11, 11);
 
 % QA(___)
 % DQADS = QA(___)
@@ -40,9 +40,6 @@ nargoutchk(0, 1);
 
 
 %% Algorithm
-
-% Unpack state vector into separate variables
-[~, Ls] = unbundle(x, 4 +3 + 6 + 6, 6);
 
 % Evaluate basis functions
 phi = rod.Basis(rod, s);

@@ -95,43 +95,14 @@ end
 
 %% Algorithm
 
-% Evaluate proximal force
-F0 = boyer2021.forces.external(rod, 0.00, g0, eta0);
-
-% Parameter state
-p = bundle(rod.M, qe, qedot, qeddot);
-
-% Convert transformation of rode basis into rotation matrix and into position
-[R0, r0] = boyer2021.tform2cart(g0);
-Q0 = rotm2quat(R0);
-
-% Initial state
-x0 = [ ...
-  Q0(:) ; ...
-  r0(:) ; ...
-  eta0(:) ; ...
-  eta0dot(:) ; ...
-];
-
+% Dispatch
 switch lower(solver)
   case 'spectral'
-    [varargout{1:nargout}] = boyer2021.kinematics.forward_spectral(rod, p, x0, varargin{:});
+    [varargout{1:nargout}] = boyer2021.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
     
   otherwise
-    % Span of integration
-    xspan = [ 0.0 , 1.0 ];
-
-    % Integrate
-    [varargout{1:nargout}] = ode45( ...
-        @(s, x) boyer2021.kinematics.forward_oderhs(rod, s, x, p) ...
-      , xspan ...
-      , x0 ...
-      , odeset( ...
-          'AbsTol', 1e-6 ...
-        , 'RelTol', 1e-6 ...
-        , varargin{:} ...
-      ) ...
-    );
+    [varargout{1:nargout}] = boyer2021.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
+    
 end
 
 
