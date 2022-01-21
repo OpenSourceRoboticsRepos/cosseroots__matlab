@@ -1,7 +1,7 @@
-function M = odefun_mass(rod, ~, y, ~, F1)
-%% ODEFUN_MASS 
+function M = mass(rod, ~, y, p)
+%% MASS 
 %
-% M = ODEFUN_MASS(ROD, T, Y, QAD, F1)
+% M = MASS(ROD, T, Y, P)
 %
 % Inputs:
 %
@@ -9,9 +9,10 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 %
 %   T                   Description of argument T
 %
-%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ]
+%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ].
 %
-%   QAD                 Description of argument QAD
+%   P                   Additional parameter vector defined as
+%                         P = [ F1(:) ; QAD(:) ].
 %
 % Outputs:
 %
@@ -21,8 +22,13 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Move into package `BOYER2021.ODE.DYNAMICS`
+%       * Rename to `MASS`
+%       * Change function signature and replace single argument `QAD` with
+%       parameter vector `P`
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -39,14 +45,11 @@ function M = odefun_mass(rod, ~, y, ~, F1)
 
 %% Parse arguments
 
-% ODEFUN_MASS(ROD, T, Y, QAD)
-narginchk(4, 5);
-if nargin < 4 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
+% MASS(ROD, T, Y, P)
+narginchk(4, 4);
 
-% ODEFUN_MASS(___)
-% M = ODEFUN_MASS(___)
+% MASS(___)
+% M = MASS(___)
 nargoutchk(0, 1);
 
 
@@ -66,6 +69,9 @@ nxdot = 3 + 3 + nqe;
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
 g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
+
+% Split parameter vector into external forces and generalized accutation forces
+[F1, Qad] = unbundle(p, 6, -1);
 
 % Twist of reference frame and generalized strain rates
 [eta0, qedot] = unbundle(xdot, 6, nqe);

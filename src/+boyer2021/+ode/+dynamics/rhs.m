@@ -1,7 +1,7 @@
-function dydt = odefun_rhs(rod, ~, y, Qad, F1)
-%% ODEFUN_RHS 
+function dydt = rhs(rod, ~, y, p)
+%% RHS
 %
-% DYDT = ODEFUN_RHS(ROD, T, Y, QAD)
+% DYDT = RHS(ROD, T, Y, P)
 %
 % Inputs:
 %
@@ -9,9 +9,10 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 %
 %   T                   Description of argument T
 %
-%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ]
+%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ].
 %
-%   QAD                 Description of argument QAD
+%   P                   Additional parameter vector defined as
+%                         P = [ F1(:) ; QAD(:) ].
 %
 % Outputs:
 %
@@ -21,8 +22,13 @@ function dydt = odefun_rhs(rod, ~, y, Qad, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-19
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Move into package `BOYER2021.ODE.DYNAMICS`
+%       * Rename to `RHS`
+%       * Change function signature and replace single argument `QAD` with
+%       parameter vector `P`
 %   2022-01-19
 %       * Use `UNBUNDLE` more often
 %       * Fix variable names to make them more expressive
@@ -52,11 +58,7 @@ if isempty(z6)
 end
 
 % ODEFUN_RHS(ROD, T, Y, QAD)
-% ODEFUN_RHS(ROD, T, Y, QAD, F1)
-narginchk(4, 5);
-if nargin < 5 || isempty(F1)
-  F1 = z6;
-end
+narginchk(4, 4);
 
 % ODEFUN_RHS(___)
 % DYDT = ODEFUN_RHS(___)
@@ -76,6 +78,9 @@ nqe = rod.NQe;
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
 R0 = quat2rotm(Q0);
 g0 = boyer2021.cart2tform(R0, r0);
+
+% Split parameter vector into external forces and generalized accutation forces
+[F1, Qad] = unbundle(p, 6, -1);
 
 % Twist of reference frame and generalized strain rates
 [eta0, qedot] = unbundle(xdot, 6, nqe);

@@ -93,8 +93,6 @@ end
 
 %%% Initialize ODE options
 oopts = odeset();
-% Mass matrix
-oopts.Mass = 1e-3 * rod.Kee;
 
 % Tracking of initial states
 y0seq = zeros(rod.NQe, n + 1);
@@ -105,14 +103,17 @@ T = 5;
 % Timespan of load increase
 dt = 1.00;
 
+% Mass matrix
+oopts.Mass = @(t, y) boyer2021.ode.statics.mass(rod, t, y, []);
+
 % Integrate ODE until a static state is achieved
 for in = 0:n
   % Get correct initial state
   y0 = y0seq(:,in + 1);
   
   % Integrate damped statics equation
-  [t, y] = ode45( ...
-    @(t_, y_) boyer2021.statics.ode_rhs( ...
+  [t, y] = ode23tb( ...
+    @(t_, y_) boyer2021.ode.statics.rhs( ...
         rod ...
       , t_ ...
       , g0 ...

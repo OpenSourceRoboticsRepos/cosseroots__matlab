@@ -1,5 +1,7 @@
-function dqds = ode_rhs(rod, t, g0, qe, F1, varargin)%#codegen
-%% ODE_RHS 
+function dqds = rhs(rod, t, qe, p, varargin)%#codegen
+%% RHS
+%
+% DQDS = RHS(ROD, T, QE, P)
 %
 % Inputs:
 %
@@ -7,11 +9,9 @@ function dqds = ode_rhs(rod, t, g0, qe, F1, varargin)%#codegen
 %
 %   T                   Description of argument T
 %
-%   G0                  Description of argument G0
-%
 %   QE                  Description of argument QE
 %
-%   F1                  Description of argument F1
+%   P                   Description of argument P
 %
 % Outputs:
 %
@@ -24,8 +24,11 @@ function dqds = ode_rhs(rod, t, g0, qe, F1, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Move into package `BOYER2021.ODE.STATICS`
+%       * Rename to `RHS`
 %   2021-12-17
 %       * Add `G0` as function argument
 %       * Replace use of `ROD.G0` with argument `G0`
@@ -44,12 +47,26 @@ function dqds = ode_rhs(rod, t, g0, qe, F1, varargin)%#codegen
 
 
 
+%% Parse arguments
+
+% RHS(ROD, T, Q, P)
+narginchk(4, 4);
+
+% RHS(___)
+% DQDS = RHS(___)
+nargoutchk(0, 1);
+
+
+
 %% Algorithm
 
 % Zero strain velocities and accelerations
 zero_qe = 0 .* qe;
 % Zero twist velocities and twist accelerations on proximal end
 zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
+
+% Extract proximal transformation and distal forces from parameter vector
+[g0, F1] = unbundle(p, [4, 4], 6);
 
 % Calculate generalized strain forces Qc
 [~, Qc] = boyer2021.dynamics.idm( ...
