@@ -18,8 +18,10 @@ function g = cart2tform(R, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Code cleanup
 %   2021-12-17
 %       * Add support for no arguments returning the unit homogeneous
 %       transformation matrix
@@ -76,4 +78,3 @@ end
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
 % will be acknowledged in the "Changelog" section of the header.
-

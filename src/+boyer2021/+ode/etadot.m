@@ -19,8 +19,10 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-20
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Code cleanup
 %   2022-01-20
 %       * Move from `private` directory into its own packgae at `boyer2021.ode`
 %   2021-12-14
@@ -61,4 +63,3 @@ end
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
 % will be acknowledged in the "Changelog" section of the header.
-

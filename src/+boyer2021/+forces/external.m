@@ -31,8 +31,10 @@ function f = external(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-15
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Code cleanup
 %   2021-12-15
 %       * Initial release
 
@@ -78,4 +80,3 @@ end
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
 % will be acknowledged in the "Changelog" section of the header.
-
