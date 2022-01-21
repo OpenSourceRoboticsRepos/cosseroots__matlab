@@ -1,17 +1,17 @@
-function varargout = fsolve(rod, g0, qe0, F1 ,varargin)
+function varargout = fsolve(rod, g0, qe0, F1, varargin)
 %% FSOLVE 
 %
 % QE = FSOLVE(ROD)
 %
 % QE = FSOLVE(ROD, G0)
 %
-% QE = FSOLVE(ROD, G0, QE0)
+% QE = FSOLVE(ROD, G0, F1)
 %
-% QE = FSOLVE(ROD, G0, QE0, F1)
+% QE = FSOLVE(ROD, G0, F1, QE0)
 %
 % QE = FSOLVE(___, Name, Value)
 %
-% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)s
+% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 %
 % Inputs:
 %
@@ -67,8 +67,8 @@ function varargout = fsolve(rod, g0, qe0, F1 ,varargin)
 
 % FSOLVE(ROD)
 % FSOLVE(ROD, G0)
-% FSOLVE(ROD, G0, QE0)
-% FSOLVE(ROD, G0, QE0, F1)
+% FSOLVE(ROD, G0, F1)
+% FSOLVE(ROD, G0, F1, QE0)
 % FSOLVE(___, Name, Value)
 narginchk(1, Inf);
 
@@ -86,14 +86,13 @@ if nargin < 2 || isempty(g0)
 end
 
 % FSOLVE(ROD, G0)
-if nargin < 3 || isempty(qe0)
-  qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
-  
+if nargin < 3 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% FSOLVE(ROD, G0, QE0)
-if nargin < 4 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0];
+% FSOLVE(ROD, G0, F1)
+if nargin < 4 || isempty(qe0)
+  qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
 end
 
 
@@ -112,7 +111,7 @@ fopts.UseParallel = true;
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) boyer2021.statics.fsolve_residual(rod, g0, qek, F1) ...
+    @(qek) boyer2021.statics.fsolve_residual(rod, qek, g0, F1) ...
   , qe0 ...
   , optimoptions(fopts, varargin{:}) ...
 );

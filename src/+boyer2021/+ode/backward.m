@@ -58,7 +58,7 @@ nqe = rod.NQe;
 [Qs, rs, etas, etasdot, Ls, Qas] = unbundle(x, 4, 3, 6, 6, 6, -1);
 
 % Split ODE parameters into separate variables
-[M, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
 
 % Calculate strains from generalized coordinates at current path coordinate
 [xis, xisdot, xisddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);

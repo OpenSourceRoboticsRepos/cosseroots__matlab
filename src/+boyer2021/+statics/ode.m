@@ -75,7 +75,6 @@ end
 % ODE(ROD, G0)
 if nargin < 3 || isempty(qe0)
   qe0 = zeros(rod.NQe, 1);
-  
 end
 
 % ODE(ROD, G0, QE0)
@@ -140,6 +139,7 @@ qe = y0seq(:,end);
 
 
 end
+
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as

@@ -1,15 +1,15 @@
-function e = fsolve_residual(rod, g0, qe, F1)%#codegen
+function e = fsolve_residual(rod, qe, g0, F1)%#codegen
 %% FSOLVE_RESIDUAL 
 %
-% FSOLVE_RESIDUAL(ROD, G0, QE, F1)
+% FSOLVE_RESIDUAL(ROD, QE, G0, F1)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
-%   G0                  Description of argument G0
-%
 %   QE                  Description of argument QE
+%
+%   G0                  Description of argument G0
 %
 %   F1                  Description of argument F1
 %
@@ -24,8 +24,10 @@ function e = fsolve_residual(rod, g0, qe, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-21
 % Changelog:
+%   2022-01-21
+%       * Change order of arguments from `ROD, G0, QE` to `ROD, QE, G0`
 %   2021-12-17
 %       * Add `G0` as function argument
 %       * Replace use of `ROD.G0` with argument `G0`
@@ -43,6 +45,23 @@ function e = fsolve_residual(rod, g0, qe, F1)%#codegen
 %       * Update to new order of arguments
 %   2021-10-20
 %       * Initial release
+
+
+
+%% Parse arguments
+
+% FSOLVE(ROD, QEK, G0)
+% FSOLVE(ROD, QEK, G0, F1)
+narginchk(3, 4);
+
+% FSOLVE(___)
+% E = FSOLVE(___)
+nargoutchk(0, 1);
+
+% FSOLVE(ROD, QEK, G0)
+if nargin < 4 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
 
 
 

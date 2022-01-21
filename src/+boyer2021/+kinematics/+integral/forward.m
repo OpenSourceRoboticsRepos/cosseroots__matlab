@@ -23,7 +23,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F0                  Force on bar at S = 0 in local frame.
+%   F0                  Force on rod at S = 0 in local frame.
 %
 % Outputs:
 %
@@ -60,15 +60,12 @@ nargoutchk(0, 5);
 % FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
 % FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
 if nargin < 8 || isempty(F0)
-  F0 = [];
+  F0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
 
 
 %% Algorithm
-
-% Evaluate proximal force
-F0 = boyer2021.forces.external(rod, 0.00, g0, eta0);
 
 % Parameter state
 p = bundle(rod.M, qe, qedot, qeddot);

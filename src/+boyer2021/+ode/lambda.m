@@ -23,6 +23,7 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 % Changelog:
 %   2022-01-21
 %       * Code cleanup
+%       * Replace `BOYER2021.FORCES.EXTERNAL` by `BOYER2021.FORCES.DISTRIBUTED`
 %   2022-01-20
 %       * Move from `private` directory into its own packgae at `boyer2021.ode`
 %   2021-12-17
@@ -68,7 +69,7 @@ adetas = boyer2021.ady(etas);
 dlambdads = transpose(adxis) * Ls + ...
     + M * etasdot + ...
     - transpose(adetas) * M * etas + ...
-    - boyer2021.forces.external(rod, s, gs, etas);
+    - boyer2021.forces.distributed(rod, s, gs, etas);
 
 
 end

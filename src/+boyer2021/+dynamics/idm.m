@@ -54,7 +54,7 @@ function [F0, Qa] = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 
 
-%% Algorithm
+%% Parse arguments
 
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
@@ -69,6 +69,10 @@ nargoutchk(0, 2);
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
+
+
+
+%% Algorithm
 
 % Number of generalized coordinates
 nqe = rod.NQe;

@@ -25,7 +25,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, sol
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F1                  Force on bar at S = L in local frame.
+%   F1                  Description of argument F1
 %
 %   SOLVER              Name of solver for reconstruction kinematics. Either
 %                       `INTEGRAL` or `SPECTRAL`.
@@ -68,6 +68,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, sol
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, SOLVER)
 % BACKWARD(___, Name, Value)
 narginchk(7, Inf);
 
@@ -78,7 +79,8 @@ narginchk(7, Inf);
 nargoutchk(0, 5);
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], ...)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], SOLVER)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], SOLVER, Name, Value, ...)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end

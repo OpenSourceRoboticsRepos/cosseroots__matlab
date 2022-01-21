@@ -23,7 +23,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F1                  Force on bar at S = L in local frame.
+%   F1                  Force on rod at S = 1 in local frame.
 %
 % Outputs:
 %
@@ -58,7 +58,7 @@ narginchk(7, Inf);
 nargoutchk(0, 5);
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], ...)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], Name, Value, ...)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
@@ -66,9 +66,6 @@ end
 
 
 %% Algorithm
-
-% Evaluate distal force
-F1 = boyer2021.forces.external(rod, 1.00, g1, eta1);
 
 % Parameter state
 p = bundle(rod.M, qe, qedot, qeddot);

@@ -57,19 +57,20 @@ function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
 
 %% Parse arguments
 
-
 % INE(ROD, G0, QE, ETA0, QEDOT)
 % INE(ROD, G0, QE, ETA0, QEDOT, F1)
 narginchk(5, 6);
-if nargin < 6 || isempty(F1)
-  F1 = zeros(6, 1);
-end
 
 % INE(___)
 % [FCQC] = INE(___)
 % [FCQC, FVQV] = INE(___)
 % [FCQC, FVQV, M] = INE(___)
 nargoutchk(0, 3);
+
+% INE(ROD, G0, QE, ETA0, QEDOT)
+if nargin < 6 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
 
 
 
