@@ -1,21 +1,19 @@
-function f = external(rod, s, g, eta)%#codegen
-%% EXTERNAL Calculate external forces on the rod
+function f = distributed(rod, s, g, eta)%#codegen
+%% DISTRIBUTED Calculate distributed forces along the rod
 %
-% FE = EXTERNAL(ROD, S, G, ETA) evaluates the external forces on the rod at path
-% coordinate S with homogeneous transformation G and twist vector ETA.
+% FE = DISTRIBUTED(ROD, S, G, ETA) evaluates the distributed forces on the rod
+% at path coordinate S with homogeneous transformation G and twist vector ETA.
 %
-% This function makes use of the ROD object's properties `F0`, `F1`, and `FBar`
-% to evaluate the respective external force at s == 0 (F0), s == 1 (F1), and in
-% between at 0 < s < 1 (FBar).
-%
-% These properties must be callbacks of (ROD, S, G, ETA) e.g.,
+% This function makes use of the ROD object's property `FBar` to evaluate the
+% respective distributed in between at 0 < s < 1 (FBar).
+% `FBar` must be callbacks of (ROD, S, G, ETA) e.g.,
 %   FBar = @(ROD, S, G, ETA) adinv(g) * ROD.Rho * ROD.A * ROD.Gravity;
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 % 
-%   S                       Path coordinate at which the external forces are
+%   S                       Path coordinate at which the distributed forces are
 %                           being evaluated.
 % 
 %   G                       4x4 homogeneous transformation matrix of the
@@ -25,7 +23,8 @@ function f = external(rod, s, g, eta)%#codegen
 %
 % Outputs:
 %
-%   FE                      6x1 vector of external forces at path coordinate S.
+%   FE                      6x1 vector of distributed forces at path coordinate
+%                           S.
 
 
 
@@ -35,6 +34,7 @@ function f = external(rod, s, g, eta)%#codegen
 % Changelog:
 %   2022-01-21
 %       * Code cleanup
+%       * Rename `BOYER2021.FORCES.EXTERNAL` to `BOYER2021.FORCES.DISTRIBUTED`
 %   2021-12-15
 %       * Initial release
 
@@ -42,14 +42,14 @@ function f = external(rod, s, g, eta)%#codegen
 
 %% Parse arguments
 
-% EXTERNAL(ROD, S, G)
-% EXTERNAL(ROD, S, G, ETA)
+% DISTRIBUTED(ROD, S, G)
+% DISTRIBUTED(ROD, S, G, ETA)
 narginchk(3, 4);
 
-% FE = EXTERNAL(___)
+% FE = DISTRIBUTED(___)
 nargoutchk(0, 1);
 
-% EXTERNAL(ROD, S, G)
+% DISTRIBUTED(ROD, S, G)
 if nargin < 4 || isempty(eta)
   eta = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
@@ -58,20 +58,15 @@ end
 
 %% Algorithm
 
-% Proximal force
-if s <= 0
-  f = feval(rod.F0, rod, s, g, eta);
-  
-% Distal force
-elseif s >= 1
-  f = feval(rod.F1, rod, s, g, eta);
+% Path coordinate outside boundary, no distributed forces then
+if s < 0 || 1 < s
+  f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
   
 % Distributed force
 else
   f = feval(rod.FBar, rod, s, g, eta);
   
 end
-
 
 
 end
