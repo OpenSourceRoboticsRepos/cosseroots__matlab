@@ -1,4 +1,4 @@
-function dqds = rhs(rod, t, qe, p, varargin)%#codegen
+function dqds = rhs(rod, t, qe, p)%#codegen
 %% RHS
 %
 % DQDS = RHS(ROD, T, QE, P)
@@ -18,7 +18,7 @@ function dqds = rhs(rod, t, qe, p, varargin)%#codegen
 %   DQDS                Description of argument DQDS
 %
 % See also:
-%   BOYER2021.STATICS.ODE BOYER2021.STATICS.FSOLVE BOYER2021.DYNAMICS.IDM
+%   BOYER2021.ODE.STATICS.MASS BOYER2021.STATICS.ODE BOYER2021.DYNAMICS.IDM
 
 
 
@@ -27,6 +27,8 @@ function dqds = rhs(rod, t, qe, p, varargin)%#codegen
 % Date: 2022-01-21
 % Changelog:
 %   2022-01-21
+%       * Update H1 documentation
+%       * Remove argument `VARARGIN`
 %       * Move into package `BOYER2021.ODE.STATICS`
 %       * Rename to `RHS`
 %   2021-12-17

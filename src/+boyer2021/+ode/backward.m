@@ -1,4 +1,4 @@
-function dxds = backward(rod, s, x, p)
+function dxds = backward(rod, s, x, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
 % Inputs:

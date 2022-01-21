@@ -1,7 +1,7 @@
-function M = mass(rod, t, y, p)
+function M = mass(rod, t, qe, p)%#codegen
 %% MASS
 %
-% MASS(ROD, T, Y, P)
+% MASS(ROD, T, QE, P)
 %
 % Inputs:
 %
@@ -9,13 +9,16 @@ function M = mass(rod, t, y, p)
 % 
 %   T                       Description of argument T
 % 
-%   Y                       Description of argument Y
+%   QE                      Description of argument QE
 % 
 %   P                       Description of argument P
 %
 % Outputs:
 %
 %   M                       Description of argument M
+%
+% See also:
+%   BOYER2021.ODE.STATICS.RHS BOYER2021.STATICS.ODE BOYER2021.DYNAMICS.IDM
 
 
 
@@ -30,7 +33,7 @@ function M = mass(rod, t, y, p)
 
 %% Parse arguments
 
-% MASS(ROD, T, Y, P)
+% MASS(ROD, T, QE, P)
 narginchk(4, 4);
 
 % MASS(___)
