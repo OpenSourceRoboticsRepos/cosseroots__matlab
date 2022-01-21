@@ -1,4 +1,4 @@
-function f = gravity(rod, s, g, ~)%#codegen
+function f = gravity(rod, ~, g, ~)%#codegen
 %% GRAVITY Calculate gravitational forces on the rod
 %
 % FE = GRAVITY(ROD, S, G, ETA) evaluates the distributed gravitational forces on
@@ -18,7 +18,8 @@ function f = gravity(rod, s, g, ~)%#codegen
 %
 % Outputs:
 %
-%   FE                      6x1 vector of external forces at path coordinate S.
+%   FE                      6x1 vector of gravitational wrench at path
+%                           coordinate S.
 
 
 
@@ -43,11 +44,12 @@ narginchk(3, 4);
 nargoutchk(0, 1);
 
 
+
 %% Algorithm
 
 % Gravitational force on rod at current path coordinate with given
 % transformation
-f = boyer2021.adginv(g) * rod.Rho * rod.A * rod.Gravity;
+f = boyer2021.adginv(g) * ( rod.Rho * rod.A * rod.Gravity );
 
 
 
