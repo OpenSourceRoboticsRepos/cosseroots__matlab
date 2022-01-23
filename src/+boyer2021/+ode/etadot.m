@@ -6,10 +6,20 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 %   ROD                     Description of argument ROD
 % 
 %   S                       Description of argument S
-% 
-%   X                       Description of argument X
-% 
-%   P                       Description of argument P
+%
+%   QS                      Description of argument QS
+%
+%   RS                      Description of argument RS
+%
+%   XIS                     Description of argument XIS
+%
+%   ETAS                    Description of argument ETAS
+%
+%   XISDOT                  Description of argument XISDOT
+%
+%   ETASDOT                 Description of argument ETASDOT
+%
+%   XISDDOT                 Description of argument XISDDOT
 %
 % Outputs:
 %
