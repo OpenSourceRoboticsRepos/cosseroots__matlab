@@ -1,6 +1,10 @@
 function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%#codegen
 %% RECONSTRUCTION 
 %
+% RECONSTRUCTION(ROD, G0, QE)
+%
+% RECONSTRUCTION(ROD, G0, QE, ETA0)
+%
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
@@ -33,8 +37,11 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-18
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Allow arguments `ETA0` and `QEDOT` to be omitted, assumign them equal
+%       to zero if not given
 %   2022-01-18
 %       * Add support for spectral integration of reconstruction ODE
 %   2021-12-14
@@ -55,16 +62,28 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%
 
 %% Parse arguments
 
+% RECONSTRUCTION(ROD, G0, QE)
+% RECONSTRUCTION(ROD, G0, QE, ETA0)
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
 % RECONSTRUCTION(___, Name, Value)
-narginchk(5, Inf);
+narginchk(3, Inf);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
 % [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
 nargoutchk(0, 5);
+
+% RECONSTRUCTION(ROD, G0, QE)
+if nargin < 4 || isempty(eta0)
+  eta0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% RECONSTRUCTION(ROD, G0, QE, ETA0)
+if nargin < 5 || isempty(qedot)
+  qedot = 0 .* qe;
+end
 
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, [], Name, Value, ...)
