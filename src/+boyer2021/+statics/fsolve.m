@@ -36,14 +36,16 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 %   JACOBIAN            Description of argument JACOBIAN
 %
 % See also:
-%   FSOLVE BOYER2021.STATICS.FSOLVE_RESIDUAL BOYER2021.STATICS.ODE
+%   BOYER2021.STATICS.ODE BOYER2021.ODE.STATICS.RHS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Replace `FSOLVE_RESIDUAL` by `ODE.STATICS.RHS` as it is the same code
 %   2021-12-17
 %       * Add parameter `G0` to know the proximal cross-section's transformation
 %       and remove use of property `ROD.G0`
@@ -109,9 +111,12 @@ fopts.PlotFcn = { @optimplotfval , @optimplotx , @optimplotstepsize };
 fopts.StepTolerance = 1e-12;
 fopts.UseParallel = true;
 
+% Create parameter vector for statics ODE function
+p = bundle(g0, F1);
+
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) boyer2021.statics.fsolve_residual(rod, qek, g0, F1) ...
+    @(qek) boyer2021.ode.statics.rhs(rod, 0, qek, p) ...
   , qe0 ...
   , optimoptions(fopts, varargin{:}) ...
 );

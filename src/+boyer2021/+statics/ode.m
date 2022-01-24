@@ -30,7 +30,8 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 %   QE                  Description of argument QE
 %
 % See also:
-%   ODE45 BOYER2021.STATICS.ODE_RHS BOYER2021.STATICS.FSOLVE
+%   ODE23TB BOYER2021.ODE.STATICS.RHS BOYER2021.ODE.STATICS.MASS
+%   BOYER2021.STATICS.FSOLVE
 
 
 
