@@ -31,8 +31,10 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
 %       * Code cleanup
 %       * Replace `BOYER2021.FORCES.EXTERNAL` by `BOYER2021.FORCES.DISTRIBUTED`
@@ -71,7 +73,7 @@ gs = boyer2021.cart2tform(quat2rotm(Qs), rs);
 
 % Split ODE parameters into separate variables
 % M = unbundle(p, [6, 6]);
-M = rod.M;
+M = rod.MassMatrix;
 
 % Pre-calculate adjoint matrices
 adxis  = boyer2021.ady(xis);

@@ -31,8 +31,10 @@ function [xi, xidot, xiddot] = strains(rod, s, qe, qedot, qeddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-20
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-20
 %       * Use `BOYER2021.BASIS` for evaluation of the shape/basis function
 %   2021-12-14
@@ -94,12 +96,12 @@ phi = boyer2021.basis(rod, s);
 
 % Selector matrices of rod
 B    = rod.B;
-Bbar = rod.Bbar;
+Bbar = rod.BBar;
 
 % Reference strain
-xi_a0 = rod.xi_a0;
+xi_a0 = rod.ReferenceStrainAllowed;
 % Constrained strains
-xi_c  = rod.xi_c;
+xi_c  = rod.ReferenceStrainConstrained;
 
 % Strains (vectorized code)
 xi = B * ( ...

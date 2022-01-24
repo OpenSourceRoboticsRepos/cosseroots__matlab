@@ -24,8 +24,10 @@ function e = fsolve_residual(rod, qe, g0, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
 %       * Change order of arguments from `ROD, G0, QE` to `ROD, QE, G0`
 %   2021-12-17
@@ -73,7 +75,7 @@ zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
 % Calculate generalized strain forces Qc
 [~, Qc] = boyer2021.dynamics.idm( ...
-    rod...
+    rod ...
   , g0 ...              # G0
   , qe ...              # QE
   , zero_eta0 ...       # ETA0
@@ -84,7 +86,7 @@ zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 );
 
 % Residual error
-e = rod.Kee * qe + ...
+e = rod.GeneralizedStiffnessMatrix * qe + ...
     + Qc;
 
 

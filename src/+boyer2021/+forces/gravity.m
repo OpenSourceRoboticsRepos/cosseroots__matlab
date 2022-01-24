@@ -25,8 +25,10 @@ function f = gravity(rod, ~, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
 %       * Code cleanup
 %   2021-12-15
@@ -49,7 +51,7 @@ nargoutchk(0, 1);
 
 % Gravitational force on rod at current path coordinate with given
 % transformation
-f = boyer2021.adginv(g) * ( rod.Rho * rod.A * rod.Gravity );
+f = boyer2021.adginv(g) * ( rod.Density * rod.CrossSectionArea * rod.Gravity );
 
 
 

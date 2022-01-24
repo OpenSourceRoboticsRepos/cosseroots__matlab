@@ -30,8 +30,10 @@ function Dee = generalized_damping(rod, mode, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-20
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-20
 %       * Use `BOYER2021.BASIS` for evaluation of the shape/basis function
 %   2021-12-17
@@ -105,7 +107,7 @@ function dddx = ode_rhs(rod, s)
 phi = boyer2021.basis(rod, s);
 
 % Integrand part (in matrix form)
-dddx = rod.L * transpose(phi) * rod.Da * phi;
+dddx = rod.Length * transpose(phi) * rod.ReducedDampingMatrix * phi;
 
 % Turn integrand into a column vector
 dddx = reshape(dddx, [], 1);

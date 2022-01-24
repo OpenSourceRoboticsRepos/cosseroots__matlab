@@ -30,8 +30,10 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
 %       * Code cleanup
 %       * Rename `BOYER2021.FORCES.EXTERNAL` to `BOYER2021.FORCES.DISTRIBUTED`
@@ -64,7 +66,7 @@ if s < 0 || 1 < s
   
 % Distributed force
 else
-  f = feval(rod.FBar, rod, s, g, eta);
+  f = feval(rod.DistributedForces, rod, s, g, eta);
   
 end
 

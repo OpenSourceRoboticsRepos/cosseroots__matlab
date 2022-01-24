@@ -24,8 +24,10 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
 %       * Update H1 documentation
 %       * Remove argument `VARARGIN`
@@ -72,7 +74,7 @@ zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
 % Calculate generalized strain forces Qc
 [~, Qc] = boyer2021.dynamics.idm( ...
-    rod...
+    rod ...
   , g0 ...              # G0
   , qe ...              # QE
   , zero_eta0 ...       # ETA0
@@ -84,7 +86,7 @@ zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
 % Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc
 dqds = -Qc + ...
-        - rod.Kee * qe;
+        - rod.GeneralizedStiffnessMatrix * qe;
 
 
 end

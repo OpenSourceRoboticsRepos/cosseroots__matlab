@@ -19,8 +19,10 @@ function dxds = forward(rod, s, x, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-13
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2021-12-13
 %       * Out-source components of ODE into separate functions in package's
 %       private functions for easier re-use and code de-duplication
@@ -64,7 +66,7 @@ nqe = rod.NQe;
 [xis, xisdot, xisddot] = boyer2021.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Change of state
-dxds = rod.L .* [ ...
+dxds = rod.Length .* [ ...
        boyer2021.ode.g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
      boyer2021.ode.eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
   boyer2021.ode.etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...

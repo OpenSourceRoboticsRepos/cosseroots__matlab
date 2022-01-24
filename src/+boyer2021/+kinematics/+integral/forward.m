@@ -37,8 +37,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-20
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-20
 %       * Initial release
 
@@ -68,7 +70,7 @@ end
 %% Algorithm
 
 % Parameter state
-p = bundle(rod.M, qe, qedot, qeddot);
+p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 
 % Convert transformation of rode basis into rotation matrix and into position
 [R0, r0] = boyer2021.tform2cart(g0);

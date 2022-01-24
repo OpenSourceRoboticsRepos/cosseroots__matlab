@@ -23,8 +23,10 @@ function e = kinetic(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -82,7 +84,7 @@ nqe = rod.NQe;
 eta = deval(sol, s, 4 + 3 + nqe + [1,2,3,4,5,6]);
 
 % And change of velocities
-deds = 0.5 .* transpose(eta) * rod.M * eta;
+deds = 0.5 .* transpose(eta) * rod.MassMatrix * eta;
 
 
 end

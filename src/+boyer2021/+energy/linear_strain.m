@@ -23,8 +23,10 @@ function e = linear_strain(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-24
 % Changelog:
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2021-12-14
 %       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
 %       respectively to reduce ambiguity of variable with conventional
@@ -77,7 +79,7 @@ nqe = rod.NQe;
 e = boyer2021.kinematics.strains(rod, s, qe, qedot);
 
 % And change of strains
-deds = 0.5 .* sel * transpose(e) * rod.Ha * e;
+deds = 0.5 .* sel * transpose(e) * rod.ReducedHookeanMatrix * e;
 
 
 end
