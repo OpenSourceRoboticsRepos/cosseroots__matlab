@@ -66,10 +66,10 @@ prd = round(dt, 3);
 
 % Get time vector
 t = sol.x(1):dt:sol.x(end);
-nt = numel(t);
 if ~isclose(t(end), sol.x(end))
   t = [ t , sol.x(end) ];
 end
+nt = numel(t);
 
 % Evaluate solution along animation time vector
 y = deval(sol, t);
