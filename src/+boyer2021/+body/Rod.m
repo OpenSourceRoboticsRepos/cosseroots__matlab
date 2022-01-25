@@ -150,6 +150,8 @@ classdef Rod < boyer2021.body.Body
             obj.Density .* obj.MomentOfInertia ...
           , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
       );
+%       obj.MassMatrix = diag([10, 20, 20, 1, 1, 1]);
+%       obj.HookeanMatrix = diag([500, 500, 500, 1e4, 1e4, 1e4]);
 
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
