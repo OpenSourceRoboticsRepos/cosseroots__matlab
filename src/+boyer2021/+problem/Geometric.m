@@ -1,13 +1,12 @@
-classdef ForwardKinematic < boyer2021.problem.Problem
-  %% FORWARDKINEMATIC
+classdef Geometric < boyer2021.problem.Problem
+  %% GEOMETRIC
   %
-  % Define a forward kinematic problem i.e., find the state Y and distal
-  % position g(1) for a given external wrench F11) for a given distal position
-  % G(1).
+  % Define a geometric problem i.e., find the state Y and external force F1 for
+  % a given distal position G(1).
   %
-  % FORWARDKINEMATIC()
+  % GEOMETRIC()
   %
-  % FORWARDKINEMATIC(G0)
+  % GEOMETRIC(G0)
   %
   % Inputs:
   %
@@ -27,19 +26,19 @@ classdef ForwardKinematic < boyer2021.problem.Problem
   %% CONSTRUCTOR
   methods
     
-    function obj = ForwardKinematic(g0)
-      %% FORWARDKINEMATIC
+    function obj = Geometric(g0)
+      %% GEOMETRIC
       
       
       
-      % FORWARDKINEMATIC()
-      % FORWARDKINEMATIC(G0)
+      % GEOMETRIC()
+      % GEOMETRIC(G0)
       narginchk(0, 1);
-      % FORWARDKINEMATIC(___)
-      % OBJ = FORWARDKINEMATIC(___)
+      % GEOMETRIC(___)
+      % OBJ = GEOMETRIC(___)
       nargoutchk(0, 1);
       
-      % FORWARDKINEMATIC()
+      % GEOMETRIC()
       if nargin < 1 || isempty(g0)
         g0 = boyer2021.cart2tform();
       end
@@ -57,38 +56,47 @@ classdef ForwardKinematic < boyer2021.problem.Problem
   %% PROBLEM METHODS
   methods
     
-    function x0 = setup(obj, rod, F1)
+    function x0 = setup(obj, rod, g1)
       %% SETUP
       %
-      % SETUP(OBJ, ROD, F1)
+      % SETUP(OBJ, ROD, G1)
       
       
       
-      % SETUP(OBJ, ROD, F1)
+      % SETUP(OBJ, ROD, G1)
       narginchk(3, 3);
       % SETUP(___)
       % X0 = SETUP(___)
       nargoutchk(0, 1);
       
+      % Convert final pose transformation into linear and angular values to
+      % reconstruct a guess from the non-zero values (positive or negative
+      % forces/moments).
+      [R1, r1] = boyer2021.tform2cart(g1);
+      Q1 = rotm2quat(R1);
+      W1 = Q1([2,3,4]);
+      
       % Initial state vector guess
       x0 = [ ...
         ... % Non-zero elastic deformation
-        1e-6 * ( rand(rod.NQe, 1) - 0.5 ) ; ...
-        ... % External force must not be guessed, can be taken as-is
-        F1 ; ...
+        1e-9 * ( rand(rod.NQe, 1) - 0.5 ) ; ...
+        ... % Angular deflection converted into signed moments about respective axis
+        1e-6 * ( rand(3, 1) .* sign(W1) ) ; ...
+        ... % Linear deflection converted into signed forces along respective axis
+        1e-6 * ( rand(3, 1) .* sign(r1) ) ; ...
       ];
       
     end
     
     
-    function [r, jac] = residual(obj, x, rod, F1)
+    function [r, jac] = residual(obj, x, rod, g1)
       %% RESIDUAL
       %
-      % RESIDUAL(OBJ, X, ROD, F1)
+      % RESIDUAL(OBJ, X, ROD, G1)
       
       
       
-      % RESIDUAL(OBJ, X, ROD, F1)
+      % RESIDUAL(OBJ, X, ROD, G1)
       narginchk(4, 4);
       % RESIDUAL(___)
       % R = RESIDUAL(___)
@@ -98,13 +106,23 @@ classdef ForwardKinematic < boyer2021.problem.Problem
       % Split estimate vector into elastic coordinates and distal force
       [qex, F1x] = unbundle(x, rod.NQe, 6);
       
+      % Reconstruct path in order to obtain distal point
+      [~, y] = boyer2021.kinematics.reconstruction(rod, obj.G0, qex);
+      y1 = transpose(y(end,:));
+      [Q1, r1] = unbundle(y1, 4, 3);
+      R1 = quat2rotm(Q1);
+      
+      % Split distal transformation into rotation and position
+      [R1x, r1x] = boyer2021.tform2cart(g1);
+      
       % Parameter vector bundle
-      p = bundle(obj.G0, F1);
+      p = bundle(obj.G0, F1x);
       
       % Residual of statics and estimated force
       r = [ ...
         boyer2021.ode.statics.rhs(rod, 0, qex, p) ; ...
-        F1x - F1 ; ...
+        skew2vec(transpose(R1x) * R1 - transpose(R1) * R1x) ; ...
+        r1 - r1x ; ...
       ];
       
       % [R, JAC] = RESIDUAL(OBJ, X)
@@ -115,14 +133,14 @@ classdef ForwardKinematic < boyer2021.problem.Problem
     end
     
     
-    function solout = teardown(obj, x, rod, F1)
+    function solout = teardown(obj, x, rod, g1)
       %% TEARDOWN
       %
-      % TEARDOWN(OBJ, X, ROD, F1)
+      % TEARDOWN(OBJ, X, ROD, G1)
       
       
       
-      % TEARDOWN(OBJ, X, ROD, F1)
+      % TEARDOWN(OBJ, X, ROD, G1)
       narginchk(4, 4);
       % TEARDOWN(___)
       % Y = TEARDOWN(___)
@@ -130,14 +148,13 @@ classdef ForwardKinematic < boyer2021.problem.Problem
       nargoutchk(0, 2);
       
       % Split estimate vector into elastic coordinates and distal force
-      [qe, ~] = unbundle(x, rod.NQe, 6);
+      [qe, F1] = unbundle(x, rod.NQe, 6);
       qedot  = 0 .* qe;
       qeddot = 0 .* qe;
       
       % Proximal rotation and position
       Q0 = quatunit();
       r0 = [ 0.0 ; 0.0 ; 0.0 ];
-      g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
       
       % Proximal twists and velocities
       eta0    = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
@@ -146,16 +163,8 @@ classdef ForwardKinematic < boyer2021.problem.Problem
       % Convert elastic coordinates to a full state vector
       y = bundle(Q0, r0, qe, eta0, qedot, eta0dot, qeddot);
       
-      % Reconstruct path to obtain G(1)
-      sol = boyer2021.kinematics.reconstruction(rod, g0, qe);
-      % Evaluate state at final position
-      y1 = deval(sol, 1.0);
-      % And turn into geometric transformation
-      [Q1, r1] = unbundle(y1, 4, 3);
-      g1 = boyer2021.cart2tform(quat2rotm(Q1), r1);
-      
       % Set output parameters
-      solout = {y, g1};
+      solout = {y, F1};
       
     end
     
