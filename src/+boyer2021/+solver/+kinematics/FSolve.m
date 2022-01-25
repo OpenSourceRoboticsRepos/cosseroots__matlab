@@ -42,13 +42,17 @@ classdef FSolve < boyer2021.solver.kinematics.Kinematics
   %% SOLVER METHODS
   methods
     
-    function varargout = solve(obj, prblm, rod, varargin)
+    function varargout = solve(obj, prblm, rod, x0, varargin)
       %% SOLVE
       
       
       
-      % Setup the problem
-      x0 = setup(prblm, rod, varargin{:});
+      % SOLVE(OBJ, PROBLEM, ROD)
+      % SOLVE(OBJ, PROBLEM, ROD, [], ___)
+      if nargin < 4 || isempty(x0)
+        % Setup the problem
+        x0 = setup(prblm, rod, varargin{:});
+      end
       
       % Solve the problem
       [x, fval, exitflag, output, jacobian] = fsolve( ...
