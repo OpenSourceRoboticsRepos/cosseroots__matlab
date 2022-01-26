@@ -237,7 +237,7 @@ classdef Rod < boyer2021.body.Body
   %% STATIC METHODS
   methods ( Static )
     
-    function r = sample1()
+    function r = sample1(varargin)
       %% ROD1
       
       
@@ -251,6 +251,7 @@ classdef Rod < boyer2021.body.Body
         , 'Length', 10 ...
         , 'ShearMdulus', 4.1 * 1e7 ...
         , 'YoungModulus', 2.1 * 1e11 ...
+        , varargin{:} ...
       );
       
     end
