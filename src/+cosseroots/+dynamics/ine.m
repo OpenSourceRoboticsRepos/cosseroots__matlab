@@ -1,0 +1,163 @@
+function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
+%% INE 
+%
+% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT)
+%
+% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT, F1)
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   G0                  Description of argument G0
+%
+%   QE                  Description of argument QE
+%
+%   ETA0                Description of argument ETA0
+%
+%   QEDOT               Description of argument QEDOT
+%
+%   F1                  Description of argument F1
+%
+% Outputs:
+%
+%   FCQC                Description of argument FCQC
+%
+%   FVQV                Description of argument FVQV
+%
+%   M                   Description of argument M
+%
+% See also:
+%   COSSEROOTS.DYNAMICS.IDM
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-01-26
+% Changelog:
+%   2022-01-26
+%       * Rename package to `COSSEROOTS`
+%   2021-12-14
+%       * Respect new location of IDM algorithm
+%       * Add section "See also" in H1
+%       * Update internal variable names for mass matrix columns to be the same
+%       * Use pre-calculated for-loop arguments in mass matrix for-loops
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
+%   2021-11-30
+%       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
+%   2021-10-22
+%       * Initial release
+% Todo:
+%   * Find correct name for this function as it is not the Inverse Newton-Euler
+%   algorithm
+
+
+
+%% Parse arguments
+
+% INE(ROD, G0, QE, ETA0, QEDOT)
+% INE(ROD, G0, QE, ETA0, QEDOT, F1)
+narginchk(5, 6);
+
+% INE(___)
+% [FCQC] = INE(___)
+% [FCQC, FVQV] = INE(___)
+% [FCQC, FVQV, M] = INE(___)
+nargoutchk(0, 3);
+
+% INE(ROD, G0, QE, ETA0, QEDOT)
+if nargin < 6 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+
+
+%% Algorithm
+
+% Number of generalized coordinates
+n = rod.NQe;
+
+% Vectors of zeros of size of generalized coordinates and reference frame twists
+zero_qe   = 0 .* qe;
+zero_eta  = 0 .* eta0;
+
+% Constant terms
+FcQc = cosseroots.dynamics.idm( ...
+    rod ...
+  , g0 ...            # g
+  , qe ...            # qe
+  , zero_eta ...      # eta0
+  , zero_qe ...       # qedot
+  , zero_eta ...      # eta0dot
+  , zero_qe ...       # qeddot
+  , F1 ...            # F1
+);
+
+% Velocity-dependent terms
+if nargout > 1
+  FvQv = cosseroots.dynamics.idm( ...
+      rod ...
+    , g0 ...            # g
+    , qe ...            # qe
+    , eta0 ...          # eta0
+    , qedot ...         # qedot
+    , zero_eta ...      # eta0dot
+    , zero_qe ...       # qeddot
+    , F1 ...            # F1
+  ) - FcQc;
+  
+end
+
+% Columns of mass matrix of reference frame
+if nargout > 2
+  M0Me0 = zeros(6 + n, 6);
+  Di = eye(6, 6);
+  
+  for di = [1,2,3,4,5,6]
+    M0Me0(:,di) = cosseroots.dynamics.idm( ...
+        rod ...
+      , g0 ...            # g0
+      , qe ...            # qe
+      , zero_eta ...      # eta0
+      , zero_qe ...       # qedot
+      , Di(:,di) ...      # eta0dot
+      , zero_qe ...       # qeddot
+      , F1 ...            # F1
+    ) - FcQc;
+
+  end
+
+  % Columns of mass matrix of generalized strain coordinates
+  M0eMee = zeros(6 + n, n);
+  Da = eye(n, n);
+  dax = 1:n;
+  for da = dax
+    M0eMee(:,da) = cosseroots.dynamics.idm( ...
+        rod ...
+      , g0 ...            # g0
+      , qe ...            # qe
+      , zero_eta ...      # eta0
+      , zero_qe ...       # qedot
+      , zero_eta ...      # eta0dot
+      , Da(:,da) ...      # qeddot
+      , F1 ...            # F1
+    ) - FcQc;
+
+  end
+
+  % Stack sub-mass matrices along rows
+  M = [ M0Me0 , M0eMee ];
+
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

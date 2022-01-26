@@ -1,0 +1,146 @@
+function varargout = frame(p, D, varargin)
+%% FRAME 
+%
+% FRAME(P)
+%
+% FRAME(P, D)
+%
+% FRAME(___, Name, Value)
+%
+% FRAME(AX, ___)
+%
+% Inputs:
+%
+%   P                   Description of argument P
+%
+%   D                   Description of argument D
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-01-26
+% Changelog:
+%   2022-01-26
+%       * Rename package to `COSSEROOTS`
+%   2021-11-12
+%       * Initial release
+
+
+
+%% Parse arguments
+% 
+% % Extract axes object from arguments
+% [ax, args, nargs] = axescheck(varargin{:});
+
+% FRAME()
+% FRAME(P)
+% FRAME(P, D)
+% FRAME(P, D, Name, Value, ...)
+narginchk(0, Inf);
+
+% FRAME(___)
+% HF = FRAME(___)
+nargoutchk(0, 1);
+
+% FRAME()
+% FRAME([], ___)
+if nargin < 1 || isempty(p)
+  p = [ 0.0 ; 0.0 ; 0.0 ];
+  
+end
+
+% FRAME(P)
+% FRAME(P, [], ___)
+if nargin < 2 || isempty(D)
+  D = [ ...
+      [ 1.0 ; 0.0 ; 0.0 ] ...   # d1
+    , [ 0.0 ; 1.0 ; 0.0 ] ...   # d2
+    , [ 0.0 ; 0.0 ; 1.0 ] ...   # d3
+  ];
+
+end
+
+
+
+%% Prepare arguments
+
+% Extract axes handle, if exists
+[ax, args, nargs] = axescheck(p, D, varargin{:});
+
+% Pop position and directors off of newly found variable arguments
+p = args{1};
+D = args{2};
+args([1,2]) = [];
+
+% Variable arguments parsed into structure
+kwargs = KWArgs(args{:});
+
+
+
+%% Prepare axis
+
+% New axis object
+ax = newplot(ax);
+
+% Check old hold status and make sure we are adding to the axes
+if ~ishold(ax)
+  coRelease = onCleanup(@() hold(ax, 'off'));
+end
+hold(ax, 'on');
+
+
+
+%% Plot
+
+% Storage for graphics objects
+hg = hggroup('Parent', ax, 'Tag', pop(kwargs, 'Tag', 'Frame'));
+
+% For temporary storage of plot objects
+hp = gobjects(1, 4);
+
+% Plot center of coordinate axis
+hp(1) = plot3( ...
+  ax ...
+  , p(1), p(2), p(3) ...
+  , 'Marker', 'o' ...
+  , 'MarkerEdgeColor', [ 0.0 , 0.0 , 0.0 ] ...
+  , 'MarkerFaceColor', [ 0.0 , 0.0 , 0.0 ] ...
+  , 'MarkerSize', 8 ...
+  , 'Tag', 'Origin' ...
+);
+
+% Plot all directors
+nd = size(D, 2);
+for id = nd:-1:1
+  hp(id +1) = quiver3( ...
+      ax ...
+    , p(1), p(2), p(3) ...
+    , D(1,id), D(2,id), D(3,id) ...
+    , 'Color', evec3(id) ...
+    , 'LineStyle', '-' ...
+    , 'LineWidth', 2 ...
+    , 'AutoScale', 'off' ...
+    , 'Tag', sprintf('Director%d', id) ...
+  );
+
+end
+
+% Set parent of all director plots to the plot group
+set(hp, 'Parent', hg);
+
+
+%% Finalization
+
+% Assign output(s)
+if nargout > 0
+  varargout{1} = hg;
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

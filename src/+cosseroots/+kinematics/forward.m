@@ -1,0 +1,116 @@
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, solver, varargin)%#codegen
+%% FORWARD 
+%
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+%
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+%
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, SOLVER)
+%
+% FORWARD(___, Name, Value)
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   G0                  Description of argument G0
+%
+%   QE                  Description of argument QE
+%
+%   ETA0                Description of argument ETA0
+%
+%   QEDOT               Description of argument QEDOT
+%
+%   ETA0DOT             Description of argument ETA0DOT
+%
+%   QEDDOT              Description of argument QEDDOT
+%
+%   F0                  Force on bar at S = 0 in local frame.
+%
+%   SOLVER              Name of solver for reconstruction kinematics. Either
+%                       `INTEGRAL` or `SPECTRAL`.
+%
+% Outputs:
+%
+%   SOL                 Description of argument SOL
+%
+% See also:
+%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-01-26
+% Changelog:
+%   2022-01-26
+%       * Rename package to `COSSEROOTS`
+%   2022-01-18
+%       * Add support for spectral integration of reconstruction ODE
+%   2022-01-18
+%       * Rename argument `F1` to `F0` to correctly match model variable name
+%   2021-12-14
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
+%   2021-12-13
+%       * Change default values of `AbsTol` and `RelTol` to 1e-6
+%   2021-11-30
+%       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
+%   2021-11-12
+%       * Add "fake" argument `F1` to have interface be same with
+%       `BOYER2021.KINEMATICS.BACKWARD`
+%   2021-11-05
+%       * Move into package `boyer2021.kinematics`
+%   2021-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% FORWARD(___, Name, Value)
+narginchk(7, Inf);
+
+% FORWARD(___)
+% SOL = FORWARD(___)
+% [T, Y] = FORWARD(___)
+% [T, Y, TE, YE, IE] = FORWARD(___)
+nargoutchk(0, 5);
+
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
+if nargin < 8 || isempty(F0)
+  F0 = [];
+end
+
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [])
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [], Name, Value, ...)
+if nargin < 9 || isempty(solver)
+  solver = 'integral';
+end
+
+
+
+%% Algorithm
+
+% Dispatch
+switch lower(solver)
+  case 'spectral'
+    [varargout{1:nargout}] = cosseroots.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
+    
+  otherwise
+    [varargout{1:nargout}] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
+    
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
