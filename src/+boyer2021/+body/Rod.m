@@ -6,22 +6,31 @@ classdef Rod < boyer2021.body.Body
   %% PUBLIC PROPERTIES
   properties ( SetObservable , AbortSet )
     
+    % Object representing the shape of the cross-section. Mostly just used in
+    % visualization
     CrossSection %geometry.shape.PlanarShape
     
+    % Rod density [ kg / m3 ]
     Density (1, 1) double = 1
     
+    % Callback of distributed forces
+    % F(ROD, S, G, ETA)
     DistributedForces %boyer.forces.DistributedForce
     
     ElasticModulus (1, 1) double = 1
     
+    % Gravity vector [ ]
     Gravity (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
     
+    % Unstrained length of rod [ m ]
     Length (1, 1) double = 1
     
     ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
     
+    % Shear modulus of rod [ Pa ]
     ShearModulus (1, 1) double = 1
     
+    % Shape function object used to evaluate $\Phi$
     ShapeFunction %fem.ShapeFunction
     
   end
@@ -38,39 +47,63 @@ classdef Rod < boyer2021.body.Body
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
+    % Vector of allowed strains, inferred from OBJ.STRAINMODEL
     AllowedStrains double
     
+    % Mapping matrix of all strains to allowed strains
     B logical
     
+    % Mapping matrix of all strains to constrained strains
     BBar logical
     
+    % Rod's cross section area [ m2 ]
     CrossSectionArea (1, 1) double
     
+    % 6x6 global damping matrix
     DampingMatrix (6, 6) double = zeros(6, 6)
     
+    % NSxNS matrix of generalized damping terms
     GeneralizedDampingMatrix (:, :) double
     
+    % NSxNS matrix of generalized stiffness terms
     GeneralizedStiffnessMatrix (:, :) double
     
+    % 6x6 Hookean matrix of block((3x3) , (3x3)) angular and linear hookean
+    % matrices
     HookeanMatrix (6, 6) double = zeros(6, 6)
     
+    % 6x6 global mass matrix of system
     MassMatrix (6, 6) double = zeros(6, 6)
     
+    % 3x3 Moment of inertia as diag(POLAR, AREA(1), AREA(2))
     MomentOfInertia (3, 3) double = zeros(3, 3)
     
+    % Number of free strains, inferred from OBJ.ALLOWEDSTRAINS
     NS (1, 1) double
+    % Number of generalized elastic coordinates
     NQe (1, 1) double
     
-    ReducedDampingMatrix double
+    % NSxNS damping matrix
+    ReducedDampingMatrix (:, :) double
     
-    ReducedMassMatrix double
+    % NSxNS mass matrix
+    ReducedMassMatrix (:, :) double
+    
+    % NSxNS hookean matrix
+    ReducedHookeanMatrix (:, :) double
     
     ReducedHookeanMatrix double
     
+    % NSx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
+    % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainAllowed (:, 1) double
     
+    % (6-NS)x1 vector of reference strains of constrained strains ( BBar^T *
+    % xi_ref)
+    % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainConstrained (:, 1) double
     
+    % Human readable name of strain model
     StrainModel cell{char}
     
   end
