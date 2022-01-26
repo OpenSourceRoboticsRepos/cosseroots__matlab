@@ -159,6 +159,7 @@ classdef Rod < boyer2021.body.Body
       G = ip.Results.ShearModulus;
       cs = ip.Results.CrossSection;
       sf = ip.Results.ShapeFunction;
+      df = ip.Results.DistributedForces;
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = sm;
@@ -218,7 +219,7 @@ classdef Rod < boyer2021.body.Body
       obj.GeneralizedStiffnessMatrix = boyer2021.generalized_stiffness(obj, 'ode');
       
       % State-dependent external wrench in local rod frame
-      obj.DistributedForces = @boyer2021.forces.void;
+      obj.DistributedForces = df;
       
       % Reference strain configuration
       obj.ReferenceStrain = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
@@ -270,12 +271,13 @@ classdef Rod < boyer2021.body.Body
       if isempty(ip_)
         ip_ = inputParser();
         
-        addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
         addParameter(ip_, 'CrossSection', geometry.shape.Ellipse.circle(1e-3));
         addParameter(ip_, 'Density', 1000);
+        addParameter(ip_, 'DistributedForces', @boyer2021.forces.void);
         addParameter(ip_, 'Length', 1);
         addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
         addParameter(ip_, 'ShearModulus', 1e6);
+        addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
         addParameter(ip_, 'YoungModulus', 1e9);
         
         ip_.KeepUnmatched = true;
