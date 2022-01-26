@@ -17,9 +17,6 @@ classdef Rod < boyer2021.body.Body
     % F(ROD, S, G, ETA)
     DistributedForces %boyer.forces.DistributedForce
     
-    % Gravity vector [ ]
-    Gravity (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
-    
     % Unstrained length of rod [ m ]
     Length (1, 1) double = 1
     
@@ -113,15 +110,34 @@ classdef Rod < boyer2021.body.Body
   %% CONSTRUCTOR
   methods
     
-    function obj = Rod(sm)
+    function obj = Rod(varargin)
       %% ROD
       
       
       
-      narginchk(1, Inf);
+      narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      obj@boyer2021.body.Body();
+      % Parse variable input arguments
+      ip = boyer2021.body.Rod.inputParser();
+      parse(ip, varargin{:});
+      
+      % Parent arguments
+      pargs = [ ...
+        fieldnames(ip.Unmatched).' ; ...
+        struct2cell(ip.Unmatched).' ; ...
+      ];
+      
+      obj@boyer2021.body.Body(pargs{:});
+      
+      % Short-hand variables for results
+      sm = ip.Results.StrainModel;
+      L = ip.Results.Length;
+      rho = ip.Results.Density;
+      E = ip.Results.YoungModulus;
+      G = ip.Results.ShearModulus;
+      cs = ip.Results.CrossSection;
+      sf = ip.Results.ShapeFunction;
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = sm;
@@ -130,28 +146,16 @@ classdef Rod < boyer2021.body.Body
       % Strain decomposition matrices
       [obj.B, obj.BBar] = boyer2021.strain_decomposition(obj.AllowedStrains);
       
-      % Gravitational constant
-      g = 0.00;
-      % Gravity vector
-      obj.Gravity = g .* ( -boyer2021.delta(6, 6) );
-      
-      % Radius of beam
-      Rb = 0.0176 / 2;
       % Cross-section of beam
-      cs = geometry.shape.Ellipse(Rb, Rb);
       obj.CrossSection = cs;
       
       % Length of beam
-      L = 10;
       obj.Length = L;
       % Elastic modulus of beam
-      E = 2.1 * 1e11;
-      obj.ElasticModulus = E;
+      obj.YoungModulus = E;
       % Shear modulus of beam
-      G = 4.1 * 1e7;
       obj.ShearModulus = G;
       % Density of rod
-      rho = 7800;
       obj.Density = rho;
       
       % Cross sectional area of beam
@@ -161,10 +165,9 @@ classdef Rod < boyer2021.body.Body
       ami = area_moment_of_inertia(cs);
       obj.MomentOfInertia = blkdiag(pmi, ami);
       
-      % Degree of polynomial basis
-      d = 2;
       % Shape function basis object
-      obj.ShapeFunction = fem.LegendrePolynomial(d);
+      obj.ShapeFunction = sf;
+      
       
       % Number of strains
       obj.NS = sum(obj.AllowedStrains);
@@ -183,8 +186,6 @@ classdef Rod < boyer2021.body.Body
             obj.Density .* obj.MomentOfInertia ...
           , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
       );
-%       obj.MassMatrix = diag([10, 20, 20, 1, 1, 1]);
-%       obj.HookeanMatrix = diag([500, 500, 500, 1e4, 1e4, 1e4]);
 
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
@@ -211,15 +212,59 @@ classdef Rod < boyer2021.body.Body
   
   
   
-  %% EVENT CALLBACK METHODS
-  methods ( Access = protected )
+  %% STATIC METHODS
+  methods ( Static )
+    
+    function r = sample1()
+      %% ROD1
+      
+      
+      
+      r = boyer2021.body.Rod( ...
+          'StrainModel', {'inextensible', 'kirchhoff'} ...
+        , 'CrossSection', geometry.shape.Ellipse.circle(0.0176) ...
+        , 'Density', 7800 ...
+        , 'GravityConstant', 0 ...
+        , 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ] ...
+        , 'Length', 10 ...
+        , 'ShearMdulus', 4.1 * 1e7 ...
+        , 'YoungModulus', 2.1 * 1e11 ...
+      );
+      
+    end
     
   end
   
   
   
-  %% STATIC METHODS
-  methods ( Static )
+  %% PROTECTED STATIC METHODS
+  methods ( Static, Access = private )
+    
+    function ip = inputParser()
+      %% INPUTPARSER
+      
+      
+      persistent ip_
+      
+      if isempty(ip_)
+        ip_ = inputParser();
+        
+        addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
+        addParameter(ip_, 'CrossSection', geometry.shape.Ellipse.circle(1e-3));
+        addParameter(ip_, 'Density', 1000);
+        addParameter(ip_, 'Length', 1);
+        addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
+        addParameter(ip_, 'ShearModulus', 1e6);
+        addParameter(ip_, 'YoungModulus', 1e9);
+        
+        ip_.KeepUnmatched = true;
+        ip_.FunctionName = 'boyer2021.body.Rod';
+        
+      end
+      
+      ip = ip_;
+      
+    end
     
   end
   

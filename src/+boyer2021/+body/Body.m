@@ -3,15 +3,131 @@ classdef ( Abstract ) Body < handle
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    GravityDirection (3, 1) double = [ 0.0 ; 0.0 ; -1.0 ];
+    
+    GravityConstant (1, 1) double = 9.81;
+    
+  end
+  
+  
+  
+  %% DEPENDENT READ-ONLY PROPERTIES
+  properties ( Dependent )
+    
+    Gravity
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR
   methods
     
-    function obj = Body()
+    function obj = Body(varargin)
       %% BODY
       
       
       
+      narginchk(0, Inf);
+      nargoutchk(0, 1);
+      
       obj@handle();
+      
+      ip = boyer2021.body.Body.inputParser();
+      
+      parse(ip, varargin{:});
+      
+      obj.GravityConstant = ip.Results.GravityConstant;
+      obj.GravityDirection = ip.Results.GravityDirection;
+      
+    end
+    
+  end
+  
+  
+  
+  %% STATIC METHODS
+  methods ( Static, Access = private )
+    
+    function ip = inputParser()
+      %% INPUTPARSER
+      
+      
+      persistent ip_
+      
+      if isempty(ip_)
+        ip_ = inputParser();
+        addParameter(ip_, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
+        addParameter(ip_, 'GravityConstant', 0);
+        
+        ip_.KeepUnmatched = true;
+        ip_.FunctionName = 'boyer2021.body.Body';
+      end
+      
+      ip = ip_;
+      
+    end
+    
+  end
+  
+  
+  
+  %% FUNCTIONS
+  methods
+    
+    function g = gravity(obj)
+      %% GRAVITY
+      
+      
+      g = obj.Gravity;
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Gravity(obj)
+      %% GET.GRAVITY
+      
+      
+      
+      v = obj.GravityConstant * obj.GravityDirection;
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.GravityDirection(obj, gd)
+      %% SET.GRAVITYDIRECTION
+      
+      
+      
+      obj.GravityDirection = gd(:);
+      
+    end
+    
+    
+    function set.Gravity(obj, g)
+      %% SET.GRAVITY
+      
+      
+      
+      gc = norm(g);
+      
+      obj.GravityDirection = g ./ gc;
+      obj.GravityConstant = gc;
       
     end
     
