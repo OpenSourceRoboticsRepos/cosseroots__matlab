@@ -1,5 +1,26 @@
 classdef Rod < boyer2021.body.Body
   %% ROD
+  %
+  % ROD(Name, Value, ...)
+  %
+  % Name/value input arguments
+  %
+  %   CrossSection
+  %
+  %   Density
+  %
+  %   Length
+  %
+  %   ShapeFunction
+  %
+  %   ShearModulus
+  % 
+  %   StrainModel
+  %
+  %   YoungModulus
+  %
+  % See also
+  %   BOYER2021.BODY.BODY
   
   
   

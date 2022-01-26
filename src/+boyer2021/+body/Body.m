@@ -1,5 +1,13 @@
 classdef ( Abstract ) Body < handle
   %% BODY
+  %
+  % BODY(NAME, VALUE, ...)
+  %
+  % Name/value input arguments
+  %
+  %   GravityConstant
+  %
+  %   GravityDirection
   
   
   
