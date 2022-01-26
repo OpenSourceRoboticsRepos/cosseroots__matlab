@@ -30,8 +30,10 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Use function `INSIDE` for better code readability
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -60,13 +62,13 @@ end
 
 %% Algorithm
 
-% Path coordinate outside boundary, no distributed forces then
-if s < 0 || 1 < s
-  f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-  
 % Distributed force
-else
+if inside(s, 0.0, 1.0)
   f = feval(rod.DistributedForces, rod, s, g, eta);
+  
+% Path coordinate outside boundary, no distributed forces then
+else
+  f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
   
 end
 
