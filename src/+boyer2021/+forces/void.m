@@ -1,0 +1,58 @@
+function f = void(~, ~, ~, ~)%#codegen
+%% VOID Calculate zero-forces on the rod
+%
+% FE = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
+% S. This force equals to zero.
+%
+% Inputs:
+%
+%   ROD                     Rod object.
+% 
+%   S                       Path coordinate at which the external forces are
+%                           being evaluated.
+% 
+%   G                       4x4 homogeneous transformation matrix of the
+%                           cross-sections at S.
+% 
+%   ETA                     6x1 vector of cross-section twists at S.
+%
+% Outputs:
+%
+%   FE                      6x1 vector of gravitational wrench at path
+%                           coordinate S.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-01-26
+% Changelog:
+%   2022-01-26
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% VOID(ROD, S, G)
+% VOID(ROD, S, G, ETA)
+narginchk(3, 4);
+
+% FE = VOID(___)
+nargoutchk(0, 1);
+
+
+
+%% Algorithm
+
+% No force applied, so F is equal to all zeros
+f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
