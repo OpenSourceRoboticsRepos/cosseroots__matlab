@@ -17,8 +17,6 @@ classdef Rod < boyer2021.body.Body
     % F(ROD, S, G, ETA)
     DistributedForces %boyer.forces.DistributedForce
     
-    ElasticModulus (1, 1) double = 1
-    
     % Gravity vector [ ]
     Gravity (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
     
@@ -32,6 +30,9 @@ classdef Rod < boyer2021.body.Body
     
     % Shape function object used to evaluate $\Phi$
     ShapeFunction %fem.ShapeFunction
+    
+    % Linear elastic modulus [ Pa ]
+    YoungModulus (1, 1) double = 1
     
   end
   
