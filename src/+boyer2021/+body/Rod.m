@@ -196,7 +196,7 @@ classdef Rod < boyer2021.body.Body
       obj.GeneralizedStiffnessMatrix = boyer2021.generalized_stiffness(obj, 'ode');
       
       % State-dependent external wrench in local rod frame
-      obj.DistributedForces = @boyer2021.forces.gravity;
+      obj.DistributedForces = @boyer2021.forces.void;
       
       % Reference strain configuration
       obj.ReferenceStrain = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
