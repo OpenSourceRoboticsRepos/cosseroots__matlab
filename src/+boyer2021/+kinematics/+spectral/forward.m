@@ -1,5 +1,5 @@
-function varargout = forward_spectral(rod, p, x0, varargin)
-%% FORWARD_SPECTRAL
+function varargout = forward(rod, p, x0, varargin)
+%% FORWARD
 %
 % Inputs:
 %
@@ -23,6 +23,8 @@ function varargout = forward_spectral(rod, p, x0, varargin)
 % Changelog:
 %   2022-01-26
 %       * Replace `BOYER2021.ADY` by `ADY`
+%       * Make function name in declaration fit function name from file
+%       * Fix H1 documentation and inline comments
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -34,14 +36,14 @@ function varargout = forward_spectral(rod, p, x0, varargin)
 
 %% Parse arguments
 
-% FORWARD_SPECTRAL(ROD, X0)
-% FORWARD_SPECTRAL(___, Name, Value)
+% FORWARD(ROD, X0)
+% FORWARD(___, Name, Value)
 narginchk(2, Inf);
 
-% FORWARD_SPECTRAL(___)
-% SOL = FORWARD_SPECTRAL(___)
-% [T, Y] = FORWARD_SPECTRAL(___)
-% [T, Y, TE, YE, IE] = FORWARD_SPECTRAL(___)
+% FORWARD(___)
+% SOL = FORWARD(___)
+% [T, Y] = FORWARD(___)
+% [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
 

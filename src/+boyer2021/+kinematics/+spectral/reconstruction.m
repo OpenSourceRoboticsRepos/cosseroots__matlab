@@ -1,5 +1,5 @@
-function varargout = reconstruction_spectral(rod, p, x0, varargin)
-%% RECONSTRUCTION_SPECTRAL
+function varargout = reconstruction(rod, p, x0, varargin)
+%% RECONSTRUCTION
 %
 % Inputs:
 %
@@ -23,6 +23,8 @@ function varargout = reconstruction_spectral(rod, p, x0, varargin)
 % Changelog:
 %   2022-01-26
 %       * Replace `BOYER2021.ADY` by `ADY`
+%       * Make function name in declaration fit function name from file
+%       * Fix H1 documentation and inline comments
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -34,14 +36,14 @@ function varargout = reconstruction_spectral(rod, p, x0, varargin)
 
 %% Parse arguments
 
-% RECONSTRUCTION_SPECTRAL(ROD, X0)
-% RECONSTRUCTION_SPECTRAL(___, Name, Value)
+% RECONSTRUCTION(ROD, X0)
+% RECONSTRUCTION(___, Name, Value)
 narginchk(2, Inf);
 
-% RECONSTRUCTION_SPECTRAL(___)
-% SOL = RECONSTRUCTION_SPECTRAL(___)
-% [T, Y] = RECONSTRUCTION_SPECTRAL(___)
-% [T, Y, TE, YE, IE] = RECONSTRUCTION_SPECTRAL(___)
+% RECONSTRUCTION(___)
+% SOL = RECONSTRUCTION(___)
+% [T, Y] = RECONSTRUCTION(___)
+% [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
 nargoutchk(0, 5);
 
 

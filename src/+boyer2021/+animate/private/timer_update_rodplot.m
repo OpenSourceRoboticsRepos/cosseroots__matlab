@@ -1,5 +1,5 @@
-function cb_rod_plot(tmr, evnt)
-%% CB_ROD_PLOT 
+function timer_update_rodplot(tmr, evnt)
+%% TIMER_UPDATE_RODPLOT 
 %
 % Inputs:
 %
@@ -11,8 +11,11 @@ function cb_rod_plot(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-16
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Fix function name in function declaration
+%       * Fix H1 documentation
 %   2021-11-16
 %       * Initial release
 
@@ -20,10 +23,10 @@ function cb_rod_plot(tmr, evnt)
 
 %% Parse arguments
 
-% CB_ROD_PLOT(TIMER, EVENT)
+% TIMER_UPDATE_RODPLOT(TIMER, EVENT)
 narginchk(2, 2);
 
-% CB_ROD_PLOT(___)
+% TIMER_UPDATE_RODPLOT(___)
 nargoutchk(0, 0);
 
 
