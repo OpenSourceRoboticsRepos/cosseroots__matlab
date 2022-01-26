@@ -19,8 +19,11 @@ function varargout = backward(rod, p, x0, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
+%       * Replace `BOYER2021.ADY` by `ADY`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -142,7 +145,7 @@ sol_r = odespec( ...
     [xi, xidot] = boyer2021.kinematics.strains(rod, s, qe, qedot);
     
     % Pre-calculate adjoint matrices
-    adxi = boyer2021.ady(xi);
+    adxi = ady(xi);
     
     % Change of state
     A = -adxi;
@@ -170,8 +173,8 @@ sol_eta = odespec( ...
     etas = deval(sol_eta, s);
     
     % Pre-calculate adjoint matrices
-    adxi = boyer2021.ady(xi);
-    adxidot = boyer2021.ady(xidot);
+    adxi    = ady(xi);
+    adxidot = ady(xidot);
     
     % Change of state
     A = -adxi;
@@ -197,15 +200,15 @@ sol_etadot = odespec( ...
     
     Qs = deval(sol_q, s);
     rs = deval(sol_r, s);
-    gs = boyer2021.cart2tform(quat2rotm(Qs), rs);
+    gs = cart2tform(quat2rotm(Qs), rs);
     
     % Evaluate twists
     etas = deval(sol_eta, s);
     etasdot = deval(sol_etadot, s);
     
     % Pre-calculate adjoint matrices
-    adxi = boyer2021.ady(xi);
-    adeta = boyer2021.ady(etas);
+    adxi  = ady(xi);
+    adeta = ady(etas);
     
     % Change of state
     A = transpose(adxi);

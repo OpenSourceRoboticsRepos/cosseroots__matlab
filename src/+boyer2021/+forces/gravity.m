@@ -28,6 +28,7 @@ function f = gravity(rod, ~, g, ~)%#codegen
 % Date: 2022-01-26
 % Changelog:
 %   2022-01-26
+%       * Replace `BOYER2021.ADGINV` by `ADGINV`
 %       * Update to use a 3x1 external force vector instead of a 6x1 vector.
 %       This function now uses the `GRAVITY(BODY)` function to evaluate the
 %       vector of gravity to calculate the gravitational forces
@@ -59,7 +60,7 @@ lever_fg = [ 0.0 ; 0.0 ; 0.0 ];
 fg = gravity(rod);
 wg = cross(lever_fg, fg);
 
-f = boyer2021.adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
+f = adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
 
 
 

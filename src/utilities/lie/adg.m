@@ -1,8 +1,8 @@
-function adi = adginv(g)%#codegen
-%% ADGINV Calculate inverse adjoint transformation matrix
+function ad = adg(g)%#codegen
+%% ADG Calculate adjoint transformation matrix
 %
-% ADI = ADGINV(G) calculates inverse adjoint transformation matrix ADI from
-% homogeneous transformation matrix G.
+% AD = ADG(G) calculates adjoint transformation matrix AD from homogeneous
+% transformation matrix G.
 %
 % Inputs:
 %
@@ -10,14 +10,16 @@ function adi = adginv(g)%#codegen
 %
 % Outputs:
 %
-%   AD                  6x6xN array of inverse adjoint transformations.
+%   AD                  6x6xN array of adjoint transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-15
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
 %   2021-12-15
 %       * Change to accepting the actual transformation matrix G instead of
 %       separate arguments (R, P)
@@ -34,11 +36,11 @@ function adi = adginv(g)%#codegen
 
 %% Parse arguments
 
-% ADGINV(G)
+% ADG(G)
 narginchk(1, 1);
 
-% ADGINV(___)
-% ADI = ADGINV(___)
+% ADG(___)
+% AD = ADG(___)
 nargoutchk(0, 1);
 
 % Count number of variables
@@ -49,18 +51,15 @@ n = size(g, 3);
 %% Algorithm
 
 % Initialize adjoint matrix
-adi = zeros(6, 6, n);
+ad = zeros(6, 6, n);
 
 % Extract rotations and translations from homogenous transformation
-[R, r] = boyer2021.tform2cart(g);
-
-% Pre-calculate transposed rotation matrices
-Rt = permute(R, [2, 1, 3]);
+[R, r] = tform2cart(g);
 
 % Fill content
-adi([1,2,3],[1,2,3],:) = Rt;
-adi([4,5,6],[1,2,3],:) = pagemult(-Rt, vec2skew(r));
-adi([4,5,6],[4,5,6],:) = Rt;
+ad([1,2,3],[1,2,3],:) = R;
+ad([4,5,6],[1,2,3],:) = pagemult(vec2skew(r), R);
+ad([4,5,6],[4,5,6],:) = R;
 
 
 end

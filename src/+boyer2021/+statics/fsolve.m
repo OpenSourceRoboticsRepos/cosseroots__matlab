@@ -42,8 +42,10 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2022-01-24
 %       * Replace `FSOLVE_RESIDUAL` by `ODE.STATICS.RHS` as it is the same code
 %   2021-12-17
@@ -84,7 +86,7 @@ nargoutchk(0, 5);
 
 % FSOLVE(ROD)
 if nargin < 2 || isempty(g0)
-  g0 = boyer2021.cart2tform();
+  g0 = cart2tform(eye(3, 3), zeros(3, 1));
 end
 
 % FSOLVE(ROD, G0)

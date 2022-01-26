@@ -29,8 +29,10 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.ADY` by `ADY`
 %   2022-01-21
 %       * Code cleanup
 %   2022-01-20
@@ -58,8 +60,8 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Pre-calculate adjoint matrices
-adxis    = boyer2021.ady(xis);
-adxisdot = boyer2021.ady(xisdot);
+adxis    = ady(xis);
+adxisdot = ady(xisdot);
 
 % Change of state
 detadotds = -adxis * etasdot + ...

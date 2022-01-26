@@ -19,8 +19,10 @@ function varargout = reconstruction_spectral(rod, p, x0, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.ADY` by `ADY`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -140,7 +142,7 @@ sol_r = odespec( ...
     [xi, xidot] = boyer2021.kinematics.strains(rod, s, qe, qedot);
     
     % Pre-calculate adjoint matrices
-    adxi = boyer2021.ady(xi);
+    adxi = ady(xi);
     
     % Change of state
     A = -adxi;

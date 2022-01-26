@@ -28,8 +28,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-20
@@ -57,7 +59,7 @@ nargoutchk(0, 5);
 p = bundle(rod.MassMatrix, qe, qedot);
 
 % Convert transformation of rode basis into rotation matrix and into position
-[R0, r0] = boyer2021.tform2cart(g0);
+[R0, r0] = tform2cart(g0);
 Q0 = rotm2quat(R0);
 
 % Initial state

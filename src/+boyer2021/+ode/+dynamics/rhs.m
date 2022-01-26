@@ -22,8 +22,10 @@ function dydt = rhs(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -79,7 +81,7 @@ nqe = rod.NQe;
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
 R0 = quat2rotm(Q0);
-g0 = boyer2021.cart2tform(R0, r0);
+g0 = cart2tform(R0, r0);
 
 % Split parameter vector into external forces and generalized accutation forces
 [F1, Qad] = unbundle(p, 6, -1);

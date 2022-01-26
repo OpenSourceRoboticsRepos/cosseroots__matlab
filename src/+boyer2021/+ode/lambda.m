@@ -31,8 +31,11 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.ADY` by `ADY`
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -69,15 +72,15 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Unpack state vector into separate variables
-gs = boyer2021.cart2tform(quat2rotm(Qs), rs);
+gs = cart2tform(quat2rotm(Qs), rs);
 
 % Split ODE parameters into separate variables
 % M = unbundle(p, [6, 6]);
 M = rod.MassMatrix;
 
 % Pre-calculate adjoint matrices
-adxis  = boyer2021.ady(xis);
-adetas = boyer2021.ady(etas);
+adxis  = ady(xis);
+adetas = ady(etas);
 
 % Change of state
 dlambdads = transpose(adxis) * Ls + ...

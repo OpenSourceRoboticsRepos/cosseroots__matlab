@@ -15,8 +15,11 @@ function varargout = rod(rod, sol, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-17
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2021-12-17
 %       * Add name/value-pair `G0` to allow animation of manipulator-like rods
 %       while also removing use of parameter `rod.g0`
@@ -116,7 +119,7 @@ if size(y, 1) == 2 * nqe
   end
   
   % Convert homogeneous transformation matrices into rotation and transformation
-  [R0, r0] = boyer2021.tform2cart(g0);
+  [R0, r0] = tform2cart(g0);
   % And convert rotation matrix into quaternions
   Q0 = rotm2quat(R0);
   
@@ -144,7 +147,7 @@ parfor it = 1:nt
   % Split state vector into its components
   [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
   % State to homogeneous transformation matrix
-  g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
+  g0 = cart2tform(quat2rotm(Q0), r0);
   
   % Reconstruct rod shape
   sol_r = boyer2021.kinematics.reconstruction(rod, g0, qe, eta0, qedot);

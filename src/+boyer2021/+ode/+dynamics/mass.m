@@ -22,8 +22,10 @@ function M = mass(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-21
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2022-01-21
 %       * Move into package `BOYER2021.ODE.DYNAMICS`
 %       * Rename to `MASS`
@@ -68,7 +70,7 @@ nxdot = 3 + 3 + nqe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = boyer2021.cart2tform(quat2rotm(Q0), r0);
+g0 = cart2tform(quat2rotm(Q0), r0);
 
 % Split parameter vector into external forces and generalized accutation forces
 [F1, Qad] = unbundle(p, 6, -1);

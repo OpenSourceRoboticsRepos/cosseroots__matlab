@@ -37,8 +37,10 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-21
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %   2021-12-21
 %       * Update algorithm and improve linear interpolation of external force
 %       F1
@@ -73,7 +75,7 @@ nargoutchk(0, 1);
 
 % ODE(ROD)
 if nargin < 2 || isempty(g0)
-  g0 = boyer2021.cart2tform(eye(3, 3), zeros(3, 1));
+  g0 = cart2tform(eye(3, 3), zeros(3, 1));
 end
 
 % ODE(ROD, G0)

@@ -37,8 +37,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-20
@@ -73,7 +75,7 @@ end
 p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 
 % Convert transformation of rode basis into rotation matrix and into position
-[R1, r1] = boyer2021.tform2cart(g1);
+[R1, r1] = tform2cart(g1);
 Q1 = rotm2quat(R1);
 
 % Initial state
