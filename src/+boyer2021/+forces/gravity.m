@@ -25,8 +25,12 @@ function f = gravity(rod, ~, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-24
+% Date: 2022-01-26
 % Changelog:
+%   2022-01-26
+%       * Update to use a 3x1 external force vector instead of a 6x1 vector.
+%       This function now uses the `GRAVITY(BODY)` function to evaluate the
+%       vector of gravity to calculate the gravitational forces
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -51,7 +55,11 @@ nargoutchk(0, 1);
 
 % Gravitational force on rod at current path coordinate with given
 % transformation
-f = boyer2021.adginv(g) * ( rod.Density * rod.CrossSectionArea * rod.Gravity );
+lever_fg = [ 0.0 ; 0.0 ; 0.0 ];
+fg = gravity(rod);
+wg = cross(lever_fg, fg);
+
+f = boyer2021.adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
 
 
 
