@@ -25,6 +25,7 @@ function varargout = forward(rod, p, x0, varargin)
 %       * Replace `BOYER2021.ADY` by `ADY`
 %       * Make function name in declaration fit function name from file
 %       * Fix H1 documentation and inline comments
+%       * Remove output arguments `TE`, `YE`, and `IE`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -43,8 +44,7 @@ narginchk(2, Inf);
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
-% [T, Y, TE, YE, IE] = FORWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
 
 

@@ -24,6 +24,7 @@ function varargout = backward(rod, p, x0, varargin)
 %   2022-01-26
 %       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
 %       * Replace `BOYER2021.ADY` by `ADY`
+%       * Remove output arguments `TE`, `YE`, and `IE`
 %   2022-01-24
 %       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
 %   2022-01-21
@@ -44,8 +45,7 @@ narginchk(2, Inf);
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
-% [T, Y, TE, YE, IE] = BACKWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
 
 
