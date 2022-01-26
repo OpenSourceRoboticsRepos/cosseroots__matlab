@@ -23,8 +23,6 @@ classdef Rod < boyer2021.body.Body
     % Unstrained length of rod [ m ]
     Length (1, 1) double = 1
     
-    ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
-    
     % Shear modulus of rod [ Pa ]
     ShearModulus (1, 1) double = 1
     
@@ -93,7 +91,8 @@ classdef Rod < boyer2021.body.Body
     % NSxNS hookean matrix
     ReducedHookeanMatrix (:, :) double
     
-    ReducedHookeanMatrix double
+    % 6x1 vector of full reference strains
+    ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
     
     % NSx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
     % @TODO Make this a callback of path coordinate (X)
