@@ -5,8 +5,10 @@ function finish()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-09-20
+% Date: 2022-01-31
 % Changelog:
+%   2022-01-31
+%       * Fix removing of paths in incorrect order
 %   2021-09-20
 %       * Initial release
 
@@ -16,7 +18,7 @@ function finish()
 
 % Remove project's directories from MATLAB's search path
 p = mtl_projpath();
-rmpath(p{:});
+rmpath(strjoin(cellfun(@(c) strjoin(fliplr(strsplit(c, pathsep())), pathsep()), p, 'UniformOutput', false), pathsep()));
 
 
 end
