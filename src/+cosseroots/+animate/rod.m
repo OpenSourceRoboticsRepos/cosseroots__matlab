@@ -1,22 +1,26 @@
-function varargout = rod(rod, sol, varargin)
+function varargout = rod(rod, t, y, varargin)
 %% ROD 
 %
-% ROD(ROD, SOL)
+% ROD(ROD, T, Y)
 %
-% ROD(ROD, SOL, Name, Value, ...)
+% ROD(ROD, T, Y, Name, Value, ...)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
 %
-%   SOL                 Description of argument SOL
+%   T                   Description of argument T
+%
+%   Y                   Description of argument Y
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-01-27
 % Changelog:
+%   2022-01-27
+%       * 
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
@@ -37,19 +41,20 @@ function varargout = rod(rod, sol, varargin)
 
 %% Parse arguments
 
-% ROD(ROD, SOL)
-% ROD(ROD, SOL, Name, Value)
-narginchk(2, Inf);
+% ROD(ROD, T, Y)
+% ROD(ROD, T, Y, Name, Value)
+narginchk(3, Inf);
 
 % ROD(___)
 % HT = ROD(___)
 nargoutchk(0, 1);
 
 % Extract a figure object from the variable list of arguments
-[hf, args, nargs] = figcheck(rod, sol, varargin{:});
+[hf, args, nargs] = figcheck(rod, t, y, varargin{:});
 rod = args{1};
-sol = args{2};
-args([1,2]) = [];
+t = args{2};
+y = args{3};
+args([1,2,3]) = [];
 
 % Prepare a figure if none is given
 if isempty(hf)
@@ -68,15 +73,9 @@ fps = pop(args, 'FPS', 25);
 dt = 1 / fps;
 prd = round(dt, 3);
 
-% Get time vector
-t = sol.x(1):dt:sol.x(end);
-if ~isclose(t(end), sol.x(end))
-  t = [ t , sol.x(end) ];
-end
+% Count time vector
 nt = numel(t);
 
-% Evaluate solution along animation time vector
-y = deval(sol, t);
 
 
 %% Prepare data
