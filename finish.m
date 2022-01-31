@@ -18,7 +18,7 @@ function finish()
 
 % Remove project's directories from MATLAB's search path
 p = mtl_projpath();
-rmpath(strjoin(cellfun(@(c) strjoin(fliplr(strsplit(c, pathsep())), pathsep()), p, 'UniformOutput', false), pathsep()));
+rmpath(p{end:-1:1});
 
 
 end
