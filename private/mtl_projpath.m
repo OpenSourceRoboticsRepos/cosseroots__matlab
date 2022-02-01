@@ -10,8 +10,10 @@ function p = mtl_projpath()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-01-31
 % Changelog:
+%   2022-01-31
+%       * Fix post-processing of generated paths
 %   2021-12-14
 %       * Add directory `dev` to paths
 %   2021-09-20
@@ -21,14 +23,21 @@ function p = mtl_projpath()
 
 %% Build all paths
 
-chPath = fullpath(fullfile(fileparts(fullfile(mfilename('fullpath'))), '..'));
+% Base directory
+b = fullfile(fileparts(mfilename('fullpath')), '..');
 
+% Parsed base directory
+chPath = char(java.io.File(b).getCanonicalPath());
+
+% All paths to add
 p = { ...
     genpath(fullfile(chPath, 'dev')) ...
   , genpath(fullfile(chPath, 'mex')) ...
   , genpath(fullfile(chPath, 'src')) ...
-  , fullfile(chPath) ...
 };
+
+% Porcess all paths to be absolute, fully qualified paths
+p = normalizepath(p{:});
 
 
 end

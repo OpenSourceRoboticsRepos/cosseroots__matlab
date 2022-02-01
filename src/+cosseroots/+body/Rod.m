@@ -1,0 +1,295 @@
+classdef Rod < cosseroots.body.Body
+  %% ROD
+  %
+  % ROD(Name, Value, ...)
+  %
+  % Name/value input arguments
+  %
+  %   CrossSection
+  %
+  %   Density
+  %
+  %   Length
+  %
+  %   ShapeFunction
+  %
+  %   ShearModulus
+  % 
+  %   StrainModel
+  %
+  %   YoungModulus
+  %
+  % See also
+  %   COSSEROOTS.BODY.BODY
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties ( SetObservable , AbortSet )
+    
+    % Object representing the shape of the cross-section. Mostly just used in
+    % visualization
+    CrossSection %geometry.shape.PlanarShape
+    
+    % Rod density [ kg / m3 ]
+    Density (1, 1) double = 1
+    
+    % Callback of distributed forces
+    % F(ROD, S, G, ETA)
+    DistributedForces %boyer.forces.DistributedForce
+    
+    % Unstrained length of rod [ m ]
+    Length (1, 1) double = 1
+    
+    % Shear modulus of rod [ Pa ]
+    ShearModulus (1, 1) double = 1
+    
+    % Shape function object used to evaluate $\Phi$
+    ShapeFunction %fem.ShapeFunction
+    
+    % Linear elastic modulus [ Pa ]
+    YoungModulus (1, 1) double = 1
+    
+  end
+  
+  
+  
+  %% DEPENDENT PROPERTIES
+  properties ( Dependent )
+    
+  end
+  
+  
+  
+  %% READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    % Vector of allowed strains, inferred from OBJ.STRAINMODEL
+    AllowedStrains double
+    
+    % Mapping matrix of all strains to allowed strains
+    B logical
+    
+    % Mapping matrix of all strains to constrained strains
+    BBar logical
+    
+    % Rod's cross section area [ m2 ]
+    CrossSectionArea (1, 1) double
+    
+    % 6x6 global damping matrix
+    DampingMatrix (6, 6) double = zeros(6, 6)
+    
+    % NSxNS matrix of generalized damping terms
+    GeneralizedDampingMatrix (:, :) double
+    
+    % NSxNS matrix of generalized stiffness terms
+    GeneralizedStiffnessMatrix (:, :) double
+    
+    % 6x6 Hookean matrix of block((3x3) , (3x3)) angular and linear hookean
+    % matrices
+    HookeanMatrix (6, 6) double = zeros(6, 6)
+    
+    % 6x6 global mass matrix of system
+    MassMatrix (6, 6) double = zeros(6, 6)
+    
+    % 3x3 Moment of inertia as diag(POLAR, AREA(1), AREA(2))
+    MomentOfInertia (3, 3) double = zeros(3, 3)
+    
+    % Number of free strains, inferred from OBJ.ALLOWEDSTRAINS
+    NS (1, 1) double
+    % Number of generalized elastic coordinates
+    NQe (1, 1) double
+    
+    % NSxNS damping matrix
+    ReducedDampingMatrix (:, :) double
+    
+    % NSxNS mass matrix
+    ReducedMassMatrix (:, :) double
+    
+    % NSxNS hookean matrix
+    ReducedHookeanMatrix (:, :) double
+    
+    % 6x1 vector of full reference strains
+    ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
+    
+    % NSx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
+    % @TODO Make this a callback of path coordinate (X)
+    ReferenceStrainAllowed (:, 1) double
+    
+    % (6-NS)x1 vector of reference strains of constrained strains ( BBar^T *
+    % xi_ref)
+    % @TODO Make this a callback of path coordinate (X)
+    ReferenceStrainConstrained (:, 1) double
+    
+    % Human readable name of strain model
+    StrainModel cell{char}
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR
+  methods
+    
+    function obj = Rod(varargin)
+      %% ROD
+      
+      
+      
+      narginchk(0, Inf);
+      nargoutchk(0, 1);
+      
+      % Parse variable input arguments
+      ip = cosseroots.body.Rod.inputParser();
+      parse(ip, varargin{:});
+      
+      % Parent arguments
+      pargs = [ ...
+        fieldnames(ip.Unmatched).' ; ...
+        struct2cell(ip.Unmatched).' ; ...
+      ];
+      
+      obj@cosseroots.body.Body(pargs{:});
+      
+      % Short-hand variables for results
+      sm = ip.Results.StrainModel;
+      L = ip.Results.Length;
+      rho = ip.Results.Density;
+      E = ip.Results.YoungModulus;
+      G = ip.Results.ShearModulus;
+      cs = ip.Results.CrossSection;
+      sf = ip.Results.ShapeFunction;
+      df = ip.Results.DistributedForces;
+      
+      % Set strain model and convert into logical vector form
+      obj.StrainModel = sm;
+      obj.AllowedStrains = cosseroots.model2allowedstrains(obj.StrainModel{:});
+      
+      % Strain decomposition matrices
+      [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrains);
+      
+      % Cross-section of beam
+      obj.CrossSection = cs;
+      
+      % Length of beam
+      obj.Length = L;
+      % Elastic modulus of beam
+      obj.YoungModulus = E;
+      % Shear modulus of beam
+      obj.ShearModulus = G;
+      % Density of rod
+      obj.Density = rho;
+      
+      % Cross sectional area of beam
+      obj.CrossSectionArea = area(cs);
+      % Second moment of area of rods
+      pmi = polar_moment_of_inertia(cs);
+      ami = area_moment_of_inertia(cs);
+      obj.MomentOfInertia = blkdiag(pmi, ami);
+      
+      % Shape function basis object
+      obj.ShapeFunction = sf;
+      
+      
+      % Number of strains
+      obj.NS = sum(obj.AllowedStrains);
+      % Number of generalized coordinates
+      obj.NQe = obj.ShapeFunction.Order * obj.NS;
+      
+      % Full spatial damping matrix
+      obj.DampingMatrix = diag(zeros(6, 1));
+      % Full spatial hookean matrix
+      obj.HookeanMatrix = blkdiag( ...
+          diag([G, E, E]) .* obj.MomentOfInertia ...
+        , obj.CrossSectionArea .* diag([E, G, G]) ...
+      );
+      % Full spatial mass matrix
+      obj.MassMatrix = blkdiag( ...
+            obj.Density .* obj.MomentOfInertia ...
+          , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
+      );
+
+      % Matrices of allowed/reduced beam dynamics
+      obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
+      obj.ReducedHookeanMatrix = transpose(obj.B) * obj.HookeanMatrix * obj.B;
+      obj.ReducedMassMatrix = transpose(obj.B) * obj.MassMatrix * obj.B;
+      
+      % % Generalized stiffness and damping matrix for elastic coordinates
+      obj.GeneralizedDampingMatrix = cosseroots.generalized_damping(obj, 'ode');
+      obj.GeneralizedStiffnessMatrix = cosseroots.generalized_stiffness(obj, 'ode');
+      
+      % State-dependent external wrench in local rod frame
+      obj.DistributedForces = df;
+      
+      % Reference strain configuration
+      obj.ReferenceStrain = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
+      % Reference strain of constrained strains
+      obj.ReferenceStrainConstrained = transpose(obj.BBar) * obj.ReferenceStrain;
+      % Reference strain of free strains
+      obj.ReferenceStrainAllowed = transpose(obj.B) * obj.ReferenceStrain;
+      
+    end
+    
+  end
+  
+  
+  
+  %% STATIC METHODS
+  methods ( Static )
+    
+    function r = sample1(varargin)
+      %% ROD1
+      
+      
+      
+      r = cosseroots.body.Rod( ...
+          'StrainModel', {'inextensible', 'kirchhoff'} ...
+        , 'CrossSection', geometry.shape.Ellipse.circle(0.0176) ...
+        , 'Density', 7800 ...
+        , 'GravityConstant', 0 ...
+        , 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ] ...
+        , 'Length', 10 ...
+        , 'ShearMdulus', 4.1 * 1e7 ...
+        , 'YoungModulus', 2.1 * 1e11 ...
+        , varargin{:} ...
+      );
+      
+    end
+    
+  end
+  
+  
+  
+  %% PROTECTED STATIC METHODS
+  methods ( Static, Access = private )
+    
+    function ip = inputParser()
+      %% INPUTPARSER
+      
+      
+      persistent ip_
+      
+      if isempty(ip_)
+        ip_ = inputParser();
+        
+        addParameter(ip_, 'CrossSection', geometry.shape.Ellipse.circle(1e-3));
+        addParameter(ip_, 'Density', 1000);
+        addParameter(ip_, 'DistributedForces', @cosseroots.forces.void);
+        addParameter(ip_, 'Length', 1);
+        addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
+        addParameter(ip_, 'ShearModulus', 1e6);
+        addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
+        addParameter(ip_, 'YoungModulus', 1e9);
+        
+        ip_.KeepUnmatched = true;
+        ip_.FunctionName = 'cosseroots.body.Rod';
+        
+      end
+      
+      ip = ip_;
+      
+    end
+    
+  end
+  
+end

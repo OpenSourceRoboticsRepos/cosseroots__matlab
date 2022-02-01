@@ -5,8 +5,10 @@ function startup()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-09-20
+% Date: 2022-01-31
 % Changelog:
+%   2022-01-31
+%       * Remove explicit loading of dependencies
 %   2021-09-20
 %       * Initial release
 
@@ -18,29 +20,6 @@ function startup()
 p = mtl_projpath();
 addpath(p{:});
 
-
-
-%% Load dependencies
-
-% Find project root directory and create a cleanup object
-mlp = mlproject();
-coBack = onCleanup(@() cd(mlp));
-
-% Definition of dependencies
-deps = {'ed-geo'};
-
-% Loop over all dependencies
-for idep = 1:numel(deps)
-  try
-    wd(deps{idep});
-    startup();
-    
-  catch me
-    warning(me.identifier, '%s', me.message);
-    
-  end
-  
-end
 
 
 end

@@ -1,0 +1,114 @@
+function [F0, Qa] = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+%% IDM 
+%
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+%
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+%
+% [F0, QA] = IDM(___)
+%
+% Inputs:
+%
+%   ROD                 Description of argument ROD
+%
+%   G0                  Description of argument G0
+%
+%   QE                  Description of argument QE
+%
+%   ETA0                Description of argument ETA0
+%
+%   QEDOT               Description of argument QEDOT
+%
+%   ETA0DOT             Description of argument ETA0DOT
+%
+%   QEDDOT              Description of argument QEDDOT
+%
+%   F1                  Description of argument F1
+%
+% Outputs:
+%
+%   F0                  Description of argument F0
+%
+%   QA                  Description of argument QA
+%
+% See also:
+%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-01-26
+% Changelog:
+%   2022-01-26
+%       * Rename package to `COSSEROOTS`
+%       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
+%   2021-12-14
+%       * Move into package `BOYER2021.DYNAMICS`
+%       * Add section "See also" in H1
+%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
+%       respectively to reduce ambiguity of variable with conventional
+%       generalized coordinates Q or with a quaternion Q
+%   2021-11-30
+%       * Update to new order of arguments
+%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
+%   2021-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+narginchk(7, 8);
+
+% IDM(___)
+% F0QA = IDM(___)
+% [F0, QA] = IDM(___)
+nargoutchk(0, 2);
+
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+if nargin < 8 || isempty(F1)
+  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+
+
+%% Algorithm
+
+% Number of generalized coordinates
+nqe = rod.NQe;
+
+% Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
+% solution at distal end (s = 1)
+[~, y_1] = cosseroots.kinematics.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot);
+y_1      = transpose(y_1(end,:));
+[Q1, r1, eta1, eta1dot] = unbundle(y_1, 4, 3, 6, 6);
+g1 = cart2tform(quat2rotm(Q1), r1);
+
+% Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
+% Note that s_0(1) == 1 and s_0(end) = 0
+% [s_0, y_0] = cosseroots.kinematics.backward(...);
+[~, y_0] = cosseroots.kinematics.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1);
+y_0      = transpose(y_0(end,:));
+
+% Evaluate root wrench and generalized internal forces
+% Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
+[~, F0, Qa] = unbundle(y_0, 4 + 3 + 6 + 6, 6, nqe);
+F0 = -F0;
+Qa = -Qa; % TODO: stable but incorrect
+% Qa = +Qa; % TODO: unstable but correct
+
+% F0QA = IDM(___)
+if nargout <= 1
+  F0 = [ F0 ; Qa ];
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
