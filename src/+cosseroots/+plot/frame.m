@@ -73,7 +73,7 @@ p = args{1};
 D = args{2};
 args([1,2]) = [];
 
-% Variable arguments parsed into structure
+% Parse variable argument list
 kwargs = KWArgs(args{:});
 
 

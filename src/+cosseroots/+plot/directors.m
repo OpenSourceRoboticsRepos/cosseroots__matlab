@@ -1,22 +1,29 @@
 function varargout = directors(rod, varargin)
 %% DIRECTORS
 %
-% DIRECTORS(ROD, SOL)
-%
 % DIRECTORS(ROD, S, Y)
+%
+% DIRECTORS(ROD, S, Y, Name, Value, ...)
 %
 % DIRECTORS(AX, ___)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
+%
+%   S                   Description of argument S
+%
+%   Y                   Description of argument Y
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Remove argument `SOL` and enforce using only `S` and `Y` as input
+%       arguments
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-11-09
@@ -26,21 +33,23 @@ function varargout = directors(rod, varargin)
 
 %% Parse arguments
 
-% DIRECTORS(ROD, ...)
-% DIRECTORS(AX, ...)
-narginchk(1, Inf);
+% DIRECTORS(ROD, S, Y, ___)
+% DIRECTORS(AX, ROD, S, Y, ___)
+narginchk(3, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, varargin{:});
 
+% DIRECTORS(ROD, S, Y)
+% DIRECTORS(ROD, S, Y, Name, Value)
 if isempty(ax)
-  % DIRECTORS(ROD)
-  % DIRECTORS(ROD, Name, Value)
-  narginchk(1, Inf);
+  narginchk(3, Inf);
+  
+% DIRECTORS(AX, ROD, S, Y)
+% DIRECTORS(AX, ROD, S, Y, Name, Value)
 else
-  % DIRECTORS(AX, ROD)
-  % DIRECTORS(AX, ROD, Name, Value)
-  narginchk(2, Inf);
+  narginchk(4, Inf);
+  
 end
 
 % DIRECTORS(___)
@@ -55,17 +64,13 @@ nargoutchk(0, 1);
 rod = args{1};
 args(1) = [];
 
-if isstruct(args{1})
-  s = linspace(0.0, 1.0, 11);
-  y = deval(args{1}, s);
-  args(1) = [];
-  
-else
-  s = args{1};
-  y = args{2};
-  args([1,2]) = [];
-  
-end
+% Extract argument of path and state
+s = args{1};
+y = args{2};
+args([1,2]) = [];
+
+% Parse variable argument list
+kwargs = KWArgs(args{:});
 
 
 
@@ -90,7 +95,8 @@ Rs = quat2rotm(Qs);
 % dirns = permute(Rs, [1, 3, 2]);
 
 % Number of directors
-nd = size(rs, 2);
+nd = min(pop(kwargs, 'NDirectors', 7), size(Rs, 3));
+idxD = fix(linspace(1, size(Rs, 3), nd));
 
 % Group all directors into here
 hg = hggroup('Parent', ax, 'Tag', 'Directors');
@@ -99,11 +105,11 @@ hg = hggroup('Parent', ax, 'Tag', 'Directors');
 hp = gobjects(1, nd);
 
 % Plot directors
-for id = nd:-1:1
+for id = 1:nd
   hp(id) = cosseroots.plot.frame( ...
       ax ...
-    , rs(:,id) ...
-    , Rs(:,:,id) ...
+    , rs(:,idxD(id)) ...
+    , Rs(:,:,idxD(id)) ...
     , 'Tag', sprintf('Frame%d', id) ...
   );
 end

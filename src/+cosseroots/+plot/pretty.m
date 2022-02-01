@@ -34,7 +34,7 @@ nargoutchk(0, 0);
 % Extract axes handle, if exists
 [ax, args, nargs] = axescheck(varargin{:});
 
-% Variable arguments parsed into structure
+% Parse variable argument list
 kwargs = KWArgs(args{:});
 
 

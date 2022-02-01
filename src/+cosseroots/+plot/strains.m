@@ -18,8 +18,10 @@ function varargout = strains(rod, s, qe, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Code cleanup
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-12-14
@@ -40,14 +42,14 @@ narginchk(1, Inf);
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, s, qe, varargin{:});
 
+% STRAINS(ROD, S, QE)
+% STRAINS(ROD, S, QE, Name, Value)
 if isempty(ax)
-  % STRAINS(ROD, S, QE)
-  % STRAINS(ROD, S, QE, Name, Value)
   narginchk(3, Inf);
-  
+
+% STRAINS(AX, ROD, S, QE)
+% STRAINS(AX, ROD, S, QE, Name, Value)
 else
-  % STRAINS(AX, ROD, S, QE)
-  % STRAINS(AX, ROD, S, QE, Name, Value)
   narginchk(4, Inf);
   
 end
@@ -64,11 +66,13 @@ nargoutchk(0, 1);
 rod = args{1};
 args(1) = [];
 
+% Extract argument of path and state
 s = args{1};
 qe = args{2};
 args([1,2]) = [];
 
-args = KWArgs(args{:});
+% Parse variable argument list
+kwargs = KWArgs(args{:});
 
 
 
@@ -93,14 +97,18 @@ xi = cosseroots.kinematics.strains(rod, s, qe);
 % Indices for markers of plots
 idxM = fix(linspace(1, numel(s), 11));
 
+% Popping arguments off of the list of variable arguments
+gt = pop(kwargs, 'Tag', 'Strains');
+kargs = pop(kwargs, 'Angular', {});
+gargs = pop(kwargs, 'Linear', {});
+
 % A plot group
-hg = hggroup('Parent', ax, 'Tag', pop(args, 'Tag', 'Strains'));
+hg = hggroup('Parent', ax, 'Tag', gt);
 
 % Array of graphics objects to hold plot objects
 hxi = gobjects(3,2);
 
 % Angular strains
-kargs = pop(args, 'Angular', {});
 yyaxis(ax, 'left');
 ax.LineStyleOrder = {'-', '-', '-'};
 for ix = 1:3
@@ -119,7 +127,6 @@ for ix = 1:3
 end
 
 % Linear strains
-gargs = pop(args, 'Linear', {});
 yyaxis(ax, 'right');
 for ix = 1:3
   hxi(ix,2) = plot( ...

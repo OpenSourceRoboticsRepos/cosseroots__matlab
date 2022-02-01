@@ -1,22 +1,29 @@
 function varargout = centerline(rod, varargin)
 %% CENTERLINE
 %
-% CENTERLINE(ROD, SOL)
-%
 % CENTERLINE(ROD, S, Y)
+%
+% CENTERLINE(ROD, S, Y, Name, Value, ...)
 %
 % CENTERLINE(AX, ___)
 %
 % Inputs:
 %
 %   ROD                 Description of argument ROD
+%
+%   S                   Description of argument S
+%
+%   Y                   Description of argument Y
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Remove argument `SOL` and enforce using only `S` and `Y` as input
+%       arguments
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-11-09
@@ -26,22 +33,24 @@ function varargout = centerline(rod, varargin)
 
 %% Parse arguments
 
-% CENTERLINE(ROD, ...)
-% CENTERLINE(AX, ...)
+% CENTERLINE(ROD, S, Y)
+% CENTERLINE(ROD, S, Y, ___)
+% CENTERLINE(AX, ROD, S, Y)
+% CENTERLINE(AX, ROD, S, Y, ___)
 narginchk(1, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, varargin{:});
 
+% CENTERLINE(ROD, S, Y)
+% CENTERLINE(ROD, S, Y, Name, Value)
 if isempty(ax)
-  % CENTERLINE(ROD)
-  % CENTERLINE(ROD, Name, Value)
-  narginchk(1, Inf);
+  narginchk(3, Inf);
   
+% CENTERLINE(AX, ROD, S, Y)
+% CENTERLINE(AX, ROD, S, Y, Name, Value)
 else
-  % CENTERLINE(AX, ROD)
-  % CENTERLINE(AX, ROD, Name, Value)
-  narginchk(2, Inf);
+  narginchk(4, Inf);
   
 end
 
@@ -57,17 +66,13 @@ nargoutchk(0, 1);
 rod = args{1};
 args(1) = [];
 
-if isstruct(args{1})
-  s = linspace(0.0, 1.0, 101);
-  y = deval(args{1}, s);
-  args(1) = [];
-  
-else
-  s = args{1};
-  y = args{2};
-  args([1,2]) = [];
-  
-end
+% Extract argument of path and state
+s = args{1};
+y = args{2};
+args([1,2]) = [];
+
+% Parse variable argument list
+kwargs = KWArgs(args{:});
 
 
 
@@ -86,7 +91,7 @@ hold(ax, 'on');
 
 %% Plot
 
-% Centerline corodinates extracted
+% Extract centerline coordinates
 rs = y(4 + [1,2,3],:);
 
 % Plot centerline
@@ -95,7 +100,7 @@ hg = plot3( ...
   , rs(1,:) , rs(2,:), rs(3,:) ...
   , 'LineWidth', 4 ...
   , 'Tag', 'Centerline' ...
-  , args{:} ...
+  , kwargs.Args{:} ...
 );
 
 
