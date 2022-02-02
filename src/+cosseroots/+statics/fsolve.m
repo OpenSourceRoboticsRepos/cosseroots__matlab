@@ -108,7 +108,7 @@ end
 
 % FSOLVE(ROD, G0, QE0, F1)
 if nargin < 5 || isempty(options)
-  options = [];
+  options = struct();
 end
 
 
