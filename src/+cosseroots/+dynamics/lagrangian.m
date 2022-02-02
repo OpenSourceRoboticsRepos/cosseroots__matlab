@@ -1,9 +1,9 @@
-function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
-%% INE 
+function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
+%% LAGRANGIAN 
 %
-% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
 %
-% [FCQC, FVQV, M] = INE(ROD, G0, QE, ETA0, QEDOT, F1)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT, F1)
 %
 % Inputs:
 %
@@ -34,8 +34,10 @@ function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Rename to `LAGRANGIAN`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-12-14
@@ -59,17 +61,17 @@ function [FcQc, FvQv, M] = ine(rod, g0, qe, eta0, qedot, F1)
 
 %% Parse arguments
 
-% INE(ROD, G0, QE, ETA0, QEDOT)
-% INE(ROD, G0, QE, ETA0, QEDOT, F1)
+% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
+% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT, F1)
 narginchk(5, 6);
 
-% INE(___)
-% [FCQC] = INE(___)
-% [FCQC, FVQV] = INE(___)
-% [FCQC, FVQV, M] = INE(___)
+% LAGRANGIAN(___)
+% [FCQC] = LAGRANGIAN(___)
+% [FCQC, FVQV] = LAGRANGIAN(___)
+% [FCQC, FVQV, M] = LAGRANGIAN(___)
 nargoutchk(0, 3);
 
-% INE(ROD, G0, QE, ETA0, QEDOT)
+% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
 if nargin < 6 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end

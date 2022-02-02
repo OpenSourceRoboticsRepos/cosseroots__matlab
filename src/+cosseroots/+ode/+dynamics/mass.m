@@ -80,7 +80,7 @@ g0 = cart2tform(quat2rotm(Q0), r0);
 [eta0, qedot] = unbundle(xdot, 6, nqe);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, Mxdot] = cosseroots.dynamics.ine(rod, g0, qe, eta0, qedot, F1);
+[~, ~, Mxdot] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
 
 % Mass matrix padded with integrator chain
 M = blkdiag(eye(nx, nx), Mxdot);

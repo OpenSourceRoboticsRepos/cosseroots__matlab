@@ -98,7 +98,7 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = cosseroots.dynamics.ine(rod, g0, qe, eta0, qedot, F1);
+[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
 
 % Extract angular and linear velocity of the reference cross-section frame
 [O0, V0] = unbundle(eta0, 3, 3);
