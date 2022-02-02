@@ -1,5 +1,7 @@
-function dxds = backward(rod, s, x, p)%#codegen
+function dxds = backward(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
+%
+% DXDS = BACKWARD(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
 %
 % Inputs:
 %
@@ -7,20 +9,37 @@ function dxds = backward(rod, s, x, p)%#codegen
 %
 %   S                   Description of argument S
 %
-%   X                   Description of argument X
+%   Q                   Description of argument QS
 %
-%   P                   Description of argument P
+%   RS                  Description of argument RS
+%
+%   XIS                 Description of argument XIS
+%
+%   ETAS                Description of argument ETAS
+%
+%   XISDOT              Description of argument XISDOT
+%
+%   ETASDOT             Description of argument ETASDOT
+%
+%   XISDDOT             Description of argument XISDDOT
+%
+%   LS                  Description of argument LS
+%
+%   QAS                 Description of argument QAS
 %
 % Outputs:
 %
-%   DX_DS               Description of argument DX_DS
+%   DXDS               Description of argument DXDS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Change interface of function to match other ODE functions taking all
+%       evaluated entries of the rod kinematics at path S.
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24
@@ -44,8 +63,8 @@ function dxds = backward(rod, s, x, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, S, X, P)
-narginchk(4, 4);
+% BACKWARD(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+narginchk(11, 11);
 
 % BACKWARD(___)
 % DXDS = BACKWARD(___)
@@ -54,18 +73,6 @@ nargoutchk(0, 1);
 
 
 %% Algorithm
-
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Unpack state vector into separate variables
-[Qs, rs, etas, etasdot, Ls, Qas] = unbundle(x, 4, 3, 6, 6, 6, -1);
-
-% Split ODE parameters into separate variables
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
-
-% Calculate strains from generalized coordinates at current path coordinate
-[xis, xisdot, xisddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Change of state
 dxds = rod.Length .* [ ...
