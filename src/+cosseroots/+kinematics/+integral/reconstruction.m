@@ -1,9 +1,13 @@
 function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
-% RECONSTRUCTION(___, Name, Value)
+% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+%
+% [S, Y] = RECONSTRUCTION(___, Name, Value)
+%
+% SOL = RECONSTRUCTION(___)
 %
 % Inputs:
 %
@@ -19,17 +23,24 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 % Outputs:
 %
+%   S                   Description of argument S
+%
+%   Y                   Description of argument Y
+%
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`

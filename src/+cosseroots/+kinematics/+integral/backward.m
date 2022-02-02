@@ -1,11 +1,13 @@
 function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, varargin)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
+% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 %
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
-% BACKWARD(___, Name, Value)
+% [S, Y] = BACKWARD(___, Name, Value)
+%
+% SOL = BACKWARD(___)
 %
 % Inputs:
 %
@@ -27,6 +29,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 %
 % Outputs:
 %
+%   S                   Description of argument S
+%
+%   Y                   Description of argument Y
+%
 %   SOL                 Description of argument SOL
 %
 % See also:
@@ -37,8 +43,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
