@@ -38,6 +38,9 @@ classdef Rod < cosseroots.body.Body
     % F(ROD, S, G, ETA)
     DistributedForces %boyer.forces.DistributedForce
     
+    % Indicator how the rod's kinematics should be solved
+    KinematicsSolver (1,:) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
+    
     % Unstrained length of rod [ m ]
     Length (1, 1) double = 1
     
@@ -228,6 +231,9 @@ classdef Rod < cosseroots.body.Body
       % Reference strain of free strains
       obj.ReferenceStrainAllowed = transpose(obj.B) * obj.ReferenceStrain;
       
+      % Kinematics solver: spectral or integral
+      obj.KinematicsSolver = ip.Results.KinematicsSolver;
+      
     end
     
   end
@@ -260,6 +266,22 @@ classdef Rod < cosseroots.body.Body
   
   
   
+  %% SETTERS
+  methods
+    
+    function set.KinematicsSolver(obj, v)
+      %% SET.KINEMATICSSOLVER
+      
+      
+      
+      obj.KinematicsSolver = lower(v);
+      
+    end
+    
+  end
+  
+  
+  
   %% PROTECTED STATIC METHODS
   methods ( Static, Access = private )
     
@@ -276,6 +298,7 @@ classdef Rod < cosseroots.body.Body
         addParameter(ip_, 'Density', 1000);
         addParameter(ip_, 'DistributedForces', @cosseroots.forces.void);
         addParameter(ip_, 'Length', 1);
+        addParameter(ip_, 'KinematicsSolver', 'spectral');
         addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
         addParameter(ip_, 'ShearModulus', 1e6);
         addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
