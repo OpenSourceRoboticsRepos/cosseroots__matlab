@@ -1,4 +1,4 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%#codegen
+function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 %% RECONSTRUCTION 
 %
 % RECONSTRUCTION(ROD, G0, QE)
@@ -7,9 +7,7 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%
 %
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
-%
-% RECONSTRUCTION(___, Name, Value)
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % Inputs:
 %
@@ -23,22 +21,30 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%
 %
 %   QEDOT               Description of argument QEDOT
 %
-%   SOLVER              Name of solver for reconstruction kinematics. Either
-%                       `INTEGRAL` or `SPECTRAL`.
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
 %
 % Outputs:
 %
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.FORWARD
+%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.FORWARD ODESET ODE45
+%   ODESPEC
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
+%       * Remove argument `SOLVER` and replace by checking `KINEMATICSSOLVER`
+%       property of `ROD` object.
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24
@@ -69,7 +75,7 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, solver, varargin)%
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
 % RECONSTRUCTION(___, Name, Value)
-narginchk(3, Inf);
+narginchk(3, 6);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
@@ -88,24 +94,25 @@ if nargin < 5 || isempty(qedot)
 end
 
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, [], Name, Value, ...)
-if nargin < 6 || isempty(solver)
-  solver = 'integral';
+if nargin < 6 || isempty(options)
+  options = struct();
 end
 
 
 
 %% Algorithm
 
-% Dispatch
-switch lower(solver)
-  case 'spectral'
-    [varargout{1:nargout}] = cosseroots.kinematics.spectral.reconstruction(rod, g0, qe, eta0, qedot, varargin{:});
-    
-  otherwise
-    [varargout{1:nargout}] = cosseroots.kinematics.integral.reconstruction(rod, g0, qe, eta0, qedot, varargin{:});
-    
-end
+% Evaluate forward kinematics with the correct callback depending on the rod's kinematics
+% solver property
+[varargout{1:nargout}] = feval( ...
+    str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.reconstruction']) ...
+  , rod ...
+  , g0, qe ...
+  , eta0, qedot ...
+  , eta0dot, qeddot ...
+  , F0 ...
+  , options ...
+);
 
 
 end

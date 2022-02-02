@@ -1,11 +1,11 @@
-function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, varargin)%#codegen
+function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
 %% BACKWARD 
 %
 % [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 %
 % [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
-% [S, Y] = BACKWARD(___, Name, Value)
+% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
 %
 % SOL = BACKWARD(___)
 %
@@ -27,6 +27,12 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 %
 %   F1                  Force on rod at S = 1 in local frame.
 %
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
+%
 % Outputs:
 %
 %   S                   Description of argument S
@@ -37,14 +43,16 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION ODE45 ODESET
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01
 %       * Introduce function `ODEWRAPPER` to unify call to ODE functions taking
 %       state vector X and parameter vector P but internally requiring the rod's
@@ -64,8 +72,8 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, var
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(___, Name, Value)
-narginchk(7, Inf);
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+narginchk(7, 9);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
@@ -74,9 +82,15 @@ narginchk(7, Inf);
 nargoutchk(0, 5);
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], Name, Value, ...)
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [])
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], OPTIONS)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+if nargin < 9 || isempty(options)
+  options = struct();
 end
 
 
@@ -103,16 +117,18 @@ x0 = [ ...
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
 
+% Default options to ODE solver
+defaultopt = struct( ...
+    'AbsTol', 1e-6 ...
+  , 'RelTol', 1e-6 ...
+);
+
 % Integrate
 [varargout{1:nargout}] = ode45( ...
     @(s, x) odewrapper(@cosseroots.ode.backward, rod, s, x, p) ...
   , xspan ...
   , x0 ...
-  , odeset( ...
-      'AbsTol', 1e-6 ...
-    , 'RelTol', 1e-6 ...
-    , varargin{:} ...
-  ) ...
+  , odeset(defaultopt, options) ...
 );
 
 

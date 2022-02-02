@@ -1,11 +1,9 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
-%% RECONSTRUCTION
+function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
+%% RECONSTRUCTION 
 %
 % [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-%
-% [S, Y] = RECONSTRUCTION(___, Name, Value)
+% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
@@ -21,6 +19,12 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 %   QEDOT               Description of argument QEDOT
 %
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
+%
 % Outputs:
 %
 %   S                   Description of argument S
@@ -31,14 +35,16 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
+%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD ODESPEC ODESET
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01
 %       * Fix implementation of spectral integration method
 %       * Unify function interface with
@@ -63,16 +69,22 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %% Parse arguments
 
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(___, Name, Value)
-narginchk(5, Inf);
-
-% SOL = FORWARD(___)
-output_sol = nargout == 1;
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
+nargoutchk(0, 5);
+
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
+
+% SOL = RECONSTRUCTION(___)
+output_sol = nargout <= 1;
 
 
 
@@ -86,7 +98,7 @@ options = mergestructs( ...
     struct( ...
       'Nodes', 31 ...
     ) ...
-  , struct(varargin{:}) ...
+  , options ...
 );
 
 % Number of nodes

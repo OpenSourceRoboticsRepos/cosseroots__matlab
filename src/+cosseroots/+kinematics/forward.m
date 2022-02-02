@@ -1,13 +1,11 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, solver, varargin)%#codegen
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, options)%#codegen
 %% FORWARD 
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, SOLVER)
-%
-% FORWARD(___, Name, Value)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
 %
 % Inputs:
 %
@@ -25,24 +23,32 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, solv
 %
 %   QEDDOT              Description of argument QEDDOT
 %
-%   F0                  Force on bar at S = 0 in local frame.
+%   F0                  Force on bar at S = 0 in local frame
 %
-%   SOLVER              Name of solver for reconstruction kinematics. Either
-%                       `INTEGRAL` or `SPECTRAL`.
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
 %
 % Outputs:
 %
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
+%   ODE45 ODESPEC
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
+%       * Remove argument `SOLVER` and replace by checking `KINEMATICSSOLVER`
+%       property of `ROD` object.
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-18
@@ -72,8 +78,8 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, solv
 
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(___, Name, Value)
-narginchk(7, Inf);
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+narginchk(7, 9);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
@@ -87,25 +93,26 @@ if nargin < 8 || isempty(F0)
   F0 = [];
 end
 
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [])
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, [], Name, Value, ...)
-if nargin < 9 || isempty(solver)
-  solver = 'integral';
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+if nargin < 9 || isempty(options)
+  options = struct();
 end
 
 
 
 %% Algorithm
 
-% Dispatch
-switch lower(solver)
-  case 'spectral'
-    [varargout{1:nargout}] = cosseroots.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
-    
-  otherwise
-    [varargout{1:nargout}] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin{:});
-    
-end
+% Evaluate forward kinematics with the correct callback depending on the rod's kinematics
+% solver property
+[varargout{1:nargout}] = feval( ...
+    str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']) ...
+  , rod ...
+  , g0, qe ...
+  , eta0, qedot ...
+  , eta0dot, qeddot ...
+  , F0 ...
+  , options ...
+);
 
 
 end

@@ -1,11 +1,9 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
+function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 %% RECONSTRUCTION 
 %
 % [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-%
-% [S, Y] = RECONSTRUCTION(___, Name, Value)
+% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
@@ -21,6 +19,12 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 %   QEDOT               Description of argument QEDOT
 %
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
+%
 % Outputs:
 %
 %   S                   Description of argument S
@@ -31,14 +35,16 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD ODE45 ODESET
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01
 %       * Introduce function `ODEWRAPPER` to unify call to ODE functions taking
 %       state vector X and parameter vector P but internally requiring the rod's
@@ -57,14 +63,19 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, varargin)%#codegen
 %% Parse arguments
 
 % RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(___, Name, Value)
-narginchk(5, Inf);
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
 % [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
 nargoutchk(0, 5);
+
+% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
 
 
 
@@ -87,16 +98,18 @@ x0 = [ ...
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
 
+% Default options to ODE solver
+defaultopt = struct( ...
+    'AbsTol', 1e-6 ...
+  , 'RelTol', 1e-6 ...
+);
+
 % Integrate
 [varargout{1:nargout}] = ode45( ...
     @(s, x) odewrapper(@cosseroots.ode.reconstruction, rod, s, x, p) ...
   , xspan ...
   , x0 ...
-  , odeset( ...
-      'AbsTol', 1e-6 ...
-    , 'RelTol', 1e-6 ...
-    , varargin{:} ...
-  ) ...
+  , odeset(defaultopt, options) ...
 );
 
 

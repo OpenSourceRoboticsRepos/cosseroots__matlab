@@ -1,11 +1,11 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin)%#codegen
-%% FORWARD
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, options)%#codegen
+%% FORWARD 
 %
 % [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
 % [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
-% [S, Y] = FORWARD(___, Name, Value)
+% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
 %
 % SOL = FORWARD(___)
 %
@@ -27,6 +27,12 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %
 %   F0                  Force on rod at S = 0 in local frame.
 %
+%   OPTIONS             Options structure for the underlying kinematics solver
+%                       algorithm. In case of an `INTEGRAL` solver, the options
+%                       structure must be valid ODE solver options. In case of a
+%                       `SPECTRAL` solver, the options structure must match the
+%                       options provided by ODESPEC.
+%
 % Outputs:
 %
 %   S                   Description of argument S
@@ -36,15 +42,17 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
-%   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
+%   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION ODESPEC ODESET
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01
 %       * Fix implementation of spectral integration method
 %       * Unify function interface with `COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD`
@@ -69,22 +77,29 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, vara
 
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(___, Name, Value)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
 narginchk(7, Inf);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
-% [S, Y] = FORWARD(___)
+% [T, Y] = FORWARD(___)
+% [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
 
-% SOL = FORWARD(___)
-output_sol = nargout == 1;
-
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], OPTIONS)
 if nargin < 8 || isempty(F0)
   F0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
+
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+if nargin < 9 || isempty(options)
+  options = struct();
+end
+
+% SOL = FORWARD(___)
+output_sol = nargout <= 1;
 
 
 
@@ -98,7 +113,7 @@ options = mergestructs( ...
     struct( ...
       'Nodes', 31 ...
     ) ...
-  , struct(varargin{:}) ...
+  , options ...
 );
 
 % Number of nodes
