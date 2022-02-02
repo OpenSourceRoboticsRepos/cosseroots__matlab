@@ -1,4 +1,4 @@
-function varargout = fsolve(rod, g0, qe0, F1, varargin)
+function varargout = fsolve(rod, g0, qe0, F1, options)
 %% FSOLVE 
 %
 % QE = FSOLVE(ROD)
@@ -9,7 +9,7 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 %
 % QE = FSOLVE(ROD, G0, F1, QE0)
 %
-% QE = FSOLVE(___, Name, Value)
+% QE = FSOLVE(ROD, G0, F1, QE0, OPTIONS)
 %
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 %
@@ -22,6 +22,8 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 %   QE0                 Description of argument QE0
 %
 %   F1                  Description of argument F1
+%
+%   OPTIONS             Description of argument OPTIONS
 %
 % Outputs:
 %
@@ -36,14 +38,18 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 %   JACOBIAN            Description of argument JACOBIAN
 %
 % See also:
-%   COSSEROOTS.STATICS.ODE COSSEROOTS.ODE.STATICS.RHS
+%   COSSEROOTS.STATICS.ODE COSSEROOTS.ODE.STATICS.RHS FSOLVE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-02
 % Changelog:
+%   2022-02-02
+%       * Replace `VARARGIN` by `OPTIONS` argument
+%       * Move `FSOLVE` options into a standalone structure
+%       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
@@ -74,8 +80,8 @@ function varargout = fsolve(rod, g0, qe0, F1, varargin)
 % FSOLVE(ROD, G0)
 % FSOLVE(ROD, G0, F1)
 % FSOLVE(ROD, G0, F1, QE0)
-% FSOLVE(___, Name, Value)
-narginchk(1, Inf);
+% FSOLVE(ROD, G0, F1, QE0, OPTIONS)
+narginchk(1, 5);
 
 % FSOLVE(___)
 % QE = FSOLVE(___)
@@ -95,24 +101,33 @@ if nargin < 3 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% FSOLVE(ROD, G0, F1)
+% FSOLVE(ROD, G0, QE0)
 if nargin < 4 || isempty(qe0)
   qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
+end
+
+% FSOLVE(ROD, G0, QE0, F1)
+if nargin < 5 || isempty(options)
+  options = [];
 end
 
 
 
 %% Build and solve optimization problem
 
-% Options for optimization solver
-fopts = optimoptions('fsolve');
-fopts.Algorithm = 'levenberg-marquardt';
-fopts.Display = 'iter-detailed';
-fopts.FunctionTolerance = 1e-12;
-fopts.OptimalityTolerance = 1e-12;
-fopts.PlotFcn = { @optimplotfval , @optimplotx , @optimplotstepsize };
-fopts.StepTolerance = 1e-12;
-fopts.UseParallel = true;
+% Default options
+defaultopt = struct( ...
+    'Algorithm',            'levenberg-marquardt' ...
+  , 'Display',              'iter' ...
+  , 'FunctionTolerance',    1e-9 ...
+  , 'OptimalityTolerance',  1e-12 ...
+  , 'StepTolerance',        1e-12 ...
+  , 'UseParallel',          true ...
+);
+
+% Get combined keyword arguments
+options = mergestructs(defaultopt, options);
+options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
 % Create parameter vector for statics ODE function
 p = bundle(g0, F1);
@@ -121,7 +136,7 @@ p = bundle(g0, F1);
 [varargout{1:nargout}] = fsolve( ...
     @(qek) cosseroots.ode.statics.rhs(rod, 0, qek, p) ...
   , qe0 ...
-  , optimoptions(fopts, varargin{:}) ...
+  , optimoptions('fsolve', options{:}) ...
 );
 
 
