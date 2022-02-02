@@ -125,7 +125,7 @@ defaultopt = struct( ...
   , 'UseParallel',          true ...
 );
 
-% Get combined keyword arguments
+% Get combined options
 options = mergestructs(defaultopt, options);
 options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
