@@ -1,4 +1,4 @@
-function f = void(~, ~, ~, ~)%#codegen
+function f = void(~, s, ~, ~)%#codegen
 %% VOID Calculate zero-forces on the rod
 %
 % FE = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
@@ -25,8 +25,11 @@ function f = void(~, ~, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Vectorize function
+%       * Re-add argument `S`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Initial release
@@ -47,7 +50,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % No force applied, so F is equal to all zeros
-f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+f = zeros(6, numel(s));
 
 
 

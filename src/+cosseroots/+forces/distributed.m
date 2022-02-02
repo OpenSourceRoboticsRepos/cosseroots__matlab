@@ -54,9 +54,12 @@ narginchk(3, 4);
 % FE = DISTRIBUTED(___)
 nargoutchk(0, 1);
 
+% Number of path coordinates for vectorized support
+ns = numel(s);
+
 % DISTRIBUTED(ROD, S, G)
 if nargin < 4 || isempty(eta)
-  eta = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+  eta = zeros(6, ns);
 end
 
 
@@ -64,12 +67,12 @@ end
 %% Algorithm
 
 % Distributed force
-if inside(s, 0.0, 1.0)
+if any(inside(s, 0.0, 1.0))
   f = feval(rod.DistributedForces, rod, s, g, eta);
   
 % Path coordinate outside boundary, no distributed forces then
 else
-  f = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+  f = zeros(6, ns);
   
 end
 

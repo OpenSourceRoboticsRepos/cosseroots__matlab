@@ -1,4 +1,4 @@
-function f = gravity(rod, ~, g, ~)%#codegen
+function f = gravity(rod, s, g, ~)%#codegen
 %% GRAVITY Calculate gravitational forces on the rod
 %
 % FE = GRAVITY(ROD, S, G, ETA) evaluates the distributed gravitational forces on
@@ -25,8 +25,10 @@ function f = gravity(rod, ~, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Vectorize function
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.ADGINV` by `ADGINV`
@@ -51,6 +53,9 @@ narginchk(3, 4);
 % FE = GRAVITY(___)
 nargoutchk(0, 1);
 
+% Number of path coordinates
+ns = numel(s);
+
 
 
 %% Algorithm
@@ -61,7 +66,8 @@ lever_fg = [ 0.0 ; 0.0 ; 0.0 ];
 fg = gravity(rod);
 wg = cross(lever_fg, fg);
 
-f = adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
+% f = adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
+f = rod.Density * rod.CrossSectionArea * permute(pagemult(adginv(g), repmat([ wg ; fg ], 1, 1, ns)), [1, 3, 2]);
 
 
 
