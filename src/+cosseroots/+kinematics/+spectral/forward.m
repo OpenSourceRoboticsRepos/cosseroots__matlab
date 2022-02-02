@@ -1,26 +1,55 @@
-function varargout = forward(rod, p, x0, varargin)
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, varargin)%#codegen
 %% FORWARD
+%
+% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+%
+% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+%
+% [S, Y] = FORWARD(___, Name, Value)
+%
+% SOL = FORWARD(___)
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                 Description of argument ROD
 %
-%   P                       Description of argument P
-% 
-%   X0                      Description of argument X0
-% 
-%   VARARGIN                Description of argument VARARGIN
+%   G0                  Description of argument G0
+%
+%   QE                  Description of argument QE
+%
+%   ETA0                Description of argument ETA0
+%
+%   QEDOT               Description of argument QEDOT
+%
+%   ETA0DOT             Description of argument ETA0DOT
+%
+%   QEDDOT              Description of argument QEDDOT
+%
+%   F0                  Force on rod at S = 0 in local frame.
 %
 % Outputs:
 %
-%   VARARGOUT               Description of argument VARARGOUT
+%   S                   Description of argument S
+%
+%   Y                   Description of argument Y
+%
+%   SOL                 Description of argument SOL
+%
+% See also:
+%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
+%   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Fix implementation of spectral integration method
+%       * Unify function interface with `COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD`
+%       * Set default number of nodes to 31
+%       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.ADY` by `ADY`
@@ -38,14 +67,24 @@ function varargout = forward(rod, p, x0, varargin)
 
 %% Parse arguments
 
-% FORWARD(ROD, X0)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 % FORWARD(___, Name, Value)
-narginchk(2, Inf);
+narginchk(7, Inf);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 2);
+% [S, Y] = FORWARD(___)
+nargoutchk(0, 5);
+
+% SOL = FORWARD(___)
+output_sol = nargout == 1;
+
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
+% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
+if nargin < 8 || isempty(F0)
+  F0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
 
 
 
@@ -55,165 +94,146 @@ nargoutchk(0, 2);
 L = rod.Length;
 
 % Options for spectral integration
-opts = mergestructs( ...
+options = mergestructs( ...
     struct( ...
-      'Nodes', 25 ...
+      'Nodes', 31 ...
     ) ...
   , struct(varargin{:}) ...
 );
 
 % Number of nodes
-nn = opts.Nodes;
-
-% Span of forward integration
-s = chebpts2(nn - 1, [ 0.0 , 1.0 ]);
-
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Split ODE parameters into separate variables
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
-
-% Extract initial rotation and initial position from initial state
-[Q0, r0, eta0] = unbundle(x0, 4, 3, 6);
+nn = options.Nodes;
 
 % Path coordinate that goes out
-sout = chebpts2(nn - 1, [ 0.0 , 1.0 ]);
+sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
+
+% Convert transformation of rode basis into rotation matrix and into position
+[R0, r0] = tform2cart(g0);
+Q0 = rotm2quat(R0);
+
+% Pre-calculate adjoint matrices of strains
+adxi     = ady(xi);
+adxidot  = ady(xidot);
 
 
 
 %% Quaternion
 
   function [A, b] = ode_q(rod, s)
-    % Evaluate strains along nodes
-    xi = cosseroots.kinematics.strains(rod, s, qe);
-
     % Split strains into angular and linear strains
     K = xi([1,2,3],:);
 %     G = xi([4,5,6],:);
 
     % Build matrices of quaternion ODE
-    [~, A_q] = quatmat([zeros(1, numel(s)) ; K]);
+    [~, A_q] = quatmat([zeros(1, nn) ; K]);
     A = L * 1.0 / 2.0 * A_q;
     b = L * zeros(4, nn);
     
   end
 
 % Spectral integration of quaternions
-sol_q = odespec( ...
-    @(t) ode_q(rod, t) ...
+[~, Q] = odespec( ...
+    @(s) ode_q(rod, s) ...
   , [ 0.0 , 1.0 ] ...
   , Q0 ...
-  , opts ...
+  , options ...
 );
+Q = transpose(Q);
 
 
 
 %% Position
 
   function [A, b] = ode_r(rod, s)
-    % Evaluate strains along nodes
-    xi = cosseroots.kinematics.strains(rod, s, qe);
-    
     % Split strains into angular and linear strains
 %     K = xi([1,2,3],:);
     G = xi([4,5,6],:);
     
-    % Evaluate quaternion at node point
-    Qs = deval(sol_q, s);
-    
     % Build matrices of quaternion ODE
-    A = L * zeros(3, 3, numel(s));
-    b = L * permute(pagemult(quat2rotm(Qs), permute(G, [1, 3, 2])), [1, 3, 2]);
+    A = L * zeros(3, 3, nn);
+    b = L * permute(pagemult(quat2rotm(Q), permute(G, [1, 3, 2])), [1, 3, 2]);
     
   end
 
 % Spectral integration of positions
-sol_r = odespec( ...
-    @(t) ode_r(rod, t) ...
+[~, r] = odespec( ...
+    @(s) ode_r(rod, s) ...
   , [ 0.0 , 1.0 ] ...
   , r0 ...
-  , opts ...
+  , options ...
 );
+r = transpose(r);
 
 
 
 %% Twist
 
   function [A, b] = ode_eta(rod, s)
-    % Calculate strains from generalized coordinates at current path coordinate
-    [xi, xidot] = cosseroots.kinematics.strains(rod, s, qe, qedot);
-    
-    % Pre-calculate adjoint matrices
-    adxi = ady(xi);
-    
     % Change of state
-    A = -adxi;
-    b = xidot;
+    A = L * -adxi;
+    b = L * xidot;
     
   end
 
 % Spectral integration of twists
-sol_eta = odespec( ...
-  @(t) ode_eta(rod, t) ...
+[~, eta] = odespec( ...
+  @(s) ode_eta(rod, s) ...
   , [ 0.0 , 1.0 ] ...
   , eta0 ...
-  , opts ...
+  , options ...
 );
+eta = transpose(eta);
 
 
 
 %% Twist velocities
 
   function [A, b] = ode_etadot(rod, s)
-    % Calculate strains from generalized coordinates at current path coordinate
-    [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
-    
-    % Evaluate twist
-    etas = deval(sol_eta, s);
-    
-    % Pre-calculate adjoint matrices
-    adxi    = ady(xi);
-    adxidot = ady(xidot);
-    
     % Change of state
-    A = -adxi;
-    b = -adxidot * etas + xiddot;
+    A = L * -adxi;
+    b = L * ( ...
+        -permute(pagemult(adxidot, permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
+          + xiddot ...
+        );
     
   end
 
 % Spectral integration of twists
-sol_etadot = odespec( ...
-  @(t) ode_etadot(rod, t) ...
+[~, etadot] = odespec( ...
+  @(s) ode_etadot(rod, s) ...
   , [ 0.0 , 1.0 ] ...
-  , eta0 ...
-  , opts ...
+  , eta0dot ...
+  , options ...
 );
+etadot = transpose(etadot);
 
 
 
-%% Full state vector
+%% Create output
 
 sol = [];
-
-output_sol = nargout == 1;
-
 if output_sol
   sol = struct();
   sol.solver = 'odespec';
-  sol.x = sol_q.x;
-  sol.y = [ sol_q.y ; sol_r.y ; sol_eta.y ; sol_etadot.y ];
-  
-  varargout = {sol};
-  
-else
-  % Build state vector of spectral result
-  y = [ deval(sol_q, sout) ; deval(sol_r, sout) ];
+  sol.extdata.odefun = {@ode_q, @ode_r, @ode_eta, @ode_etadot};
+  sol.extdata.options = options;
+  sol.extdata.varargin = varargin;
 
-  % Assign output quantities
-  varargout{1} = sout;
-  varargout{2} = y;
+end
 
+% Finalize result
+solver_output = odespec_finalize( ...
+    sout ...
+  , transpose(flip([ Q ; r ; eta ; etadot ], 2)) ...
+  , sol ...
+);
+
+% Assign outputs
+if nargout > 0
+  varargout = solver_output;
 end
 
 
