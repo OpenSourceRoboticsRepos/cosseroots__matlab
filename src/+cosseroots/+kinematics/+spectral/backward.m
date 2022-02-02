@@ -145,7 +145,7 @@ adxidot  = ady(xidot);
   , Q1 ...
   , options ...
 );
-Q = flip(transpose(Q), 2);
+Q = transpose(Q);
 
 
 
@@ -178,7 +178,7 @@ Q = flip(transpose(Q), 2);
   , r1 ...
   , options ...
 );
-r = flip(transpose(r), 2);
+r = transpose(r);
 
 R = quat2rotm(Q);
 gs = cart2tform(R, r);
@@ -201,7 +201,7 @@ gs = cart2tform(R, r);
   , eta1 ...
   , options ...
 );
-eta = flip(transpose(eta), 2);
+eta = transpose(eta);
 adeta = ady(eta);
 
 
@@ -234,7 +234,7 @@ adeta = ady(eta);
   , eta1dot ...
   , options ...
 );
-etadot = flip(transpose(etadot), 2);
+etadot = transpose(etadot);
 
 
 
@@ -272,7 +272,7 @@ etadot = flip(transpose(etadot), 2);
   , F1(:) ...
   , options ...
 );
-lambda = flip(transpose(lambda), 2);
+lambda = transpose(lambda);
 
 
 
@@ -302,7 +302,7 @@ lambda = flip(transpose(lambda), 2);
   , zeros(nqe, 1) ...
   , options ...
 );
-qa = flip(transpose(qa), 2);
+qa = transpose(qa);
 
 
 
