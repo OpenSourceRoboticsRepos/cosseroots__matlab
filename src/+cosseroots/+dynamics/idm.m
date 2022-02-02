@@ -38,8 +38,10 @@ function [F0, Qa] = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-01
 % Changelog:
+%   2022-02-01
+%       * Use variable length argument `-1` of `unbundle`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
@@ -77,8 +79,8 @@ end
 
 %% Algorithm
 
-% Number of generalized coordinates
-nqe = rod.NQe;
+% % Number of generalized coordinates
+% nqe = rod.NQe;
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
@@ -95,7 +97,7 @@ y_0      = transpose(y_0(end,:));
 
 % Evaluate root wrench and generalized internal forces
 % Y_0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
-[~, F0, Qa] = unbundle(y_0, 4 + 3 + 6 + 6, 6, nqe);
+[~, F0, Qa] = unbundle(y_00, 4 + 3 + 6 + 6, 6, -1);
 F0 = -F0;
 Qa = -Qa; % TODO: stable but incorrect
 % Qa = +Qa; % TODO: unstable but correct
