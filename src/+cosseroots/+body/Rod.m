@@ -147,10 +147,7 @@ classdef Rod < cosseroots.body.Body
       parse(ip, varargin{:});
       
       % Parent arguments
-      pargs = [ ...
-        fieldnames(ip.Unmatched).' ; ...
-        struct2cell(ip.Unmatched).' ; ...
-      ];
+      pargs = reshape(transpose([ fieldnames(ip.Unmatched) , struct2cell(ip.Unmatched) ]), [], 1);
       
       obj@cosseroots.body.Body(pargs{:});
       
