@@ -196,7 +196,7 @@ if output_sol
   sol.solver = 'odespec';
   sol.extdata.odefun = {@ode_q, @ode_r, @ode_eta};
   sol.extdata.options = options;
-  sol.extdata.varargin = varargin;
+  sol.extdata.varargin = {};
 
 end
 
