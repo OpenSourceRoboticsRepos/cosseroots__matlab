@@ -204,10 +204,15 @@ classdef Rod < cosseroots.body.Body
         , obj.CrossSectionArea .* diag([E, G, G]) ...
       );
       % Full spatial mass matrix
-      obj.MassMatrix = blkdiag( ...
-            obj.Density .* obj.MomentOfInertia ...
-          , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
-      );
+      if ~isempty(ip.Results.MassMatrix)
+        obj.MassMatrix = ip.Results.MassMatrix;
+        
+      else
+        obj.MassMatrix = blkdiag( ...
+              obj.Density .* obj.MomentOfInertia ...
+            , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
+        );
+      end
 
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
@@ -296,6 +301,7 @@ classdef Rod < cosseroots.body.Body
         addParameter(ip_, 'DistributedForces', @cosseroots.forces.void);
         addParameter(ip_, 'Length', 1);
         addParameter(ip_, 'KinematicsSolver', 'spectral');
+        addParameter(ip_, 'MassMatrix', []);
         addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
         addParameter(ip_, 'ShearModulus', 1e6);
         addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
