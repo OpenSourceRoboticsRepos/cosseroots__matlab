@@ -1,5 +1,5 @@
 function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
-%% IDM 
+%% IDM Solve the inverse dynamics model of a rod
 %
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
@@ -27,6 +27,8 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 %
 % Outputs:
 %
+%   F0QA                Description of argument F0QA
+%
 %   F0                  Description of argument F0
 %
 %   QA                  Description of argument QA
@@ -39,8 +41,10 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Update H1 documentation
 %   2022-02-01
 %       * Use variable length argument `-1` of `unbundle`
 %   2022-01-26
@@ -100,6 +104,7 @@ if nargout > 1
 % F0QA = IDM(___)
 else
   varargout = {F0Qa};
+  
 end
 
 

@@ -1,5 +1,5 @@
 function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
-%% LAGRANGIAN 
+%% LAGRANGIAN Calculate components of the Lagrangian moel of a rod
 %
 % [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
 %
