@@ -41,7 +41,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION COSSEROOTS.ODE
 
 
 
@@ -50,6 +50,7 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Use ODE functions from `COSSEROOTS.ODE` package
 %       * Mark all arguments required as this is the lowest-level function of
 %       the kinematics model. The caller must know what they're doing
 %       * Fix H1 documentation
@@ -120,100 +121,46 @@ sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
-% Convert transformation of rode basis into rotation matrix and into position
+% Convert transformation of rod basis into rotation matrix and into position
 [R0, r0] = tform2cart(g0);
 Q0 = rotm2quat(R0);
 
-% Pre-calculate adjoint matrices of strains
-adxi     = ady(xi);
-adxidot  = ady(xidot);
+% Initialize arrays
+Q = [];
+r = [];
+eta = [];
+etadot = [];
 
-
-
-%% Quaternion
-
-  function [A, b] = ode_q(rod, s)
-    % Split strains into angular and linear strains
-    K = xi([1,2,3],:);
-%     G = xi([4,5,6],:);
-
-    % Build matrices of quaternion ODE
-    [~, A_q] = quatmat([zeros(1, nn) ; K]);
-    A = L * 1.0 / 2.0 * A_q;
-    b = L * zeros(4, nn);
-    
-  end
-
-% Spectral integration of quaternions
+% Quaternion
 [~, Q] = odespec( ...
-    @(s) ode_q(rod, s) ...
+    @(s) cosseroots.ode.q(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , Q0 ...
   , options ...
 );
 Q = transpose(Q);
 
-
-
-%% Position
-
-  function [A, b] = ode_r(rod, s)
-    % Split strains into angular and linear strains
-%     K = xi([1,2,3],:);
-    G = xi([4,5,6],:);
-    
-    % Build matrices of quaternion ODE
-    A = L * zeros(3, 3, nn);
-    b = L * permute(pagemult(quat2rotm(Q), permute(G, [1, 3, 2])), [1, 3, 2]);
-    
-  end
-
-% Spectral integration of positions
+% Positions
 [~, r] = odespec( ...
-    @(s) ode_r(rod, s) ...
+    @(s) cosseroots.ode.r(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , r0 ...
   , options ...
 );
 r = transpose(r);
 
-
-
-%% Twist
-
-  function [A, b] = ode_eta(rod, s)
-    % Change of state
-    A = L * -adxi;
-    b = L * xidot;
-    
-  end
-
-% Spectral integration of twists
+% Twists
 [~, eta] = odespec( ...
-  @(s) ode_eta(rod, s) ...
+  @(s) cosseroots.ode.eta(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , eta0 ...
   , options ...
 );
 eta = transpose(eta);
 
-
-
-%% Twist velocities
-
-  function [A, b] = ode_etadot(rod, s)
-    % Change of state
-    A = L * -adxi;
-    b = L * ( ...
-        -permute(pagemult(adxidot, permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
-          + xiddot ...
-        );
-    
-  end
-
-% Spectral integration of twists
+% Accelerations
 [~, etadot] = odespec( ...
-  @(s) ode_etadot(rod, s) ...
+  @(s) cosseroots.ode.etadot(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , eta0dot ...
   , options ...
@@ -228,7 +175,12 @@ sol = [];
 if output_sol
   sol = struct();
   sol.solver = 'odespec';
-  sol.extdata.odefun = {@ode_q, @ode_r, @ode_eta, @ode_etadot};
+  sol.extdata.odefun = { ...
+      @cosseroots.ode.q ...
+    , @cosseroots.ode.r ...
+    , @cosseroots.ode.eta ...
+    , @cosseroots.ode.etadot ...
+  };
   sol.extdata.options = options;
   sol.extdata.varargin = {};
 
