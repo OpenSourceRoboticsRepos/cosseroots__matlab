@@ -32,6 +32,7 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 %   QA                  Description of argument QA
 %
 % See also:
+%   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.SPECTRAL.IDM
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
 
 
@@ -81,7 +82,7 @@ end
 
 % Evaluate IDM with the correct callback depending on the rod's kinematics
 % solver property
-[varargout{1:nargout}] = feval( ...
+F0Qa = feval( ...
   str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.idm']) ...
   , rod ...
   , g0, qe ...
@@ -89,6 +90,17 @@ end
   , eta0dot, qeddot ...
   , F1 ...
 );
+
+% [F0, QA] = IDM(___)
+if nargout > 1
+  [F0, Qa] = unbundle(F0Qa, 6, -1);
+  varargout = {F0, Qa};
+  
+% IDM(___)
+% F0QA = IDM(___)
+else
+  varargout = {F0Qa};
+end
 
 
 end

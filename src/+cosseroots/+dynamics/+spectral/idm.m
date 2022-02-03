@@ -1,11 +1,7 @@
-function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 %% IDM 
 %
-% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-%
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-%
-% [F0, QA] = IDM(___)
 %
 % Inputs:
 %
@@ -38,8 +34,12 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Mark all arguments required as this is the lowest-level function of
+%       the IDM. The caller must know what they're doing
+%       * Remove two output arguments and replace by a single one `F0QA`
 %   2022-02-01
 %       * Use variable length argument `-1` of `unbundle`
 %   2022-01-26
@@ -61,25 +61,16 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 %% Parse arguments
 
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-narginchk(7, 8);
+narginchk(8, 8);
 
 % IDM(___)
 % F0QA = IDM(___)
-% [F0, QA] = IDM(___)
-nargoutchk(0, 2);
-
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 8 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
+nargoutchk(0, 1);
 
 
 
 %% Algorithm
-
-
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
@@ -101,16 +92,6 @@ y0      = transpose(yb(end,:));
 % Qa = -Qa; % TODO: stable but incorrect
 % Qa = +Qa; % TODO: unstable but correct
 F0Qa = -F0Qa;
-
-% F0QA = IDM(___)
-if nargout < 2
-  varargout = {F0Qa};
-
-% [F0, QA] = IDM(___)
-else
-  [varargout{1:2}] = unbundle(F0Qa, 6, -1);
-  
-end
 
 
 end
