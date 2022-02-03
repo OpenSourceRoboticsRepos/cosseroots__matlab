@@ -34,15 +34,17 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD ODE45 ODESET
+%   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Fix H1 documentation
 %   2022-02-02
 %       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01

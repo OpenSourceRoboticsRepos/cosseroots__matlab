@@ -1,8 +1,6 @@
 function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-%
 % [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
 % [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
@@ -42,17 +40,19 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION ODE45 ODESET
+%   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-03
 % Changelog:
-%   2022-02-02
-%       * Replace argument `VARARGIN` by `OPTIONS` structure
+%   2022-02-03
+%       * Mark all arguments required as this is the lowest-level function of
+%       the kinematics model. The caller must know what they're doing.
+%       * Fix H1 documentation
 %   2022-02-01
 %       * Introduce function `ODEWRAPPER` to unify call to ODE functions taking
 %       state vector X and parameter vector P but internally requiring the rod's
@@ -70,23 +70,15 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 
 %% Parse arguments
 
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
-narginchk(7, Inf);
+narginchk(8, 9);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 % [T, Y, TE, YE, IE] = FORWARD(___)
 nargoutchk(0, 5);
-
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], OPTIONS)
-if nargin < 8 || isempty(F0)
-  F0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
 
 % FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 if nargin < 9 || isempty(options)

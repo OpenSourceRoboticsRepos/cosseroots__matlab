@@ -1,8 +1,6 @@
 function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
 %% BACKWARD 
 %
-% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-%
 % [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
 % [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
@@ -42,15 +40,18 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %   SOL                 Description of argument SOL
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION ODE45 ODESET
+%   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Mark all arguments required as this is the lowest-level function of
+%       the kinematics model. The caller must know what they're doing.
 %   2022-02-02
 %       * Replace argument `VARARGIN` by `OPTIONS` structure
 %   2022-02-01
@@ -70,23 +71,15 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% Parse arguments
 
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(7, 9);
+narginchk(8, 9);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
 % [T, Y, TE, YE, IE] = BACKWARD(___)
 nargoutchk(0, 5);
-
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [])
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], OPTIONS)
-if nargin < 8 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
 
 % BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 if nargin < 9 || isempty(options)
