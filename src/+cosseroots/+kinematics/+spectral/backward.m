@@ -126,12 +126,12 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 Q1 = rotm2quat(R1);
 
 % Initialize arrays
-Q = [];
-r = [];
-eta = [];
-etadot = [];
-lambda = [];
-qa = [];
+Q = zeros(4, nn);
+r = zeros(3, nn);
+eta = zeros(6, nn);
+etadot = zeros(6, nn);
+lambda = zeros(6, nn);
+qa = zeros(rod.NQe, nn);
 
 % Quaternion
 [~, Q] = odespec( ...

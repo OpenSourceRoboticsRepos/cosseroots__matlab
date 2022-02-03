@@ -111,18 +111,17 @@ nn = options.Nodes;
 sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 
 % Evaluate strains
-[xi, xidot] = cosseroots.kinematics.strains(rod, sout, qe, qedot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, []);
 
 % Convert transformation of rod basis into rotation matrix and into position
 [R0, r0] = tform2cart(g0);
 Q0 = rotm2quat(R0);
 
 % Initialize arrays
-Q = [];
-r = [];
-eta = [];
-etadot = [];
-xiddot = [];
+Q = zeros(4, nn);
+r = zeros(3, nn);
+eta = zeros(6, nn);
+etadot = zeros(6, nn);
 
 % Quaternion
 [~, Q] = odespec( ...
