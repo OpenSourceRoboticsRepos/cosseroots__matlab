@@ -5,6 +5,12 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 %
 % [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT, F1)
 %
+% FCQC = LAGRANGIAN(____) only returns the configuration dependent generalized
+% forces.
+%
+% [FCQC, FVQV] = LAGRANGIAN(____) also returns the velocity dependent
+% generalized forces.
+%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -34,8 +40,10 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Fix H1 documentation
 %   2022-02-02
 %       * Rename to `LAGRANGIAN`
 %   2022-01-26
@@ -66,7 +74,7 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 narginchk(5, 6);
 
 % LAGRANGIAN(___)
-% [FCQC] = LAGRANGIAN(___)
+% FCQC = LAGRANGIAN(___)
 % [FCQC, FVQV] = LAGRANGIAN(___)
 % [FCQC, FVQV, M] = LAGRANGIAN(___)
 nargoutchk(0, 3);
@@ -87,6 +95,9 @@ n = rod.NQe;
 zero_qe   = 0 .* qe;
 zero_eta  = 0 .* eta0;
 
+% FCQC = LAGRANGIAN(____)
+% [FCQC, FVQV] = LAGRANGIAN(____)
+% [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Constant terms
 FcQc = cosseroots.dynamics.idm( ...
     rod ...
@@ -99,6 +110,8 @@ FcQc = cosseroots.dynamics.idm( ...
   , F1 ...            # F1
 );
 
+% [FCQC, FVQV] = LAGRANGIAN(____)
+% [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Velocity-dependent terms
 if nargout > 1
   FvQv = cosseroots.dynamics.idm( ...
@@ -114,6 +127,7 @@ if nargout > 1
   
 end
 
+% [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Columns of mass matrix of reference frame
 if nargout > 2
   M0Me0 = zeros(6 + n, 6);
