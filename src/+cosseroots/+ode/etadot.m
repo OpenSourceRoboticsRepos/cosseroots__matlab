@@ -29,8 +29,10 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.ADY` by `ADY`
@@ -65,9 +67,11 @@ adxis    = ady(xis);
 adxisdot = ady(xisdot);
 
 % Change of state
-detadotds = -adxis * etasdot + ...
-    - adxisdot * etas + ...
-    + xisddot;
+detadotds = rod.Length * ( ...
+  - adxis * etasdot + ...
+  - adxisdot * etas + ...
+  + xisddot ...
+);
 
 
 end

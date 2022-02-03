@@ -29,8 +29,10 @@ function drds = r(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-21
@@ -62,7 +64,9 @@ Rs = quat2rotm(Qs);
 [~, Gs] = unbundle(xis, 3, 3);
 
 % Change of state
-drds = Rs * Gs;
+drds = rod.Length * ( ...
+  Rs * Gs ...
+);
 
 
 end

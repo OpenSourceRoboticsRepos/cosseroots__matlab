@@ -36,6 +36,7 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %       * Rename argument `LS` to `LAMBDAS`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -62,11 +63,10 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Evaluate basis functions
-phi = cosseroots.basis(rod, s);
-
 % Change of state
-dqads = -transpose(rod.B * phi) * lambdas;
+dqads = rod.Length * ( ...
+  -transpose(rod.B * cosseroots.basis(rod, s)) * lambdas ...
+);
 
 
 end

@@ -29,8 +29,10 @@ function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-21

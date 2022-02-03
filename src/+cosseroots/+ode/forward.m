@@ -31,8 +31,10 @@ function dxds = forward(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#co
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
 %   2022-02-02
 %       * Change interface of function to match other ODE functions taking all
 %       evaluated entries of the rod kinematics at path S.
@@ -71,7 +73,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Change of state
-dxds = rod.Length .* [ ...
+dxds = [ ...
        cosseroots.ode.g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
      cosseroots.ode.eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
   cosseroots.ode.etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...

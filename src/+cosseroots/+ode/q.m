@@ -29,8 +29,10 @@ function dqds = q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-21
@@ -62,7 +64,9 @@ Ks = unbundle(xis, 3);
 [~, As] = quatmat([0 ; Ks]);
 
 % Change of state
-dqds = 1.0 / 2.0 * As * Qs;
+dqds = rod.Length * ( ...
+  1.0 / 2.0 * As * Qs ...
+);
 
 
 end
