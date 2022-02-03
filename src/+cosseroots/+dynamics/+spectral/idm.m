@@ -72,26 +72,120 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
-% solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, []);
-y1      = transpose(yf(end,:));
-[Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
-g1 = cart2tform(quat2rotm(Q1), r1);
+% Options for spectral integration
+options = mergestructs( ...
+    struct( ...
+      'Nodes', 31 ...
+    ) ...
+  , options ...
+);
 
-% Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
-% Note that s_0(1) == 1 and s_0(end) = 0
-% [s_0, y_0] = cosseroots.kinematics.backward(...);
-[~, yb] = cosseroots.kinematics.spectral.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1);
-y0      = transpose(yb(end,:));
+% Number of nodes
+nn = options.Nodes;
 
-% Evaluate root wrench and generalized internal forces
-% Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
-[~, F0Qa] = unbundle(y0, 4 + 3 + 6 + 6, -1);
+% Path coordinate that goes out
+sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
+
+% Convert transformation of rod basis into rotation matrix and into position
+[R0, r0] = tform2cart(g0);
+Q0 = rotm2quat(R0);
+
+% Initialize arrays
+Q = zeros(4, nn);
+r = zeros(3, nn);
+eta = zeros(6, nn);
+etadot = zeros(6, nn);
+lambda = zeros(6, nn);
+qa = zeros(rod.NQe, nn);
+
+
+
+%% Forward
+
+% Quaternion
+[~, Q] = odespec( ...
+    @(s) cosseroots.ode.q(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+  , [ 0.0 , 1.0 ] ...
+  , Q0 ...
+  , options ...
+);
+Q = transpose(Q);
+
+% Positions
+[~, r] = odespec( ...
+    @(s) cosseroots.ode.r(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+  , [ 0.0 , 1.0 ] ...
+  , r0 ...
+  , options ...
+);
+r = transpose(r);
+
+% Twists
+[~, eta] = odespec( ...
+  @(s) cosseroots.ode.eta(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+  , [ 0.0 , 1.0 ] ...
+  , eta0 ...
+  , options ...
+);
+eta = transpose(eta);
+
+% Accelerations
+[~, etadot] = odespec( ...
+  @(s) cosseroots.ode.etadot(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+  , [ 0.0 , 1.0 ] ...
+  , eta0dot ...
+  , options ...
+);
+etadot = transpose(etadot);
+
+
+
+%% Backward
+
+% Flip order of all previously calculated values as they are on the forward
+% abscissae. Flipping their columns reverses their order onto the backward
+% absicssae
+sout   = flip(sout, 2);
+Q      = flip(Q, 2);
+r      = flip(r, 2);
+xi     = flip(xi, 2);
+eta    = flip(eta, 2);
+xidot  = flip(xidot, 2);
+etadot = flip(etadot, 2);
+xiddot = flip(xiddot, 2);
+
+% Internal stresses
+[~, lambda] = odespec( ...
+  @(s) cosseroots.ode.lambda(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda) ...
+  , [ 1.0 , 0.0 ] ...
+  , F1(:) ...
+  , options ...
+);
+lambda = transpose(lambda);
+
+% Generalized internal strains
+[~, qa] = odespec( ...
+  @(s) cosseroots.ode.qa(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa) ...
+  , [ 1.0 , 0.0 ] ...
+  , qa(:,end) ...
+  , options ...
+);
+qa = transpose(qa);
+
+% Extract proximal forces and generalized strains
+F0 = lambda(:,end);
+Qa0 = qa(:,end);
+
 % F0 = -F0;
 % Qa = -Qa; % TODO: stable but incorrect
 % Qa = +Qa; % TODO: unstable but correct
-F0Qa = -F0Qa;
+F0Qa = [ ...
+  -F0 ; ...
+  -Qa0 ; ...
+];
 
 
 end
