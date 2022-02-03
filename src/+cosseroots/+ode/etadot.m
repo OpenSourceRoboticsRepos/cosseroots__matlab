@@ -1,5 +1,5 @@
 function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
-%% ETADOT
+%% ETADOT Differential equation of accelerations with respect to twists
 %
 % [A, B] = ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
@@ -40,6 +40,7 @@ function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Update H1 documentation
 %       * Vectorize function
 %       * Add syntax `[A, B] = ETADOT(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE

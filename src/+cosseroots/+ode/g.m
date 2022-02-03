@@ -1,5 +1,5 @@
 function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
-%% G
+%% G Differential equation of coordinate transformation with respect to path coordinate
 %
 % Inputs:
 %
@@ -32,6 +32,7 @@ function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Update H1 documentation
 %       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`

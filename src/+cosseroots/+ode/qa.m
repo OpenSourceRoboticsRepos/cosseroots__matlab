@@ -1,5 +1,5 @@
 function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#codegen
-%% QA
+%% QA Differential equation of generalized strains with respect to path coordinate
 %
 % [A, B] = QA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
 %
@@ -44,6 +44,7 @@ function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Update H1 documentation
 %       * Vectorize function
 %       * Add syntax `[A, B] = QA(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE

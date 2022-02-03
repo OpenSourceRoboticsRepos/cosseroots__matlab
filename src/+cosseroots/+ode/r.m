@@ -1,5 +1,5 @@
 function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
-%% R
+%% R Differential equation of positions with respect to path coordinate
 %
 % [A, B] = R(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
@@ -40,6 +40,7 @@ function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Update H1 documentation
 %       * Vectorize function
 %       * Add syntax `[A, B] = R(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE

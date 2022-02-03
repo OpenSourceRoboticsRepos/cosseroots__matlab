@@ -1,5 +1,5 @@
 function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
-%% Q
+%% Q Differential equation of Quaternions with respect to path coordinate
 %
 % [A, B] = Q(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
@@ -40,6 +40,7 @@ function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Update H1 documentation
 %       * Vectorize function
 %       * Add syntax `[A, B] = Q(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
