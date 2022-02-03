@@ -1,5 +1,9 @@
-function detads = eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
+function [A, b] = eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% ETA
+%
+% [A, B] = ETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+%
+% DETADS = ETA(___)
 %
 % Inputs:
 %
@@ -7,23 +11,27 @@ function detads = eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#code
 % 
 %   S                       Description of argument S
 %
-%   QS                      Description of argument QS
+%   Q                       Description of argument Q
 %
-%   RS                      Description of argument RS
+%   R                       Description of argument R
 %
-%   XIS                     Description of argument XIS
+%   XI                      Description of argument XI
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     Description of argument ETA
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   Description of argument XIDOT
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  Description of argument ETADOT
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  Description of argument XIDDOT
 %
 % Outputs:
 %
 %   DETADS                  Description of argument DETADS
+%
+%   A                       Description of argument A
+%
+%   B                       Description of argument B
 
 
 
@@ -32,6 +40,8 @@ function detads = eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#code
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Vectorize function
+%       * Add syntax `[A, B] = ETA(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -51,25 +61,31 @@ function detads = eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#code
 
 %% Parse arguments
 
-% ETA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+% ETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 narginchk(9, 9);
 
 % ETA(___)
 % DETAS = ETA(___)
-nargoutchk(0, 1);
+% [A, B] = ETA(___)
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
 
-% Pre-calculate adjoint matrices
-adxis = ady(xis);
+% Quick variables
+L = rod.Length;
 
-% Change of state
-detads = rod.Length * ( ...
-  - adxis * etas + ...
-  + xisdot ...
-);
+% Build matrices for linear ODE
+A = L * -ady(xi);
+b = L * xidot;
+
+% DETADS = ETA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(eta, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

@@ -1,5 +1,9 @@
-function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas)%#codegen
+function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda)%#codegen
 %% LAMBDA
+%
+% [A, B] = LAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
+%
+% DLAMBDADS = LAMBDA(___)
 %
 % Inputs:
 %
@@ -7,25 +11,29 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 % 
 %   S                       Description of argument S
 %
-%   QS                      Description of argument QS
+%   Q                       Description of argument Q
 %
-%   RS                      Description of argument RS
+%   R                       Description of argument R
 %
-%   XIS                     Description of argument XIS
+%   XI                      Description of argument XI
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     Description of argument ETA
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   Description of argument XIDOT
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  Description of argument ETADOT
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  Description of argument XIDDOT
 %
-%   LAMBDAS                 Description of argument LAMBDAS
+%   LAMBDA                  Description of argument LAMBDA
 %
 % Outputs:
 %
 %   DLAMBDADS               Description of argument DLAMBDADS
+%
+%   A                       Description of argument A
+%
+%   B                       Description of argument B
 
 
 
@@ -34,6 +42,8 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Vectorize function
+%       * Add syntax `[A, B] = LAMBDA(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %       * Rename argument `LS` to `LAMBDAS`
 %   2022-01-26
@@ -64,35 +74,49 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 
 %% Parse arguments
 
-% LAMBDA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LAMBDAS)
+% LAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
 narginchk(10, 10);
 
 % LAMBDA(___)
 % DLAMBDADS = LAMBDA(___)
-nargoutchk(0, 1);
+% [A, B] = LAMBDA(___)
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
 
-% Unpack state vector into separate variables
-gs = cart2tform(quat2rotm(Qs), rs);
-
-% Split ODE parameters into separate variables
-% M = unbundle(p, [6, 6]);
+% Quick variables
+L = rod.Length;
 M = rod.MassMatrix;
+g = cart2tform(quat2rotm(Q), r);
 
-% Pre-calculate adjoint matrices
-adxis  = ady(xis);
-adetas = ady(etas);
-
-% Change of state
-dlambdads = rod.Length * ( ...
-  + transpose(adxis) * lambdas + ...
-  + M * etasdot + ...
-  - transpose(adetas) * M * etas + ...
-  - cosseroots.forces.distributed(rod, s, gs, etas) ...
+% Build matrices for linear ODE
+A = L * permute(ady(xi), [2, 1, 3]);
+b = L * ( ...
+  M * etadot + ...
+  - permute( ...
+      pagemult( ...
+          permute( ...
+              ady(eta) ...
+            , [2, 1, 3] ...
+          ) ...
+        , permute( ...
+            M * eta ...
+          , [1, 3, 2] ...
+        ) ...
+      ) ...
+    , [1, 3, 2] ...
+  ) + ...
+  - cosseroots.forces.distributed(rod, s, g, eta) ...
 );
+
+% DLAMBDADS = LAMBDA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(lambda, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

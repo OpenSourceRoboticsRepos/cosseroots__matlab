@@ -1,5 +1,9 @@
-function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
+function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% ETADOT
+%
+% [A, B] = ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+%
+% DETADOTDS = ETADOT(___)
 %
 % Inputs:
 %
@@ -7,23 +11,27 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 % 
 %   S                       Description of argument S
 %
-%   QS                      Description of argument QS
+%   Q                       Description of argument Q
 %
-%   RS                      Description of argument RS
+%   R                       Description of argument R
 %
-%   XIS                     Description of argument XIS
+%   XI                      Description of argument XI
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     Description of argument ETA
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   Description of argument XIDOT
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  Description of argument ETADOT
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  Description of argument XIDDOT
 %
 % Outputs:
 %
 %   DETADOTDS               Description of argument DETADOTDS
+%
+%   A                       Description of argument A
+%
+%   B                       Description of argument B
 
 
 
@@ -32,6 +40,8 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Vectorize function
+%       * Add syntax `[A, B] = ETADOT(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -51,27 +61,34 @@ function detadotds = etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)
 
 %% Parse arguments
 
-% ETADOT(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+% ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 narginchk(9, 9);
 
 % ETADOT(___)
 % DETADTDS = ETADOT(___)
-nargoutchk(0, 1);
+% [A, B] = ETADOT(___)
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
 
-% Pre-calculate adjoint matrices
-adxis    = ady(xis);
-adxisdot = ady(xisdot);
+% Quick variables
+L = rod.Length;
 
-% Change of state
-detadotds = rod.Length * ( ...
-  - adxis * etasdot + ...
-  - adxisdot * etas + ...
-  + xisddot ...
+% Build matrices for linear ODE
+A = L * -ady(xi);
+b = L * ( ...
+  -permute(pagemult(ady(xidot), permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
+    + xiddot ...
 );
+
+% DETADOTDS = ETADOT(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(etadot, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

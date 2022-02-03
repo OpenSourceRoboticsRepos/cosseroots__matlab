@@ -1,5 +1,9 @@
-function dqds = q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
+function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% Q
+%
+% [A, B] = Q(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+%
+% DQDS = Q(___)
 %
 % Inputs:
 %
@@ -7,23 +11,27 @@ function dqds = q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 % 
 %   S                       Description of argument S
 %
-%   QS                      Description of argument QS
+%   Q                       Description of argument Q
 %
-%   RS                      Description of argument RS
+%   R                       Description of argument R
 %
-%   XIS                     Description of argument XIS
+%   XI                      Description of argument XI
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     Description of argument ETA
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   Description of argument XIDOT
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  Description of argument ETADOT
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  Description of argument XIDDOT
 %
 % Outputs:
 %
 %   DQDS                    Description of argument DQDS
+%
+%   A                       Description of argument A
+%
+%   B                       Description of argument B
 
 
 
@@ -32,6 +40,8 @@ function dqds = q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Vectorize function
+%       * Add syntax `[A, B] = Q(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -46,27 +56,38 @@ function dqds = q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 
 %% Parse arguments
 
-% Q(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+% Q(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 narginchk(9, 9);
 
 % Q(___)
-% DGDS = Q(___)
-nargoutchk(0, 1);
+% DQDS = Q(___)
+% [A, B] = Q(___)
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
 
-% Extract angular strains
-Ks = unbundle(xis, 3);
+% Quick variables
+L = rod.Length;
 
-% Calculate quaternion multiplication matrix of angular strain
-[~, As] = quatmat([0 ; Ks]);
+% Split strains into angular and linear strains
+K = xi([1,2,3],:);
+% G = xi([4,5,6],:);
 
-% Change of state
-dqds = rod.Length * ( ...
-  1.0 / 2.0 * As * Qs ...
-);
+% Build matrices of quaternion ODE
+[~, A_q] = quatmat([zeros(1, numel(s)) ; K]);
+
+% Build matrices for linear ODE
+A = L * 1.0 / 2.0 * A_q;
+b = L * zeros(4, numel(s));
+
+% DQDS = Q(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(Q, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

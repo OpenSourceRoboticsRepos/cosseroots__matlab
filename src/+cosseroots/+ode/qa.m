@@ -1,5 +1,9 @@
-function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas, qas)%#codegen
+function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#codegen
 %% QA
+%
+% [A, B] = QA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
+%
+% DQADS = QA(___)
 %
 % Inputs:
 %
@@ -7,27 +11,31 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas
 % 
 %   S                       Description of argument S
 %
-%   QS                      Description of argument QS
+%   Q                       Description of argument Q
 %
-%   RS                      Description of argument RS
+%   R                       Description of argument R
 %
-%   XIS                     Description of argument XIS
+%   XI                      Description of argument XI
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     Description of argument ETA
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   Description of argument XIDOT
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  Description of argument ETADOT
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  Description of argument XIDDOT
 %
-%   LAMBDAS                 Description of argument LAMBDAS
+%   LAMBDA                  Description of argument LAMBDA
 %
-%   QAS                     Description of argument QAS
+%   QA                      Description of argument QA
 %
 % Outputs:
 %
 %   DQADS                   Description of argument DQADS
+%
+%   A                       Description of argument A
+%
+%   B                       Description of argument B
 
 
 
@@ -36,6 +44,8 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Vectorize function
+%       * Add syntax `[A, B] = QA(___)`
 %       * Introduce ODE scaling factor `ROD.LENGTH` here instead of wrapping ODE
 %       * Rename argument `LS` to `LAMBDAS`
 %   2022-01-26
@@ -52,21 +62,44 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas
 
 %% Parse arguments
 
-% QA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LAMBDAS, QAS)
+% QA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
 narginchk(11, 11);
 
 % QA(___)
 % DQADS = QA(___)
-nargoutchk(0, 1);
+% [A, B] = QA(___)
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
 
-% Change of state
-dqads = rod.Length * ( ...
-  -transpose(rod.B * cosseroots.basis(rod, s)) * lambdas ...
+% Quick variables
+L = rod.Length;
+nqe = rod.NQe;
+
+% Build matrices for linear ODE
+A = L * zeros(nqe, nqe, numel(s));
+b = L * -permute( ...
+    pagemult( ...
+        permute( ...
+            pagemult( ...
+                rod.B ...
+              , cosseroots.basis(rod, s) ...
+            ) ...
+          , [2, 1, 3] ...
+        ) ...
+      , permute(lambda, [1, 3, 2]) ...
+    ) ...
+  , [1, 3, 2] ...
 );
+
+% DQADS = QA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(qa, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end
