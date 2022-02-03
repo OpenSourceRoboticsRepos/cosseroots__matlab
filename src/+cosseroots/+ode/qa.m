@@ -1,4 +1,4 @@
-function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas)%#codegen
+function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas, qas)%#codegen
 %% QA
 %
 % Inputs:
@@ -21,7 +21,7 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas
 %
 %   XISDDOT                 Description of argument XISDDOT
 %
-%   LS                      Description of argument LS
+%   LAMBDAS                 Description of argument LAMBDAS
 %
 %   QAS                     Description of argument QAS
 %
@@ -33,8 +33,10 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Rename argument `LS` to `LAMBDAS`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-21
@@ -49,7 +51,7 @@ function dqads = qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas
 
 %% Parse arguments
 
-% QA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+% QA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LAMBDAS, QAS)
 narginchk(11, 11);
 
 % QA(___)
@@ -64,7 +66,7 @@ nargoutchk(0, 1);
 phi = cosseroots.basis(rod, s);
 
 % Change of state
-dqads = -transpose(rod.B * phi) * Ls;
+dqads = -transpose(rod.B * phi) * lambdas;
 
 
 end

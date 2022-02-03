@@ -1,4 +1,4 @@
-function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls)%#codegen
+function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, lambdas)%#codegen
 %% LAMBDA
 %
 % Inputs:
@@ -21,7 +21,7 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 %
 %   XISDDOT                 Description of argument XISDDOT
 %
-%   LS                      Description of argument LS
+%   LAMBDAS                 Description of argument LAMBDAS
 %
 % Outputs:
 %
@@ -31,8 +31,10 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-03
 % Changelog:
+%   2022-02-03
+%       * Rename argument `LS` to `LAMBDAS`
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.ADY` by `ADY`
@@ -61,7 +63,7 @@ function dlambdads = lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot,
 
 %% Parse arguments
 
-% LAMBDA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS)
+% LAMBDA(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LAMBDAS)
 narginchk(10, 10);
 
 % LAMBDA(___)
@@ -84,7 +86,7 @@ adxis  = ady(xis);
 adetas = ady(etas);
 
 % Change of state
-dlambdads = transpose(adxis) * Ls + ...
+dlambdads = transpose(adxis) * lambdas + ...
     + M * etasdot + ...
     - transpose(adetas) * M * etas + ...
     - cosseroots.forces.distributed(rod, s, gs, etas);
