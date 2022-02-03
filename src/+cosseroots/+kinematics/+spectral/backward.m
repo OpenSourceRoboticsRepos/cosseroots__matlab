@@ -101,9 +101,6 @@ output_sol = nargout <= 1;
 
 %% Algorithm
 
-% Rod length for scaling of ODE
-L = rod.Length;
-
 % Options for spectral integration
 options = mergestructs( ...
     struct( ...
