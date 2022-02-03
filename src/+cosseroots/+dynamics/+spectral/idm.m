@@ -1,7 +1,7 @@
-function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% IDM 
 %
-% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -61,8 +61,8 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 %% Parse arguments
 
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-narginchk(8, 8);
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(9, 9);
 
 % IDM(___)
 % F0QA = IDM(___)

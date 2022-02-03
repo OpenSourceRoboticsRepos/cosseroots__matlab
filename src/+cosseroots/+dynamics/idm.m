@@ -1,9 +1,11 @@
-function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+%
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % [F0, QA] = IDM(___)
 %
@@ -44,6 +46,7 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Add argument `OPTIONS`
 %       * Update H1 documentation
 %   2022-02-01
 %       * Use variable length argument `-1` of `unbundle`
@@ -68,7 +71,8 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-narginchk(7, 8);
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(7, 9);
 
 % IDM(___)
 % F0QA = IDM(___)
@@ -78,6 +82,11 @@ nargoutchk(0, 2);
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+if nargin < 9 || isempty(options)
+  options = struct();
 end
 
 
@@ -93,6 +102,7 @@ F0Qa = feval( ...
   , eta0, qedot ...
   , eta0dot, qeddot ...
   , F1 ...
+  , options ...
 );
 
 % [F0, QA] = IDM(___)

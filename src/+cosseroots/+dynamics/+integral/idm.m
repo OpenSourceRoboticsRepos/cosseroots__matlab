@@ -1,7 +1,9 @@
-function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% IDM 
 %
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+%
+% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % [F0, QA] = IDM(___)
 %
@@ -39,6 +41,7 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
 % Date: 2022-02-03
 % Changelog:
 %   2022-02-03
+%       * Add argument `OPTIONS`
 %       * Mark all arguments required as this is the lowest-level function of
 %       the IDM. The caller must know what they're doing.
 %       * Remove two output arguments and replace by a single one `F0QA`
@@ -76,7 +79,7 @@ nargoutchk(0, 1);
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, []);
+[~, yf] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
 y1      = transpose(yf(end,:));
 [Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
 g1 = cart2tform(quat2rotm(Q1), r1);
@@ -84,7 +87,7 @@ g1 = cart2tform(quat2rotm(Q1), r1);
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
 % [s_0, y_0] = cosseroots.kinematics.backward(...);
-[~, yb] = cosseroots.kinematics.integral.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1);
+[~, yb] = cosseroots.kinematics.integral.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options);
 y0      = transpose(yb(end,:));
 
 % Evaluate root wrench and generalized internal forces
