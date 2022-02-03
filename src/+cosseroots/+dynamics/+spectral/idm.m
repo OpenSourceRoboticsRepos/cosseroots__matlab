@@ -74,7 +74,7 @@ nargoutchk(0, 1);
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot);
+[~, yf] = cosseroots.kinematics.spectral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, []);
 y1      = transpose(yf(end,:));
 [Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
 g1 = cart2tform(quat2rotm(Q1), r1);
