@@ -47,8 +47,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-05
 % Changelog:
+%   2022-02-05
+%       * Code optimization by pre-allocating `YOUT` output array
 %   2022-02-03
 %       * Use ODE functions from `COSSEROOTS.ODE` package
 %       * Mark all arguments required as this is the lowest-level function of
@@ -208,10 +210,13 @@ if output_sol
 
 end
 
+% Build output state vector
+yout = flip(transpose([ Q ; r ; eta ; etadot ; lambda ; qa ]), 1);
+
 % Finalize result
 solver_output = odespec_finalize( ...
     sout ...
-  , transpose(flip([ Q ; r ; eta ; etadot ; lambda ; qa ], 2)) ...
+  , yout ...
   , sol ...
 );
 

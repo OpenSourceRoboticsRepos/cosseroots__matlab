@@ -41,8 +41,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-05
 % Changelog:
+%   2022-02-05
+%       * Code optimization by pre-allocating `YOUT` output array
 %   2022-02-03
 %       * Use ODE functions from `COSSEROOTS.ODE` package
 %       * Fix H1 documentation
@@ -168,10 +170,13 @@ if output_sol
 
 end
 
+% Build output state vector
+yout = flip(transpose([ Q ; r ; eta ; ]), 1);
+
 % Finalize result
 solver_output = odespec_finalize( ...
     sout ...
-  , transpose(flip([ Q ; r ; eta ], 2)) ...
+  , yout ...
   , sol ...
 );
 
