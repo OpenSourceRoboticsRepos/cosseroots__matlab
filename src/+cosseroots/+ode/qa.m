@@ -41,8 +41,11 @@ function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-04
 % Changelog:
+%   2022-02-04
+%       * Move scaling of ODE's into separate lines to that ODE lines are easier
+%       to read and look more like the paper version
 %   2022-02-03
 %       * Update H1 documentation
 %       * Vectorize function
@@ -80,10 +83,10 @@ L = rod.Length;
 nqe = rod.NQe;
 
 % Build matrices for linear ODE
-A = L * zeros(nqe, nqe, numel(s));
-b = L * -permute( ...
+A = zeros(nqe, nqe, numel(s));
+b = permute( ...
     pagemult( ...
-        permute( ...
+        -permute( ...
             pagemult( ...
                 rod.B ...
               , cosseroots.basis(rod, s) ...
@@ -94,6 +97,10 @@ b = L * -permute( ...
     ) ...
   , [1, 3, 2] ...
 );
+
+% Scaling to take ODE boundary and rod length into account
+A = L * A;
+b = L * b;
 
 % DQADS = QA(___)
 if nargout < 2

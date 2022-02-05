@@ -37,8 +37,11 @@ function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-04
 % Changelog:
+%   2022-02-04
+%       * Move scaling of ODE's into separate lines to that ODE lines are easier
+%       to read and look more like the paper version
 %   2022-02-03
 %       * Update H1 documentation
 %       * Vectorize function
@@ -80,8 +83,12 @@ K = xi([1,2,3],:);
 [~, A_q] = quatmat([zeros(1, numel(s)) ; K]);
 
 % Build matrices for linear ODE
-A = L * 1.0 / 2.0 * A_q;
-b = L * zeros(4, numel(s));
+A = 1.0 / 2.0 * A_q;
+b = zeros(4, numel(s));
+
+% Scaling to take ODE boundary and rod length into account
+A = L * A;
+b = L * b;
 
 % DQDS = Q(___)
 if nargout < 2

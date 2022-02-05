@@ -39,8 +39,11 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda)%#
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-04
 % Changelog:
+%   2022-02-04
+%       * Move scaling of ODE's into separate lines to that ODE lines are easier
+%       to read and look more like the paper version
 %   2022-02-03
 %       * Update H1 documentation
 %       * Vectorize function
@@ -93,9 +96,8 @@ M = rod.MassMatrix;
 g = cart2tform(quat2rotm(Q), r);
 
 % Build matrices for linear ODE
-A = L * permute(ady(xi), [2, 1, 3]);
-b = L * ( ...
-  M * etadot + ...
+A = permute(ady(xi), [2, 1, 3]);
+b = M * etadot + ...
   - permute( ...
       pagemult( ...
           permute( ...
@@ -109,8 +111,11 @@ b = L * ( ...
       ) ...
     , [1, 3, 2] ...
   ) + ...
-  - cosseroots.forces.distributed(rod, s, g, eta) ...
-);
+  - cosseroots.forces.distributed(rod, s, g, eta);
+
+% Scaling to take ODE boundary and rod length into account
+A = L * A;
+b = L * b;
 
 % DLAMBDADS = LAMBDA(___)
 if nargout < 2
