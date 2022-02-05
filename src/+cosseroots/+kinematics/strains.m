@@ -9,30 +9,35 @@ function [xi, xidot, xiddot] = strains(rod, s, qe, qedot, qeddot)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                 Rod object.
 %
-%   S                   Description of argument S
+%   S                   1xN array of abscissae at which to evaluate strains.
 %
-%   QE                  Description of argument QE
+%   QE                  QxK array of generalized strain positions.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT               QxK array of generalized strain velocities.
 %
-%   QEDDOT              Description of argument QEDDOT
+%   QEDDOT              QxK array of generalized strain accelerations.
 %
 % Outputs:
 %
-%   XI                  Description of argument XI
+%   XI                  XxSxK array of strains where X is the number of the
+%                       rod's allowed strains.
 %
-%   XIDOT               Description of argument XIDOT
+%   XIDOT               XxSxK array of strain velocities where X is the number
+%                       of the rod's allowed strains.
 %
-%   XIDDOT              Description of argument XIDDOT
+%   XIDDOT              XxSxK array of strain accelerations where X is the
+%                       number of the rod's allowed strains.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-05
 % Changelog:
+%   2022-03-05
+%       * Vectorize code also in generalized strain coordinates.
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24
@@ -105,26 +110,19 @@ xi_a0 = rod.ReferenceStrainAllowed;
 % Constrained strains
 xi_c  = rod.ReferenceStrainConstrained;
 
-% Strains (vectorized code)
-xi = B * ( ...
-  permute( ...
-      sum(phi .* permute(qe, [2, 1]), 2) ...
-    , [1, 3, 2] ...
-  ) + ...
-  + xi_a0 ...
-) + ...
-+ Bbar * xi_c;
+% Strains
+xi = pagemult(B, permute(sum(phi .* permute(qe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]) + xi_a0) + Bbar * xi_c;
 
 % Strain rates
 xidot = zeros(6, ns);
 if ~isempty(qedot)
-  xidot = B * permute(sum(phi .* permute(qedot, [2, 1]), 2), [1, 3, 2]);
+  xidot = pagemult(B, permute(sum(phi .* permute(qedot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
 end
 
 % Strain accelerations
 xiddot = zeros(6, ns);
 if ~isempty(qeddot)
-  xiddot = B * permute(sum(phi .* permute(qeddot, [2, 1]), 2), [1, 3, 2]);
+  xiddot = pagemult(B, permute(sum(phi .* permute(qeddot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
 end
 
 
