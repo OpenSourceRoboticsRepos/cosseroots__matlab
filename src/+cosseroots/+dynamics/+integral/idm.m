@@ -38,8 +38,10 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-07
 % Changelog:
+%   2022-02-07
+%       * Fix incorrect `NARGINCHK`
 %   2022-02-03
 %       * Add argument `OPTIONS`
 %       * Mark all arguments required as this is the lowest-level function of
@@ -67,7 +69,8 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 %% Parse arguments
 
 % IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-narginchk(8, 8);
+% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(9, 9);
 
 % IDM(___)
 % F0QA = IDM(___)
