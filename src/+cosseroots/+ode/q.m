@@ -37,8 +37,10 @@ function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-04
+% Date: 2022-02-07
 % Changelog:
+%   2022-02-07
+%       * Change internal variables for less confusing names
 %   2022-02-04
 %       * Move scaling of ODE's into separate lines to that ODE lines are easier
 %       to read and look more like the paper version
@@ -80,10 +82,10 @@ K = xi([1,2,3],:);
 % G = xi([4,5,6],:);
 
 % Build matrices of quaternion ODE
-[~, A_q] = quatmat([zeros(1, numel(s)) ; K]);
+[~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
 
 % Build matrices for linear ODE
-A = 1.0 / 2.0 * A_q;
+A = 1.0 / 2.0 * A_k;
 b = zeros(4, numel(s));
 
 % Scaling to take ODE boundary and rod length into account

@@ -1,4 +1,4 @@
-function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda)%#codegen
+function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
 % [A, B] = LAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
@@ -120,7 +120,7 @@ b = L * b;
 % DLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(lambda, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(l, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

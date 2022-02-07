@@ -1,7 +1,7 @@
-function dxds = backward(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas)%#codegen
+function dxds = backward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+% DXDS = BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
 %
 % Inputs:
 %
@@ -9,34 +9,37 @@ function dxds = backward(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls
 %
 %   S                   Description of argument S
 %
-%   Q                   Description of argument QS
+%   Q                   Description of argument Q
 %
-%   RS                  Description of argument RS
+%   R                   Description of argument R
 %
-%   XIS                 Description of argument XIS
+%   XI                  Description of argument XI
 %
-%   ETAS                Description of argument ETAS
+%   ETA                 Description of argument ETA
 %
-%   XISDOT              Description of argument XISDOT
+%   XIDOT               Description of argument XIDOT
 %
-%   ETASDOT             Description of argument ETASDOT
+%   ETADOT              Description of argument ETADOT
 %
-%   XISDDOT             Description of argument XISDDOT
+%   XIDDOT              Description of argument XIDDOT
 %
-%   LS                  Description of argument LS
+%   L                   Description of argument L
 %
-%   QAS                 Description of argument QAS
+%   QA                  Description of argument QA
 %
 % Outputs:
 %
-%   DXDS               Description of argument DXDS
+%   DXDS                Description of argument DXDS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-07
 % Changelog:
+%   2022-02-07
+%       * Fix H1 documentation
+%       * Remove suffix `s` in all arguments
 %   2022-02-03
 %       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
 %   2022-02-02
@@ -65,7 +68,7 @@ function dxds = backward(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls
 
 %% Parse arguments
 
-% BACKWARD(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+% BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
 narginchk(11, 11);
 
 % BACKWARD(___)
@@ -78,11 +81,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
-     cosseroots.ode.eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
-  cosseroots.ode.etadot(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
-  cosseroots.ode.lambda(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls) ; ...
-      cosseroots.ode.qa(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot, Ls, Qas) ; ...
+       cosseroots.ode.g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+     cosseroots.ode.eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l) ; ...
+      cosseroots.ode.qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa) ; ...
 ];
 
 

@@ -1,7 +1,7 @@
-function dxds = reconstruction(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
+function dxds = reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% RECONSTRUCTION Right-hand side of the path-forward ODE
 %
-% DXDS = RECONSTRUCTION(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT, LS, QAS)
+% DXDS = RECONSTRUCTION(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % Inputs:
 %
@@ -9,19 +9,19 @@ function dxds = reconstruction(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisdd
 %
 %   S                   Description of argument S
 %
-%   Q                   Description of argument QS
+%   Q                   Description of argument Q
 %
-%   RS                  Description of argument RS
+%   R                   Description of argument R
 %
-%   XIS                 Description of argument XIS
+%   XI                  Description of argument XI
 %
-%   ETAS                Description of argument ETAS
+%   ETA                 Description of argument ETA
 %
-%   XISDOT              Description of argument XISDOT
+%   XIDOT               Description of argument XIDOT
 %
-%   ETASDOT             Description of argument ETASDOT
+%   ETADOT              Description of argument ETADOT
 %
-%   XISDDOT             Description of argument XISDDOT
+%   XIDDOT              Description of argument XIDDOT
 %
 % Outputs:
 %
@@ -31,8 +31,11 @@ function dxds = reconstruction(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisdd
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-07
 % Changelog:
+%   2022-02-07
+%       * Fix H1 documentation
+%       * Remove suffix `s` in all arguments
 %   2022-02-03
 %       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
 %   2022-02-02
@@ -61,7 +64,7 @@ function dxds = reconstruction(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisdd
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+% RECONSTRUCTION(ROD, S, Q, R, XI, ETAS, XISDOT, ETADOT, XIDDOT)
 narginchk(9, 9);
 
 % RECONSTRUCTION(___)
@@ -74,8 +77,8 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-    cosseroots.ode.g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
-  cosseroots.ode.eta(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
+    cosseroots.ode.g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

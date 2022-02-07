@@ -1,5 +1,5 @@
 function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
-%% ETADOT Differential equation of accelerations with respect to twists
+%% ETADOT Differential equation of accelerations with respect to path coordinate
 %
 % [A, B] = ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
@@ -37,8 +37,10 @@ function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-04
+% Date: 2022-02-07
 % Changelog:
+%   2022-02-07
+%       * Fix H1 documentation
 %   2022-02-04
 %       * Move scaling of ODE's into separate lines to that ODE lines are easier
 %       to read and look more like the paper version
