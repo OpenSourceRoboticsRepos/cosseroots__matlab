@@ -98,7 +98,7 @@ djqads_ = A * [ ...
   jr ; ...      3 x (25 + Q)
   jeta ; ...    6 x (25 + Q)
   jetadot ; ... 6 x (25 + Q)
-  jlambda ; ... 6 x (25 + Q)
+  jl ; ...      6 x (25 + Q)
   jqa ; ...     6 x (25 + Q)
 ];% + b;
 

@@ -110,8 +110,8 @@ xspan = [ 0.0 , 1.0 ];
 % Setup ODE function for sensitivity ODE
 if sensitvity
   % Push initial state of sensitivities into state vector
-%   x0 = bundle(x0 , eye(13, 13));
   x0 = [ x0 , eye(13, 13) ];
+  x0 = x0(:);
   
   odefun = @cosseroots.ode.reconstruction_sensitivity;
 
@@ -138,6 +138,24 @@ function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
 
 
 
+% Persistent variables that don't change for multiple calls to this function
+persistent rQ rr reta z_3_6 z_4_6 z_6_6 z_6_13
+
+if isempty(rQ)
+  z_3_6  = zeros(3, 6);
+  z_4_6  = zeros(4, 6);
+  z_6_6  = zeros(6, 6);
+  z_6_13 = zeros(6, 13);
+  
+  % Indices of where different partial Jacobians can be found in the Jacobian
+  % state YJ
+  rQ      = 0 +         [1,2,3,4];
+  rr      = 4 +         [1,2,3];
+  reta    = 4 + 3 +     [1,2,3,4,5,6];
+  
+end
+
+
 % Quick variables
 nqe = rod.NQe;
 
@@ -145,36 +163,23 @@ nqe = rod.NQe;
 [~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
 
 % Evaluate strains
-[xi, xidot, xiddot, jxi, jxidot, jxiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, j] = unbundle(x, 4, 3, 6, [13, 13]);
+[Q, r, eta, xj] = unbundle(x, 4, 3, 6, [13, 13]);
 etadot = zeros(6, 1);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
-  % Split Jacobian into Jacobian of each variable
-%   [jQ, jr, jeta] = unbundle(j, [4, 13], [3, 13], [6, 13]);
-  jQ   = j(0 + [1,2,3,4]    ,:);
-  jr   = j(4 + [1,2,3]      ,:);
-  jeta = j(7 + [1,2,3,4,5,6],:);
-  
-  % Build big Jacobian matrix of full system 
-  jy = zeros(4 + 3 + 6 + 6, 4 + 3 + 6 + 6);
-
-  % Push in parts of the sub Jacobian matrices
-  jy(0 + [1,2,3,4],       [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jQ;
-  jy(4 + [1,2,3],         [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jr;
-  jy(7 + [1,2,3,4,5,6],   [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jeta;
-
-  % And extract all sub-Jacobian matrices
-  jQ      = jy([1,2,3,4],         :);
-  jr      = jy(4 + [1,2,3],       :);
-  jeta    = jy(7 + [1,2,3,4,5,6], :);
-  jetadot = jy(13 + [1,2,3,4,5,6],:);
+  % Pad partial Jacobians (they are not with respect to ETADOT) with zeros so
+  % that the overall Jacobian structure is preserved
+  jQ      = [ xj(rQ,:) ,      z_4_6 ];
+  jr      = [ xj(rr,:) ,      z_3_6 ];
+  jeta    = [ xj(reta,:) ,    z_6_6 ];
+  jetadot = [ z_6_13 ,        z_6_6 ];
   
   % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-  dxds =         feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot);
+  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot);
   
 % Dispatch to ODE function without sensitivity
 else

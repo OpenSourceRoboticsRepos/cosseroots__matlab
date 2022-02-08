@@ -89,6 +89,13 @@ end
 
 %% Algorithm
 
+% Default options to ODE solver
+defaultopt = struct( ...
+    'AbsTol', 1e-6 ...
+  , 'RelTol', 1e-6 ...
+);
+[options, sensitvity] = odearguments(defaultopt, options);
+
 % Parameter state
 p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 
@@ -107,19 +114,83 @@ x0 = [ ...
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
 
-% Default options to ODE solver
-defaultopt = struct( ...
-    'AbsTol', 1e-6 ...
-  , 'RelTol', 1e-6 ...
-);
+% Setup ODE function for sensitivity ODE
+if sensitvity
+  % Push initial state of sensitivities into state vector
+  x0 = [ x0 , eye(19, 19) ];
+  x0 = x0(:);
+  
+  odefun = @cosseroots.ode.forward_sensitivity;
+
+% Setup ODE function for non-sensitivity ODE
+else
+  odefun = @cosseroots.ode.forward;
+  
+end
 
 % Integrate
 [varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(@cosseroots.ode.forward, rod, s, x, p) ...
+    @(s, x) odewrapper(odefun, rod, s, x, p, sensitvity) ...
   , xspan ...
   , x0 ...
-  , odeset(defaultopt, options) ...
+  , odeset(options) ...
 );
+
+
+end
+
+
+function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
+%% ODEWRAPPER
+
+
+
+% Persistent variables that don't change for multiple calls to this function
+persistent rQ rr reta retadot
+
+if isempty(rQ)
+  % Indices of where different partial Jacobians can be found in the Jacobian
+  % state YJ
+  rQ      = 0 +         [1,2,3,4];
+  rr      = 4 +         [1,2,3];
+  reta    = 4 + 3 +     [1,2,3,4,5,6];
+  retadot = 4 + 3 + 6 + [1,2,3,4,5,6];
+  
+end
+
+% Quick variables
+nqe = rod.NQe;
+
+% Get elastic coordinates
+[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+
+% Get configuration and Jacobian matrix (as vector) from state vector
+[Q, r, eta, etadot, xj] = unbundle(x, 4, 3, 6, 6, [19, 19]);
+
+% Dispatch to ODE function including sensitivity matrices
+if sensitivity
+  % Pad partial Jacobians (they are not with respect to ETADOT) with zeros so
+  % that the overall Jacobian structure is preserved
+  jQ      = xj(rQ,:);
+  jr      = xj(rr,:);
+  jeta    = xj(reta,:);
+  jetadot = xj(retadot,:);
+  
+  % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+  dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot);
+  
+% Dispatch to ODE function without sensitivity
+else
+  %            FORWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+  dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
+  
+end
+
+% Turn matrix ODE into a vector ODE
+dxds = dxds(:);
 
 
 end

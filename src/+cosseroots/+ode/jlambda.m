@@ -98,7 +98,7 @@ djlambdads_ = A * [ ...
   jr ; ...      3 x 25
   jeta ; ...    6 x 25
   jetadot ; ... 6 x 25
-  jlambda ; ... 6 x 25
+  jl ; ...      6 x 25
 ];% + b;
 
 % And scale and vectorize
