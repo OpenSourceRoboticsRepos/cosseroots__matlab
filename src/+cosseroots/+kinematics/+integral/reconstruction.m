@@ -83,6 +83,13 @@ end
 
 %% Algorithm
 
+% Default options to ODE solver
+defaultopt = struct( ...
+    'AbsTol', 1e-6 ...
+  , 'RelTol', 1e-6 ...
+);
+[options, sensitvity] = odearguments(defaultopt, options);
+
 % Parameter state
 p = bundle(rod.MassMatrix, qe, qedot);
 
@@ -100,19 +107,84 @@ x0 = [ ...
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
 
-% Default options to ODE solver
-defaultopt = struct( ...
-    'AbsTol', 1e-6 ...
-  , 'RelTol', 1e-6 ...
-);
+% Setup ODE function for sensitivity ODE
+if sensitvity
+  % Push initial state of sensitivities into state vector
+%   x0 = bundle(x0 , eye(13, 13));
+  x0 = [ x0 , eye(13, 13) ];
+  
+  odefun = @cosseroots.ode.reconstruction_sensitivity;
+
+% Setup ODE function for non-sensitivity ODE
+else
+  odefun = @cosseroots.ode.reconstruction;
+  
+end
 
 % Integrate
 [varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(@cosseroots.ode.reconstruction, rod, s, x, p) ...
+    @(s, x) odewrapper(odefun, rod, s, x, p, sensitvity) ...
   , xspan ...
   , x0 ...
-  , odeset(defaultopt, options) ...
+  , odeset(options) ...
 );
+
+
+end
+
+
+function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
+%% ODEWRAPPER
+
+
+
+% Quick variables
+nqe = rod.NQe;
+
+% Get elastic coordinates
+[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+
+% Evaluate strains
+[xi, xidot, xiddot, jxi, jxidot, jxiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+
+% Get configuration and Jacobian matrix (as vector) from state vector
+[Q, r, eta, j] = unbundle(x, 4, 3, 6, [13, 13]);
+etadot = zeros(6, 1);
+
+% Dispatch to ODE function including sensitivity matrices
+if sensitivity
+  % Split Jacobian into Jacobian of each variable
+%   [jQ, jr, jeta] = unbundle(j, [4, 13], [3, 13], [6, 13]);
+  jQ   = j(0 + [1,2,3,4]    ,:);
+  jr   = j(4 + [1,2,3]      ,:);
+  jeta = j(7 + [1,2,3,4,5,6],:);
+  
+  % Build big Jacobian matrix of full system 
+  jy = zeros(4 + 3 + 6 + 6, 4 + 3 + 6 + 6);
+
+  % Push in parts of the sub Jacobian matrices
+  jy(0 + [1,2,3,4],       [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jQ;
+  jy(4 + [1,2,3],         [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jr;
+  jy(7 + [1,2,3,4,5,6],   [1,2,3,4,5,6,7,8,9,10,11,12,13]) = jeta;
+
+  % And extract all sub-Jacobian matrices
+  jQ      = jy([1,2,3,4],         :);
+  jr      = jy(4 + [1,2,3],       :);
+  jeta    = jy(7 + [1,2,3,4,5,6], :);
+  jetadot = jy(13 + [1,2,3,4,5,6],:);
+  
+  % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+  dxds =         feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot);
+  
+% Dispatch to ODE function without sensitivity
+else
+  %     RECONSTRUCTION(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+  dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
+  
+end
+
+% Turn matrix ODE into a vector ODE
+dxds = dxds(:);
 
 
 end
