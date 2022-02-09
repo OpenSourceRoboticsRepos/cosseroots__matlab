@@ -1,8 +1,11 @@
-function f = gravity(rod, s, g, ~)%#codegen
+function [f, jf] = gravity(rod, s, g, ~)%#codegen
 %% GRAVITY Calculate gravitational forces on the rod
 %
 % FE = GRAVITY(ROD, S, G, ETA) evaluates the distributed gravitational forces on
 % the rod at path coordinate S.
+%
+% [FE, JF] = GRAVITY(___) also returns the Jacobian of the external force wrt
+% G and ETA
 %
 % Inputs:
 %
@@ -25,8 +28,10 @@ function f = gravity(rod, s, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add output argument for Jacobian of gravity forces
 %   2022-02-01
 %       * Vectorize function
 %   2022-01-26
@@ -50,8 +55,9 @@ function f = gravity(rod, s, g, ~)%#codegen
 % GRAVITY(ROD, S, G, ETA)
 narginchk(3, 4);
 
-% FE = GRAVITY(___)
-nargoutchk(0, 1);
+% F = GRAVITY(___)
+% [F, JF] = GRAVITY(___)
+nargoutchk(0, 2);
 
 % Number of path coordinates
 ns = numel(s);
@@ -60,15 +66,46 @@ ns = numel(s);
 
 %% Algorithm
 
-% Gravitational force on rod at current path coordinate with given
-% transformation
-lever_fg = [ 0.0 ; 0.0 ; 0.0 ];
-fg = gravity(rod);
-wg = cross(lever_fg, fg);
+% Number of path coordinates at which we evaluate stuff
+ns = numel(s);
 
-% f = adginv(g) * ( rod.Density * rod.CrossSectionArea * [ wg; fg ] );
-f = rod.Density * rod.CrossSectionArea * permute(pagemult(adginv(g), repmat([ wg ; fg ], 1, 1, ns)), [1, 3, 2]);
+% Lever of gravitational force on body
+lever_g = [ 0.0 ; 0.0 ; 0.0 ];
+% Split transformation of current cross section point into its pieces
+[R, ~] = tform2cart(g);
+Q = rotm2quat(R);
+% Obtain transformation between world and body frame
+g_bc = cart2tform(R, repmat(lever_g, 1, ns));
 
+% Gravitational force in world frame
+fg = rod.Density * rod.CrossSectionArea * gravity(rod);
+% Gravitational moment in world frame
+mg = [ 0.0 ; 0.0 ; 0.0 ];
+% Gravitational wrench in world frame
+wg = repmat([ ...
+  mg ; ...
+  fg ; ...
+], [1, 1, ns]);
+
+% Translate gravitational wrench into body frame and scale with unit mass
+f = permute(pagemult(permute(adg(g_bc), [2, 1, 3]), wg), [1, 3, 2]);
+
+% [F, JF] = GRAVITY(___)
+if nargout > 1
+  % Jacobian of gravitational force
+  jf = [ ...
+    ... % d / d Q
+    [ ...
+      zeros(3, 4, ns) ; ...
+      permute(sum(permute(quat2rotmjac(Q), [1, 3, 2, 4]) .* permute(wg([4,5,6],:,:), [4, 2, 1, 3]), 3), [1, 2, 4, 3]) ; ...
+    ] ...
+    ... % d / d r
+    , zeros(6, 3, ns) ...
+    ... % d / d eta
+    , zeros(6, 6, ns) ...
+  ];
+  
+end
 
 
 end

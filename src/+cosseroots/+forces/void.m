@@ -1,4 +1,4 @@
-function f = void(~, s, ~, ~)%#codegen
+function [f, jf] = void(~, s, ~, ~)%#codegen
 %% VOID Calculate zero-forces on the rod
 %
 % FE = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
@@ -25,6 +25,10 @@ function f = void(~, s, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-09
+% Changelog:
+%   2022-02-09
+%       * Add output argument for Jacobian of void forces
 % Date: 2022-02-01
 % Changelog:
 %   2022-02-01
@@ -43,14 +47,17 @@ function f = void(~, s, ~, ~)%#codegen
 narginchk(3, 4);
 
 % FE = VOID(___)
-nargoutchk(0, 1);
+nargoutchk(0, 2);
 
 
 
 %% Algorithm
+% Number of path coordinates
+ns = numel(s);
 
 % No force applied, so F is equal to all zeros
-f = zeros(6, numel(s));
+f = zeros(6, ns);
+jf = zeros(6, 13, ns);
 
 
 
