@@ -47,8 +47,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-03
 %       * Mark all arguments required as this is the lowest-level function of
 %       the kinematics model. The caller must know what they're doing.
@@ -109,12 +111,12 @@ Q1 = rotm2quat(R1);
 
 % Initial state
 x0 = [ ...
-  Q1(:) ; ...
-  r1(:) ; ...
-  eta1(:) ; ...
-  eta1dot(:) ; ...
-  F1(:) ; ...
-  zeros(rod.NQe, 1) ; ...
+  Q1(:) ; ...           % 4   x 1 
+  r1(:) ; ...           % 3   x 1
+  eta1(:) ; ...         % 6   x 1
+  eta1dot(:) ; ...      % 6   x 1
+  F1(:) ; ...           % 6   x 1
+  zeros(nqe, 1) ; ...   % nqe x 1
 ];
 
 % Span of integration
@@ -123,7 +125,7 @@ xspan = [ 1.0 , 0.0 ];
 % Setup ODE function for sensitivity ODE
 if sensitvity
   % Push initial state of sensitivities into state vector
-  x0 = [ x0 , eye(25 + nqe, 25 + nqe) ];
+  x0 = [ x0 , eye(25 + nqe, 26) , zeros(25 + nqe, 3 * nqe) ];
   x0 = x0(:);
   
   odefun = @cosseroots.ode.backward_sensitivity;
@@ -152,17 +154,17 @@ function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
 
 
 % Persistent variables that don't change for multiple calls to this function
-persistent rQ rr reta retadot rl rqa
+persistent cQ cr ceta cetadot cl cqa
 
-if isempty(rQ)
+if isempty(cQ)
   % Indices of where different partial Jacobians can be found in the Jacobian
   % state YJ
-  rQ      = 0 +             [1,2,3,4];
-  rr      = 4 +             [1,2,3];
-  reta    = 4 + 3 +         [1,2,3,4,5,6];
-  retadot = 4 + 3 + 6 +     [1,2,3,4,5,6];
-  rl      = 4 + 3 + 6 + 6 + [1,2,3,4,5,6];
-  rqa     = 4 + 3 + 6 + 6 + 6;
+  cQ      = 0 +                 [1,2,3,4];
+  cr      = 4 +                 [1,2,3];
+  ceta    = 4 + 3 +             [1,2,3,4,5,6];
+  cetadot = 4 + 3 + 6 +         [1,2,3,4,5,6];
+  cl      = 4 + 3 + 6 + 6 +     [1,2,3,4,5,6];
+  cqa     = 4 + 3 + 6 + 6 + 6 + 1;
   
 end
 
@@ -176,21 +178,30 @@ nqe = rod.NQe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, etadot, l, qa, xj] = unbundle(x, 4, 3, 6, 6, 6, nqe, [25 + nqe, 25 + nqe]);
+[Q, r, eta, etadot, l, qa, jy, jp] = unbundle(x, 4, 3, 6, 6, 6, nqe, [25 + nqe, 26], [25 + nqe, 3 * nqe]);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
-  % Pad partial Jacobians (they are not with respect to ETADOT) with zeros so
-  % that the overall Jacobian structure is preserved
-  jQ      = xj(rQ,:);
-  jr      = xj(rr,:);
-  jeta    = xj(reta,:);
-  jetadot = xj(retadot,:);
-  jl      = xj(rl,:);
-  jqa     = xj(rqa + (1:nqe),:);
+  % Column indices for Jacobians of solution wrt elastic coordinates
+  cqe     = 0 * nqe + (1:nqe);
+  cqedot  = 1 * nqe + (1:nqe);
+  cqeddot = 2 * nqe + (1:nqe);
+  
+  % Jacobian of solution with respect to state
+  jQ      = jy(:,cQ);
+  jr      = jy(:,cr);
+  jeta    = jy(:,ceta);
+  jetadot = jy(:,cetadot);
+  jl      = jy(:,cl);
+  jqa     = jy(:,cqa);
+  
+  % Jacobian of solution with respect to parameters
+  jqe     = jp(:,cqe);
+  jqedot  = jp(:,cqedot);
+  jqeddot = jp(:,cqeddot);
   
   % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JETA, JETADOT, JL, JQA)
-  dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jeta, jetadot, jl, jqa);
+  dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity
 else
