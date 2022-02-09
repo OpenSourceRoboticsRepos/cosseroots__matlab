@@ -60,8 +60,8 @@ L = rod.Length;
 M = rod.MassMatrix;
 nqe = rod.NQe;
 e_6_6   = eye(6, 6);
-z_6_3   = zeros(6, 3);
-z_6_4   = zeros(6, 4);
+% z_6_3   = zeros(6, 3);
+% z_6_4   = zeros(6, 4);
 z_6_nqe = zeros(6, nqe);
 phi = cosseroots.basis(rod, s);
 B = rod.B;
@@ -70,14 +70,18 @@ B = rod.B;
 jxi    = permute(pagemult(-B, phi), [2, 1, 3]);
 jxidot = permute(pagemult(-B, phi), [2, 1, 3]);
 
+% Jacobian of distributed forces
+[~, jF] = cosseroots.forces.distributed(rod, s, cart2tform(quat2rotm(Q), r), eta);
+
 A = [ ...
   ... % d / d Q
-    z_6_4 ...
+    jF(:,0 + [1,2,3,4]) ...
   ... % d / d r
-  , z_6_3 ...
+  , jF(:,4 + [1,2,3]) ...
   ... % d / d eta
   , permute(pagemult(ady(e_6_6), M * eta), [1, 3, 2]) + ...
     - permute(ady(eta), [2, 1]) * M ...
+    + jF(:,4 + 3 + [1,2,3,4,5,6])...
   ... % d / d etadot
   , M ...
   ... % d / d lambda
