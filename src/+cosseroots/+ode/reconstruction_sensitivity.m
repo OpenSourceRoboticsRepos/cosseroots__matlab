@@ -1,4 +1,4 @@
-function dxds = reconstruction_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot)%#codegen
+function dxds = reconstruction_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% RECONSTRUCTION_SENSITIVITY Right-hand side of the path-forward ODE
 %
 % DXDS = RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT,
@@ -32,8 +32,10 @@ function dxds = reconstruction_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07
 %       * Initial release
 
@@ -42,7 +44,7 @@ function dxds = reconstruction_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot,
 %% Parse arguments
 
 % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-narginchk(13, 13);
+narginchk(16, 16);
 
 % RECONSTRUCTION_SENSITIVITY(___)
 % DXDS = RECONSTRUCTION_SENSITIVITY(___)
@@ -52,25 +54,20 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Persisten index of subscript selector of Jacobian ODE's
-persistent mSub
+% Selector matrix
+sel = eye(55, 55);
+% Remove columns that represent ETADOT
+sel(:,13 + [1,2,3,4,5,6]) = [];
 
-if isempty(mSub)
-  mSub = [ ...
-    eye(13, 13) ; ...
-    zeros(6, 13) ; ...
-  ];
-end
-
-% Change of state as matrix (will be turned into a vector in the outer call
+% Change of state as matrix (will be turned into a vector in the outer call)
 dxds = [ ...
   ... % Regular ODE
   cosseroots.ode.reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
   ... % Sensitivity ODEs
   , [ ...
-         cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
-       cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
-  ] * mSub ...
+         cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+       cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+  ] * sel ...
 ];
 
 

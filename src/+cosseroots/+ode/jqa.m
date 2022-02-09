@@ -1,7 +1,8 @@
-function djqads = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jeta, jetadot, jl, jqa)%#codegen
+function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
 %% JQA Differential equation of generalized strains with respect to path coordinate
 %
-% DJQADS = JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA, JQ, JR, JETA, JETADOT, JLAMBDA, JQA)
+% DJQADS = JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE,
+% JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 %
 % Inputs:
 %
@@ -39,8 +40,11 @@ function djqads = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add support to return linear ODE matrices A and B
+%       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07
 %       * Initial release
 
@@ -48,12 +52,13 @@ function djqads = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 
 %% Parse arguments
 
-% JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA, JQ, JR, JETA, JETADOT, JLAMBDA, JQA)
-narginchk(17, 17);
+% JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
+narginchk(20, 20);
 
 % JQA(___)
 % DJQADS = JQA(___)
-nargoutchk(0, 1);
+% [A, B] = JQA(___)
+nargoutchk(0, 2);
 
 
 
@@ -65,45 +70,54 @@ nqe = rod.NQe;
 z_nqe_3   = zeros(nqe, 3);
 z_nqe_4   = zeros(nqe, 4);
 z_nqe_6   = zeros(nqe, 6);
+z_nqe_26  = zeros(nqe, 26);
 z_nqe_nqe = zeros(nqe, nqe);
+
 phi = cosseroots.basis(rod, s);
 B = rod.B;
 
+% Derivative of function with respect to state vector
+%   Y = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
 A = [ ...
-  ... % d / d Q
+  ... % d / d Q       % 6 x 4
     z_nqe_4 ...
-  ... % d / d r
+  ... % d / d r       % 6 x 3
   , z_nqe_3 ...
-  ... % d / d eta
+  ... % d / d eta     % 6 x 6
   , z_nqe_6 ...
-  ... % d / d etadot
+  ... % d / d etadot  % 6 x 6
   , z_nqe_6 ...
-  ... % d / d lambda
+  ... % d / d lambda  % 6 x 6
   , permute(pagemult(-B, phi), [2, 1, 3]) ...
-  ... % d / d qa
+  ... % d / d qa      % nqe x nqe
   , z_nqe_nqe ...
 ];
 
+% Derivative of function with respect to vector
+%   S = [ Y0 , QE , QEDOT , QEDDOT ]
 b = [ ...
-  ... % d / d qe
-    z_nqe_nqe ...
-  ... % d / d qedot
-    z_nqe_nqe ...
-  ... % d / d qeddot
+    z_nqe_26 ...
+  ... % d / d qe      % nqe x nqe
+  , z_nqe_nqe ...
+  ... % d / d qedot   % nqe x nqe
+  , z_nqe_nqe ...
+  ... % d / d qeddot  % nqe x nqe
   , z_nqe_nqe ...
 ];
 
-djqads_ = A * [ ...
-  jQ ; ...      4 x (25 + Q)
-  jr ; ...      3 x (25 + Q)
-  jeta ; ...    6 x (25 + Q)
-  jetadot ; ... 6 x (25 + Q)
-  jl ; ...      6 x (25 + Q)
-  jqa ; ...     6 x (25 + Q)
-];% + b;
+% Matrix of solution Jacobians
+yj = [ jQ , jr , jeta , jetadot , jl, jqa , jqe , jqedot , jqeddot ];
 
-% And scale and vectorize
-djqads = L * djqads_;
+% Scaling to take ODE boundary and rod length into account
+A = L * A;
+b = L * b;
+
+% DJQADS = JQA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = A * yj + b;
+
+end
 
 
 end

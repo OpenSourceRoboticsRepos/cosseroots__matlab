@@ -1,4 +1,4 @@
-function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot)%#codegen
+function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% FORWARD_SENSITIVITY Right-hand side of the path-forward ODE
 %
 % DXDS = FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JETA, JETADOT)
@@ -31,8 +31,10 @@ function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07
 %       * Initial release
 
@@ -41,7 +43,7 @@ function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot
 %% Parse arguments
 
 % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-narginchk(13, 13);
+narginchk(16, 16);
 
 % FORWARD_SENSITIVITY(___)
 % DXDS = FORWARD_SENSITIVITY(___)
@@ -52,15 +54,15 @@ nargoutchk(0, 1);
 %% Algorithm
 
 
-% Change of state as matrix (will be turned into a vector in the outer call
+% Change of state as matrix (will be turned into a vector in the outer call)
 dxds = [ ...
   ... % Regular ODE
   cosseroots.ode.forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
   ... % Sensitivity ODEs
   , [ ...
-         cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
-       cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
-    cosseroots.ode.jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
+         cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+       cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+    cosseroots.ode.jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
   ] ...
 ];
 

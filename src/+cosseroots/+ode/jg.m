@@ -1,4 +1,4 @@
-function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot)%#codegen
+function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% JG Differential equation of coordinate transformation with respect to path coordinate
 %
 % DJGDS = JG(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
@@ -30,9 +30,11 @@ function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, 
 
 
 %% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Author: Philipp T
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07
 %       * Initial release
 
@@ -41,7 +43,7 @@ function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, 
 %% Parse arguments
 
 % JG(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-narginchk(13, 13);
+narginchk(16, 16);
 
 % JG(___)
 % DGDS = JG(___)
@@ -53,9 +55,9 @@ nargoutchk(0, 1);
 
 djgds = [ ...
   ... % d / ds ( d Q / d y )
-  cosseroots.ode.jq(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
+  cosseroots.ode.jq(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
   ... % d / ds ( d r / d y )
-  cosseroots.ode.jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jeta, jetadot) ; ...
+  cosseroots.ode.jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
 ];
 
 
