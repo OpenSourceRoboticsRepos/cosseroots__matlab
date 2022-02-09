@@ -131,8 +131,6 @@ Q = zeros(4, nn);
 r = zeros(3, nn);
 eta = zeros(6, nn);
 etadot = zeros(6, nn);
-lambda = zeros(6, nn);
-qa = zeros(rod.NQe, nn);
 
 % Quaternion
 [~, Q] = odespec( ...
