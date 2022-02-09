@@ -47,8 +47,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-05
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Ensure quaternions are normalized
 %   2022-02-05
 %       * Code optimization by pre-allocating `YOUT` output array
 %   2022-02-03
@@ -142,7 +144,7 @@ qa = zeros(rod.NQe, nn);
   , Q1 ...
   , options ...
 );
-Q = transpose(Q);
+Q = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...

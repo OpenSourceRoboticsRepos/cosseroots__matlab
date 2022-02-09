@@ -34,8 +34,10 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Ensure quaternions are normalized
 %   2022-02-03
 %       * Mark all arguments required as this is the lowest-level function of
 %       the IDM. The caller must know what they're doing
@@ -112,7 +114,7 @@ qa = zeros(rod.NQe, nn);
   , Q0 ...
   , options ...
 );
-Q = transpose(Q);
+Q = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
