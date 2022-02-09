@@ -17,8 +17,10 @@ function [options, sensitivity] = odearguments(defaults, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-02-09
 % Changelog:
+%   2022-02-09
+%       * Fix use of wrong `MERGESTRUCT` function
 %   2022-02-07
 %       * Initial release
 
@@ -37,7 +39,7 @@ nargoutchk(2, 2);
 %% Algorithm
 
 % Merge default options with user-provided options
-options = mergestruct(defaults, options);
+options = mergestructs(defaults, options);
 
 % Default value for `Sensitivity`
 sensitivity = false;
