@@ -161,20 +161,20 @@ nqe = rod.NQe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, jy, jp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
+[Q, r, eta, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
 % Populate non-existing accelerations
 jqeddot = zeros(19, nqe);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
   % Split padded solution Jacobian into its sub-Jacobians
-  [jQ, jr, jeta, jetadot] = splitjy(blkdiag(jy, zeros(6, 6)));
+  [dy_dQ, dy_dr, dy_deta, dy_detadot] = splitjy(blkdiag(dy_dy0, zeros(6, 6)));
   
   % Split padded parameter Jacobian into its sub-Jacobians
-  [jqe, jqedot] = splitjp([ jp ; zeros(6, 2 * nqe)], nqe);
+  [dy_qe, dy_dqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
   
   % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
+  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, dy_dQ, dy_dr, dy_qe, dy_deta, dy_dqedot, dy_detadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else
