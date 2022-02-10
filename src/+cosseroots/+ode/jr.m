@@ -83,12 +83,15 @@ dR = quat2rotmjac(Q);
 G = xi([4,5,6],:);
 
 % Jacobian of strains wrt elastic coordinates
-jxi    = pagemult(-B, phi);
-% jxidot = pagemult(-B, phi);
+jxi    = pagemult(B, phi);
+% jxidot = pagemult(B, phi);
 
 % Jacobian of angular and linear strains
 % jK = jxi([1,2,3],:);
 jG = jxi([4,5,6],:);
+
+% Matrix of solution Jacobians
+yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 
 % Derivative of function with respect to state vector
 %   Y = [ Q , R , ETA , ETADOT ]
@@ -115,8 +118,6 @@ b = [ ...
   , z_3_nqe ...
 ];
 
-% Matrix of solution Jacobians
-yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 % Possibly remove any superfluous parts in the solution Jacobian
 % yj(20:end,:) = [];
 yj((size(A,2) + 1):end,:) = [];

@@ -86,6 +86,9 @@ jK = jxi([1,2,3],:);
 [~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
 A_q = quatmat(Q);
 
+% Matrix of solution Jacobians d Y / d [ Y0 , QE , QEDOT , QEDDOT ]
+yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
+
 % Derivative of function with respect to state vector
 %   Y = [ Q , R , ETA , ETADOT ]
 A = [ ...
@@ -111,8 +114,6 @@ b = [ ...
   , z_4_nqe ...
 ];
 
-% Matrix of solution Jacobians d Y / d [ Y0 , QE , QEDOT , QEDDOT ]
-yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 % Possibly remove any superfluous parts in the solution Jacobian
 % yj(20:end,:) = [];
 yj((size(A,2) + 1):end,:) = [];

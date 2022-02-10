@@ -73,8 +73,11 @@ phi = cosseroots.basis(rod, s);
 B = rod.B;
 
 % Jacobian of strains wrt elastic coordinates
-jxi    = pagemult(-B, phi);
-jxidot = pagemult(-B, phi);
+jxi    = pagemult(B, phi);
+jxidot = pagemult(B, phi);
+
+% Matrix of solution Jacobians
+yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 
 % Derivative of function with respect to state vector
 %   Y = [ Q , R , ETA , ETADOT ]
@@ -101,8 +104,6 @@ b = [ ...
   , z_6_nqe ...
 ];
 
-% Matrix of solution Jacobians
-yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 % Possibly remove any superfluous parts in the solution Jacobian
 yj(20:end,:) = [];
 yj((size(A,2) + 1):end,:) = [];

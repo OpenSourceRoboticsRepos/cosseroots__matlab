@@ -76,6 +76,9 @@ z_nqe_nqe = zeros(nqe, nqe);
 phi = cosseroots.basis(rod, s);
 B = rod.B;
 
+% Matrix of solution Jacobians
+yj = [ jQ , jr , jeta , jetadot , jl, jqa , jqe , jqedot , jqeddot ];
+
 % Derivative of function with respect to state vector
 %   Y = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
 A = [ ...
@@ -105,8 +108,6 @@ b = [ ...
   , z_nqe_nqe ...
 ];
 
-% Matrix of solution Jacobians
-yj = [ jQ , jr , jeta , jetadot , jl, jqa , jqe , jqedot , jqeddot ];
 % Possibly remove any superfluous parts in the solution Jacobian
 yj((size(A,2) + 1):end,:) = [];
 
