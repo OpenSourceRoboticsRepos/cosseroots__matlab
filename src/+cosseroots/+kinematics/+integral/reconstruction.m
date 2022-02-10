@@ -112,7 +112,7 @@ xspan = [ 0.0 , 1.0 ];
 % Setup ODE function for sensitivity ODE
 if sensitvity
   % Push initial state of sensitivities into state vector
-  x0 = [ x0 , eye(13, 13) , zeros(13, 3 * rod.NQe)];
+  x0 = [ x0 , eye(13, 13) , zeros(13, 2 * rod.NQe)];
   x0 = x0(:);
   
   odefun = @cosseroots.ode.reconstruction_sensitivity;
@@ -164,7 +164,8 @@ nqe = rod.NQe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, jy, jp] = unbundle(x, 4, 3, 6, [13, 13], [13, 3 * nqe]);
+[Q, r, eta, jy, jp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
+% Populate non-existing accelerations
 etadot = zeros(6, 1);
 
 % Dispatch to ODE function including sensitivity matrices
@@ -174,9 +175,11 @@ if sensitivity
   cqedot  = 1 * nqe + (1:nqe);
   cqeddot = 2 * nqe + (1:nqe);
   
-  % Pad Jacobian matrix to contain also equations of and derivatives wrt ETADOT
+  % Pad Jacobian matrix to contain also derivatives wrt ETADOT
   jy = blkdiag(jy, zeros(6, 6));
-  jp  = [ jp ; zeros(6, 3 * nqe) ];
+  % Pad Jacobian matrix to contain also derivatives wrt QEDDOT (append columns)
+  % and wrt ETADOT (append rows)
+  jp  = [ [ jp , zeros(13, nqe) ] ; zeros(6, 3 * nqe) ];
   
   % Jacobian of solution with respect to state
   jQ      = jy(:,cQ);
