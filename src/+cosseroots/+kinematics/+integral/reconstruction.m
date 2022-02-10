@@ -41,8 +41,11 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-10
 % Changelog:
+%   2022-02-10
+%       * Unify code and outsorce splitting of solution Jacobians into `SPLITJY`
+%       and `SPLITJP`
 %   2022-02-09
 %       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-03
@@ -141,18 +144,12 @@ function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
 
 
 % Persistent variables that don't change for multiple calls to this function
-persistent cQ cr ceta cetadot
+persistent etadot
 
-if isempty(cQ)
-  % Indices of where different partial Jacobians can be found in the Jacobian
-  % state YJ
-  cQ      = 0         + [1,2,3,4];
-  cr      = cQ(end)   + [1,2,3];
-  ceta    = cr(end)   + [1,2,3,4,5,6];
-  cetadot = ceta(end) + [1,2,3,4,5,6];
-  
+% "Fake" twist accelerations for reconstruction
+if isempty(etadot)
+  etadot  = zeros(6, 1);
 end
-
 
 % Quick variables
 nqe = rod.NQe;
@@ -166,33 +163,17 @@ nqe = rod.NQe;
 % Get configuration and Jacobian matrix (as vector) from state vector
 [Q, r, eta, jy, jp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
 % Populate non-existing accelerations
-etadot = zeros(6, 1);
+jqeddot = zeros(19, nqe);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
-  % Column indices for Jacobians of solution wrt elastic coordinates
-  cqe     = 0 * nqe + (1:nqe);
-  cqedot  = 1 * nqe + (1:nqe);
-  cqeddot = 2 * nqe + (1:nqe);
+  % Split padded solution Jacobian into its sub-Jacobians
+  [jQ, jr, jeta, jetadot] = splitjy(blkdiag(jy, zeros(6, 6)));
   
-  % Pad Jacobian matrix to contain also derivatives wrt ETADOT
-  jy = blkdiag(jy, zeros(6, 6));
-  % Pad Jacobian matrix to contain also derivatives wrt QEDDOT (append columns)
-  % and wrt ETADOT (append rows)
-  jp  = [ [ jp , zeros(13, nqe) ] ; zeros(6, 3 * nqe) ];
+  % Split padded parameter Jacobian into its sub-Jacobians
+  [jqe, jqedot] = splitjp([ jp ; zeros(6, 2 * nqe)], nqe);
   
-  % Jacobian of solution with respect to state
-  jQ      = jy(:,cQ);
-  jr      = jy(:,cr);
-  jeta    = jy(:,ceta);
-  jetadot = jy(:,cetadot);
-  
-  % Jacobian of solution with respect to parameters
-  jqe     = jp(:,cqe);
-  jqedot  = jp(:,cqedot);
-  jqeddot = jp(:,cqeddot);
-  
-  % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+  % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
@@ -201,9 +182,6 @@ else
   dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
   
 end
-
-% Turn matrix ODE into a vector ODE
-dxds = dxds(:);
 
 
 end

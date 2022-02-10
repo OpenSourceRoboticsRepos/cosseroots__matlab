@@ -47,8 +47,11 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-10
 % Changelog:
+%   2022-02-10
+%       * Unify code and outsorce splitting of solution Jacobians into `SPLITJY`
+%       and `SPLITJP`
 %   2022-02-09
 %       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-03
@@ -147,19 +150,6 @@ function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
 
 
 
-% Persistent variables that don't change for multiple calls to this function
-persistent cQ cr ceta cetadot
-
-if isempty(cQ)
-  % Indices of where different partial Jacobians can be found in the Jacobian
-  % state YJ
-  cQ      = 0         + [1,2,3,4];
-  cr      = cQ(end)   + [1,2,3];
-  ceta    = cr(end)   + [1,2,3,4,5,6];
-  cetadot = ceta(end) + [1,2,3,4,5,6];
-  
-end
-
 % Quick variables
 nqe = rod.NQe;
 
@@ -174,23 +164,13 @@ nqe = rod.NQe;
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
-  % Column indices for Jacobians of solution wrt elastic coordinates
-  cqe     = 0 * nqe + (1:nqe);
-  cqedot  = 1 * nqe + (1:nqe);
-  cqeddot = 2 * nqe + (1:nqe);
+  % Split padded solution Jacobian into its sub-Jacobians
+  [jQ, jr, jeta, jetadot] = splitjy(jy);
   
-  % Jacobian of solution with respect to state
-  jQ      = jy(:,cQ);
-  jr      = jy(:,cr);
-  jeta    = jy(:,ceta);
-  jetadot = jy(:,cetadot);
+  % Split padded parameter Jacobian into its sub-Jacobians
+  [jqe, jqedot, jqeddot] = splitjp(jp, nqe);
   
-  % Jacobian of solution with respect to parameters
-  jqe     = jp(:,cqe);
-  jqedot  = jp(:,cqedot);
-  jqeddot = jp(:,cqeddot);
-  
-  % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+  % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jqeddot, jetadot);
   
 % Dispatch to ODE function without sensitivity
@@ -199,9 +179,6 @@ else
   dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
   
 end
-
-% Turn matrix ODE into a vector ODE
-dxds = dxds(:);
 
 
 end

@@ -47,8 +47,11 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-10
 % Changelog:
+%   2022-02-10
+%       * Unify code and outsorce splitting of solution Jacobians into `SPLITJY`
+%       and `SPLITJP`
 %   2022-02-09
 %       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-03
@@ -153,21 +156,6 @@ function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
 
 
 
-% Persistent variables that don't change for multiple calls to this function
-persistent cQ cr ceta cetadot cl cqa
-
-if isempty(cQ)
-  % Indices of where different partial Jacobians can be found in the Jacobian
-  % state YJ
-  cQ      = 0 +                 [1,2,3,4];
-  cr      = 4 +                 [1,2,3];
-  ceta    = 4 + 3 +             [1,2,3,4,5,6];
-  cetadot = 4 + 3 + 6 +         [1,2,3,4,5,6];
-  cl      = 4 + 3 + 6 + 6 +     [1,2,3,4,5,6];
-  cqa     = 4 + 3 + 6 + 6 + 6 + 1;
-  
-end
-
 % Quick variables
 nqe = rod.NQe;
 
@@ -182,25 +170,13 @@ nqe = rod.NQe;
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
-  % Column indices for Jacobians of solution wrt elastic coordinates
-  cqe     = 0 * nqe + (1:nqe);
-  cqedot  = 1 * nqe + (1:nqe);
-  cqeddot = 2 * nqe + (1:nqe);
+  % Split padded solution Jacobian into its sub-Jacobians
+  [jQ, jr, jeta, jetadot, jl, jqa] = splitjy(jy);
   
-  % Jacobian of solution with respect to state
-  jQ      = jy(:,cQ);
-  jr      = jy(:,cr);
-  jeta    = jy(:,ceta);
-  jetadot = jy(:,cetadot);
-  jl      = jy(:,cl);
-  jqa     = jy(:,cqa);
+  % Split padded parameter Jacobian into its sub-Jacobians
+  [jqe, jqedot, jqeddot] = splitjp(jp, nqe);
   
-  % Jacobian of solution with respect to parameters
-  jqe     = jp(:,cqe);
-  jqedot  = jp(:,cqedot);
-  jqeddot = jp(:,cqeddot);
-  
-  % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JETA, JETADOT, JL, JQA)
+  % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity
@@ -209,9 +185,6 @@ else
   dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
   
 end
-
-% Turn matrix ODE into a vector ODE
-dxds = dxds(:);
 
 
 end
