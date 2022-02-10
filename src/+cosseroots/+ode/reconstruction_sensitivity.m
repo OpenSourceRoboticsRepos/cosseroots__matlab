@@ -32,8 +32,10 @@ function dxds = reconstruction_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-10
 % Changelog:
+%   2022-02-10
+%       * Move reshaping into column vector into this function
 %   2022-02-09
 %       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07
@@ -54,21 +56,32 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
+% Quick variables
+nqe = rod.NQe;
+sz_eye = 19 + 3 * nqe;
+
 % Selector matrix
-sel = eye(55, 55);
+sel = eye(sz_eye, sz_eye);
+% Remove columns that represent QEDDOT
+sel(:,end-nqe+1:end) = [];
 % Remove columns that represent ETADOT
 sel(:,13 + [1,2,3,4,5,6]) = [];
 
-% Change of state as matrix (will be turned into a vector in the outer call)
-dxds = [ ...
-  ... % Regular ODE
-  cosseroots.ode.reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  ... % Sensitivity ODEs
-  , [ ...
-         cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
-       cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
-  ] * sel ...
-];
+% Change of state in column-vector form
+dxds = reshape( ...
+    ... % Matrix form [ DXDS(___) , D DXDS / D ( Y , P) ]
+    [ ...
+      ... % Regular ODE
+      cosseroots.ode.reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
+      ... % Sensitivity ODEs
+      , [ ...
+             cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+           cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+      ] * sel ...
+    ] ...
+  , [] ...
+  , 1 ...
+);
 
 
 end
