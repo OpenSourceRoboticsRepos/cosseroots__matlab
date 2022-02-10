@@ -111,10 +111,11 @@ b = [ ...
   , z_4_nqe ...
 ];
 
-% Matrix of solution Jacobians
+% Matrix of solution Jacobians d Y / d [ Y0 , QE , QEDOT , QEDDOT ]
 yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
 % Possibly remove any superfluous parts in the solution Jacobian
-yj(20:end,:) = [];
+% yj(20:end,:) = [];
+yj((size(A,2) + 1):end,:) = [];
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;

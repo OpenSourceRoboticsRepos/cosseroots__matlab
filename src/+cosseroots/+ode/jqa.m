@@ -107,6 +107,8 @@ b = [ ...
 
 % Matrix of solution Jacobians
 yj = [ jQ , jr , jeta , jetadot , jl, jqa , jqe , jqedot , jqeddot ];
+% Possibly remove any superfluous parts in the solution Jacobian
+yj((size(A,2) + 1):end,:) = [];
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
