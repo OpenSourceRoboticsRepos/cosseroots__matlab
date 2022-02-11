@@ -22,6 +22,7 @@ function varargout = shape(rod, varargin)
 % Date: 2022-02-11
 % Changelog:
 %   2022-02-11
+%       * Unify code variables and remove superfluous `s`-suffix
 %       * Ensure quaternions are normalized before using them
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
@@ -93,13 +94,13 @@ hold(ax, 'on');
 
 %% Plot
 
-Qs = quatnormalized(y(0 + [1,2,3,4],:));
-rs = y(4 + [1,2,3],:);
-Rs = quat2rotm(Qs);
+Q = quatnormalized(y(0 + [1,2,3,4],:));
+r = y(4 + [1,2,3],:);
+R = quat2rotm(Q);
 
 % Sweep the cross section shape along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});
-[X, Y, Z] = sweep3(rod.CrossSection, rs, Rs, sweepArgs{:});
+[X, Y, Z] = sweep3(rod.CrossSection, r, R, sweepArgs{:});
 
 % Surface plot of the rod's outer surface
 hg = surf( ...
