@@ -5,8 +5,6 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 %
 % F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
-% [F0, QA] = IDM(___)
-%
 % Inputs:
 %
 %   ROD                 Description of argument ROD
@@ -38,8 +36,10 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Fix H1 documentation
 %   2022-02-09
 %       * Ensure that Q1 after forward integration is normalized before
 %       calculating G1 from it
