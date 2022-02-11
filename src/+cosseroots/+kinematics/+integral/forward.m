@@ -106,7 +106,7 @@ p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 
 % Convert transformation of rode basis into rotation matrix and into position
 [R0, r0] = tform2cart(g0);
-Q0 = rotm2quat(R0);
+Q0 = quatnormalized(rotm2quat(R0));
 
 % Initial state
 x0 = [ ...
@@ -161,6 +161,8 @@ nqe = rod.NQe;
 
 % Get configuration and Jacobian matrix (as vector) from state vector
 [Q, r, eta, etadot, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, 6, [19, 19], [19, 3 * nqe]);
+% Ensure Quaternions are normalized
+Q = quatnormalized(Q);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity

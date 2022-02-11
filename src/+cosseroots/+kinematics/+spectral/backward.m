@@ -127,7 +127,7 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 
 % Convert transformation of rod basis into rotation matrix and into position
 [R1, r1] = tform2cart(g1);
-Q1 = rotm2quat(R1);
+Q1 = quatnormalized(rotm2quat(R1));
 
 % Initialize arrays
 Q = zeros(4, nn);

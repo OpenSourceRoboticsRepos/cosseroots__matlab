@@ -36,8 +36,11 @@ function [A, b] = jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Except quaternion Q to be normalized when calling this function
+%       * Ensure quaternions are normalized before using them
 %   2022-02-09
 %       * Add support to return linear ODE matrices A and B
 %       * Add support for Jacobian with respect to elastic coordinates
@@ -70,9 +73,6 @@ z_3_nqe = zeros(3, nqe);
 
 phi = cosseroots.basis(rod, s);
 B = rod.B;
-
-% Ensure quaternions are normalized
-Q = quatnormalized(Q);
 
 % Rotation matrix
 R = quat2rotm(Q);

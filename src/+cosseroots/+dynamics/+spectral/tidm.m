@@ -94,7 +94,7 @@ idxQe = 1:nqe;
 
 % Convert transformation of rod basis into rotation matrix and into position
 [R0, r0] = tform2cart(g0);
-Q0 = rotm2quat(R0);
+Q0 = quatnormalized(rotm2quat(R0));
 
 % Initialize arrays
 Q      = z4_nn;

@@ -40,6 +40,7 @@ function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 % Date: 2022-02-11
 % Changelog:
 %   2022-02-11
+%       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them
 %   2022-02-04
 %       * Move scaling of ODE's into separate lines to that ODE lines are easier
@@ -83,7 +84,7 @@ G = xi([4,5,6],:);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));
-b = permute(pagemult(quat2rotm(quatnormalized(Q)), permute(G, [1, 3, 2])), [1, 3, 2]);
+b = permute(pagemult(quat2rotm(Q), permute(G, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
