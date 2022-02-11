@@ -25,6 +25,7 @@ function M = mass(rod, ~, y, p)
 % Date: 2022-02-11
 % Changelog:
 %   2022-02-11
+%       * Add Todo section
 %       * Ensure quaternions are normalized before using them
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -45,6 +46,9 @@ function M = mass(rod, ~, y, p)
 %       * Better structuring and sectioning of code
 %   2021-11-12
 %       * Initial release
+% Todo:
+%   * Update argument syntax to match other ODE functions i.e., replace X and P
+%   by [Q, R, ETA, ETADOT] and [QE, QEDOT, QEDDOT, F1], respectively.
 
 
 
