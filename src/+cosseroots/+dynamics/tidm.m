@@ -1,11 +1,17 @@
-function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codegen
+function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
 % [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
 % [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 %
+% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+%
+% F0QA_JACF0QA = TIDM(___)
+%
 % [F0, QA, JACF0QA] = TIDM(___)
+%
+% [F0, QA, JACF0, JACQA] = TIDM(___)
 %
 % Inputs:
 %
@@ -42,8 +48,11 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codege
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Add output sequence `[F0, QA, JACF0, JACQA]`
+%       * Add argument `OPTIONS`
 %   2022-02-08
 %       * Initial release
 
@@ -53,17 +62,23 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1)%#codege
 
 % TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 % TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-narginchk(7, 8);
+% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(7, 9);
 
-% TIDM(___)
-% F0QA = TIDM(___)
+% F0QA_JACF0QA = TIDM(___)
 % [F0QA, JACF0QA] = TIDM(___)
 % [F0, QA, JACF0QA] = TIDM(___)
-nargoutchk(1, 3);
+% [F0, QA, JACF0, JACQA] = TIDM(___)
+nargoutchk(0, 4);
 
 % TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 if nargin < 8 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+end
+
+% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+if nargin < 9 || isempty(options)
+  options = struct();
 end
 
 
@@ -79,20 +94,24 @@ end
   , eta0, qedot ...
   , eta0dot, qeddot ...
   , F1 ...
+  , options ...
 );
 
+% [F0, QA, JACF0, JACQA] = TIDM(___)
+if nargout > 3
+  varargout = { F0Qa(1:6) , F0Qa(7:end) , JacF0Qa(1:6,:) , JacF0Qa(7:end,:) };
+
 % [F0, QA, JACF0QA] = TIDM(___)
-if nargout > 2
-  [F0, Qa] = unbundle(F0Qa, 6, -1);
-  varargout = {F0, Qa, JacF0Qa};
+elseif nargout > 2
+  varargout = { F0Qa(1:6) , F0Qa(7:end) , JacF0Qa };
 
 % [F0QA, JACF0QA] = TIDM(___)
 elseif nargout > 1
-  varargout = {F0Qa, JacF0Qa};
+  varargout = { F0Qa , JacF0Qa };
 
-% F0QA = TIDM(___)
+% F0QA_JACF0QA = TIDM(___)
 else
-  varargout = {F0Qa};
+  varargout = { [ F0Qa , JacF0Qa ] };
   
 end
 
