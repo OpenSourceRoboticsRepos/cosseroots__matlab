@@ -22,6 +22,7 @@ function varargout = directors(rod, varargin)
 % Date: 2022-02-11
 % Changelog:
 %   2022-02-11
+%       * Update internal code documentation
 %       * Ensure quaternions are normalized before using them
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
@@ -91,6 +92,7 @@ hold(ax, 'on');
 
 %% Plot
 
+% Extract geometric properties from state
 Q = quatnormalized(y(0 + [1,2,3,4],:));
 r = y(4 + [1,2,3],:);
 R = quat2rotm(Q);
