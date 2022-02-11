@@ -39,8 +39,10 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-04
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-02-04
 %       * Move scaling of ODE's into separate lines to that ODE lines are easier
 %       to read and look more like the paper version
@@ -93,7 +95,7 @@ nargoutchk(0, 2);
 % Quick variables
 L = rod.Length;
 M = rod.MassMatrix;
-g = cart2tform(quat2rotm(Q), r);
+g = cart2tform(quat2rotm(quatnormalized(Q)), r);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

@@ -17,8 +17,10 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-27
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-01-27
 %       * 
 %   2022-01-26
@@ -147,7 +149,7 @@ parfor it = 1:nt
   % Split state vector into its components
   [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
   % State to homogeneous transformation matrix
-  g0 = cart2tform(quat2rotm(Q0), r0);
+  g0 = cart2tform(quat2rotm(quatnormalized(Q0)), r0);
   
   % Reconstruct rod shape
   sol_r = cosseroots.kinematics.reconstruction(rod, g0, qe, eta0, qedot);

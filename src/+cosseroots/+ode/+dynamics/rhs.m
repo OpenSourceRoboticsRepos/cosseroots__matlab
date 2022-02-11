@@ -22,8 +22,10 @@ function dydt = rhs(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
@@ -81,6 +83,7 @@ nqe = rod.NQe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
+Q0 = quatnormalized(Q0);
 R0 = quat2rotm(Q0);
 g0 = cart2tform(R0, r0);
 

@@ -28,8 +28,10 @@ function [f, jf] = gravity(rod, s, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-02-09
 %       * Add output argument for Jacobian of gravity forces
 %   2022-02-01
@@ -97,7 +99,7 @@ if nargout > 1
     ... % d / d Q
     [ ...
       zeros(3, 4, ns) ; ...
-      permute(sum(permute(quat2rotmjac(Q), [1, 3, 2, 4]) .* permute(wg([4,5,6],:,:), [4, 2, 1, 3]), 3), [1, 2, 4, 3]) ; ...
+      permute(sum(permute(quat2rotmjac(quatnormalized(Q)), [1, 3, 2, 4]) .* permute(wg([4,5,6],:,:), [4, 2, 1, 3]), 3), [1, 2, 4, 3]) ; ...
     ] ...
     ... % d / d r
     , zeros(6, 3, ns) ...

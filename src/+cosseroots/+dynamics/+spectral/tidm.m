@@ -115,7 +115,7 @@ qa     = znqe_nn;
   , Q0 ...
   , options ...
 );
-Q = transpose(Q);
+Q = quatnormalized(transpose(Q));
 R = quat2rotm(Q);
 
 % Positions

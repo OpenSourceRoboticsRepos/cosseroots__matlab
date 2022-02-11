@@ -71,6 +71,7 @@ z_3_nqe = zeros(3, nqe);
 phi = cosseroots.basis(rod, s);
 B = rod.B;
 
+% Ensure quaternions are normalized
 Q = quatnormalized(Q);
 
 % Rotation matrix

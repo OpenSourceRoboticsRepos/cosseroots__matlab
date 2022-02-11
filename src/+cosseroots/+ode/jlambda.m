@@ -36,8 +36,10 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-02-09
 %       * Add support to return linear ODE matrices A and B
 %       * Add support for Jacobian with respect to elastic coordinates
@@ -78,7 +80,7 @@ jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
 % Jacobian of distributed forces
-[~, jF] = cosseroots.forces.distributed(rod, s, cart2tform(quat2rotm(Q), r), eta);
+[~, jF] = cosseroots.forces.distributed(rod, s, cart2tform(quat2rotm(quatnormalized(Q)), r), eta);
 
 % Matrix of solution Jacobians
 yj = [ jQ , jr , jeta , jetadot , jl, jqe , jqedot , jqeddot ];

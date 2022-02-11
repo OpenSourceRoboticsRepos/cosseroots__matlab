@@ -11,8 +11,10 @@ function timer_update_rodplot(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Fix function name in function declaration
@@ -50,7 +52,7 @@ pd = tmr.UserData.Plot_Directors;
 yf_ = yf(:,:,it);
 
 % Extract position and orientation
-Qs = yf_(0 + [1,2,3,4],:);
+Qs = quatnormalized(yf_(0 + [1,2,3,4],:));
 rs = yf_(4 + [1,2,3],:);
 Ds = permute(quat2rotm(Qs), [1, 3, 2]);
 

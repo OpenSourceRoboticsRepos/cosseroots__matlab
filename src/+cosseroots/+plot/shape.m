@@ -19,8 +19,10 @@ function varargout = shape(rod, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
 %       arguments
@@ -91,7 +93,7 @@ hold(ax, 'on');
 
 %% Plot
 
-Qs = y(0 + [1,2,3,4],:);
+Qs = quatnormalized(y(0 + [1,2,3,4],:));
 rs = y(4 + [1,2,3],:);
 Rs = quat2rotm(Qs);
 

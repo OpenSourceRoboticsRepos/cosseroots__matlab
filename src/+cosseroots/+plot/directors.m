@@ -19,8 +19,10 @@ function varargout = directors(rod, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-11
 % Changelog:
+%   2022-02-11
+%       * Ensure quaternions are normalized before using them
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
 %       arguments
@@ -89,14 +91,13 @@ hold(ax, 'on');
 
 %% Plot
 
-Qs = y(0 + [1,2,3,4],:);
-rs = y(4 + [1,2,3],:);
-Rs = quat2rotm(Qs);
-% dirns = permute(Rs, [1, 3, 2]);
+Q = quatnormalized(y(0 + [1,2,3,4],:));
+r = y(4 + [1,2,3],:);
+R = quat2rotm(Q);
 
 % Number of directors
-nd = min(pop(kwargs, 'NDirectors', 7), size(Rs, 3));
-idxD = fix(linspace(1, size(Rs, 3), nd));
+nd = min(pop(kwargs, 'NDirectors', 7), size(R, 3));
+idxD = fix(linspace(1, size(R, 3), nd));
 
 % Group all directors into here
 hg = hggroup('Parent', ax, 'Tag', 'Directors');
@@ -108,8 +109,8 @@ hp = gobjects(1, nd);
 for id = 1:nd
   hp(id) = cosseroots.plot.frame( ...
       ax ...
-    , rs(:,idxD(id)) ...
-    , Rs(:,:,idxD(id)) ...
+    , r(:,idxD(id)) ...
+    , R(:,:,idxD(id)) ...
     , 'Tag', sprintf('Frame%d', id) ...
   );
 end
