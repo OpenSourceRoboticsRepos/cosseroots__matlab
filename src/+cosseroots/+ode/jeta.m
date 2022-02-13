@@ -76,10 +76,15 @@ B = rod.B;
 jxi    = pagemult(B, phi);
 jxidot = pagemult(B, phi);
 
-% Matrix of solution Jacobians
-yj = [ jQ , jr , jeta , jetadot , jqe , jqedot , jqeddot ];
+% Matrix of Jacobians of solution with respect to initial values
+jy0 = [ jQ , jr , jeta , jetadot ];
+% Matrix of Jacobians of solution with respect to parameters (elastic
+% coordinates)
+jp  = [ jqe , jqedot, jqeddot ];
+% Total Jacobian of system
+jy = [ jy0 , jp ];
 
-% Derivative of function with respect to state vector
+% Derivative of function with respect to state vector Y
 %   Y = [ Q , R , ETA , ETADOT ]
 A = [ ...
   ... % d / d Q       % 6 x 4
@@ -92,21 +97,22 @@ A = [ ...
   , z_6_6 ...
 ];
 
-% Derivative of function with respect to vector
-%   S = [ Y0 , QE , QEDOT , QEDDOT ]
-b = [ ...
-    z_6_19 ...
+% Derivative of function with respect initial values vector Y0
+dfq_dy0 = z_6_19;
+% Derivaitve of function with respect to parameters (elastic coordinates)
+dfq_dp = [ ...
   ... % d / d qe      % 6 x nqe
-  , permute(pagemult(-ady(jxi), permute(eta, [1, 3, 2])), [1, 3, 2]) ...
+    permute(pagemult(-ady(jxi), permute(eta, [1, 3, 2])), [1, 3, 2]) ...
   ... % d / d qedot   % 6 x nqe
   , jxidot ...
   ... % d / d qeddot  % 6 x nqe
   , z_6_nqe ...
 ];
+b = [ dfq_dy0 , dfq_dp ];
 
 % Possibly remove any superfluous parts in the solution Jacobian
-yj(20:end,:) = [];
-yj((size(A,2) + 1):end,:) = [];
+jy(20:end,:) = [];
+jy((size(A,2) + 1):end,:) = [];
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -115,7 +121,7 @@ b = L * b;
 % DJETADS = JETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * yj + b;
+  A = A * jy + b;
 
 end
 

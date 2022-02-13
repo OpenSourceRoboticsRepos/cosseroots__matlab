@@ -76,8 +76,13 @@ z_nqe_nqe = zeros(nqe, nqe);
 phi = cosseroots.basis(rod, s);
 B = rod.B;
 
-% Matrix of solution Jacobians
-yj = [ jQ , jr , jeta , jetadot , jl, jqa , jqe , jqedot , jqeddot ];
+% Matrix of Jacobians of solution with respect to initial values
+jy0 = [ jQ , jr , jeta , jetadot , jl , jqa ];
+% Matrix of Jacobians of solution with respect to parameters (elastic
+% coordinates)
+jp  = [ jqe , jqedot, jqeddot ];
+% Total Jacobian of system
+jy = [ jy0 , jp ];
 
 % Derivative of function with respect to state vector
 %   Y = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
@@ -96,20 +101,21 @@ A = [ ...
   , z_nqe_nqe ...
 ];
 
-% Derivative of function with respect to vector
-%   S = [ Y0 , QE , QEDOT , QEDDOT ]
-b = [ ...
-    z_nqe_26 ...
+% Derivative of function with respect initial values vector Y0
+dfq_dy0 = z_nqe_26;
+% Derivaitve of function with respect to parameters (elastic coordinates)
+dfq_dp = [ ...
   ... % d / d qe      % nqe x nqe
-  , z_nqe_nqe ...
+    z_nqe_nqe ...
   ... % d / d qedot   % nqe x nqe
   , z_nqe_nqe ...
   ... % d / d qeddot  % nqe x nqe
   , z_nqe_nqe ...
 ];
+b = [ dfq_dy0 , dfq_dp ];
 
 % Possibly remove any superfluous parts in the solution Jacobian
-yj((size(A,2) + 1):end,:) = [];
+jy((size(A,2) + 1):end,:) = [];
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -118,7 +124,7 @@ b = L * b;
 % DJQADS = JQA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * yj + b;
+  A = A * jy + b;
 
 end
 
