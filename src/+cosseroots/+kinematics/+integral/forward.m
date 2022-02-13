@@ -119,9 +119,11 @@ x0 = [ ...
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
 
+% Quick variables
+nqe = rod.NQe;
+
 % Setup ODE function for sensitivity ODE
 if sensitvity
-  % Push initial state of sensitivities into state vector
   x0 = [ x0 , eye(19, 19), zeros(19, 3 * rod.NQe) ];
   x0 = x0(:);
   
@@ -173,7 +175,7 @@ if sensitivity
   [dy_dqe, dy_dqedot, dy_dqeddot] = splitjp(dy_dp, nqe);
   
   % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, dy_dq, dy_dr, dy_dqe, dy_deta, dy_dqedot, dy_dqeddot, dy_detadot);
+  dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, dy_dq, dy_dr, dy_dqe, dy_deta, dy_dqedot, dy_detadot, dy_dqeddot);
   
 % Dispatch to ODE function without sensitivity
 else
