@@ -110,10 +110,6 @@ dfq_dp = [ ...
 ];
 b = [ dfq_dy0 , dfq_dp ];
 
-% Possibly remove any superfluous parts in the solution Jacobian
-jy(20:end,:) = [];
-jy((size(A,2) + 1):end,:) = [];
-
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
@@ -121,7 +117,7 @@ b = L * b;
 % DJETADS = JETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * jy + b;
+  A = A * jy(1:size(A,2),:) + b;
 
 end
 

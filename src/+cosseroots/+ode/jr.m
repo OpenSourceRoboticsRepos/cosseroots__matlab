@@ -36,8 +36,10 @@ function [A, b] = jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Fix incorrect stripping of dimensions in full system state Jacobian
 %   2022-02-11
 %       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them
@@ -125,10 +127,6 @@ dfq_dp = [ ...
 ];
 b = [ dfq_dy0 , dfq_dp ];
 
-% Possibly remove any superfluous parts in the solution Jacobian
-% yj(20:end,:) = [];
-jy((size(A,2) + 1):end,:) = [];
-
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
@@ -136,7 +134,7 @@ b = L * b;
 % DJRDS = JR(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * jy + b;
+  A = A * jy(1:size(A,2),:) + b;
 
 end
 

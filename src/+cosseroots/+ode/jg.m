@@ -30,9 +30,11 @@ function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, j
 
 
 %% File information
-% Author: Philipp T
-% Date: 2022-02-09
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Fix incorrect stripping of dimensions in full system state Jacobian
 %   2022-02-09
 %       * Add support for Jacobian with respect to elastic coordinates
 %   2022-02-07

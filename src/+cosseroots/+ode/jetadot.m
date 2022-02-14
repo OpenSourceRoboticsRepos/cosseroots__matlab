@@ -35,8 +35,10 @@ function [A, b] = jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Fix incorrect stripping of dimensions in full system state Jacobian
 %   2022-02-09
 %       * Add support to return linear ODE matrices A and B
 %       * Add support for Jacobian with respect to elastic coordinates
@@ -108,10 +110,6 @@ dfq_dp = [ ...
 ];
 b = [ dfq_dy0 , dfq_dp ];
 
-% Possibly remove any superfluous parts in the solution Jacobian
-% yj(20:end,:) = [];
-jy((size(A,2) + 1):end,:) = [];
-
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
@@ -119,7 +117,7 @@ b = L * b;
 % DJETADOTDS = JETADOT(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * jy + b;
+  A = A * jy(1:size(A,2),:) + b;
 
 end
 

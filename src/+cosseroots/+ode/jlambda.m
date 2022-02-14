@@ -39,6 +39,7 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Fix incorrect stripping of dimensions in full system state Jacobian
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
@@ -120,14 +121,9 @@ dfq_dp = [ ...
   , z_6_nqe ...
   ... % d / d qeddot  % 6 x nqe
   , z_6_nqe ...
-] + ...
-... % d / d eta
-+ permute(pagemult(permute(-ady(jy(4+3+(1:6),:)), [2, 1, 3]), M * eta), [1, 3, 2]);
-b = [ dfq_dy0 , dfq_dp ];
+]; % d / d eta
 
-% Possibly remove any superfluous parts in the solution Jacobian
-% yj(26:end,:) = [];
-jy((size(A,2) + 1):end,:) = [];
+b = [ dfq_dy0 , dfq_dp ] + permute(pagemult(permute(-ady(jy(4+3+[1,2,3,4,5,6],:)), [2, 1, 3]), M * eta), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -136,7 +132,7 @@ b = L * b;
 % DJLAMBDADS = JLAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = A * jy + b;
+  A = A * jy(1:size(A,2),:) + b;
 
 end
 
