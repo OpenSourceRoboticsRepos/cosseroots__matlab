@@ -47,8 +47,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Remove normalization of quaternions
 %   2022-02-09
 %       * Ensure quaternions are normalized
 %   2022-02-05
@@ -127,7 +129,7 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 
 % Convert transformation of rod basis into rotation matrix and into position
 [R1, r1] = tform2cart(g1);
-Q1 = quatnormalized(rotm2quat(R1));
+Q1 = rotm2quat(R1);
 
 % Initialize arrays
 Q = zeros(4, nn);

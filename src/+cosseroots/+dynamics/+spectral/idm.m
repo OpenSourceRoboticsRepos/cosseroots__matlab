@@ -34,8 +34,10 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Remove normalization of quaternions
 %   2022-02-09
 %       * Ensure quaternions are normalized
 %   2022-02-03
@@ -93,7 +95,7 @@ sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 
 % Convert transformation of rod basis into rotation matrix and into position
 [R0, r0] = tform2cart(g0);
-Q0 = quatnormalized(rotm2quat(R0));
+Q0 = rotm2quat(R0);
 
 % Initialize arrays
 Q = zeros(4, nn);

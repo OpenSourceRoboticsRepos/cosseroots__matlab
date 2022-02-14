@@ -28,8 +28,10 @@ function [f, jf] = gravity(rod, s, g, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Remove normalization of quaternions
 %   2022-02-11
 %       * Ensure quaternions are normalized before using them
 %   2022-02-09
@@ -75,7 +77,7 @@ ns = numel(s);
 lever_g = [ 0.0 ; 0.0 ; 0.0 ];
 % Split transformation of current cross section point into its pieces
 [R, ~] = tform2cart(g);
-Q = quatnormalized(rotm2quat(R));
+Q = rotm2quat(R);
 % Obtain transformation between world and body frame
 g_bc = cart2tform(R, repmat(lever_g, 1, ns));
 

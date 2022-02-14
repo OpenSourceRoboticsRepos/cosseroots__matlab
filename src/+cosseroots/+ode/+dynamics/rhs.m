@@ -22,8 +22,10 @@ function dydt = rhs(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Remove normalization of quaternions
 %   2022-02-11
 %       * Add Todo section
 %       * Ensure quaternions are normalized before using them
@@ -87,7 +89,6 @@ nqe = rod.NQe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-Q0 = quatnormalized(Q0);
 R0 = quat2rotm(Q0);
 g0 = cart2tform(R0, r0);
 
