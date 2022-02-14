@@ -79,8 +79,7 @@ nargoutchk(0, 2);
 L = rod.Length;
 
 % Split strains into angular and linear strains
-% K = xi([1,2,3],:);
-G = xi([4,5,6],:);
+[~, G] = cosseroots.kinematics.splitstrain(xi);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));

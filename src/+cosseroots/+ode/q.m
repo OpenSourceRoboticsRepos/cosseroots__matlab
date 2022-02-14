@@ -78,8 +78,7 @@ nargoutchk(0, 2);
 L = rod.Length;
 
 % Split strains into angular and linear strains
-K = xi([1,2,3],:);
-% G = xi([4,5,6],:);
+[K, ~] = cosseroots.kinematics.splitstrain(xi);
 
 % Build matrices of quaternion ODE
 [~, A_k] = quatmat([zeros(1, numel(s)) ; K]);

@@ -82,16 +82,14 @@ R = quat2rotm(Q);
 dR = quat2rotmjac(Q);
 
 % Split strains into angular and linear strains
-% K = xi([1,2,3],:);
-G = xi([4,5,6],:);
+[~, G] = cosseroots.kinematics.splitstrain(xi);
 
 % Jacobian of strains wrt elastic coordinates
 jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
 % Jacobian of angular and linear strains
-% jK = jxi([1,2,3],:);
-jG = jxi([4,5,6],:);
+[~, jG] = cosseroots.kinematics.splitstrain(jxi);
 
 % Matrix of Jacobians of solution with respect to initial values
 jy0 = [ jQ , jr , jeta , jetadot ];

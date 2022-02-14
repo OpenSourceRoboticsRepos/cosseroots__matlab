@@ -74,15 +74,13 @@ phi = cosseroots.basis(rod, s);
 B = rod.B;
 
 % Split strains into angular and linear strains
-K = xi([1,2,3],:);
-% G = xi([4,5,6],:);
+[K, ~] = cosseroots.kinematics.splitstrain(xi);
 
 % Jacobian of strains wrt elastic coordinates
 jxi = pagemult(B, phi);
 
 % Jacobian of angular and linear strains
-jK = jxi([1,2,3],:);
-% jG = jxi([4,5,6],:);
+[jK, ~] = cosseroots.kinematics.splitstrain(jxi);
 
 % Build matrices of quaternion ODE
 [~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
