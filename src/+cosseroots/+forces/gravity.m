@@ -78,8 +78,8 @@ ns = numel(s);
 % Lever of gravitational force on body
 lever_g = [ 0.0 ; 0.0 ; 0.0 ];
 % Split transformation of current cross section point into its pieces
-% r = g.Translation;
-Q = g.Quaternion;
+r = htp2trans(g);
+Q = htp2quat(g);
 % Obtain transformation between world and body frame
 g_bc = htp(Q, repmat(lever_g, 1, ns));
 
