@@ -22,8 +22,11 @@ function M = mass(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
 %       * Add Todo section
 %       * Ensure quaternions are normalized before using them
@@ -77,7 +80,7 @@ nxdot = 3 + 3 + nqe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = cart2tform(quat2rotm(quatnormalized(Q0)), r0);
+g0 = htp(Q0, r0);
 
 % Split parameter vector into external forces and generalized accutation forces
 [F1, Qad] = unbundle(p, 6, -1);

@@ -25,6 +25,8 @@ function dydt = rhs(rod, ~, y, p)
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
 %   2022-02-11
 %       * Add Todo section
@@ -89,8 +91,8 @@ nqe = rod.NQe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
+g0 = htp(Q0, r0);
 R0 = quat2rotm(Q0);
-g0 = cart2tform(R0, r0);
 
 % Split parameter vector into external forces and generalized accutation forces
 [F1, Qad] = unbundle(p, 6, -1);

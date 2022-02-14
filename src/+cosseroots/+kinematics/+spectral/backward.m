@@ -50,6 +50,8 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
 %   2022-02-09
 %       * Ensure quaternions are normalized
@@ -127,9 +129,10 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
-% Convert transformation of rod basis into rotation matrix and into position
-[R1, r1] = tform2cart(g1);
-Q1 = rotm2quat(R1);
+% Convert transformation of rod tip into quaternion and into position
+Q1 = htp2quat(g1);
+R1 = htp2rotm(g1);
+r1 = htp2trans(g1);
 
 % Initialize arrays
 Q = zeros(4, nn);

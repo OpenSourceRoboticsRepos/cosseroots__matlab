@@ -37,8 +37,11 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-13
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-13
 %       * Replace funciton `MERGESTRUCT` with `MERGESTRUCTS`
 %   2022-02-11
@@ -72,7 +75,7 @@ options = mergestructs(defaultopt, options);
 [~, yf] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
 y1      = transpose(yf(end,:));
 [Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
-g1 = cart2tform(quat2rotm(quatnormalized(Q1)), r1);
+g1 = htp(Q1, r1);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0

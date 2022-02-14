@@ -37,8 +37,11 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %       * Replace `BOYER2021.CART2TFORM` by `CART2TFORM`
@@ -76,7 +79,7 @@ nargoutchk(0, 1);
 
 % ODE(ROD)
 if nargin < 2 || isempty(g0)
-  g0 = cart2tform(eye(3, 3), zeros(3, 1));
+  g0 = htp(quatunit(), zeros(3, 1));
 end
 
 % ODE(ROD, G0)

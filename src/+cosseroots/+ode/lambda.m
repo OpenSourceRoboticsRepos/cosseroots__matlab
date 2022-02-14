@@ -39,8 +39,11 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
 %       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them
@@ -96,7 +99,7 @@ nargoutchk(0, 2);
 % Quick variables
 L = rod.Length;
 M = rod.MassMatrix;
-g = cart2tform(quat2rotm(Q), r);
+g = htp(Q, r);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

@@ -36,8 +36,11 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
 %       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them
@@ -81,7 +84,7 @@ jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
 % Jacobian of distributed forces
-[~, jF] = cosseroots.forces.distributed(rod, s, cart2tform(quat2rotm(Q), r), eta);
+[~, jF] = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
 
 % Matrix of Jacobians of solution with respect to initial values
 jy0 = [ jQ , jr , jeta , jetadot , jl ];

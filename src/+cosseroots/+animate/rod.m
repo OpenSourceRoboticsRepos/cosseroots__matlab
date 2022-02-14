@@ -17,8 +17,11 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
 %       * Ensure quaternions are normalized before using them
 %   2022-01-27
@@ -120,10 +123,9 @@ if size(y, 1) == 2 * nqe
     g0 = repmat(g0, 1, 1, nt);
   end
   
-  % Convert homogeneous transformation matrices into rotation and transformation
-  [R0, r0] = tform2cart(g0);
-  % And convert rotation matrix into quaternions
-  Q0 = rotm2quat(R0);
+  % Convert homogeneous transformation matrices into quaternion and translation
+  Q0 = htp2quat(g0);
+  r0 = htp2trans(g0);
   
   % Build extended state vector with the given data
   y = cat( ...
@@ -148,8 +150,8 @@ parfor it = 1:nt
   
   % Split state vector into its components
   [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
-  % State to homogeneous transformation matrix
-  g0 = cart2tform(quat2rotm(quatnormalized(Q0)), r0);
+  % State to homogeneous transformation matrix parameters
+  g0 = htp(quatnormalized(Q0), r0);
   
   % Reconstruct rod shape
   sol_r = cosseroots.kinematics.reconstruction(rod, g0, qe, eta0, qedot);

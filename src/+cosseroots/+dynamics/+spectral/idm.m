@@ -37,6 +37,8 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
 %   2022-02-09
 %       * Ensure quaternions are normalized
@@ -94,8 +96,9 @@ sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
 % Convert transformation of rod basis into rotation matrix and into position
-[R0, r0] = tform2cart(g0);
-Q0 = rotm2quat(R0);
+Q0 = htp2quat(g0);
+r0 = htp2trans(g0);
+R0 = htp2rotm(g0);
 
 % Initialize arrays
 Q = zeros(4, nn);

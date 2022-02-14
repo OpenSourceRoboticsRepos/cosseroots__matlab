@@ -50,6 +50,8 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
 %   2022-02-10
 %       * Unify code and outsorce splitting of solution Jacobians into `SPLITJY`
@@ -106,9 +108,10 @@ defaultopt = struct( ...
 % Parameter state
 p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 
-% Convert transformation of rode basis into rotation matrix and into position
-[R0, r0] = tform2cart(g0);
-Q0 = rotm2quat(R0);
+% Convert transformation of rod basis into quaternion and into position
+Q0 = htp2quat(g0);
+R0 = htp2rotm(g0);
+r0 = htp2trans(g0);
 
 % Initial state
 x0 = [ ...

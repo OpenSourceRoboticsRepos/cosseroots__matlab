@@ -44,8 +44,11 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-02
 %       * Replace `VARARGIN` by `OPTIONS` argument
 %       * Move `FSOLVE` options into a standalone structure
@@ -93,7 +96,7 @@ nargoutchk(0, 5);
 
 % FSOLVE(ROD)
 if nargin < 2 || isempty(g0)
-  g0 = cart2tform(eye(3, 3), zeros(3, 1));
+  g0 = htp(quatunit(), zeros(3, 1));
 end
 
 % FSOLVE(ROD, G0)

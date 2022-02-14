@@ -31,6 +31,8 @@ function [f, jf] = gravity(rod, s, g, ~)%#codegen
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
 %   2022-02-11
 %       * Ensure quaternions are normalized before using them
@@ -76,10 +78,10 @@ ns = numel(s);
 % Lever of gravitational force on body
 lever_g = [ 0.0 ; 0.0 ; 0.0 ];
 % Split transformation of current cross section point into its pieces
-[R, ~] = tform2cart(g);
-Q = rotm2quat(R);
+% r = g.Translation;
+Q = g.Quaternion;
 % Obtain transformation between world and body frame
-g_bc = cart2tform(R, repmat(lever_g, 1, ns));
+g_bc = htp(Q, repmat(lever_g, 1, ns));
 
 % Gravitational force in world frame
 fg = rod.Density * rod.CrossSectionArea * gravity(rod);

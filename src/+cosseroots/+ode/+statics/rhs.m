@@ -24,8 +24,11 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24
@@ -72,7 +75,7 @@ zero_qe = 0 .* qe;
 zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
 % Extract proximal transformation and distal forces from parameter vector
-[g0, F1] = unbundle(p, [4, 4], 6);
+[g0, F1] = unbundle(p, 7, 6);
 
 % Calculate generalized strain forces Qc
 [~, Qc] = cosseroots.dynamics.idm( ...
