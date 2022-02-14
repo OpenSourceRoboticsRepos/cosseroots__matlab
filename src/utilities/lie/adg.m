@@ -16,8 +16,10 @@ function ad = adg(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-14
 % Changelog:
+%   2022-02-14
+%       * Replace `TFORM2CART` by `HTP2ROTM` and `HTP2TRANS`
 %   2022-01-26
 %       * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
 %   2021-12-15
@@ -43,8 +45,8 @@ narginchk(1, 1);
 % AD = ADG(___)
 nargoutchk(0, 1);
 
-% Count number of variables
-n = size(g, 3);
+% Count number of transformations
+n = size(g, 2);
 
 
 
@@ -54,7 +56,8 @@ n = size(g, 3);
 ad = zeros(6, 6, n);
 
 % Extract rotations and translations from homogenous transformation
-[R, r] = tform2cart(g);
+R = htp2rotm(g);
+r = htp2trans(g);
 
 % Fill content
 ad([1,2,3],[1,2,3],:) = R;
