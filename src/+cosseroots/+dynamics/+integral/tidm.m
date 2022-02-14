@@ -40,6 +40,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Add support to pass values of Jacobian after forward kinematics solver
+%       along to backwards kinematics
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-13
@@ -73,9 +75,16 @@ options = mergestructs(defaultopt, options);
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
 [~, yf] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
-y1      = transpose(yf(end,:));
-[Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
+% Get state with Jacobian at end
+y1      = reshape(transpose(yf(end,:)), 19, []);
+% [Q1, r1, eta1, eta1dot, jy1] = unbundle(y1, 4, 3, 6, 6, -1);
+% g1 = htp(Q1, r1);
+% options.Jy1 = reshape(jy1, 4+3+6+6, []);
+Q1 = y1(0 + [1,2,3,4],:);
+r1 = y1(4 + [1,2,3],:);
 g1 = htp(Q1, r1);
+eta1 = y1(7 + [1,2,3,4,5,6],:);
+eta1dot = y1(13 + [1,2,3,4,5,6],:);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0

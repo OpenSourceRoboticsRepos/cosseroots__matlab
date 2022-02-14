@@ -50,6 +50,8 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 % Date: 2022-02-14
 % Changelog:
 %   2022-02-14
+%       * Add support for providing values of Jacobian WRT X at distal end. This
+%       is needed to correctly populate the TIDM
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
 %       * Remove normalization of quaternions
@@ -113,18 +115,18 @@ p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 nqe = rod.NQe;
 
 % Convert transformation of rod tip into quaternion and into position
-Q1 = htp2quat(g1);
-R1 = htp2rotm(g1);
-r1 = htp2trans(g1);
+Q1 = htp2quat(g1(:,1));
+R1 = htp2rotm(g1(:,1));
+r1 = htp2trans(g1(:,1));
 
 % Initial state
 x0 = [ ...
-  Q1(:) ; ...           % 4   x 1 
-  r1(:) ; ...           % 3   x 1
-  eta1(:) ; ...         % 6   x 1
-  eta1dot(:) ; ...      % 6   x 1
-  F1(:) ; ...           % 6   x 1
-  zeros(nqe, 1) ; ...   % nqe x 1
+  Q1(:,1) ; ...           % 4   x 1 
+  r1(:,1) ; ...           % 3   x 1
+  eta1(:,1) ; ...         % 6   x 1
+  eta1dot(:,1) ; ...      % 6   x 1
+  F1(:,1) ; ...           % 6   x 1
+  zeros(nqe, 1) ; ...     % nqe x 1
 ];
 
 % Span of integration
@@ -132,8 +134,11 @@ xspan = [ 1.0 , 0.0 ];
 
 % Setup ODE function for sensitivity ODE
 if sensitvity
+  % Obtain initial values of ODE from given initial values
+  [jy0, jp] = initial_jacobians(rod, g1, eta1, eta1dot, F1);
+  
   % Push initial state of sensitivities into state vector
-  x0 = [ x0 , eye(25 + nqe, 26) , zeros(25 + nqe, 3 * nqe) ];
+  x0 = [ x0 , jy0 , jp ];
   x0 = x0(:);
   
   odefun = @cosseroots.ode.backward_sensitivity;
@@ -193,6 +198,31 @@ end
 
 
 end
+
+
+function [jy0, jp0] = initial_jacobians(rod, g1, eta1, eta1dot, F1)
+%% INITIAL_JACOBIANS
+
+
+
+nqe = rod.NQe;
+
+% Initial Jacobians given
+if size(g1, 2) > 1
+  j0 = blkdiag([g1(:,2:end) ; eta1(:,2:end) ; eta1dot(:,2:end)], eye(6 + nqe, 6 + 1));
+
+% No initial Jacobians given, so we will guess them
+else
+  j0 = [ eye(25 + nqe, 26) , zeros(25 + nqe, 3 * nqe) ];
+end
+
+% Split into Jacobian WRT initial state and wrt parameters
+jy0 = j0(:,1:26);
+jp0 = j0(:,27:end);
+
+
+end
+
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as
