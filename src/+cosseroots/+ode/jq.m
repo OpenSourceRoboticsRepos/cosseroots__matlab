@@ -70,8 +70,8 @@ z_4_6   = zeros(4, 6);
 z_4_19  = zeros(4, 19);
 z_4_nqe = zeros(4, nqe);
 
-phi = cosseroots.basis(rod, s);
 B = rod.B;
+phi = cosseroots.basis(rod, s);
 
 % Split strains into angular and linear strains
 [K, ~] = cosseroots.kinematics.splitstrain(xi);

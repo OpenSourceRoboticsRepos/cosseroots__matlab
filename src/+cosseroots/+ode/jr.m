@@ -73,8 +73,8 @@ z_3_6   = zeros(3, 6);
 z_3_19  = zeros(3, 19);
 z_3_nqe = zeros(3, nqe);
 
-phi = cosseroots.basis(rod, s);
 B = rod.B;
+phi = cosseroots.basis(rod, s);
 
 % Rotation matrix
 R = quat2rotm(Q);
