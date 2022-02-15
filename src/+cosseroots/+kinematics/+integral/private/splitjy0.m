@@ -1,7 +1,7 @@
-function [jQ, jr, jeta, jetadot, jl, jqa] = splitjy(jy)
-%% SPLITJY Split solution Jacobian into its componenents
+function [jQ, jr, jeta, jetadot, jl, jqa] = splitjy0(jy)
+%% SPLITJY0 Split solution Jacobian into its componenents
 %
-% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY(JY)
+% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY0(JY)
 %
 % Inputs:
 %
@@ -34,12 +34,12 @@ function [jQ, jr, jeta, jetadot, jl, jqa] = splitjy(jy)
 
 %% Parse arguments
 
-% SPLITJY(JY)
+% SPLITJY0(JY)
 narginchk(1, 1);
 
-% [JQ, JR, JETA, JETADOT] = SPLITJY(JY)
-% [JQ, JR, JETA, JETADOT, JL] = SPLITJY(JY)
-% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY(JY)
+% [JQ, JR, JETA, JETADOT] = SPLITJY0(JY)
+% [JQ, JR, JETA, JETADOT, JL] = SPLITJY0(JY)
+% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY0(JY)
 nargoutchk(4, 6);
 
 
@@ -67,13 +67,13 @@ jr      = jy(:,cr);
 jeta    = jy(:,ceta);
 jetadot = jy(:,cetadot);
 
-% [JQ, JR, JETA, JETADOT, JL] = SPLITJY(JY)
-% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY(JY)
+% [JQ, JR, JETA, JETADOT, JL] = SPLITJY0(JY)
+% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY0(JY)
 if nargout > 4
   jl = jy(:,cl);
 end
 
-% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY(JY)
+% [JQ, JR, JETA, JETADOT, JL, JQA] = SPLITJY0(JY)
 if nargout > 5
   jqa = jy(:,cqa:end);
 end
