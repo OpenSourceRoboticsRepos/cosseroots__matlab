@@ -41,8 +41,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-15
 % Changelog:
+%   2022-02-15
+%       * Renaming of internal variables
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
@@ -174,13 +176,13 @@ jqeddot = zeros(19, nqe);
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
   % Split padded solution Jacobian into its sub-Jacobians
-  [dy_dQ, dy_dr, dy_deta, dy_detadot] = splitjy(blkdiag(dy_dy0, zeros(6, 6)));
+  [jQ, jr, jeta, jetadot] = splitjy0(blkdiag(dy_dy0, zeros(6, 6)));
   
   % Split padded parameter Jacobian into its sub-Jacobians
-  [dy_qe, dy_dqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
+  [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
   
   % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, dy_dQ, dy_dr, dy_qe, dy_deta, dy_dqedot, dy_detadot, jqeddot);
+  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else

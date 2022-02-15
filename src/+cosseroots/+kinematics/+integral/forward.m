@@ -47,8 +47,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-15
 % Changelog:
+%   2022-02-15
+%       * Renaming of internal variables
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
@@ -172,13 +174,13 @@ nqe = rod.NQe;
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
   % Split padded solution Jacobian into its sub-Jacobians
-  [dy_dq, dy_dr, dy_deta, dy_detadot] = splitjy(dy_dy0);
+  [jQ, jr, jeta, jetadot] = splitjy0(dy_dy0);
   
   % Split padded parameter Jacobian into its sub-Jacobians
-  [dy_dqe, dy_dqedot, dy_dqeddot] = splitjp(dy_dp, nqe);
+  [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
   % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, dy_dq, dy_dr, dy_dqe, dy_deta, dy_dqedot, dy_detadot, dy_dqeddot);
+  dxds  = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else

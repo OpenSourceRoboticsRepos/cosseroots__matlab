@@ -47,8 +47,12 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-15
 % Changelog:
+%   2022-02-15
+%       * Fix bug in calculation of initial values of Jacobian for sensitivity
+%       ODE
+%       * Renaming of internal variables
 %   2022-02-14
 %       * Add support for providing values of Jacobian WRT X at distal end. This
 %       is needed to correctly populate the TIDM
@@ -183,13 +187,13 @@ np = 3 * nqe;
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
   % Split padded solution Jacobian into its sub-Jacobians
-  [dy_dQ, dy_dr, dy_deta, dy_detadot, dy_dl, dy_dqa] = splitjy(dy_dy0);
+  [jQ, jr, jeta, jeteadot, jl, jqa] = splitjy0(dy_dy0);
   
   % Split padded parameter Jacobian into its sub-Jacobians
-  [dy_dqe, dy_dqedot, dy_dqeddot] = splitjp(dy_dp, nqe);
+  [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
   % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, dy_dQ, dy_dr, dy_dqe, dy_deta, dy_dqedot, dy_detadot, dy_dqeddot, dy_dl, dy_dqa);
+  dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity
 else
