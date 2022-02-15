@@ -175,8 +175,10 @@ nqe = rod.NQe;
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
-% Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, etadot, l, qa, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, 6, 6, nqe, [25 + nqe, 26], [25 + nqe, 3 * nqe]);
+% Get configuration and Jacobian matrices from state vector
+ny = 25 + nqe;
+np = 3 * nqe;
+[Q, r, eta, etadot, l, qa, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, 6, 6, nqe, [ny, ny], [ny, np]);
 
 % Dispatch to ODE function including sensitivity matrices
 if sensitivity
@@ -209,16 +211,28 @@ nqe = rod.NQe;
 
 % Initial Jacobians given
 if size(g1, 2) > 1
-  j0 = blkdiag([g1(:,2:end) ; eta1(:,2:end) ; eta1dot(:,2:end)], eye(6 + nqe, 6 + 1));
+  g1(:,1) = [];
+  eta1(:,1) = [];
+  eta1dot(:,1) = [];
+  
+  % Build initial Jacobian from sub-Jacobians
+  j0 = [ ...
+    g1(:,1:19)      , zeros(7, 6)   , zeros(7, nqe) , g1(:,20:end)        ; ...
+    eta1(:,1:19)    , zeros(6, 6)   , zeros(6, nqe) , eta1(:,20:end)      ; ...
+    eta1dot(:,1:19) , zeros(6, 6)   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
+    zeros(6, 19)    , eye(6, 6)     , zeros(6, nqe) , zeros(6, 3 * nqe)   ; ...
+    zeros(nqe, 19)  , zeros(nqe, 6) , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
+  ];
 
 % No initial Jacobians given, so we will guess them
 else
-  j0 = [ eye(25 + nqe, 26) , zeros(25 + nqe, 3 * nqe) ];
+  j0 = [ eye(25 + nqe, 25 + nqe) , zeros(25 + nqe , 3 * nqe) ];
+  
 end
 
 % Split into Jacobian WRT initial state and wrt parameters
-jy0 = j0(:,1:26);
-jp0 = j0(:,27:end);
+jy0 = j0(:,1:(25+nqe));
+jp0 = j0(:,(25+nqe+1):end);
 
 
 end
