@@ -98,7 +98,10 @@ nyf = 4 + 3 + 6 + 6;
 % Number of coordinates of backward state
 ny  = nyf + 6 + nqe;
 % Extract solution vector and jacobian from Y0
-[y, jac] = unbundle(yb0, ny, [ny, ny + 2 * nqe]);
+[y, jy] = unbundle(yb0, ny, -1);
+jac = reshape(jy, ny, []);
+% Remove Jacobian WRT LAMBDA and QA
+jac(:,19 + (1:(6+nqe))) = [];
 
 % Extract only the needed rows from the solution vector and Jacobian matrix
 F0Qa    = -y((nyf+1):end);
