@@ -73,6 +73,7 @@ z_nqe_3   = zeros(nqe, 3);
 z_nqe_4   = zeros(nqe, 4);
 z_nqe_6   = zeros(nqe, 6);
 z_nqe_26  = zeros(nqe, 26);
+z_nqe_ny  = zeros(nqe, 25 + nqe);
 z_nqe_nqe = zeros(nqe, nqe);
 
 phi = cosseroots.basis(rod, s);
@@ -104,7 +105,7 @@ A = [ ...
 ];
 
 % Derivative of function with respect initial values vector Y0
-dfq_dy0 = z_nqe_26;
+dfq_dy0 = z_nqe_ny;
 % Derivaitve of function with respect to parameters (elastic coordinates)
 dfq_dp = [ ...
   ... % d / d qe      % nqe x nqe
