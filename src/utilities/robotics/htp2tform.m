@@ -6,9 +6,9 @@ function t = htp2tform(h)%#codegen
 %
 % Inputs:
 %
-%   H                       7xN array of homogeneous transformation matrices
-%                           parameters composed of [ Q , P ], quaternions Q and
-%                         translation P.
+%   H                       7xN array of homogeneous transformation parameters
+%                           composed of [ Q , P ], quaternions Q and translation
+%                           P.
 %
 % Outputs:
 %
@@ -18,8 +18,10 @@ function t = htp2tform(h)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
-% Changelog:
+% Date: 2022-02-16
+% Changelog
+%   2022-02-16
+%       * Fix error when prodiving N homogeneous transformation parameters.
 %   2022-02-14
 %       * Initial release
 
@@ -43,7 +45,7 @@ nh = size(h, 2);
 
 % Get rotation and position
 R = htp2rotm(h);
-p = htp2trans(h);
+p = permute(htp2trans(h), [1, 3, 2]);
 
 % And concatenate
 t = cat(1, cat(2, R, p), cat(2, zeros(1, 3, nh), ones(1, 1, nh)));
