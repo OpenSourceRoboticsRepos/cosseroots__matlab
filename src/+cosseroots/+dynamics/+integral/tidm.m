@@ -1,9 +1,7 @@
 function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% TIDM 
 %
-% [F0QA, jacF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-%
-% [F0QA, jacF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -37,8 +35,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-16
 % Changelog:
+%   2022-02-16
+%       * Fix H1 documentation since all arguments are required
 %   2022-02-14
 %       * Add support to pass values of Jacobian after forward kinematics solver
 %       along to backwards kinematics
@@ -53,7 +53,6 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% Parse arguments
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 % TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 narginchk(9, 9);
 
@@ -101,7 +100,7 @@ ny  = nyf + 6 + nqe;
 [y, jy] = unbundle(yb0, ny, -1);
 jac = reshape(jy, ny, []);
 % Remove Jacobian WRT LAMBDA and QA
-jac(:,19 + (1:(6+nqe))) = [];
+jac(:,19 + (1:(6 + nqe))) = [];
 
 % Extract only the needed rows from the solution vector and Jacobian matrix
 F0Qa    = -y((nyf+1):end);
