@@ -25,8 +25,11 @@ function [a, b, cb] = abbracket(u, v, stol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-02-17
 % Changelog:
+%   2022-02-17
+%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
+%     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
 %       * Initial release
 
@@ -72,7 +75,7 @@ a = sin(un) ./ un;
 b = 2 * ( 1 - cos(un) ) ./ un2;
 
 % Where vector U is singular i.e., almost zero
-indsing = issingular(un, stol);
+indsing = isclose(un, 0, stol);
 
 un2sing = un2(indsing);
 a(indsing) = 1 - un2sing ./ 6;

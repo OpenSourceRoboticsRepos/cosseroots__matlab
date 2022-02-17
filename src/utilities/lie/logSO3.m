@@ -13,8 +13,11 @@ function v = logSO3(a, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-02-17
 % Changelog:
+%   2022-02-17
+%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
+%     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
 %       * Initial release
 
@@ -49,7 +52,7 @@ theta = acos( 0.5 .* ( tr - 1 ) );
 v = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(a - permute(a, [2, 1, 3]));
 
 % Set singular rotation vectors to 0
-v(:,issingular(theta, stol)) = 0;
+v(:,isclose(theta, 0, stol)) = 0;
 
 
 end

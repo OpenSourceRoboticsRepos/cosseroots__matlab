@@ -13,8 +13,11 @@ function a = tso3(v, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-02-17
 % Changelog:
+%   2022-02-17
+%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
+%     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
 %       * Initial release
 
@@ -47,7 +50,7 @@ nv = size(v, 2);
 vn = sqrt(sum(v .^ 2, 1));
 vn2 = vn .* vn;
 
-indsing = issingular(vn, stol);
+indsing = isclose(vn, 0, stol);
 
 c1 = permute(-b / 2, [1, 3, 2]);
 c2 = permute(( 1 - a ) ./ vn2, [1, 3, 2]);

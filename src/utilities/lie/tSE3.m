@@ -13,8 +13,11 @@ function a = tse3(v, d, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-02-17
 % Changelog:
+%   2022-02-17
+%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
+%     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
 %       * Initial release
 
@@ -57,7 +60,7 @@ vd = permute(dot(v, d, 1), [1, 3, 2]);
 vn2 = permute(vn2, [1, 3, 2]);
 
 % Find indices of vectors being singular i.e., close to zero
-indsing = issingular(vn, stol);
+indsing = isclose(vn, 0, stol);
 
 % Calculate all values
 tc = -( b ./ 2 ) .* dskew + ...
