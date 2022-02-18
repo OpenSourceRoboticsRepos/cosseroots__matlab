@@ -71,8 +71,9 @@ nargoutchk(2, 2);
 defaultopt = struct( ...
     'Nodes', 31 ...
   , 'ReferenceTransformation', htp(quatunit(), zeros(3, 1)) ...
-  , 'A', 400 ...
-  , 'B', 20 ...
+  , 'StepSize', 1e-3 ...
+  , 'NewmarkBeta', 1 / 6  ...
+  , 'NewmarkGamma', 1 / 2 ...
 );
 
 % Options for spectral integration
@@ -83,9 +84,13 @@ nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Properties of Newmark-Beta scheme
-
-atilde = options.A;
-btilde = options.B;
+Beta = options.NewmarkBeta;
+Gamma = options.NewmarkGamma;
+h = options.StepSize;
+a = Beta * h * h;
+b = Gamma * h;
+atilde = 1 / a;
+btilde = b / a;
 
 % Get the reference transformation at the current state
 gr = options.ReferenceTransformation;
