@@ -35,8 +35,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-02-18
 % Changelog:
+%   2022-02-18
+%       * Performance improvements by removing unneeded data
 %   2022-02-16
 %       * Fix Jacobian dimensions
 %   2022-02-14
@@ -100,8 +102,6 @@ z_6_1    = zeros(6, 1);
 z_6_nn   = zeros(6, nn);
 z_nqe_1  = zeros(nqe, 1);
 z_nqe_nn = zeros(nqe, nn);
-z_nn_6   = zeros(nn, 6);
-z_nn_nqe = zeros(nn, nqe);
 % Indices of elastic coordinates
 idxQe = 1:nqe;
 
@@ -114,7 +114,7 @@ r0 = htp2trans(g0);
 R0 = htp2rotm(g0);
 R0t = transpose(R0);
 
-% Initialize arrays
+% Pre-allocate arrays
 Q      = z_4_nn;
 r      = z_3_nn;
 eta    = z_6_nn;
@@ -191,7 +191,6 @@ qab     = flip(qa, 2);
   , options ...
 );
 lambdab = transpose(lambdab);
-lambda = flip(lambdab, 2);
 
 % Generalized internal strains
 [~, qab] = odespec( ...
@@ -201,18 +200,13 @@ lambda = flip(lambdab, 2);
   , options ...
 );
 qab = transpose(qab);
-qa = flip(qab, 2);
-
-% Extract proximal forces and generalized strains
-F0  = lambda(:,1);
-Qa0 = qa(:,1);
 
 % F0 = -F0;
 % Qa = -Qa; % TODO: stable but incorrect
 % Qa = +Qa; % TODO: unstable but correct
 F0Qa = [ ...
-  -F0 ; ...
-  -Qa0 ; ...
+  -lambdab(:,end) ; ...
+  -qab(:,end) ; ...
 ];
 
 
@@ -256,31 +250,18 @@ deta0dot = [ ...
     , b * R0t - a * O0_skew * R0t ; ...
 ];
 
-% Pre-allocate memory
-jpsi    = zeros(  6, nn, 6 + nqe);
-jxi     = zeros(  6, nn, 6 + nqe);
-jeta    = zeros(  6, nn, 6 + nqe);
-jxidot  = zeros(  6, nn, 6 + nqe);
-jetadot = zeros(  6, nn, 6 + nqe);
-jxiddot = zeros(  6, nn, 6 + nqe);
-jlambda = zeros(  6, nn, 6 + nqe);
-jqa     = zeros(nqe, nn, 6 + nqe);
-
-% Indices of solutions in Jacobian
-ind_r00 = [1,2,3,4,5,6];
-ind_re0 = 6 + idxQe;
-
 % Loop over variation of each configuration variable
-for ipsi = [ 1 , 2 , 3 , 4 , 5 , 6 ]
-  % Extract Jacobians for the given generalized coordinate from all Jacobians
-  jpsi_    = jpsi(:,:,ipsi);
-  jxi_     = jxi(:,:,ipsi);
-  jeta_    = jeta(:,:,ipsi);
-  jxidot_  = jxidot(:,:,ipsi);
-  jetadot_ = jetadot(:,:,ipsi);
-  jxiddot_ = jxiddot(:,:,ipsi);
-  jlambda_ = jlambda(:,:,ipsi);
-  jqa_     = jqa(:,:,ipsi);
+for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
+  
+  % Initialize Jacobians
+  jpsi_    = z_6_nn;
+  jxi_     = z_6_nn;
+  jeta_    = z_6_nn;
+  jxidot_  = z_6_nn;
+  jetadot_ = z_6_nn;
+  jxiddot_ = z_6_nn;
+  jlambda_ = z_6_nn;
+  jqa_     = z_nqe_nn;
   
   % Configuration: base to tip
   [~, jpsi_] = odespec( ...
@@ -295,7 +276,6 @@ for ipsi = [ 1 , 2 , 3 , 4 , 5 , 6 ]
     , options ...
   );
   jpsi_ = transpose(jpsi_);
-  jpsi(:,:,ipsi) = jpsi_;
   
   % Twists: base to tip
   [~, jeta_] = odespec( ...
@@ -310,7 +290,6 @@ for ipsi = [ 1 , 2 , 3 , 4 , 5 , 6 ]
     , options ...
   );
   jeta_ = transpose(jeta_);
-  jeta(:,:,ipsi) = jeta_;
   
   % Accelerations: base to tip
   [~, jetadot_] = odespec( ...
@@ -324,145 +303,20 @@ for ipsi = [ 1 , 2 , 3 , 4 , 5 , 6 ]
     , deta0dot(:,ipsi) ...
     , options ...
   );
-  
   jetadot_ = transpose(jetadot_);
-  jetadot(:,:,ipsi) = jetadot_;
   
-  jfb = jfbar(rod, sout, Q, r, eta, jeta_);
-  
-  % Internal stresses: tip to base
-  [~, jlambdab_] = odespec( ...
-      @(t) ode_del_lambda_2( ...
-          rod ...
-        , soutb ...
-        , Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab ...
-        , flip(jpsi_, 2), flip(jxi_, 2), flip(jeta_, 2), flip(jxidot_, 2), flip(jetadot_, 2), flip(jxiddot_, 2), flip(jlambda_, 2) ...
-      ) ...
-    , [ 1.0 , 0.0 ] ...
-    , jfb(:,end) ...
-    , options ...
-  );
-  jlambdab_ = transpose(jlambdab_);
-  jlambda_ = flip(jlambdab_, 2);
-  jlambda(:,:,ipsi) = jlambda_;
-  
-  % Generalized strain coordinates: tip to base
-  [~, jqab_] = odespec( ...
-      @(t) ode_del_qa_2( ...
-          rod ...
-        , soutb ...
-        , Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab, qab ...
-        , flip(jpsi_, 2), flip(jxi_, 2), flip(jeta_, 2), flip(jxidot_, 2), flip(jetadot_, 2), flip(jxiddot_, 2), flip(jlambda_, 2), flip(jqa_, 2) ...
-      ) ...
-    , [ 1.0 , 0.0 ] ...
-    , z_nqe_1 ...
-    , options ...
-  );
-  jqab_ = transpose(jqab_);
-  jqa_ = flip(jqab_, 2);
-  jqa(:,:,ipsi) = jqa_;
-  
-  % Push into Jacobian matrix the solution of interest
-  jacF0Qa(ind_r00,ipsi) = -jlambda_(:,1);
-  jacF0Qa(ind_re0,ipsi) = -jqa_(:,1);
-
-end
-
-% Variation of strains
-phi = cosseroots.basis(rod, sout);
-% [jxi(:,:,6 + idxQe), jxidot(:,:,6 + idxQe), jxiddot(:,:,6 + idxQe)] = cosseroots.kinematics.strains(rod, sout, e_nqe, a * e_nqe, b * e_nqe);
-jxi(:,:,6 + idxQe)     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
-jxidot(:,:,6 + idxQe)  = a * jxi(:,:,6 + idxQe);
-jxiddot(:,:,6 + idxQe) = b * jxi(:,:,6 + idxQe);
-
-% Flip values to obtain them in the backwards abscissae
-jpsib    = flip(jpsi, 2);
-jxib     = flip(jxi, 2);
-jetab    = flip(jeta, 2);
-jxidotb  = flip(jxidot, 2);
-jetadotb = flip(jetadot, 2);
-jxiddotb = flip(jxiddot, 2);
-jlambdab = flip(jlambda, 2);
-jqab     = flip(jqa, 2);
-
-% Variation of each elastic coordinate
-for iqe = idxQe
-  % Index of the derivative WRT QE in the Jacobian
-  ijxi = 6 + iqe;
-  
-  % Extract Jacobians for the given generalized coordinate from all Jacobians
-  jpsi_    = jpsi(:,:,ijxi);
-  jxi_     = jxi(:,:,ijxi);
-  jeta_    = jeta(:,:,ijxi);
-  jxidot_  = jxidot(:,:,ijxi);
-  jetadot_ = jetadot(:,:,ijxi);
-  jxiddot_ = jxiddot(:,:,ijxi);
-  
-  jxib_     = jxib(:,:,ijxi);
-  jxidotb_  = jxidotb(:,:,ijxi);
-  jxiddotb_ = jxiddotb(:,:,ijxi);
-  jlambdab_ = jlambdab(:,:,ijxi);
-  jqab_     = jqab(:,:,ijxi);
-  
-  % Configuration: base to tip
-  [~, jpsi_] = odespec( ...
-      @(t) ode_del_psi_2( ...
-          rod ...
-        , sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
-      ) ...
-    , [ 0.0 , 1.0 ] ...
-    , z_6_1 ...
-    , options ...
-  );
-  jpsi_ = transpose(jpsi_);
-  jpsib_ = flip(jpsi_, 2);
-  jpsi(:,:,ijxi) = jpsi_;
-  
-  % Twists: base to tip
-  [~, jeta_] = odespec( ...
-      @(t) ode_del_eta_2( ...
-          rod ...
-        , sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
-      ) ...
-    , [ 0.0 , 1.0 ] ...
-    , z_6_1 ...
-    , options ...
-  );
-  jeta_ = transpose(jeta_);
-  jetab_ = flip(jeta_, 2);
-  jeta(:,:,ijxi) = jeta_;
-  
-  % Accelerations: base to tip
-  [~, jetadot_] = odespec( ...
-      @(t) ode_del_etadot_2( ...
-          rod ...
-        , sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
-      ) ...
-    , [ 0.0 , 1.0 ] ...
-    , z_6_1 ...
-    , options ...
-  );
-  jetadot_ = transpose(jetadot_);
+  % Flip Jacobians onto backward absicssae
+  jpsib_    = flip(jpsi_, 2);
+  jxib_     = flip(jxi_, 2);
+  jetab_    = flip(jeta_, 2);
+  jxidotb_  = flip(jxidot_, 2);
   jetadotb_ = flip(jetadot_, 2);
-  jetadot(:,:,ijxi) = jetadot_;
-
-%   % Distributed forces along path
-%   fbar = cosseroots.forces.distributed(rod, sout, htp(Q, r), eta);
-%   % Incremental change of rotation
-%   jOmega = jeta_([1,2,3],:);
-%   % Skew-symmetric matrix of angular velocity
-%   jOmegaSkew = permute(vec2skew(jOmega), [2, 1, 3]);
-%   % Build a 6x6 matrix to transform wrenches
-%   jg = cat(1, cat(2, zeros(3, 3, nn), zeros(3, 3, nn)), cat(2, zeros(3, 3, nn), jOmegaSkew));
-%   % And transform the wrench with the incrementam angular twist
-%   jfbar = permute(pagemult(jg, permute(fbar, [1, 3, 2])), [1, 3, 2]);
-  jfb = jfbar(rod, sout, Q, r, eta, jeta_);
+  jxiddotb_ = flip(jxiddot_, 2);
+  jlambdab_ = flip(jlambda_, 2);
+  jqab_     = flip(jqa_, 2);
+  
+  % Jacobian of distributed forces at ends
+  jfb = jfbar(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jeta_(:,end));
   
   % Internal stresses: tip to base
   [~, jlambdab_] = odespec( ...
@@ -477,8 +331,6 @@ for iqe = idxQe
     , options ...
   );
   jlambdab_ = transpose(jlambdab_);
-  jlambda_ = flip(jlambdab_, 2);
-  jlambda(:,:,ijxi) = jlambda_;
   
   % Generalized strain coordinates: tip to base
   [~, jqab_] = odespec( ...
@@ -493,13 +345,122 @@ for iqe = idxQe
     , options ...
   );
   jqab_ = transpose(jqab_);
-  jqa_ = flip(jqab_, 2);
-  jqa(:,:,ijxi) = jqa_;
+  
+  % Push into Jacobian matrix the solution of interest
+  jacF0Qa(:,ipsi) = [ ...
+    -jlambdab_(:,end) ; ...
+    -jqab_(:,end) ; ...
+  ];
+
+end
+
+% Variation of strains
+phi = cosseroots.basis(rod, sout);
+jxi     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
+jxidot  = a * jxi;
+jxiddot = b * jxi;
+
+% Variation of each elastic coordinate
+for iqe = drange(idxQe)
+  % Initialize Jacobians
+  jpsi_    = z_6_nn;
+  jxi_     = jxi(:,:,iqe);
+  jeta_    = z_6_nn;
+  jxidot_  = jxidot(:,:,iqe);
+  jetadot_ = z_6_nn;
+  jxiddot_ = jxiddot(:,:,iqe);
+  jlambda_ = z_6_nn;
+  jqa_     = z_nqe_nn;
+  
+  % Configuration: base to tip
+  [~, jpsi_] = odespec( ...
+      @(t) ode_del_psi_2( ...
+          rod ...
+        , sout ...
+        , Q, r, xi, eta, xidot, etadot, xiddot ...
+        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
+      ) ...
+    , [ 0.0 , 1.0 ] ...
+    , z_6_1 ...
+    , options ...
+  );
+  jpsi_ = transpose(jpsi_);
+  
+  % Twists: base to tip
+  [~, jeta_] = odespec( ...
+      @(t) ode_del_eta_2( ...
+          rod ...
+        , sout ...
+        , Q, r, xi, eta, xidot, etadot, xiddot ...
+        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
+      ) ...
+    , [ 0.0 , 1.0 ] ...
+    , z_6_1 ...
+    , options ...
+  );
+  jeta_ = transpose(jeta_);
+  
+  % Accelerations: base to tip
+  [~, jetadot_] = odespec( ...
+      @(t) ode_del_etadot_2( ...
+          rod ...
+        , sout ...
+        , Q, r, xi, eta, xidot, etadot, xiddot ...
+        , jpsi_, jxi_, jeta_, jxidot_, jetadot_, jxiddot_ ...
+      ) ...
+    , [ 0.0 , 1.0 ] ...
+    , z_6_1 ...
+    , options ...
+  );
+  jetadot_ = transpose(jetadot_);
+  
+  % Flip Jacobians onto backwards abscissae
+  jpsib_    = flip(jpsi_, 2);
+  jxib_     = flip(jxi_, 2);
+  jxidotb_  = flip(jxidot_, 2);
+  jetab_    = flip(jeta_, 2);
+  jxiddotb_ = flip(jxiddot_, 2);
+  jetadotb_ = flip(jetadot_, 2);
+  jlambdab_ = flip(jlambda_, 2);
+  jqab_     = flip(jqa_, 2);
+
+  % Jacobian of distributed forces at end
+  jfb = jfbar(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jeta_(:,end));
+  
+  % Internal stresses: tip to base
+  [~, jlambdab_] = odespec( ...
+      @(t) ode_del_lambda_2( ...
+          rod ...
+        , soutb ...
+        , Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab ...
+        , jpsib_, jxib_, jetab_, jxidotb_, jetadotb_, jxiddotb_, jlambdab_ ...
+      ) ...
+    , [ 1.0 , 0.0 ] ...
+    , jfb(:,end) ...
+    , options ...
+  );
+  jlambdab_ = transpose(jlambdab_);
+  
+  % Generalized strain coordinates: tip to base
+  [~, jqab_] = odespec( ...
+      @(t) ode_del_qa_2( ...
+          rod ...
+        , soutb ...
+        , Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab, qab ...
+        , jpsib_, jxib_, jetab_, jxidotb_, jetadotb_, jxiddotb_, jlambdab_, jqab_ ...
+      ) ...
+    , [ 1.0 , 0.0 ] ...
+    , z_nqe_1 ...
+    , options ...
+  );
+  jqab_ = transpose(jqab_);
   
   % Extract only what's of interest at s == 0.0 i.e., the last entry of the
   % integrated variables
-  jacF0Qa(ind_r00,ijxi) = -jlambda_(:,1);
-  jacF0Qa(ind_re0,ijxi) = -jqa_(:,1);
+  jacF0Qa(:,6 + iqe) = [ ...
+    -jlambdab_(:,end) ; ...
+    -jqab_(:,end) ; ...
+  ];
   
 end
 
@@ -509,13 +470,16 @@ end
 
 function jfb = jfbar(rod, s, Q, r, eta, jeta)
 %% JFBAR
+%
+% JFBAR(ROD, S, Q, R, ETA, JETA)
 
 
+
+% Quick variables
+nn = numel(s);
 
 % Distributed forces along path
 fb = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
-
-nn = numel(s);
 
 % Build a 6x6 matrix to transform wrenches
 jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));
