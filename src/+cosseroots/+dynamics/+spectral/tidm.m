@@ -222,8 +222,7 @@ jR = jg([1,2,3],[1,2,3]);
 jr = jg([1,2,3],4);
 
 % Obtain rotation vector from rotation matrix
-tht = logSO3(jR);
-tht_S03 = tSO3(tht);
+tht_S03 = tSO3(logSO3(jR));
 
 % Pre-calculate some skew-symmetric matrices
 O0 = eta0([1,2,3]);
