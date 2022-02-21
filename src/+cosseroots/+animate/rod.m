@@ -7,18 +7,21 @@ function varargout = rod(rod, t, y, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                 Description of argument ROD.
 %
-%   T                   Description of argument T
+%   T                   1xN array of time values.
 %
-%   Y                   Description of argument Y
+%   Y                   KxN array of rod state vectors.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-21
 % Changelog:
+%   2022-02-21
+%       * Fix animation displaying all states at every time value in `T` rather
+%       than only those matching the frame rate
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
@@ -78,7 +81,16 @@ fps = pop(args, 'FPS', 25);
 dt = 1 / fps;
 prd = round(dt, 3);
 
-% Count time vector
+% Vector of timer time stamps
+tt = fps2t(fps, t(1), t(end));
+
+% Find indices of time vector that match the best the values in the timer
+% values.
+[~, indt] = min(abs(t(:) - tt(:).'));
+
+% Reduce time and state vector to only the values matching the timer's times
+t = t(indt);
+y = y(:,indt);
 nt = numel(t);
 
 
