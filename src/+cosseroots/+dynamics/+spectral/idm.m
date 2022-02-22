@@ -34,8 +34,10 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Expect distal force F1 to be given in world frame
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
@@ -152,6 +154,9 @@ etadot = transpose(etadot);
 
 %% Backward
 
+% Transform distal force in global frame into body frame
+F1 = transpose(adg(htp(Q(:,end), zeros(3, 1)))) * F1;
+
 % Flip order of all previously calculated values as they are on the forward
 % abscissae. Flipping their columns reverses their order onto the backward
 % absicssae
@@ -168,7 +173,7 @@ xiddot = flip(xiddot, 2);
 [~, lambda] = odespec( ...
   @(s) cosseroots.ode.lambda(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda) ...
   , [ 1.0 , 0.0 ] ...
-  , F1(:) ...
+  , F1(:,1) ...
   , options ...
 );
 lambda = transpose(lambda);

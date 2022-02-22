@@ -39,8 +39,12 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Take into account that distributed forces are now given in world frame
+%       coordinates and must be transformed into body frame coordinates before
+%       using
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
@@ -101,6 +105,9 @@ L = rod.Length;
 M = rod.MassMatrix;
 g = htp(Q, r);
 
+% Transformation for distributed forces
+gd = htp(Q, zeros(3, numel(s)));
+
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);
 b = M * etadot + ...
@@ -117,7 +124,7 @@ b = M * etadot + ...
       ) ...
     , [1, 3, 2] ...
   ) + ...
-  - cosseroots.forces.distributed(rod, s, g, eta);
+  - permute(pagemult(permute(adg(gd), [2, 1, 3]), permute(cosseroots.forces.distributed(rod, s, g, eta), [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;

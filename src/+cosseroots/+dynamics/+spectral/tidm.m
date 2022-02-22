@@ -35,8 +35,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-18
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Expect distal force F1 to be given in world frame
 %   2022-02-18
 %       * Performance improvements by removing unneeded data
 %   2022-02-16
@@ -175,6 +177,9 @@ etadot = transpose(etadot);
 
 %% Backward
 
+% Transform distal force in global frame into body frame
+F1 = transpose(adg(htp(Q(:,end), zeros(3, 1)))) * F1;
+
 % Flip order of all previously calculated values as they are on the forward
 % abscissae. Flipping their columns reverses their order onto the backward
 % absicssae
@@ -193,7 +198,7 @@ qab     = flip(qa, 2);
 [~, lambdab] = odespec( ...
   @(s) cosseroots.ode.lambda(rod, soutb, Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab) ...
   , [ 1.0 , 0.0 ] ...
-  , F1(:) ...
+  , F1(:,1) ...
   , options ...
 );
 lambdab = transpose(lambdab);
@@ -484,13 +489,13 @@ function jfb = jfbar(rod, s, Q, r, eta, jeta)
 nn = numel(s);
 
 % Distributed forces along path
-fb = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
+fd = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
 
 % Build a 6x6 matrix to transform wrenches
 jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));
 
 % And transform the wrench with the incrementam angular twist
-jfb = permute(pagemult(jg, permute(fb, [1, 3, 2])), [1, 3, 2]);
+jfb = permute(pagemult(jg, permute(fd, [1, 3, 2])), [1, 3, 2]);
 
 
 end

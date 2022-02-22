@@ -1,4 +1,4 @@
-function [f, jf] = distributed(rod, s, g, eta)%#codegen
+function f = distributed(rod, s, g, eta)%#codegen
 %% DISTRIBUTED Calculate distributed forces along the rod
 %
 % FE = DISTRIBUTED(ROD, S, G, ETA) evaluates the distributed forces on the rod
@@ -30,8 +30,10 @@ function [f, jf] = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Remove output argument for Jacobian of distributed forces again.
 %   2022-02-09
 %       * Add output argument for Jacobian of distributed forces
 %   2022-01-26
@@ -54,8 +56,7 @@ function [f, jf] = distributed(rod, s, g, eta)%#codegen
 narginchk(3, 4);
 
 % F = DISTRIBUTED(___)
-% [F, JF] = DISTRIBUTED(___)
-nargoutchk(0, 2);
+nargoutchk(0, 1);
 
 % Number of path coordinates for vectorized support
 ns = numel(s);
@@ -71,12 +72,11 @@ end
 
 % Distributed force
 if any(inside(s, 0.0, 1.0))
-  [f, jf] = feval(rod.DistributedForces, rod, s, g, eta);
+  f = feval(rod.DistributedForces, rod, s, g, eta);
   
 % Path coordinate outside boundary, no distributed forces then
 else
   f = zeros(6, ns);
-  jf = zeros(6, 4 + 3 + 6, ns);
   
 end
 

@@ -123,13 +123,16 @@ Q1 = htp2quat(g1(:,1));
 R1 = htp2rotm(g1(:,1));
 r1 = htp2trans(g1(:,1));
 
+% Transform distal force in global frame into body frame
+F10 = transpose(adg(htp(Q1, zeros(3, 1)))) * F1(:,1);
+
 % Initial state
 x0 = [ ...
   Q1(:,1) ; ...           % 4   x 1 
   r1(:,1) ; ...           % 3   x 1
   eta1(:,1) ; ...         % 6   x 1
   eta1dot(:,1) ; ...      % 6   x 1
-  F1(:,1) ; ...           % 6   x 1
+  F10 ; ...           % 6   x 1
   zeros(nqe, 1) ; ...     % nqe x 1
 ];
 
@@ -211,26 +214,73 @@ function [jy0, jp0] = initial_jacobians(rod, g1, eta1, eta1dot, F1)
 
 
 
+% Quick variables
 nqe = rod.NQe;
 
 % Initial Jacobians given
 if size(g1, 2) > 1
+  g1_ = g1(:,1);
   g1(:,1) = [];
   eta1(:,1) = [];
   eta1dot(:,1) = [];
+  jf1 = zeros(6, 19 + 3 * nqe);
+
+  % Calculate initial value of Jacobian of F_LAMBDA
+  % Derivative of rotation matrix WRT quaternions
+  jr = quat2rotmjac(htp2quat(g1_));
+  % Adjoint transformation of these rotation matrices
+  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
+  % And multiply each derivative with the distal force
+%   j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
+  % Derivative of Lambda with respect to only the distal force
+%   j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(htp2rotm(g1_), 0)));
+%   jf1(:,[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
+  
+  drqd = quat2rotmjac(htp2quat(g1_));
+  dQdy0 = htp2quat(g1);
+  dR1dy0 = drqd .* permute(dQdy0, [3, 4, 1, 2]);
+  
+  for iy0 = 1:size(g1, 2)
+    for iq = 1:4
+      nr = 1;
+      jr = drqd(:,:,iq) * dQdy0(iq,iy0);
+      gjr = cat(1, cat(2, jr, zeros(3, 1, nr)), cat(2, zeros(1, 3, nr), ones(1, 1, nr)));
+      gjr = blkdiag(jr, 1);
+      jf1(:,iy0) = jf1(:,iy0) + transpose(adg(gjr)) * F1;
+    end
+  end
+  
+%   % Build initial Jacobian from sub-Jacobians
+%   j0 = [ ...
+%     g1(:,1:19)      , zeros(7, 6)   , zeros(7, nqe) , g1(:,20:end)        ; ...
+%     eta1(:,1:19)    , zeros(6, 6)   , zeros(6, nqe) , eta1(:,20:end)      ; ...
+%     eta1dot(:,1:19) , zeros(6, 6)   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
+%     zeros(6, 19)    , eye(6, 6)     , zeros(6, nqe) , zeros(6, 3 * nqe)   ; ...
+%     zeros(nqe, 19)  , zeros(nqe, 6) , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
+%   ];
   
   % Build initial Jacobian from sub-Jacobians
   j0 = [ ...
-    g1(:,1:19)      , zeros(7, 6)   , zeros(7, nqe) , g1(:,20:end)        ; ...
-    eta1(:,1:19)    , zeros(6, 6)   , zeros(6, nqe) , eta1(:,20:end)      ; ...
-    eta1dot(:,1:19) , zeros(6, 6)   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-    zeros(6, 19)    , eye(6, 6)     , zeros(6, nqe) , zeros(6, 3 * nqe)   ; ...
-    zeros(nqe, 19)  , zeros(nqe, 6) , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
+    g1(:,1:19)      , zeros(7, 6)                                   , zeros(7, nqe) , g1(:,20:end)        ; ...
+    eta1(:,1:19)    , zeros(6, 6)                                   , zeros(6, nqe) , eta1(:,20:end)      ; ...
+    eta1dot(:,1:19) , zeros(6, 6)                                   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
+    jf1(:,1:19)     , transpose(adg(blkdiag(htp2rotm(g1_), 1)))     , zeros(6, nqe) , jf1(:,20:end)       ; ...
+    zeros(nqe, 19)  , zeros(nqe, 6)                                 , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
   ];
 
 % No initial Jacobians given, so we will guess them
 else
   j0 = [ eye(25 + nqe, 25 + nqe) , zeros(25 + nqe , 3 * nqe) ];
+
+  % Calculate initial value of Jacobian of F_LAMBDA
+  % Derivative of rotation matrix WRT quaternions
+  jr = quat2rotmjac(htp2quat(g1));
+  % Adjoint transformation of these rotation matrices
+  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
+  % And multiply each derivative with the distal force
+  j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
+  % Derivative of Lambda with respect to only the distal force
+  j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(htp2rotm(g1), 1)));
   
 end
 

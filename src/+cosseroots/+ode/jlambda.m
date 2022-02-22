@@ -68,13 +68,14 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
+ns = numel(s);
 L = rod.Length;
 M = rod.MassMatrix;
 nqe = rod.NQe;
 % e_6_6   = eye(6, 6);
 z_6_3   = zeros(6, 3);
-z_6_4   = zeros(6, 4);
-z_6_6   = zeros(6, 6);
+% z_6_4   = zeros(6, 4);
+% z_6_6   = zeros(6, 6);
 z_6_25  = zeros(6, 25);
 z_6_nqe = zeros(6, nqe);
 phi = cosseroots.basis(rod, s);
@@ -84,8 +85,9 @@ B = rod.B;
 jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
-% Jacobian of distributed forces
-[~, jF] = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
+% Distributed forces to calculate their Jacobian
+fd = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
+gfd = htp(Q, zeros(3, ns));
 
 % Matrix of Jacobians of solution with respect to initial values
 jy0 = [ jQ , jr , jeta , jetadot , jl ];
@@ -99,12 +101,12 @@ jy = [ jy0 , jp ];
 %   Y = [ Q , R , ETA , ETADOT , LAMBDA ]
 A = [ ...
   ... % d / d Q       % 6 x 4
-    -jF(:,0 + [1,2,3,4]) ...
+    ... -jfd(:,0 + [1,2,3,4]) ...
+    -permute(pagemult(permute(adg(cat(1, cat(2, quat2rotmjac(htp2quat(gfd)), zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)))), [2, 1, 3]), fd), [1, 3, 2]) ...
   ... % d / d r       % 6 x 3
-  , -jF(:,4 + [1,2,3]) ...
+  , z_6_3 ... -jfd(:,4 + [1,2,3]) ...
   ... % d / d eta     % 6 x 6
-  , - permute(ady(eta), [2, 1]) * M ...
-    - jF(:,4 + 3 + [1,2,3,4,5,6]) ...
+  , -permute(ady(eta), [2, 1]) * M ...
   ... % d / d etadot  % 6 x 6
   , M ...
   ... % d / d lambda  % 6 x 6
