@@ -19,8 +19,10 @@ function varargout = rod(rod, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Add plotting of coordinate frame at world root
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
 %       arguments
@@ -93,20 +95,22 @@ hold(ax, 'on');
 gt = pop(kwargs, 'Tag', 'Rod');
 cargs = pop(kwargs, 'Centerline', {});
 dargs = pop(kwargs, 'Directors', {});
+wargs = pop(kwargs, 'World', {});
 
 % A group to hold all plots
 hg = hggroup('Parent', ax, 'Tag', gt);
 
-%%% Centerline
-% Plot result
+% Centerline
 hc = cosseroots.plot.centerline(ax, rod, s, y, kwargs.Args{:}, cargs{:});
 
-%%% Directors
-% Plot result
+% Directors
 hd = cosseroots.plot.directors(ax, rod, s, y, kwargs.Args{:}, dargs{:});
 
+% World root marker
+hr = cosseroots.plot.frame(ax, zeros(3, 1), eye(3, 3), kwargs.Args{:}, wargs{:}, 'Directors', {'LineWidth', 3});
+
 % Set parent of both subplots to be the group
-set([hc, hd], 'Parent', hg);
+set([hc, hd, hr], 'Parent', hg);
 
 
 
