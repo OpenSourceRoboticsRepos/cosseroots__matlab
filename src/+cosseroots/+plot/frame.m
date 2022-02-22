@@ -19,8 +19,11 @@ function varargout = frame(p, D, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Add support for passing optional styles as Name/Value pair to adjust
+%       styling of center tag and directors
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-11-12
@@ -89,12 +92,27 @@ if ~ishold(ax)
 end
 hold(ax, 'on');
 
+% Number of directors to plot
+nd = size(D, 2);
+
+
+
+%% Prepare plot arguments
+
+cstyle = pop(kwargs, 'Center', {});
+dstyle = cell(1, nd);
+for id = 1:nd
+  dstyle{id} = pop(kwargs, sprintf('Director%d', id), {});
+end
+dstyles = pop(kwargs, 'Directors', {});
+gtag = pop(kwargs, 'Tag', 'Frame');
+
 
 
 %% Plot
 
 % Storage for graphics objects
-hg = hggroup('Parent', ax, 'Tag', pop(kwargs, 'Tag', 'Frame'));
+hg = hggroup('Parent', ax, 'Tag', gtag);
 
 % For temporary storage of plot objects
 hp = gobjects(1, 4);
@@ -108,11 +126,13 @@ hp(1) = plot3( ...
   , 'MarkerFaceColor', [ 0.0 , 0.0 , 0.0 ] ...
   , 'MarkerSize', 8 ...
   , 'Tag', 'Origin' ...
+  , kwargs.Args{:} ...
+  , cstyle{:} ...
 );
 
 % Plot all directors
-nd = size(D, 2);
 for id = nd:-1:1
+  dstyle_ = dstyle{id};
   hp(id +1) = quiver3( ...
       ax ...
     , p(1), p(2), p(3) ...
@@ -122,6 +142,9 @@ for id = nd:-1:1
     , 'LineWidth', 2 ...
     , 'AutoScale', 'off' ...
     , 'Tag', sprintf('Director%d', id) ...
+    , kwargs.Args{:} ...
+    , dstyles{:} ...
+    , dstyle_{:} ...
   );
 
 end
