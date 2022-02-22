@@ -6,7 +6,8 @@ function adi = adginv(g)%#codegen
 %
 % Inputs:
 %
-%   G                   4x4xN homogeneous transformation matrices.
+%   G                   4x4xN homogeneous transformation matrices or 7xN array
+%                       of homogeneous transformation parameters
 %
 % Outputs:
 %
@@ -16,8 +17,11 @@ function adi = adginv(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-02-22
 % Changelog:
+%   2022-02-22
+%       * Add support to also allow passing a 4x4 homogeneous transformation
+%       matrix as `G` instead of only a 7x1 homogeneous transformation parameter
 %   2022-02-14
 %       * Replace `TFORM2CART` by `HTP2ROTM` and `HTP2TRANS`
 %   2022-01-26
@@ -45,19 +49,29 @@ narginchk(1, 1);
 % ADI = ADGINV(___)
 nargoutchk(0, 1);
 
-% Count number of transformations
-n = size(g, 2);
-
 
 
 %% Algorithm
 
+% Given a conventional homogeneous transformation
+if size(g, 1) == 4
+  % Extract rotations and translations from homogeneous transformation matrix
+  R = g([1,2,3],[1,2,3],:);
+  r = permute(g([1,2,3],4,:), [1, 3, 2]);
+  
+% Given a homogeneous transformation parametrization 
+else
+  % Extract rotations and translations from homogenous transformation parameters
+  R = htp2rotm(g);
+  r = htp2trans(g);
+  
+end
+
+% Count number of transformations
+n = size(R, 3);
+
 % Initialize adjoint matrix
 adi = zeros(6, 6, n);
-
-% Extract rotations and translations from homogenous transformation
-R = htp2rotm(g);
-r = htp2trans(g);
 
 % Pre-calculate transposed rotation matrices
 Rt = permute(R, [2, 1, 3]);
