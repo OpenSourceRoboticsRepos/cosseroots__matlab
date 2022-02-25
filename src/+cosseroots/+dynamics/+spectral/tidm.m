@@ -35,8 +35,11 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-22
+% Date: 2022-02-25
 % Changelog:
+%   2022-02-25
+%       * Update internal variables of previous and current homogeneous
+%       transformation as well as their incremental change in between
 %   2022-02-22
 %       * Expect distal force F1 to be given in world frame
 %   2022-02-18
@@ -94,8 +97,8 @@ b = Gamma * h;
 atilde = 1 / a;
 btilde = b / a;
 
-% Get the reference transformation at the current state
-gr = options.ReferenceTransformation;
+% Get the homogeneous transformation at the previous time step or Newton step
+gp = options.ReferenceTransformation;
 
 % Path coordinate that goes out
 sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
@@ -228,12 +231,12 @@ F0Qa = [ ...
 jacF0Qa = zeros(6 + nqe, 6 + nqe);
 
 % Incremental transformation between reference and current transformation
-jg = htp2tform(gr) \ htp2tform(g0);
+jg = htp2tform(gp) \ htp2tform(g0);
 jR = jg([1,2,3],[1,2,3]);
-jr = jg([1,2,3],4);
+% jr = jg([1,2,3],4);
 
 % Obtain rotation vector from rotation matrix
-tht_S03 = tSO3(logSO3(jR));
+theta_n = tSO3(logSO3(jR));
 
 % Pre-calculate some skew-symmetric matrices
 O0 = eta0([1,2,3]);
@@ -246,16 +249,16 @@ V0dot = eta0dot([4,5,6]);
 
 % Initial values for tangents
 psi0 = [ ...
-  tht_S03 , z_3_3 ; ...
-  z_3_3    , R0t  ; ...
+  theta_n , z_3_3 ; ...
+  z_3_3   , R0t  ; ...
 ];
 deta0 = [ ...
-  btilde * e_3_3        , z_3_3 ; ...
-  V0_skew * tht_S03 , btilde * R0t ; ...
+  btilde * e_3_3    , z_3_3        ; ...
+  V0_skew * theta_n , btilde * R0t ; ...
 ];
 deta0dot = [ ...
   atilde * e_3_3 , z_3_3 ; ...
-  ( vec2skew( V0dot + O0_skew * V0 ) - O0_skew * V0_skew ) * tht_S03 + ...
+  ( vec2skew( V0dot + O0_skew * V0 ) - O0_skew * V0_skew ) * theta_n + ...
     + btilde * V0_skew ...
     , atilde * R0t - btilde * O0_skew * R0t ; ...
 ];
