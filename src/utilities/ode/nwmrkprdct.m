@@ -55,7 +55,7 @@ end
 %% Algorithm
 
 % Parse options
-options = mergestructs(nwmrkdefaults(), options);
+options = mergestructs(nwmrkset(), options);
 
 % Predict using the corrector formula with a zero predicted acceleration.
 [pu, pdu] = nwmrkcrrct(u, du, ddu, 0 .* ddu, options);

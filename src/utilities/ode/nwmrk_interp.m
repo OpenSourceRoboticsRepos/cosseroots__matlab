@@ -1,0 +1,68 @@
+function [un, udotn] = nwmrk_interp(u, udot, uddot, uddotn, options)%#codegen
+%% NWMRK_INTERP Newmark-Beta interpolation formula
+%
+% [UN, UDOTN] = NWMRK_INTERP(U, UDOT, UDDOT, UDDOTN, OPTIONS) interpolates new
+% solutions UN, UDOTN at t_{k + 1} given solutions U, UDOT, UDDOT at current
+% time step t_{k} and accelerations UDDOTN at t_{k + 1}.
+%
+% Inputs:
+%
+%   U                       Nx1 array of positions at time t_k.
+%
+%   UDOT                    Nx1 array of velocities at time t_k.
+%
+%   UDDOT                   Nx1 array of accelerations at time t_k.
+%
+%   UDDOTN                  Nx1 array of accelerations at time t_{k + 1}.
+%
+%   OPTIONS                 Structure of Newmark-Beta integrator parameters.
+%
+% Outputs:
+%
+%   UN                      Nx1 array of positions at time t_{k + 1}.
+%
+%   UDOTN                   Nx1 array of velocities at time t_{k + 1}.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-25
+% Changelog:
+%   2022-02-25
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% NWMRK_INTERPOLATE(U, UDOT, UDDOT, UDDOTN, OPTIONS)
+narginchk(5, 5);
+
+% [UN, UDOTN] = NWMRK_INTERPOLATE(___)
+nargoutchk(2, 2);
+
+
+
+%% Algorithm
+
+% Extract parametrization of Newmark-Beta scheme from options structure
+b = options.Beta;
+g = options.Gamma;
+h = options.StepSize;
+h2 = h * h;
+
+% Interpolated positions
+un = u + h * udot + ( 0.5 - b ) * h2 * uddot + ...  % prediction
+    + b * h2 * uddotn;                              % correction
+% Interpolated velocities
+udotn = udot + ( 1 - g ) * h * uddot + ...          % prediction
+    + g * h * uddotn;                               % correction
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

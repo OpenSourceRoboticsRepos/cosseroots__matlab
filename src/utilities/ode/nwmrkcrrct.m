@@ -49,7 +49,7 @@ end
 %% Algorithm
 
 % Parse Newmark integrator options
-options = mergestructs(nwmrkdefaults(), options);
+options = mergestructs(nwmrkset(), options);
 
 % Parse options into local variables
 Gamma = options.Gamma;

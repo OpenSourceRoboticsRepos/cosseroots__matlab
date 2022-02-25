@@ -1,0 +1,67 @@
+function [un, udotn, uddotn] = nwmrk_crrct(up, udotp, uddotp, du, options)
+%% NWMRK_CRRCT Calculate corrected solutions in Newmark-Beta scheme
+%
+% [UN, UDOTN, UDDOTN] = NWMRK_CRRCT(UP, UDOTP, UDDOTP, DU, OPTIONS)
+%
+% Inputs:
+%
+%   UP                      Nx1 array of predicted positions at time t_{k + 1}.
+%
+%   UDOTP                   Nx1 array of predicted velocities at time t_{k + 1}.
+%
+%   UDDOTP                  Nx1 array of predicted accelerations at time t_{k + 1}.
+%
+%   UDDOTN                  Nx1 array of accelerations at time t_{k + 1}.
+%
+%   OPTIONS                 Structure of Newmark-Beta integrator parameters.
+%
+% Outputs:
+%
+%   UN                      Nx1 array of corrected positions at time t_{k + 1}.
+%
+%   UDOTN                   Nx1 array of corrected velocities at time t_{k + 1}.
+%
+%   UDDOTN                  Nx1 array of corrected accelerations at time t_{k + 1}.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-25
+% Changelog:
+%   2022-02-25
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% NWMRK_CRRCT(UP, UDOTP, UDDOTP, UDDOTN, OPTIONS)
+narginchk(5, 5);
+
+% [UN, UDOTN, UDDOTN] = NWMRK_CRRCT(___)
+nargoutchk(3, 3);
+
+
+
+%% Algorithm
+
+% Extract parametrization of Newmark-Beta scheme from options structure
+b = options.Beta;
+g = options.Gamma;
+h = options.StepSize;
+
+% Corrected positions
+un = up + b * h * h * du;
+% Corrected velocities
+udotn = udotp + g * h * du;
+% Corrected accelerations
+uddotn = uddotp + du;
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

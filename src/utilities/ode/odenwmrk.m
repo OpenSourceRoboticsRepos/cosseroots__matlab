@@ -1,0 +1,162 @@
+function [t, u, udot, uddot] = odenwmrk(fun, tspan, u0, udot0, uddot0, options)
+%% ODENWMRK Newmark-Beta integrator
+%
+% [T, U, UDOT, UDDOT] = ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
+%
+% ODENWMRK(___, OPTIONS)
+%
+% Inputs:
+%
+%   FUN                     Description of argument FUN
+% 
+%   TSPAN                   Description of argument TSPAN
+% 
+%   U0                      Description of argument U0
+% 
+%   UDOT0                   Description of argument UDOT0
+% 
+%   UDDOT0                  Description of argument UDDOT0
+% 
+%   OPTIONS                 Description of argument OPTIONS
+%
+% Outputs:
+%
+%   T                       Description of argument T
+% 
+%   U                       Description of argument U
+% 
+%   UDOT                    Description of argument UDOT
+% 
+%   UDDOT                   Description of argument UDDOT
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-24
+% Changelog:
+%   2022-02-24
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
+% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0, OPTIONS)
+narginchk(5, 6);
+
+% [T, U, UDOT, UDDOT] = ODENWMRK(___)
+nargoutchk(4, 4);
+
+% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
+
+
+
+%% Algorithm
+
+% Make sure tspan is of the correct form
+tspan = parsetspan(tspan, options.StepSize);
+
+% Counting variables
+nu     = numel(u0);
+nudot  = numel(udot0);
+nuddot = numel(uddot0);
+
+% Chunk size of pre-allocated memory
+chunk = 100;
+
+% Initialize loop variables
+u_out     = zeros(nu, chunk);
+udot_out  = zeros(nudot, chunk);
+uddot_out = zeros(nuddot, chunk);
+
+% Loop over all time values
+for it = 1:nt
+  % Perform a Newmark-Beta step
+  [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), exitflag] = nwmrk_step( ...
+      fun ...
+    , tspan(it) ...
+    , u_out(:,it) ...
+    , udot_out(:,it) ...
+    , uddot_out(:,it) ...
+    , options ...
+  );
+  
+  % Allocate more memory if needed
+  if size(u_t, 2) >= it
+    u_out     = [ u_out     , zeros(nu, chunk)     ];
+    udot_out  = [ udot_out  , zeros(nudot, chunk)  ];
+    uddot_out = [ uddot_out , zeros(nuddot, chunk) ];
+    
+  end
+  
+end
+
+% Take only the values calculated in the time loop and not all allocated ones
+u     = permute(u_out(:,1:it), [2, 1]);
+udot  = permute(udot_out(:,1:it), [2, 1]);
+uddot = permute(uddot_out(:,1:it), [2, 1]);
+t     = permute(tspan, [2, 1]);
+
+
+end
+
+
+function tspan = parsetspan(tspan, h)
+%% PARSETSPAN Parse a time span vector
+%
+% TSPAN = PARSETSPAN(TSPAN, H)
+%
+% Inputs:
+%
+%   TSPAN                   1xN array of timestamps or 1x2 array of [ T0 , TF ]
+%                           to parse with step size H.
+%
+%   H                       Step size used to convert a 1x2 array TSPAN into a
+%                           1xN array of timestamps.
+%
+% Outputs:
+% 
+%   TSPAN                   1xN array of timestamps where adjacent timestamps
+%                           are a time step size of H apart.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-24
+% Changelog:
+%   2022-02-24
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% PARSETSPAN(TSPAN, H)
+narginchk(2, 2);
+
+% PARSETSPAN(___)
+% TSPAN = PARSETSPAN(___)
+nargoutchk(0, 1)
+
+
+s
+%% Algorithm
+
+if numel(tspan) == 2
+  tspan = timespace(tspan(1), tspan(2), h);
+  
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
