@@ -1,7 +1,7 @@
-function [up, udotp, uddotp] = nwmrk_prdct(u, udot, uddot, options)
-%% NWMRK_PRDCT Predict solutions at next time step of Newmark-Beta scheme
+function [up, udotp, uddotp] = nwmrkpredict(u, udot, uddot, options)
+%% NWMRKPREDICT Predict solutions at next time step of Newmark-Beta scheme
 %
-% [UP, UDOTP, UDDOTP] = NWMRK_PRDCT(U, UDOT, UDDOT, OPTIONS) predicts next
+% [UP, UDOTP, UDDOTP] = NWMRKPREDICT(U, UDOT, UDDOT, OPTIONS) predicts next
 % solutions in positions UP, velocities UDOTP, and accelerations UDDOTP at time
 % T_{k + 1} given current solutions in positions U, velocities UDOT, and
 % accelerations UDDOT at time T_{k}
@@ -28,8 +28,10 @@ function [up, udotp, uddotp] = nwmrk_prdct(u, udot, uddot, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-25
+% Date: 2022-02-28
 % Changelog:
+%   2022-02-28
+%       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25
 %       * Initial release
 
@@ -37,10 +39,10 @@ function [up, udotp, uddotp] = nwmrk_prdct(u, udot, uddot, options)
 
 %% Parse arguments
 
-% NWMRK_PRDCT(U, UDOT, UDDOT, OPTIONS)
+% NWMRKPREDICT(U, UDOT, UDDOT, OPTIONS)
 narginchk(4, 4);
 
-% [UP, UDOTP, UDDOTP] = NWMRK_PRDCT(___)
+% [UP, UDOTP, UDDOTP] = NWMRKPREDICT(___)
 nargoutchk(3, 3);
 
 
@@ -51,7 +53,7 @@ nargoutchk(3, 3);
 uddotp = 0 .* uddot;
 
 % Calculate new solutions by calling Newmark-Beta's interpolating scheme
-[up, udotp, uddotp] = nwmrk_interp(u, udot, uddot, uddotp, options);
+[up, udotp, uddotp] = nwmrkinterp(u, udot, uddot, uddotp, options);
 
 
 end

@@ -1,5 +1,5 @@
-function [un, dun] = nwmrkcrrct(u, du, ddu, ddun, options)
-%% NWMRKCRRCT Newmark correction step
+function [un, dun] = nwmrkcorrect_so3r3(u, du, ddu, ddun, options)
+%% NWMRKCORRECT_SO3R3 Newmark correction step
 %
 % Inputs:
 %
@@ -23,8 +23,10 @@ function [un, dun] = nwmrkcrrct(u, du, ddu, ddun, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-20
+% Date: 2022-02-28
 % Changelog:
+%   2022-02-28
+%       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-20
 %       * Initial release
 
@@ -32,14 +34,14 @@ function [un, dun] = nwmrkcrrct(u, du, ddu, ddun, options)
 
 %% Parse arguments
 
-% NWMRKCRRCT(U, DU, DDU, NDDU)
-% NWMRKCRRCT(U, DU, DDU, NDDU, OPTIONS)
+% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU)
+% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU, OPTIONS)
 narginchk(4, 5);
 
-% [UN, DUN] = NWMRKCRRCT(___)
+% [UN, DUN] = NWMRKCORRECT_SO3R3(___)
 nargoutchk(2, 2);
 
-% NWMRKCRRCT(U, DU, DDU, NDDU)
+% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU)
 if nargint < 5 || isempty(options)
   options = struct();
 end

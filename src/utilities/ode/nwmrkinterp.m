@@ -1,7 +1,7 @@
-function [un, udotn] = nwmrk_interp(u, udot, uddot, uddotn, options)%#codegen
-%% NWMRK_INTERP Newmark-Beta interpolation formula
+function [un, udotn] = nwmrkinterp(u, udot, uddot, uddotn, options)%#codegen
+%% NWMRKINTERP Newmark-Beta interpolation formula
 %
-% [UN, UDOTN] = NWMRK_INTERP(U, UDOT, UDDOT, UDDOTN, OPTIONS) interpolates new
+% [UN, UDOTN] = NWMRKINTERP(U, UDOT, UDDOT, UDDOTN, OPTIONS) interpolates new
 % solutions UN, UDOTN at t_{k + 1} given solutions U, UDOT, UDDOT at current
 % time step t_{k} and accelerations UDDOTN at t_{k + 1}.
 %
@@ -27,8 +27,10 @@ function [un, udotn] = nwmrk_interp(u, udot, uddot, uddotn, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-25
+% Date: 2022-02-28
 % Changelog:
+%   2022-02-28
+%       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25
 %       * Initial release
 
@@ -36,10 +38,10 @@ function [un, udotn] = nwmrk_interp(u, udot, uddot, uddotn, options)%#codegen
 
 %% Parse arguments
 
-% NWMRK_INTERPOLATE(U, UDOT, UDDOT, UDDOTN, OPTIONS)
+% NWMRKINTERP(U, UDOT, UDDOT, UDDOTN, OPTIONS)
 narginchk(5, 5);
 
-% [UN, UDOTN] = NWMRK_INTERPOLATE(___)
+% [UN, UDOTN] = NWMRKINTERP(___)
 nargoutchk(2, 2);
 
 
@@ -47,9 +49,9 @@ nargoutchk(2, 2);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = options.Beta;
-g = options.Gamma;
-h = options.StepSize;
+b = odeget(options, 'Beta', 1 / 6, 'fast');
+g = odeget(options, 'Gamma', 1 / 2, 'fast');
+h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 h2 = h * h;
 
 % Interpolated positions

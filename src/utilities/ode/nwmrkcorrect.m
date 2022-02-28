@@ -1,7 +1,7 @@
-function [un, udotn, uddotn] = nwmrk_crrct(up, udotp, uddotp, du, options)
-%% NWMRK_CRRCT Calculate corrected solutions in Newmark-Beta scheme
+function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
+%% NWMRKCORRECT Calculate corrected solutions in Newmark-Beta scheme
 %
-% [UN, UDOTN, UDDOTN] = NWMRK_CRRCT(UP, UDOTP, UDDOTP, DU, OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, DU, OPTIONS)
 %
 % Inputs:
 %
@@ -27,8 +27,10 @@ function [un, udotn, uddotn] = nwmrk_crrct(up, udotp, uddotp, du, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-25
+% Date: 2022-02-28
 % Changelog:
+%   2022-02-28
+%       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25
 %       * Initial release
 
@@ -36,10 +38,10 @@ function [un, udotn, uddotn] = nwmrk_crrct(up, udotp, uddotp, du, options)
 
 %% Parse arguments
 
-% NWMRK_CRRCT(UP, UDOTP, UDDOTP, UDDOTN, OPTIONS)
+% NWMRKCORRECT(UP, UDOTP, UDDOTP, UDDOTN, OPTIONS)
 narginchk(5, 5);
 
-% [UN, UDOTN, UDDOTN] = NWMRK_CRRCT(___)
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(___)
 nargoutchk(3, 3);
 
 
@@ -47,9 +49,9 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = options.Beta;
-g = options.Gamma;
-h = options.StepSize;
+b = odeget(options, 'Beta', 1 / 6, 'fast');
+g = odeget(options, 'Gamma', 1 / 2, 'fast');
+h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 
 % Corrected positions
 un = up + b * h * h * du;

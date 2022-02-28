@@ -1,76 +1,167 @@
 function options = nwmrkset(varargin)
-%% NWMRKSET Newmark-Beta integrator options setter
-%
-% Outputs:
-%
-%   DEFAULTS                Structure
+%%NWMRKSET Create/alter Newmark-ODE OPTIONS structure.
+% 
+% OPTIONS = NWMRKSET('NAME1',VALUE1,'NAME2',VALUE2,...) creates an integrator
+% options structure OPTIONS in which the named properties have the specified
+% values. Any unspecified properties have default values. It is sufficient to
+% type only the leading characters that uniquely identify the property. Case is
+% ignored for property names.
+%   
+% OPTIONS = NWMRKSET(OLDOPTS,'NAME1',VALUE1,...) alters an existing options
+% structure OLDOPTS.
+%   
+% OPTIONS = NWMRKSET(OLDOPTS,NEWOPTS) combines an existing options structure
+% OLDOPTS with a new options structure NEWOPTS. Any new properties overwrite
+% corresponding old properties.
+%   
+% NWMRKSET with no input arguments displays all property names and their
+% possible values.
+%   
+% NWMRKSET PROPERTIES
 
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-20
-% Changelog:
-%   2022-02-20
-%       * Initial release
-
-
-
-%% Parse arguments
-
-% NWMRKSET()
-narginchk(0, Inf);
-
-% DEFAULTS = NWMRKSET()
-nargoutchk(0, 1);
-
-% NWMRKSET()
+% Print out possible values of properties.
 if nargin == 0 && nargout == 0
-  fprintf('             Beta: [ positive scalar {1 / 6} ]%s', newline());
-  fprintf('            Gamma: [ positive scalar {1 / 2} ]%s', newline());
-  fprintf('         StepSize: [ positive scalar {5 * 1e-3} ]%s', newline());
-  fprintf('FunctionTolerance: [ positive scalar {5 * 1e-9} ]%s', newline());
-  fprintf('    StepTolerance: [ positive scalar {1e-6} ]%s', newline());
-  fprintf(newline());
+  fprintf('          AbsTol: [ positive scalar or vector {1e-6} ]\n');
+  fprintf('          RelTol: [ positive scalar {1e-3} ]\n');
+  fprintf('     NormControl: [ on | {off} ]\n');
+  fprintf('     NonNegative: [ vector of integers ]\n'); 
+  fprintf('       OutputFcn: [ function_handle ]\n');
+  fprintf('       OutputSel: [ vector of integers ]\n');
+  fprintf('          Refine: [ positive integer ]\n');  
+  fprintf('           Stats: [ on | {off} ]\n');
+  fprintf('     InitialStep: [ positive scalar ]\n');
+  fprintf('         MaxStep: [ positive scalar ]\n');
+  fprintf('             BDF: [ on | {off} ]\n');
+  fprintf('        MaxOrder: [ 1 | 2 | 3 | 4 | {5} ]\n');
+  fprintf('        Jacobian: [ matrix | function_handle ]\n');
+  fprintf('        JPattern: [ sparse matrix ]\n');
+  fprintf('      Vectorized: [ on | {off} ]\n');
+  fprintf('            Mass: [ matrix | function_handle ]\n');
+  fprintf('MStateDependence: [ none | {weak} | strong ]\n');
+  fprintf('       MvPattern: [ sparse matrix ]\n');
+  fprintf('    MassSingular: [ yes | no | {maybe} ]\n');
+  fprintf('    InitialSlope: [ vector ]\n');
+  fprintf('          Events: [ function_handle ]\n');
+  fprintf('\n');
+  
   return;
+  
 end
 
-% NWMRKSET(OPTIONS)
-if nargin == 1 && isstruct(varargin{1})
-  options = varargin{1};
-elseif nargin == 2 && isstruct(varargin{1}) && isstruct(varargin{2})
-  options = mergestructs(varargin{1}, varargin{2});
-else
-  options = cell2struct(varargin(2:2:end), varargin(1:2:end), 2);
+Names = [
+    'AbsTol          '
+    'BDF             '
+    'Events          '
+    'InitialStep     '
+    'Jacobian        '
+    'JConstant       '             % backward compatibility
+    'JPattern        '
+    'Mass            '
+    'MassSingular    '
+    'MaxOrder        '
+    'MaxStep         '
+    'NonNegative     ' 
+    'NormControl     '
+    'OutputFcn       '
+    'OutputSel       '
+    'Refine          '
+    'RelTol          '
+    'Stats           '
+    'Vectorized      '
+    'MStateDependence'
+    'MvPattern       '
+    'InitialSlope    '    
+    ];
+m = size(Names,1);
+names = lower(Names);
+
+% Combine all leading options structures o1, o2, ... in nwmrkset(o1,o2,...).
+options = [];
+for j = 1:m
+  options.(deblank(Names(j,:))) = [];
+
 end
 
+i = 1;
 
-
-%% Algorithm
-
-% Make options persistent
-persistent defaults
-
-% Initialize persistent variable
-if isempty(defaults)
-  % Structure of default Newmark options
-  defaults = struct( ...
-      'Beta', 1 / 6 ...
-    , 'Gamma', 1 / 2 ...
-    , 'StepSize', 5 * 1e-3 ...
-    , 'FunctionTolerance', 5 * 1e-9 ...
-    , 'StepTolerance', 1e-6 ...
-  );
-
+while i <= nargin
+  arg = varargin{i};
+  if ischar(arg) || (isstring(arg) && isscalar(arg)) % arg is an option name
+    break;
+  end
+  if ~isempty(arg)                      % [] is a valid options argument
+    if ~isa(arg,'struct')
+      error(message('MATLAB:nwmrkset:NoPropNameOrStruct', i));
+    end
+    for j = 1:m
+      if any(strcmp(fieldnames(arg),deblank(Names(j,:))))
+        val = arg.(deblank(Names(j,:)));
+      else
+        val = [];
+      end
+      if ~isempty(val)
+        options.(deblank(Names(j,:))) = val;
+      end
+    end
+  end
+  i = i + 1;
+end
+% Convert string arguments and options.
+for ii = 1:nargin
+  if isstring(varargin{ii}) && isscalar(varargin{ii})
+    varargin{ii} = char(varargin{ii});
+  end
 end
 
-% Merge defaults with given options
-options = mergestructs(defaults, options);
+% A finite state machine to parse name-value pairs.
+if rem(nargin-i+1,2) ~= 0
+  error(message('MATLAB:nwmrkset:ArgNameValueMismatch'));
+  
+end
+expectval = 0;                          % start expecting a name, not a value
 
-
+while i <= nargin
+  arg = varargin{i};
+    
+  if ~expectval
+    if ~ischar(arg)
+      error(message('MATLAB:nwmrkset:NoPropName', i));
+      
+    end
+    
+    lowArg = lower(arg);
+    j = strmatch(lowArg,names);
+    if isempty(j)                       % if no matches
+      error(message('MATLAB:nwmrkset:InvalidPropName', arg));
+    elseif length(j) > 1                % if more than one match
+      % Check for any exact matches (in case any names are subsets of others)
+      k = strmatch(lowArg,names,'exact');
+      if length(k) == 1
+        j = k;
+      else
+        matches = deblank(Names(j(1),:));
+        for k = j(2:length(j))'
+          matches = [matches ', ' deblank(Names(k,:))]; %#ok<AGROW>
+          
+        end
+        
+        error(message('MATLAB:nwmrkset:AmbiguousPropName',arg,matches));
+        
+      end
+    end
+    expectval = 1;                      % we expect a value next
+    
+  else
+    options.(deblank(Names(j,:))) = arg;
+    expectval = 0;
+      
+  end
+  
+  i = i + 1;
+  
 end
 
-%------------- END OF CODE --------------
-% Please send suggestions for improvement of this file to the original author as
-% can be found in the header. Your contribution towards improving this function
-% will be acknowledged in the "Changelog" section of the header.
+if expectval
+  error(message('MATLAB:nwmrkset:NoValueForProp', arg));
+  
+end

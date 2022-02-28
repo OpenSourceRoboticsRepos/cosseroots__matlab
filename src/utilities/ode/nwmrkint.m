@@ -1,9 +1,9 @@
-function [t, u, udot, uddot] = odenwmrk(fun, tspan, u0, udot0, uddot0, options)
-%% ODENWMRK Newmark-Beta integrator
+function [t, u, udot, uddot] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
+%% NWMRKINT Newmark-Beta integrator
 %
-% [T, U, UDOT, UDDOT] = ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
+% [T, U, UDOT, UDDOT] = NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
 %
-% ODENWMRK(___, OPTIONS)
+% NWMRKINT(___, OPTIONS)
 %
 % Inputs:
 %
@@ -33,8 +33,10 @@ function [t, u, udot, uddot] = odenwmrk(fun, tspan, u0, udot0, uddot0, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-24
+% Date: 2022-02-28
 % Changelog:
+%   2022-02-28
+%       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-24
 %       * Initial release
 
@@ -42,14 +44,14 @@ function [t, u, udot, uddot] = odenwmrk(fun, tspan, u0, udot0, uddot0, options)
 
 %% Parse arguments
 
-% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
-% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0, OPTIONS)
+% NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
+% NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0, OPTIONS)
 narginchk(5, 6);
 
-% [T, U, UDOT, UDDOT] = ODENWMRK(___)
+% [T, U, UDOT, UDDOT] = NWMRKINT(___)
 nargoutchk(4, 4);
 
-% ODENWMRK(FUN, TSPAN, U0, UDOT0, UDDOT0)
+% NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -59,7 +61,8 @@ end
 %% Algorithm
 
 % Make sure tspan is of the correct form
-tspan = parsetspan(tspan, options.StepSize);
+tspan = parsetspan(tspan, odeget(options, 'StepSize', 1e-3, 'fast'));
+nt = numel(tspan);
 
 % Counting variables
 nu     = numel(u0);
@@ -77,7 +80,7 @@ uddot_out = zeros(nuddot, chunk);
 % Loop over all time values
 for it = 1:nt
   % Perform a Newmark-Beta step
-  [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), exitflag] = nwmrk_step( ...
+  [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), exitflag] = nwmrkstep( ...
       fun ...
     , tspan(it) ...
     , u_out(:,it) ...
@@ -87,7 +90,7 @@ for it = 1:nt
   );
   
   % Allocate more memory if needed
-  if size(u_t, 2) >= it
+  if it >= size(u_out, 2)
     u_out     = [ u_out     , zeros(nu, chunk)     ];
     udot_out  = [ udot_out  , zeros(nudot, chunk)  ];
     uddot_out = [ uddot_out , zeros(nuddot, chunk) ];
@@ -145,7 +148,7 @@ narginchk(2, 2);
 nargoutchk(0, 1)
 
 
-s
+
 %% Algorithm
 
 if numel(tspan) == 2
