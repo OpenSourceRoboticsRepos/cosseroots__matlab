@@ -30,6 +30,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
 % Date: 2022-02-28
 % Changelog:
 %   2022-02-28
+%       * Syntax adjustments for better readability
 %       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25
 %       * Initial release
@@ -53,11 +54,9 @@ b = odeget(options, 'Beta', 1 / 6, 'fast');
 g = odeget(options, 'Gamma', 1 / 2, 'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 
-% Corrected positions
-un = up + b * h * h * du;
-% Corrected velocities
-udotn = udotp + g * h * du;
-% Corrected accelerations
+% Corrected solutions: positions, velocities, and accelerations
+un     = up + b * h * h * du;
+udotn  = udotp + g * h * du;
 uddotn = uddotp + du;
 
 

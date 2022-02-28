@@ -1,7 +1,9 @@
-function [t, u, udot, uddot] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
+function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
 %% NWMRKINT Newmark-Beta integrator
 %
 % [T, U, UDOT, UDDOT] = NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
+%
+% [T, U, UDOT, UDDOT, OUTPUT] = NWMRKINT(___)
 %
 % NWMRKINT(___, OPTIONS)
 %
@@ -28,6 +30,8 @@ function [t, u, udot, uddot] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
 %   UDOT                    Description of argument UDOT
 % 
 %   UDDOT                   Description of argument UDDOT
+%
+%   OUTPUT                  Description of argument OUTPUT
 
 
 
@@ -36,6 +40,8 @@ function [t, u, udot, uddot] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
 % Date: 2022-02-28
 % Changelog:
 %   2022-02-28
+%       * Add `OUTPUT` output argument
+%       * Fix not setting initial value before going into integration loop
 %       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-24
 %       * Initial release
@@ -49,7 +55,8 @@ function [t, u, udot, uddot] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
 narginchk(5, 6);
 
 % [T, U, UDOT, UDDOT] = NWMRKINT(___)
-nargoutchk(4, 4);
+% [T, U, UDOT, UDDOT, OUTPUT] = NWMRKINT(___)
+nargoutchk(4, 5);
 
 % NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
 if nargin < 6 || isempty(options)
@@ -59,6 +66,9 @@ end
 
 
 %% Algorithm
+
+% Update options structure with sane defaults
+options = nwmrkset(nwmrkdefaults(), options);
 
 % Make sure tspan is of the correct form
 tspan = parsetspan(tspan, odeget(options, 'StepSize', 1e-3, 'fast'));
@@ -70,17 +80,34 @@ nudot  = numel(udot0);
 nuddot = numel(uddot0);
 
 % Chunk size of pre-allocated memory
-chunk = 100;
+chunk = 5;
 
 % Initialize loop variables
 u_out     = zeros(nu, chunk);
 udot_out  = zeros(nudot, chunk);
 uddot_out = zeros(nuddot, chunk);
 
+% Set initial values on solutions vectors
+u_out(:,1)     = u0;
+udot_out(:,1)  = udot0;
+uddot_out(:,1) = uddot0;
+
+% Initialize output structure
+output = struct( ...
+    'exitflag',   [] ...
+  , 'fval',       [] ...
+  , 'iterations', [] ...
+  , 'stepsize',   [] ...
+);
+output_out = repmat(output, 1, chunk);
+
+% Output counter
+nout = 2;
+
 % Loop over all time values
 for it = 1:nt
   % Perform a Newmark-Beta step
-  [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), exitflag] = nwmrkstep( ...
+  [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), output_out(it)] = nwmrkstep( ...
       fun ...
     , tspan(it) ...
     , u_out(:,it) ...
@@ -89,21 +116,26 @@ for it = 1:nt
     , options ...
   );
   
+  % Increase output index counter
+  nout = nout + 1;
+  
   % Allocate more memory if needed
-  if it >= size(u_out, 2)
-    u_out     = [ u_out     , zeros(nu, chunk)     ];
-    udot_out  = [ udot_out  , zeros(nudot, chunk)  ];
-    uddot_out = [ uddot_out , zeros(nuddot, chunk) ];
+  if nout >= size(u_out, 2)
+    u_out      = [ u_out      , zeros(nu, chunk)     ];
+    udot_out   = [ udot_out   , zeros(nudot, chunk)  ];
+    uddot_out  = [ uddot_out  , zeros(nuddot, chunk) ];
+    output_out = [ output_out , repmat(output, 1, chunk) ];
     
   end
   
 end
 
 % Take only the values calculated in the time loop and not all allocated ones
-u     = permute(u_out(:,1:it), [2, 1]);
-udot  = permute(udot_out(:,1:it), [2, 1]);
-uddot = permute(uddot_out(:,1:it), [2, 1]);
-t     = permute(tspan, [2, 1]);
+u      = permute(u_out(:,1:it), [2, 1]);
+udot   = permute(udot_out(:,1:it), [2, 1]);
+uddot  = permute(uddot_out(:,1:it), [2, 1]);
+t      = permute(tspan, [2, 1]);
+output = output_out(1:it);
 
 
 end

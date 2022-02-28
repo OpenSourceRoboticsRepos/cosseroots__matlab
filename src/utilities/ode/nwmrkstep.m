@@ -1,8 +1,9 @@
-function [u_n, udot_n, uddot_n, exitflag] = nwmrkstep(fun, t, u, udot, uddot, options)
+function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, options)
 %% NWMRKSTEP
 %
-% [UN, UDOTN, UDDOTN, EXITFLAG] = NWMRKSTEP(FUN, T, U, UDOT, UDOT, UDDOT,
-% OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKSTEP(FUN, T, U, UDOT, UDOT, UDDOT, OPTIONS)
+%
+% [UN, UDOTN, UDDOTN, OUTPUT] = NWMRKSTEP(___)
 %
 % Inputs:
 %
@@ -26,7 +27,7 @@ function [u_n, udot_n, uddot_n, exitflag] = nwmrkstep(fun, t, u, udot, uddot, op
 % 
 %   UDDOT_N                 Description of argument UDDOT_N
 % 
-%   EXITFLAG                Description of argument EXITFLAG
+%   OUTPUT                  Description of argument OUTPUT
 
 
 
@@ -35,6 +36,9 @@ function [u_n, udot_n, uddot_n, exitflag] = nwmrkstep(fun, t, u, udot, uddot, op
 % Date: 2022-02-28
 % Changelog:
 %   2022-02-28
+%       * Add `OUTPUT` output argument
+%       * Introduce of use custom prediction and correction functions in
+%       Newton-Raphson loop
 %       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25
 %       * Initial release
@@ -46,40 +50,44 @@ function [u_n, udot_n, uddot_n, exitflag] = nwmrkstep(fun, t, u, udot, uddot, op
 % NWMRKSTEP(FUN, T, U, UDOT, UDOT, UDDOT, OPTIONS)
 narginchk(6, 6);
 
-% [UN, UDOTN, UDDOTN, EXITFLAG] = NWMRKSTEP(___)
-nargoutchk(4, 4);
+% [UN, UDOTN, UDDOTN] = NWMRKSTEP(___)
+% [UN, UDOTN, UDDOTN, OUTPUT] = NWMRKSTEP(___)
+nargoutchk(3, 4);
 
 
 
 %% Algorithm
 
-% Predict solutions at next time step
-[u_n, udot_n, uddot_n] = nwmrkpredict(u, udot, uddot, options);
-
-% First Newton-Raphson step is going to be zero
-step_uddot = 0 .* uddot_n;
+% Get function callbacks for prediction and correction functions
+fun_correct = nwmrkget(options, 'CorrectionFunction', @nwmrkcorrect, 'fast');
+fun_predict = nwmrkget(options, 'PredictionFunction', @nwmrkpredict, 'fast');
 
 % Variables of Newton-Raphson solver
 converged = false;
-kiter = 0;
+iteration = -1;
+
+% Predict solutions at next time step
+[u_n, udot_n, uddot_n] = fun_predict(u, udot, uddot, options);
+% First step is zero
+step_uddot = 0 .* uddot_n;
 
 % As long as Newton-Raphson has not converged
 while ~converged
   % Increase loop counter
-  kiter = kiter + 1;
+  iteration = iteration + 1;
   
   % Calculate corrected solutions i.e., take into account the step of the
   % previous Newton-Raphson loop
-  [u_nk, udot_nk, uddot_nk] = nwmrkcorrect(t, u_n, udot_n, uddot_n, step_uddot, options);
+  [u_nk, udot_nk, uddot_nk] = fun_correct(u_n, udot_n, uddot_n, step_uddot, options);
   
   % Solve residual and Jacobian for the new estimate
-  [res, jac] = feval(fun, t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
+  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
   
   % Calculate step of residual
   step_uddot = - jac \ res;
   
   % Check if converged
-  [converged, exitflag] = is_converged(kiter, res, step_uddot, jac, options);
+  [converged, exitflag] = is_converged(iteration, res, step_uddot, jac, options);
   
   % Newton shift candidate to current value
   u_n     = u_nk;
@@ -87,6 +95,18 @@ while ~converged
   uddot_n = uddot_nk;
   
 end
+
+% Output structure
+output = struct( ...
+  ... % Exit flag at end of Newton-Raphson loop
+    'exitflag', exitflag ...
+  ... % Function value at end / final residual
+  , 'fval', res ...
+  ... % Number of iterations
+  , 'iterations', iteration ...
+  ... % Final step size
+  , 'stepsize', step_uddot ...
+);
 
 
 end

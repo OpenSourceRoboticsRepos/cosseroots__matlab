@@ -53,7 +53,7 @@ nargoutchk(3, 3);
 uddotp = 0 .* uddot;
 
 % Calculate new solutions by calling Newmark-Beta's interpolating scheme
-[up, udotp, uddotp] = nwmrkinterp(u, udot, uddot, uddotp, options);
+[up, udotp] = nwmrkinterp(u, udot, uddot, uddotp, options);
 
 
 end

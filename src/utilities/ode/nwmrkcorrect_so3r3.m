@@ -1,4 +1,4 @@
-function [un, dun] = nwmrkcorrect_so3r3(u, du, ddu, ddun, options)
+function [un, udotn, uddotn] = nwmrkcorrect_so3r3(up, udotp, uddotp, du, options)
 %% NWMRKCORRECT_SO3R3 Newmark correction step
 %
 % Inputs:
@@ -34,180 +34,83 @@ function [un, dun] = nwmrkcorrect_so3r3(u, du, ddu, ddun, options)
 
 %% Parse arguments
 
-% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU)
 % NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU, OPTIONS)
-narginchk(4, 5);
+narginchk(5, 5);
 
-% [UN, DUN] = NWMRKCORRECT_SO3R3(___)
-nargoutchk(2, 2);
-
-% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU)
-if nargint < 5 || isempty(options)
-  options = struct();
-end
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(___)
+nargoutchk(3, 3);
 
 
 
 %% Algorithm
 
-% Parse Newmark integrator options
-options = mergestructs(nwmrkset(), options);
-
-% Parse options into local variables
-Gamma = options.Gamma;
-Beta  = options.Beta;
-h = options.StepSize;
+% Extract parametrization of Newmark-Beta scheme from options structure
+b = odeget(options, 'Beta', 1 / 6, 'fast');
+g = odeget(options, 'Gamma', 1 / 2, 'fast');
+h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 hh = h * h;
 
 % Calculate more constants
-atilde = 1 / ( Beta * hh );
-btilde = Gamma / ( Beta * h );
-a = Beta * hh;
-b = Gamma * h;
+atilde = 1 / ( b * hh );
+btilde = g / ( b * h );
+a = b * hh;
+b = g * h;
 
 % Split data at time step K
-[Q0, r0, qe]      = unbundle(u, 4, 3, -1);
-[eta0, qedot]     = unbundle(du, 6, -1);
-[eta0dot, qeddot] = unbundle(ddu, 6, -1);
+[Q0_p, r0_p, qe_p]     = unbundle(up, 4, 3, -1);
+[eta0_p,     qedot_p]  = unbundle(udotp, 6, -1);
+[eta0dot_p,  qeddot_p] = unbundle(uddotp, 6, -1);
 
-R0 = quat2rotm(Q0);
-[O0, V0] = unbundle(eta0, 3, 3);
-[O0dot, V0dot] = unbundle(eta0dot, 3, 3);
-v0 = R0 * V0;
-v0dot = R0 * ( V0dot + vec2skew(O0) * V0 );
+% Current rotation matrix
+R0_p = quat2rotm(Q0_p);
+[O0_p,    V0_p]    = unbundle(eta0_p, 3, 3);
+[O0dot_p, V0dot_p] = unbundle(eta0dot_p, 3, 3);
 
-% Split data at next time step K + 1
-[eta0dot_n, qeddot_n] = unbundle(ddun, 6, -1);
-[O0dot_n, V0dot_n] = unbundle(eta0dot_n, 3, 3);
+% Split Newmark-Beta increment into rigid and elastics
+[deta0, dqe] = unbundle(du, 6, -1);
 
+% Split increment of twists into angular and linear increments
+[dT0, dV0] = unbundle(deta0, 3, 3);
 
-
-%% Elastic coordinates
-
-% New elastic velocities
-% qedot_n = qedot + ( 1 - Gamma ) * h * qeddot + ...
-%           ... % correction part
-%           + Gamma * h * qeddot_n;
-qedot_n = crrct_v(qedot, qeddot, qeddot_n, h, Beta, Gamma);
-% New elastic positions
-% qe_n    = qe + h * qedot + ( 1 / 2 - Beta ) * hh * qeddot_n + ...
-%           ... % correction part
-%           + Beta * hh * qeddot_n;
-qe_n = crrct_p(qe, qedot, qeddot, qeddot_n, h, Beta, Gamma);
-
-
-
-%% Rigid Coordinates
-
-% New rotation
-% theta_n = h * O0 + ( 1 / 2 - Beta ) * hh * O0dot + ...
-%         ... % Correction part
-%         + Beta * hh * O0dot_n;
-theta_n = crrct_p(0 .* O0, O0, O0dot, O0dot_n, h, Beta, Gamma);
-R0_n = R0 * expSE3(theta_n);
+% Change of rotation vector is simply the angular acceleration
+T_n  = b * h2 * dT0;
+% Corrected rotation matrix and its associated quaternion
+R0_n = R0_p * expSE3(T_n);
+R0t_n = transpose(R0_n);
 Q0_n = rotm2quat(R0_n);
 
-% New tiwsts in body frame
-% eta0_n = eta0 + ( 1 - Gamma ) * h * eta0dot + ...
-%         + Gamma * h * eta0dot_n;
-eta0_n = crrct_v(eta0, eta0dot, eta0dot_n, h, Beta, Gamma);
-% New angular and linear velocity in body frame
-[O0_n, V0_n] = unbundle(eta0_n, 3, 3);
+% Corrected angular velocities and accelerations
+O0_n    = O0_p    + g * h * dT0;
+O0dot_n = O0dot_p +         dT0;
 
-% New accelerations in world frame
-v0dot_n = R0_n * ( V0dot_n + vec2skew(O0_n) * V0_n);
+% Predicted velocities and accelerations in world frame
+v0_p    = R0_p * V0_p;
+v0dot_p = R0_p * ( V0dot_p + vec2skew(O0_p) * V0_p );
 
-% New position in world frame
-% r0_n = r0 + h * v0 + ( 1 / 2 - Beta ) * hh * v0dot + ...
-%         ... % Correction part
-%         + Beta * hh * v0dot_n;
-r0_n = crrct_p(r0, v0, v0dot, v0dot_n, h, Beta, Gamma);
+% Corrected linear positions, velocities, and accelerations in world frame
+r0_n    = r0_p    + b * h2 * dV0;
+v0_n    = v0_p    + g * h *  dV0;
+v0dot_n = v0dot_p +          dV0;
 
-% New generalized positions
-un = [ ...
-  Q0_n ; ...
-  r0_n ; ...
-  qe_n ; ...
-];
+% Corrected linear components in body frame
+V0_n = R0t_n * v0_n;
+V0dot_n = R0t_n * v0dot_n - vec2skew(O0_n) * V0_n;
 
-% New generalized velocities
-dun = [ ...
-  eta0_n ; ...
-  qedot_n ; ...
-];
+% Build twists and twist velocities
+eta0_n    = [ O0_n    ; V0_n    ];
+eta0dot_n = [ O0dot_n ; V0dot_n ];
 
+% Elastic coordinates prediction
+[qe_n, qedot_n, qeddot_n] = nwmrkcorrect(qe_p, qedot_p, qeddot_p, dqe, options);
 
-end
-
-
-function nv = crrct_v(v, a, na, h, b, g)
-%% CRRCT_V Correct velocities using Newmark update scheme
-%
-% NV = CRRCT_V(V, A, NA, H, BETA, GAMMA)
-%
-% Inputs:
-%
-%   V                       Nx1 array of actual velocities at time step K.
-%
-%   A                       Nx1 array of actual accelerations at time step K.
-%
-%   NA                      Nx1 array of actual accelerations at time step K+1.
-%
-%   H                       Step size of Newmark-Beta scheme.
-%
-%   BETA                    Beta parameter of Newmark-Beta scheme.
-%
-%   GAMMA                   Gamma parameter of Newmark-Beta scheme.
-%
-% Outputs:
-%
-%   NV                      Nx1 array of new velocities at time step K+1.
-
-
-
-nv = v + ( 1 - g ) * h * a ...
-    ... % Correction part
-    + g * h * na;
+% Bundle rigid coordinates with elastic coordinates
+un     = bundle(Q0_n, r0_n, qe_n);
+udotn  = bundle(eta0_n,     qedot_n);
+uddotn = bundle(eta0dot_n,  qeddot_n);
 
 
 end
 
-
-function np = crrct_p(p, v, a, na, h, b, g)
-%% CRRCT_P Correct positions using Newmark update scheme
-%
-% NP = CRRCT_P(P, V, A, NA, H, B, G)
-%
-% Inputs:
-%
-%   P                       Nx1 array of actual positions at time step K.
-%
-%   V                       Nx1 array of actual velocities at time step K.
-%
-%   A                       Nx1 array of actual accelerations at time step K.
-%
-%   NA                      Nx1 array of actual accelerations at time step K+1.
-%
-%   H                       Step size of Newmark-Beta scheme.
-%
-%   BETA                    Beta parameter of Newmark-Beta scheme.
-%
-%   GAMMA                   Gamma parameter of Newmark-Beta scheme.
-%
-% Outputs:
-%
-%   NP                      Nx1 array of new positions at time step K+1.
-
-
-
-h2 = h * h;
-
-np = p + h * v + ( 1 / 2 - b ) * h2 * a + ...
-    ... % Correction part
-    + b * h2 * na;
-
-
-end
 
 
 function g0n = crrct_g0(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
@@ -234,6 +137,7 @@ g0n = [ ...
 ];
 
 end
+
 
 
 function eta0n = crrct_eta0(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
@@ -263,6 +167,7 @@ eta0n = [ ...
 
 
 end
+
 
 
 function eta0dotn = crrct_eta0dot(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
