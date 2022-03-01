@@ -48,13 +48,13 @@ nargoutchk(3, 3);
 b = odeget(options, 'Beta', 1 / 6, 'fast');
 g = odeget(options, 'Gamma', 1 / 2, 'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
-hh = h * h;
+h2 = h * h;
 
-% Calculate more constants
-atilde = 1 / ( b * hh );
-btilde = g / ( b * h );
-a = b * hh;
-b = g * h;
+% % Calculate more constants
+% atilde = 1 / ( b * h2 );
+% btilde = g / ( b * h );
+% % a = b * h2;
+% % b = g * h;
 
 % Split data at time step K
 [Q0_p, r0_p, qe_p]     = unbundle(up, 4, 3, -1);
@@ -72,16 +72,24 @@ R0_p = quat2rotm(Q0_p);
 % Split increment of twists into angular and linear increments
 [dT0, dV0] = unbundle(deta0, 3, 3);
 
-% Change of rotation vector is simply the angular acceleration
-T_n  = b * h2 * dT0;
-% Corrected rotation matrix and its associated quaternion
-R0_n = R0_p * expSE3(T_n);
-R0t_n = transpose(R0_n);
-Q0_n = rotm2quat(R0_n);
+% Obtain the predicted convected relative (incremental) rotation THETA_P from
+% the predicted angular velocities and angular accelerations
+T0_p = nwmrkinterp([ 0.0 ; 0.0 ; 0.0], O0_p, O0dot_p, zeros(3, 1), options);
 
-% Corrected angular velocities and accelerations
-O0_n    = O0_p    + g * h * dT0;
-O0dot_n = O0dot_p +         dT0;
+% With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
+% of the convected relative rotation and the associated angular velocities and
+% accelerations.
+[T0_n, O0_n, O0dot_n] = nwmrkcorrect(T0_p, O0_p, O0dot_p, dT0, options);
+% T0_n = T0_p + b * h2 * dT0;
+
+% % Corrected angular velocities and accelerations
+% O0_n    = O0_p    + g * h * dT0;
+% O0dot_n = O0dot_p +         dT0;
+
+% Corrected rotation matrix and its associated quaternion
+R0_n  = R0_p * expSO3(T0_n);
+R0t_n = transpose(R0_n);
+Q0_n  = rotm2quat(R0_n);
 
 % Predicted velocities and accelerations in world frame
 v0_p    = R0_p * V0_p;
@@ -93,7 +101,7 @@ v0_n    = v0_p    + g * h *  dV0;
 v0dot_n = v0dot_p +          dV0;
 
 % Corrected linear components in body frame
-V0_n = R0t_n * v0_n;
+V0_n    = R0t_n * v0_n;
 V0dot_n = R0t_n * v0dot_n - vec2skew(O0_n) * V0_n;
 
 % Build twists and twist velocities

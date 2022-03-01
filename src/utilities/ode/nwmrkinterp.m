@@ -41,8 +41,10 @@ function [un, udotn] = nwmrkinterp(u, udot, uddot, uddotn, options)%#codegen
 % NWMRKINTERP(U, UDOT, UDDOT, UDDOTN, OPTIONS)
 narginchk(5, 5);
 
+% NWMRKINTERP(___)
+% UN = NWMRKINTERP(___)
 % [UN, UDOTN] = NWMRKINTERP(___)
-nargoutchk(2, 2);
+nargoutchk(0, 2);
 
 
 

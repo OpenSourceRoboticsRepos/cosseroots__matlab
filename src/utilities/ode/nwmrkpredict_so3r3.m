@@ -74,10 +74,12 @@ R0 = quat2rotm(Q0);
 
 % Prediction angular components using standard Newmark-Beta interpolation,
 % however, with a zero-initial position for the angular position
-[T0_p, O0_p, O0dot_p] = nwmrkinterp(zeros(3, 1), O0, O0dot, 0 .* O0dot, options);
+O0dot_p = zeros(3, 1);
+[T0_p, O0_p] = nwmrkinterp(zeros(3, 1), O0, O0dot, O0dot_p, options);
 
 % Predict next rotation matrix and the respective Quaternion
 R0_p = R0 * expSO3(T0_p);
+R0t_p = transpose(R0_p);
 Q0_p = rotm2quat(R0_p);
 
 % Linear velocity and linear acceleration in world frame
@@ -86,18 +88,20 @@ v0dot = R0 * ( V0dot + vec2skew(O0) * V0 );
 
 % Prediction of linear components using the default Newmark-Beta interpolation
 % scheme
-[r0_p, v0_p, v0dot_p] = nwmrkinterp(r0, v0, v0dot, 0 .* v0dot, options);
+v0dot_p = zeros(3, 1);
+[r0_p, v0_p] = nwmrkinterp(r0, v0, v0dot, v0dot_p, options);
 
 % Transform world-frame velocities into body-frame velocities
-V0_p = tranpose(R0_p) * v0_p;
-V0dot_p = transpose(R0_p) * v0dot_p - vec2skew(O0_p) * V0_p;
+V0_p    = R0t_p * v0_p;
+V0dot_p = R0t_p * v0dot_p - vec2skew(O0_p) * V0_p;
 
 % Build twists and twist velocities
 eta0_p    = [ O0_p    , V0_p    ];
 eta0dot_p = [ O0dot_p , V0dot_p ];
 
 % Elastic coordinates prediction
-[qe_p, qedot_p, qeddot_p] = nwmrkinterp(qe, qedot, qeddot, 0 .* qeddot, options);
+qeddot_p = 0 .* qeddot;
+[qe_p, qedot_p] = nwmrkinterp(qe, qedot, qeddot, qeddot_p, options);
 
 % Bundle rigid coordinates with elastic coordinates
 up     = bundle(Q0_p, r0_p, qe_p);
