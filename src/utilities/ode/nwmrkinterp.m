@@ -5,6 +5,9 @@ function [un, udotn] = nwmrkinterp(u, udot, uddot, uddotn, options)%#codegen
 % solutions UN, UDOTN at t_{k + 1} given solutions U, UDOT, UDDOT at current
 % time step t_{k} and accelerations UDDOTN at t_{k + 1}.
 %
+% UN = NWMRKINTERP(__) returns only the Newmark-Beta interpolation of the
+% positional solutions.
+%
 % Inputs:
 %
 %   U                       Nx1 array of positions at time t_k.
@@ -27,8 +30,10 @@ function [un, udotn] = nwmrkinterp(u, udot, uddot, uddotn, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Add support for returning only one output argument UN
 %   2022-02-28
 %       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-25

@@ -11,16 +11,20 @@ function varargout = frame(p, D, varargin)
 %
 % Inputs:
 %
-%   P                   Description of argument P
+%   P                       3x1 array defining the global position of the frame.
 %
-%   D                   Description of argument D
+%   D                       3xN array of frame directors at P.
+%
+%   AX                      Axes object to plot into.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-22
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-22
 %       * Add support for passing optional styles as Name/Value pair to adjust
 %       styling of center tag and directors

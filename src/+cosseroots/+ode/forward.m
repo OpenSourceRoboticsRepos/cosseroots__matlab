@@ -5,34 +5,36 @@ function dxds = forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Q                   Description of argument Q
+%   Q                       4xN array of quaternions.
 %
-%   R                   Description of argument R
+%   R                       3xN array of positions.
 %
-%   XI                  Description of argument XI
+%   XI                      6xN array of strain positions.
 %
-%   ETA                 Description of argument ETA
+%   ETA                     6xN array of cross-section twist.
 %
-%   XIDOT               Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETADOT              Description of argument ETADOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XISDDOT             Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
 % Outputs:
 %
-%   DXDS               Description of argument DXDS
+%   DXDS                    19xN array of changes of state of forward ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-07
 %       * Fix H1 documentation
 %       * Remove suffix `s` in all arguments

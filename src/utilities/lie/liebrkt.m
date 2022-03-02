@@ -3,20 +3,22 @@ function l = liebrkt(a, b)
 %
 % Inputs:
 %
-%   A                       6xN vector
+%   A                       6xN vector.
 % 
-%   B                       6xN vector
+%   B                       6xN vector.
 %
 % Outputs:
 %
-%   L                       Description of argument L
+%   L                       Lie-Bracket of A with B.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-03
 %       * Initial release
 

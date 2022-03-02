@@ -1,4 +1,4 @@
-function varargout = view4(rod, varargin)
+function varargout = view4(rod, s, y, varargin)
 %% VIEW4 Plot rod in a 4-viewport figure
 %
 % VIEW4(ROD, S, Y) uses path coordinate S and state Y instead of solution object
@@ -11,18 +11,20 @@ function varargout = view4(rod, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Y                   Description of argument Y
+%   Y                       13xN array or 19xN array of rod's state.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
 %       arguments
@@ -40,7 +42,7 @@ function varargout = view4(rod, varargin)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[hf, args, nargs] = figcheck(rod, varargin{:});
+[hf, args, nargs] = figcheck(rod, s, y, varargin{:});
 
 % VIEW4(ROD, S, Y)
 % VIEW4(ROD, S, Y, Name, Value)

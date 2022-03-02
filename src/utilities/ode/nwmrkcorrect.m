@@ -1,7 +1,10 @@
 function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
 %% NWMRKCORRECT Calculate corrected solutions in Newmark-Beta scheme
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, DU, OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, DU, OPTIONS) perform
+% correction of the predicted positions UP, velocities UDOTP, and accelerations
+% UDDOTP by the increment DU to calculate the corrected positions UN, velocities
+% UDOTN, and accelerations UDDOTN at the next time step.
 %
 % Inputs:
 %
@@ -27,8 +30,11 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
+%       * Code syntax updates
 %   2022-02-28
 %       * Syntax adjustments for better readability
 %       * Unify function names of Newmark-Beta integrator pack
@@ -50,13 +56,13 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta', 1 / 6, 'fast');
-g = odeget(options, 'Gamma', 1 / 2, 'fast');
+b = odeget(options, 'Beta',     1 / 6,    'fast');
+g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 
 % Corrected solutions: positions, velocities, and accelerations
-un     = up + b * h * h * du;
-udotn  = udotp + g * h * du;
+un     = up     + b * h * h * du;
+udotn  = udotp  + g * h * du;
 uddotn = uddotp + du;
 
 

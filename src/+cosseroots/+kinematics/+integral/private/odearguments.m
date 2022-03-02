@@ -3,22 +3,27 @@ function [options, sensitivity] = odearguments(defaults, options)
 %
 % Inputs:
 %
-%   DEFAULTS                Description of argument DEFAULTS
+%   DEFAULTS                Options structure with default ODE arguments.
 % 
-%   OPTIONS                 Description of argument OPTIONS
+%   OPTIONS                 Options structure with configuration options of the
+%                           algorithm.
 %
 % Outputs:
 %
-%   OPTIONS                 Description of argument OPTIONS
+%   OPTIONS                 Parsed options structure with configuration options
+%                           of the algorithm.
 % 
-%   SENSITIVITY             Description of argument SENSITIVITY
+%   SENSITIVITY             Boolean flag whether option `Sensitivity` was set
+%                           and if `OPTIONS.Sensitivity` is true.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-09
 %       * Fix use of wrong `MERGESTRUCT` function
 %   2022-02-07

@@ -30,8 +30,10 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-22
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-22
 %       * Remove output argument for Jacobian of distributed forces again.
 %   2022-02-09

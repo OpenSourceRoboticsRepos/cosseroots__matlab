@@ -15,36 +15,38 @@ function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, 
 %
 % Inputs:
 %
-%   ROD                 Rod object.
+%   ROD                     Rod object.
 %
-%   S                   1xN array of abscissae at which to evaluate strains.
+%   S                       1xN array of abscissae at which to evaluate strains.
 %
-%   QE                  QxK array of generalized strain positions.
+%   QE                      QxK array of generalized strain positions.
 %
-%   QEDOT               QxK array of generalized strain velocities.
+%   QEDOT                   QxK array of generalized strain velocities.
 %
-%   QEDDOT              QxK array of generalized strain accelerations.
+%   QEDDOT                  QxK array of generalized strain accelerations.
 %
 % Outputs:
 %
-%   XI                  6xNxK array of strains.
+%   XI                      6xNxK array of strains.
 %
-%   XIDOT               6xNxK array of strain velocities.
+%   XIDOT                   6xNxK array of strain velocities.
 %
-%   XIDDOT              6xNxK array of strain accelerations.
+%   XIDDOT                  6xNxK array of strain accelerations.
 %
-%   JXI                 6xQxNxK array of Jacobian of strains.
+%   JXI                     6xQxNxK array of Jacobian of strains.
 %
-%   JXIDOT              6xQxNxK array of Jacobian of strains velocities.
+%   JXIDOT                  6xQxNxK array of Jacobian of strains velocities.
 %
-%   JXIDDOT             6xQxNxK array of Jacobian of strains accelerations.
+%   JXIDDOT                 6xQxNxK array of Jacobian of strains accelerations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-07
 %       * Fix H1 documentation: size of output arguments
 %       * Add output arguments for Jacobians of strains, strain rates, and

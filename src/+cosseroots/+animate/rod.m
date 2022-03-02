@@ -1,24 +1,73 @@
 function varargout = rod(rod, t, y, varargin)
-%% ROD 
+%% ROD Animate the time-evolution of a rod
 %
-% ROD(ROD, T, Y)
+% Use this function to animate the time-evolution of either a clamped-free or a
+% free-free rod in space.
 %
-% ROD(ROD, T, Y, Name, Value, ...)
+% Beware that this function pre-calculates the rod centerline and its directors
+% before animating to speed up the animation process. Thus, there is a
+% noticeable delay between calling this function and seeing the animation. But
+% this is intended.
+%
+% ROD(ROD, T, Y) animates the time-evolution of state Y over time T for a given
+% rod object ROD.
+%
+% ROD(ROD, T, Y, Name, Value, ...) allows passing additional Name/Value pairs to
+% the animation.
+%
+% ROD(HF, ___) animates the rod into figure HF instead of a new figure.
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD.
+%   ROD                     Rod object.
 %
-%   T                   1xN array of time values.
+%   T                       1xN array of time values.
 %
-%   Y                   KxN array of rod state vectors.
+%   Y                       KxN array of rod state vectors.
+%
+% Optional Name/Value pairs
+%
+%   FPS                     Frames per second of animation.
+%                           Default: 25.
+%
+%   G0                      Homogeneous transformation needed when animating a
+%                           clamped-free rod.
+%
+%   NDirectors              Number of directors to draw along the rod centerline.
+%                           Default: 5.
+%
+%   NPath                   Number of points on path absicssae to draw.
+%                           Default: 101.
+%
+%   StartFcn                Callback to a function that shall be run when the
+%                           animation is started.
+%                           This callback can be used to open a VideoWriter
+%                           object to save the figure into a video file.
+%
+%   StopFcn                 Callback to a function that should be run when the
+%                           animation ends i.e., after the last frame.
+%                           This callback can be used to close a VideoWriter
+%                           object.
+%
+%   UpdateFcn               Callback to a function that should be run after
+%                           every frame update.
+%                           This callback can be used to read the current frame
+%                           and write it to a VideoWriter object.
+%
+%   TracePoints             Indices of points to trace along the animation. By
+%                           default, the proximal and distal points' motion is
+%                           traced in the animation.
+%                           If empty, no points will be traced.
+%                           Default: [1, end].
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-21
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-21
 %       * Fix animation displaying all states at every time value in `T` rather
 %       than only those matching the frame rate

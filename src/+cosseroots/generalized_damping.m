@@ -9,19 +9,17 @@ function Dee = generalized_damping(rod, mode, varargin)%#codegen
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   MODE                Mode to calculate generalized stiffness. Can be one of
-%                       the following values (case-insensitive):
-%                       
-%                       "integral"  Using MATLAB's `INTEGRAL` function
-%                       
-%                       "ode"       Using MATLAB's `ODE45` function.
+%   MODE                    Mode to calculate generalized stiffness. Can be one
+%                           of the following values (case-insensitive):
+%                           "integral"  Using MATLAB's `INTEGRAL` function;
+%                           "ode"       Using MATLAB's `ODE45` function.
 %
 % Outputs:
 %
-%   DEE                 NQExNQE matrix of generalized damping of the elastic
-%                       part of the rod dynamics.
+%   DEE                     ExE matrix of generalized damping of the elastic
+%                           part of the rod dynamics.
 %
 % See als:
 %   ODE45 INTEGRAL
@@ -30,8 +28,10 @@ function Dee = generalized_damping(rod, mode, varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24

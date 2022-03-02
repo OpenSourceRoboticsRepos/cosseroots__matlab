@@ -13,25 +13,26 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   ETA0                Description of argument ETA0
+%   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT                   Nx1 vector of elastic velocities.
 %
-%   F1                  Description of argument F1
+%   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
-%   FCQC                Description of argument FCQC
+%   FCQC                    (6+N)x1 array of configuration-dependent forces.
 %
-%   FVQV                Description of argument FVQV
+%   FVQV                    (6+N)x1 array of velocity-dependent forces.
 %
-%   M                   Description of argument M
+%   M                       (6+N)x(6+N) mass matrix.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.IDM
@@ -40,8 +41,10 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-03
 %       * Fix H1 documentation
 %   2022-02-02

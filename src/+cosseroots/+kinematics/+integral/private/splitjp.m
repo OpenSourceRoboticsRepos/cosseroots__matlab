@@ -15,18 +15,23 @@ function [jqe, jqedot, jqeddot] = splitjp(jp, nqe)
 %
 % Outputs:
 %
-%   JQE                     Description of argument JQE
+%   JQE                     MxN array of ODE sensitivities with respect to
+%                           elastic positions.
 % 
-%   JQEDOT                  Description of argument JQEDOT
+%   JQEDOT                  MxN array of ODE sensitivities with respect to
+%                           elastic velocities.
 % 
-%   JQEDDOT                 Description of argument JQEDDOT
+%   JQEDDOT                 MxN array of ODE sensitivities with respect to
+%                           elastic accelerations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-10
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-10
 %       * Initial release
 

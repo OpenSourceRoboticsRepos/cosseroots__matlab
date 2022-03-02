@@ -1,4 +1,4 @@
-function varargout = directors(rod, varargin)
+function varargout = directors(rod, s, y, varargin)
 %% DIRECTORS
 %
 % DIRECTORS(ROD, S, Y)
@@ -9,18 +9,20 @@ function varargout = directors(rod, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Y                   Description of argument Y
+%   Y                       13xN array or 19xN array of rod's state.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-11
 %       * Update internal code documentation
 %       * Ensure quaternions are normalized before using them
@@ -41,7 +43,7 @@ function varargout = directors(rod, varargin)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
 
 % DIRECTORS(ROD, S, Y)
 % DIRECTORS(ROD, S, Y, Name, Value)

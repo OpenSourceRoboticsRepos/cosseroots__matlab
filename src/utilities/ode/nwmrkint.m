@@ -1,44 +1,73 @@
 function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, options)
 %% NWMRKINT Newmark-Beta integrator
 %
-% [T, U, UDOT, UDDOT] = NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0)
+% [T, U, UDOT, UDDOT] = NWMRKINT(FUN, TSPAN, U0, UDOT0, UDDOT0) perform
+% Newmark-Beta time integration of ODE function FUN over time vector TSPAN with
+% initial positions U0, velocities UDOT0, and accelerations UDDOT0.
 %
-% [T, U, UDOT, UDDOT, OUTPUT] = NWMRKINT(___)
+% [T, U, UDOT, UDDOT, OUTPUT] = NWMRKINT(___) also returns an output structure
+% with additional information on the integration loop such as number of
+% iterations per time-step to find next accelerations.
 %
-% NWMRKINT(___, OPTIONS)
+% NWMRKINT(___, OPTIONS) sets additional options of Newmark-Beta integrator
+% scheme.
 %
 % Inputs:
 %
-%   FUN                     Description of argument FUN
+%   FUN                     Function handle of the ODE to integrate. Must take
+%                           arguments (T, UP, UDOTP, UDDOTP, U, UDOT, UDDOT,
+%                           OPTIONS) where (UP, UDOTP, UDDOTP) are predicted
+%                           positions, velocities, and accelerations at next
+%                           time step T_{K + 1}, (U, UDOT, UDDOT) are positions,
+%                           velocities, and accelerations at current time step
+%                           T_{K}.
 % 
-%   TSPAN                   Description of argument TSPAN
+%   TSPAN                   1x2 vector of [T0, TF] or 1xN vector of time stamps
+%                           used for time integration.
 % 
-%   U0                      Description of argument U0
+%   U0                      1xP vector of initial positions.
 % 
-%   UDOT0                   Description of argument UDOT0
+%   UDOT0                   1xV vector of initial velocities.
 % 
-%   UDDOT0                  Description of argument UDDOT0
+%   UDDOT0                  1xA vector of initial accelerations.
 % 
-%   OPTIONS                 Description of argument OPTIONS
+%   OPTIONS                 Options structure of parametrization of Newmark-Beta
+%                         	integrator.
 %
 % Outputs:
 %
-%   T                       Description of argument T
+%   T                       1xN array of time stamps at which ODE solution was
+%                           obtained.
 % 
-%   U                       Description of argument U
+%   U                       NxP array of solution's positions.
 % 
-%   UDOT                    Description of argument UDOT
+%   UDOT                    NxV array of solution's velocities.
 % 
-%   UDDOT                   Description of argument UDDOT
+%   UDDOT                   NxA array of solution's accelerations.
 %
-%   OUTPUT                  Description of argument OUTPUT
+%   OUTPUT                  Structure with additional solver output information
+%                           with fields:
+%                           exitflag:   flag providing information about the
+%                                       underlying Newton-Raphson loop.
+%                           fval:       value of dynamics equilibrium at last
+%                                       Newton-step.
+%                           iterations: number of iterations needed to obtain a
+%                                       dynamics-equilibrium satisfying
+%                                       acceleration UDDOT.
+%                           stepsize:   final step size of the last iteration of
+%                                       each time-step loop.
+%
+% See also:
+%   NWMRKSET NWMRKDEFAULTS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-28
 %       * Add `OUTPUT` output argument
 %       * Fix not setting initial value before going into integration loop

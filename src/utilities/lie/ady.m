@@ -1,20 +1,24 @@
 function ad = ady(Y)%#codegen
-%% ADY 
+%% ADY adjoint matrix of a 6-D vector.
+%
+% AD = ADY(Y) calculates adjoint matrix AD of vector Y.
 %
 % Inputs:
 %
-%   Y                   6xN vector.
+%   Y                       6xN vector.
 %
 % Outputs:
 %
-%   AD                  6x6xN matrix of adjoint matrix.
+%   AD                      6x6xN matrix of adjoint matrix.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-11-19
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2021-11-19
 %       * Update H1 documentation
 %       * Add support for vectorized operations

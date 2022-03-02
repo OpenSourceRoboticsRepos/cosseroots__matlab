@@ -1,4 +1,4 @@
-function varargout = shape(rod, varargin)
+function varargout = shape(rod, s, y, varargin)
 %% SHAPE
 %
 % SHAPE(ROD, S, Y)
@@ -9,18 +9,20 @@ function varargout = shape(rod, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Y                   Description of argument Y
+%   Y                       13xN array or 19xN array of rod's state.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-11
 %       * Update internal code documentation
 %       * Unify code variables and remove superfluous `s`-suffix
@@ -44,7 +46,7 @@ function varargout = shape(rod, varargin)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
 
 % SHAPE(ROD, S, Y)
 % SHAPE(ROD, S, Y, Name, Value)

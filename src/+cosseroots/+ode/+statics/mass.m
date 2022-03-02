@@ -5,17 +5,18 @@ function M = mass(rod, t, qe, p)%#codegen
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   T                       Description of argument T
+%   T                       Scalar time for which to calculate mass matrix.
 % 
-%   QE                      Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 % 
-%   P                       Description of argument P
+%   P                       Parameter vector of ODE defined as P = [ G0 ; F1 ].
 %
 % Outputs:
 %
-%   M                       Description of argument M
+%   M                       NQExNQE mass matrix of quasi-statics ODE equal to
+%                           the rod's damping matrix.
 %
 % See also:
 %   COSSEROOTS.ODE.STATICS.RHS COSSEROOTS.STATICS.ODE COSSEROOTS.DYNAMICS.IDM
@@ -24,8 +25,10 @@ function M = mass(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-24

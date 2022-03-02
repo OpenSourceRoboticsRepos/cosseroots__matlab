@@ -1,9 +1,12 @@
 function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, options)
-%% NWMRKSTEP
+%% NWMRKSTEP Perform a single Newmark-Beta time step
 %
-% [UN, UDOTN, UDDOTN] = NWMRKSTEP(FUN, T, U, UDOT, UDOT, UDDOT, OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKSTEP(FUN, T, U, UDOT, UDDOT, OPTIONS) performs a
+% single Newmark-Beta time integration step at time T given positions U,
+% velocities UDOT, and accelerations UDDOT.
 %
-% [UN, UDOTN, UDDOTN, OUTPUT] = NWMRKSTEP(___)
+% [UN, UDOTN, UDDOTN, OUTPUT] = NWMRKSTEP(___) also returns an output structure
+% with additional information about the Newmark step.
 %
 % Inputs:
 %
@@ -21,20 +24,29 @@ function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, opti
 %
 % Outputs:
 %
-%   U_N                     Description of argument U_N
+%   U_N                     Px1 array of generalized positions at next time step
+%                           T_{K + 1} = T + H.
 % 
-%   UDOT_N                  Description of argument UDOT_N
+%   UDOT_N                  Vx1 array of generalized velocities at next time
+%                           step T_{K + 1} = T + H.
 % 
-%   UDDOT_N                 Description of argument UDDOT_N
+%   UDDOT_N                 Ax1 array of generalized accelerations at next time
+%                           step T_{K + 1} = T + H.
 % 
-%   OUTPUT                  Description of argument OUTPUT
+%   OUTPUT                  Structure with additional information about the
+%                           performance of the underlying Newton-Raphson loop.
+%
+% See also:
+%   NWMRKINT
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-28
 %       * Add `OUTPUT` output argument
 %       * Introduce of use custom prediction and correction functions in

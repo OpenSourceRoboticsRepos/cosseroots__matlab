@@ -1,17 +1,23 @@
 function a = expSE3(v, d, stol)%#codegen
-%% EXPSE3
+%% EXPSE3 exponential mapping of a vector on SE3
 %
-% A = EXPSE3(V)
+% A = EXPSE3(V, D) calculates the exponential mapping of vector V onto D in SE3.
 %
-% A = EXPSE3(V, D)
+% A = EXPSE3(V, D, STOL) uses singularity tolerance STOL to determine if
+% vector(s) V or D are singular i.e., of close-to-zero norm.
 %
 % Inputs:
 %
-%   V                       Description of argument V
+%   V                       3xN array of vectors.
+%
+%   D                       3xN array of vectors.
+%
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   A                       Description of argument A
+%   A                       4x4xN array of exponential mappings.
 
 
 
@@ -20,6 +26,7 @@ function a = expSE3(v, d, stol)%#codegen
 % Date: 2022-03-01
 % Changelog:
 %   2022-03-01
+%       * Update H1 documentation
 %       * Fix call to wrong-cased function `TSO3`
 %   2022-02-16
 %       * Initial release
@@ -28,8 +35,8 @@ function a = expSE3(v, d, stol)%#codegen
 
 %% Parse arguments
 
-% EXPSE3(A, D)
-% EXPSE3(A, D, STOL)
+% EXPSE3(V, D)
+% EXPSE3(V, D, STOL)
 narginchk(2, 3);
 
 % EXPSE3(___)

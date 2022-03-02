@@ -1,6 +1,6 @@
 classdef Monomial < fem.ShapeFunction ...
     & fem.PolynomialShapeFunction
-  %% MONOMIAL
+  %% MONOMIAL Momonial of degree D
   
   
   

@@ -1,39 +1,42 @@
-function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
+function dgds = g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% G Differential equation of coordinate transformation with respect to path coordinate
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   QS                      Description of argument QS
+%   Q                       4xN array of cross-section quaternions.
 %
-%   RS                      Description of argument RS
+%   R                       3xN array of positions.
 %
-%   XIS                     Description of argument XIS
+%   XI                      6xN array of strain positions.
 %
-%   ETAS                    Description of argument ETAS
+%   ETA                     6xN array of cross-section twists.
 %
-%   XISDOT                  Description of argument XISDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETASDOT                 Description of argument ETASDOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XISDDOT                 Description of argument XISDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
 % Outputs:
 %
-%   DGDS                    Description of argument DGDS
+%   DGDS                    7xN array of changes of cross section configuration
+%                           over path coordinate.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-03-01
 % Changelog:
 %   2022-02-03
 %       * Update H1 documentation
 %       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-21
@@ -54,7 +57,7 @@ function dgds = g(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot)%#codegen
 
 %% Parse arguments
 
-% G(ROD, S, QS, RS, XIS, ETAS, XISDOT, ETASDOT, XISDDOT)
+% G(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 narginchk(9, 9);
 
 % G(___)
@@ -67,9 +70,9 @@ nargoutchk(0, 1);
 
 dgds = [ ...
   ... % d Q / d s
-  cosseroots.ode.q(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
+  cosseroots.ode.q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
   ... % d r / d s
-  cosseroots.ode.r(rod, s, Qs, rs, xis, etas, xisdot, etasdot, xisddot) ; ...
+  cosseroots.ode.r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

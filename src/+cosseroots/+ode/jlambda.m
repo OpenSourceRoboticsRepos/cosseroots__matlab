@@ -6,38 +6,40 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Q                       Description of argument Q
+%   Q                       4xN array of quaternions.
 %
-%   R                       Description of argument R
+%   R                       3xN array of positions.
 %
-%   XI                      Description of argument XI
+%   XI                      6xN array of strain positions.
 %
-%   ETA                     Description of argument ETA
+%   ETA                     6xN array of cross-section twist.
 %
-%   XIDOT                   Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETADOT                  Description of argument ETADOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XIDDOT                  Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
 % Outputs:
 %
 %   DJLAMBDADS              Description of argument DJLAMBDADS
 %
-%   A                       Description of argument A
+%   A                       6x25xN array of linear form of the ODE.
 %
-%   B                       Description of argument B
+%   B                       6xN vector of linear form of the ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Fix incorrect stripping of dimensions in full system state Jacobian
 %       * Replace homogeneous transformation matrices by their parameter vector.

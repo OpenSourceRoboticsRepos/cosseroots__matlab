@@ -1,7 +1,7 @@
 function a = expSO3(v)
-%% EXPSO3
+%% EXPSO3 exponential map of vector in SO3
 %
-% A = EXPSO3(V)
+% A = EXPSO3(V) calculates the exponential  map of vector V in SO3.
 %
 % Inputs:
 %

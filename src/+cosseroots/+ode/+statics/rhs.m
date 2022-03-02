@@ -5,17 +5,18 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   T                   Description of argument T
+%   T                       Scalar time for which to calculate mass matrix.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   P                   Description of argument P
+%   P                       Parameter vector of ODE defined as P = [ G0 ; F1 ].
 %
 % Outputs:
 %
-%   DQDS                Description of argument DQDS
+%   DQDS                    NQEx1 array of change of state of first-order
+%                           quasi-statics ODE.
 %
 % See also:
 %   COSSEROOTS.ODE.STATICS.MASS COSSEROOTS.STATICS.ODE COSSEROOTS.DYNAMICS.IDM
@@ -24,8 +25,10 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions

@@ -6,19 +6,21 @@ function ad = adg(g)%#codegen
 %
 % Inputs:
 %
-%   G                   4x4xN homogeneous transformation matrices or 7xN array
-%                       of homogeneous transformation parameters
+%   G                       4x4xN homogeneous transformation matrices or 7xN
+%                           array of homogeneous transformation parameters
 %
 % Outputs:
 %
-%   AD                  6x6xN array of adjoint transformations.
+%   AD                      6x6xN array of adjoint transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-22
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-22
 %       * Add support to also allow passing a 4x4 homogeneous transformation
 %       matrix as `G` instead of only a 7x1 homogeneous transformation parameter

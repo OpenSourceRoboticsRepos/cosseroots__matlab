@@ -8,18 +8,20 @@ function varargout = strains(rod, s, qe, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   QE                  Description of argument QE
+%   QE                      ExN vector of elastic positions.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-01
 %       * Code cleanup
 %   2022-01-26

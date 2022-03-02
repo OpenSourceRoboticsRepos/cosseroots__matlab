@@ -1,6 +1,6 @@
 classdef LegendrePolynomial < fem.ShapeFunction ...
     & fem.PolynomialShapeFunction
-  %% LEGENDREPOLYNOMIAL
+  %% LEGENDREPOLYNOMIAL Legendre polynomial of degree D
   
   
   

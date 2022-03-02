@@ -25,8 +25,10 @@ function [jQ, jr, jeta, jetadot, jl, jqa] = splitjy0(jy)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-10
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-10
 %       * Initial release
 

@@ -1,20 +1,24 @@
 function Y = adyinv(ad)%#codegen
-%% ADYINV 
+%% ADYINV extract vector Y from adjoint matrices.
+%
+% Y = ADYINV(AD) extracts vector(s) Y from adjoint matrix/matrices AD.
 %
 % Inputs:
 %
-%   Y                   6x6xN matrix of adjoint matrices.
+%   Y                       6x6xN matrix of adjoint matrices.
 %
 % Outputs:
 %
-%   AD                  6xN matrix of vectors.
+%   AD                      6xN matrix of vectors.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-03
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-03
 %       * Initial release
 

@@ -25,8 +25,10 @@ function f = gravity(rod, s, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-22
 %       * Remove output or Jacobian of gravitationa lforces on rod
 %       * Adjust for new convention that all forces are to be expressed in world

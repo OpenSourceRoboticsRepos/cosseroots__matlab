@@ -5,25 +5,28 @@ function M = mass(rod, ~, y, p)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   T                   Description of argument T
+%   T                       Scalar time for which to calculate mass matrix.
 %
-%   Y                   State vector defined as Y = [ G0 , QE , ETA0 , QEDOT ].
+%   Y                       State vector defined as
+%                           Y = [ G0 , QE , ETA0 , QEDOT ].
 %
-%   P                   Additional parameter vector defined as
-%                         P = [ F1(:) ; QAD(:) ].
+%   P                       Additional parameter vector defined as
+%                           P = [ F1(:) ; QAD(:) ].
 %
 % Outputs:
 %
-%   DYDT                Description of argument DYDT
+%   M                       (6+Q)x(6+Q) mass matrix of system.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions

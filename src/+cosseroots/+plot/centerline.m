@@ -1,4 +1,4 @@
-function varargout = centerline(rod, varargin)
+function varargout = centerline(rod, s, y, varargin)
 %% CENTERLINE
 %
 % CENTERLINE(ROD, S, Y)
@@ -9,18 +9,20 @@ function varargout = centerline(rod, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Y                   Description of argument Y
+%   Y                       13xN array or 19xN array of rod's state.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-01
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-01
 %       * Remove argument `SOL` and enforce using only `S` and `Y` as input
 %       arguments
@@ -37,10 +39,10 @@ function varargout = centerline(rod, varargin)
 % CENTERLINE(ROD, S, Y, ___)
 % CENTERLINE(AX, ROD, S, Y)
 % CENTERLINE(AX, ROD, S, Y, ___)
-narginchk(1, Inf);
+narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
 
 % CENTERLINE(ROD, S, Y)
 % CENTERLINE(ROD, S, Y, Name, Value)

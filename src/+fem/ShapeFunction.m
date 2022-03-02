@@ -1,5 +1,5 @@
 classdef ( Abstract ) ShapeFunction < handle
-  %% SHAPEFUNCTION
+  %% SHAPEFUNCTION Generic class for any FEM shape function
   
   
   

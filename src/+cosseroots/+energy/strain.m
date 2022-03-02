@@ -9,22 +9,27 @@ function e = strain(rod, y, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   Y                   Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
 %
-%   MODE                Description of argument MODE
+%   MODE                    Flag how to calculate the energy using either
+%                           MATLAB's ODE function or INTEGRAL function. Possible
+%                           values are 'ode' or 'integral'.
+%                           Default: 'ode'
 %
 % Outputs:
 %
-%   ES                  Description of argument ES
+%   ES                      Description of argument ES
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-12-14

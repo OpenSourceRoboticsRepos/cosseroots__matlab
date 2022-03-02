@@ -1,31 +1,32 @@
 function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
-%% TIDM 
+%% TIDM Tangent inverse dynamics model for integral kinematics
 %
 % [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   ETA0                Description of argument ETA0
+%   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT                   Nx1 vector of elastic velocities.
 %
-%   ETA0DOT             Description of argument ETA0DOT
+%   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT              Description of argument QEDDOT
+%   QEDDOT                  Nx1 vector of elastic accelerations.
 %
-%   F1                  Description of argument F1
+%   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
-%   F0                  Description of argument F0
+%   F0                      6x1 vector of proximal external forces.
 %
-%   QA                  Description of argument QA
+%   QA                      Nx1 vector of generalized internal stresses.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.IDM
@@ -35,8 +36,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-16
 %       * Fix H1 documentation since all arguments are required
 %   2022-02-14

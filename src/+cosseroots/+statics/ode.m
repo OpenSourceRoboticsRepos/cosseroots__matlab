@@ -15,19 +15,21 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE0                 Description of argument QE0
+%   QE0                     Ex1 vector of initial guess of elastic positions.
 %
-%   F1                  Description of argument F1
+%   F1                      6x1 vector of distal force in world frame.
 %
-%   N                   Description of argument N
+%   N                       Number of steps of increasing external force F1 from
+%                           0 (zero) to F1.
 %
 % Outputs:
 %
-%   QE                  Description of argument QE
+%   QE                      Ex1 vector of elastic positions.
 %
 % See also:
 %   ODE23TB COSSEROOTS.ODE.STATICS.RHS COSSEROOTS.ODE.STATICS.MASS
@@ -37,8 +39,10 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions

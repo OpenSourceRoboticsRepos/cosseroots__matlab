@@ -4,7 +4,7 @@ function [up, udotp, uddotp] = nwmrkpredict(u, udot, uddot, options)
 % [UP, UDOTP, UDDOTP] = NWMRKPREDICT(U, UDOT, UDDOT, OPTIONS) predicts next
 % solutions in positions UP, velocities UDOTP, and accelerations UDDOTP at time
 % T_{k + 1} given current solutions in positions U, velocities UDOT, and
-% accelerations UDDOT at time T_{k}
+% accelerations UDDOT at time T_{k}.
 %
 % Inputs:
 %

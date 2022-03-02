@@ -1,6 +1,6 @@
 classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction ...
     & fem.PolynomialShapeFunction
-  %% CHEBYSHEVPOLYNOMIALFIRSTKIND
+  %% CHEBYSHEVPOLYNOMIALFIRSTKIND Chebyshev polynomial of the first kind of degree D
   
   
   

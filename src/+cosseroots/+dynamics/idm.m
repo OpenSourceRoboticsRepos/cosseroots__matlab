@@ -11,29 +11,31 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   ETA0                Description of argument ETA0
+%   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT                   Nx1 vector of elastic velocities.
 %
-%   ETA0DOT             Description of argument ETA0DOT
+%   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT              Description of argument QEDDOT
+%   QEDDOT                  Nx1 vector of elastic accelerations.
 %
-%   F1                  Description of argument F1
+%   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
-%   F0QA                Description of argument F0QA
+%   F0QA                    (6+N)x1 vector of proximal external forces and
+%                           generalized internal stresses.
 %
-%   F0                  Description of argument F0
+%   F0                      6x1 vector of proximal external forces.
 %
-%   QA                  Description of argument QA
+%   QA                      Nx1 vector of generalized internal stresses.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.SPECTRAL.IDM

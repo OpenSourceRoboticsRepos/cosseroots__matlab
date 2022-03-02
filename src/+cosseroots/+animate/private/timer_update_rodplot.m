@@ -3,9 +3,9 @@ function timer_update_rodplot(tmr, evnt)
 %
 % Inputs:
 %
-%   TMR                 Description of argument TMR
+%   TMR                     Description of argument TMR
 %
-%   EVNT                Description of argument EVNT
+%   EVNT                    Description of argument EVNT
 
 
 

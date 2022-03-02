@@ -9,26 +9,34 @@ function dxds = odewrapper(fun, rod, s, x, p)
 %
 % Inputs:
 %
-%   FUN                     Description of argument FUN
+%   FUN                     ODE function to be wrapped.
 % 
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       Nx1 array of path coordinates.
 % 
-%   X                       Description of argument X
+%   X                       13xN array, 19xN array, or (25+NQE)xN array of
+%                           states depending on which ODE function this wrapper
+%                           is for.
 % 
-%   P                       Description of argument P
+%   P                       (36+3*NQE)x1 array of additional ODE parameters
+%                           composed of mass matrix M, strain positions QE,
+%                           strain velocities QEDOT, and strain accelerations
+%                           QEDDOT.
 %
 % Outputs:
 %
-%   DXDS                    Description of argument DXDS
+%   DXDS                    13xN array, 19xN array, or (25+NQE)xN array of
+%                           changes of state for the respective ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-02
 %       * Initial release
 

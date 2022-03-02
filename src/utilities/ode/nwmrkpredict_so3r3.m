@@ -1,5 +1,5 @@
 function [up, udotp, uddotp] = nwmrkpredict_so3r3(u, udot, uddot, options)
-%% NWMRKPREDICT_SO3R3 Prediction step of Newmark-Beta integrator scheme
+%% NWMRKPREDICT_SO3R3 Newmark-Beta prediction step in SO3 x R3
 %
 % [UP, UDOTP, UDDOTP] = NWMRKPREDICT_SO3R3(U, UDOT, UDDOT) predicts next
 % generalized positions UP, generalized velocities UDOTP, and generalized
@@ -32,8 +32,10 @@ function [up, udotp, uddotp] = nwmrkpredict_so3r3(u, udot, uddot, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-28
 %       * Fix bugs in implementation
 %       * Unify function names of Newmark-Beta integrator pack

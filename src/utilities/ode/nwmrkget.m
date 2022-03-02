@@ -1,28 +1,35 @@
 function v = nwmrkget(options, name, default, flag)%#codegen
-%% NWMRKGET
+%% NWMRKGET Get an option from Newmark-Beta options structure
 %
-% V = NWMRKGET(OPTIONS, NAME, DEFAULT)
+% V = NWMRKGET(OPTIONS, NAME, DEFAULT) gets value for options name NAME from
+% options structure, or returns default DEFAULT if NAME not found.
 %
 % Inputs:
 %
-%   OPTIONS                 Description of argument OPTIONS
+%   OPTIONS                 Structure of options of Newmark-Beta integrator.
 % 
-%   NAME                    Description of argument NAME
+%   NAME                    Character string of option to retrieve.
 % 
-%   DEFAULT                 Description of argument DEFAULT
+%   DEFAULT                 Default value to return if no option for name NAME
+%                           can be found. If an option of NAME is set but it's
+%                           value is empty, it is assumed non-existing and
+%                           DEFAULT is returned.
 % 
-%   FLAG                    Description of argument FLAG
+%   FLAG                    Flag to perform quick getting of options rather than
+%                           partial matching of options names.
 %
 % Outputs:
 %
-%   V                       Description of argument V
+%   V                       Value of option NAME or DEFAULT if not found.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-28
 %       * Initial release
 

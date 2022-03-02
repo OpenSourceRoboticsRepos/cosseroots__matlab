@@ -3,9 +3,9 @@ function timer_start_figure(tmr, evnt)
 %
 % Inputs:
 %
-%   OBJ                 Description of argument OBJ
+%   TMR                     Description of argument TMR
 %
-%   EVNT                Description of argument EVNT
+%   EVNT                    Description of argument EVNT
 
 
 

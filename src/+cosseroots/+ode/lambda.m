@@ -7,40 +7,43 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Q                       Description of argument Q
+%   Q                       4xN array of quaternions.
 %
-%   R                       Description of argument R
+%   R                       3xN array of positions.
 %
-%   XI                      Description of argument XI
+%   XI                      6xN array of strain positions.
 %
-%   ETA                     Description of argument ETA
+%   ETA                     6xN array of cross-section twist.
 %
-%   XIDOT                   Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETADOT                  Description of argument ETADOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XIDDOT                  Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
-%   LAMBDA                  Description of argument LAMBDA
+%   LAMBDA                  6xN vector of cross-section internal stresses.
 %
 % Outputs:
 %
-%   DLAMBDADS               Description of argument DLAMBDADS
+%   DLAMBDADS               6xN array of changes of cross section forces over
+%                           path coordinate.
 %
-%   A                       Description of argument A
+%   A                       6x6xN array of linear form of the ODE.
 %
-%   B                       Description of argument B
+%   B                       6xN vector of linear form of the ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-22
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-22
 %       * Take into account that distributed forces are now given in world frame
 %       coordinates and must be transformed into body frame coordinates before

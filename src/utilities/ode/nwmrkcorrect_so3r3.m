@@ -1,30 +1,41 @@
 function [un, udotn, uddotn] = nwmrkcorrect_so3r3(up, udotp, uddotp, du, options)
-%% NWMRKCORRECT_SO3R3 Newmark correction step
+%% NWMRKCORRECT_SO3R3 Newmark-Beta correction step in SO3 x R3
+%
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, DU, OPTIONS)
+% calculates corrected solutions UN, UDOTN, UDDOTN for a Newmark-Beta step given
+% change of solutions DU. This algorithm respects the properties of SO3 by
+% assuming UP([1,2,3,4]) to be the predicted quaternions and an incremental
+% update between quaternions of DU([1,2,3]), which is the convected relative
+% (incremental) rotation.
 %
 % Inputs:
 %
-%   UK                      Description of argument UK
-% 
-%   DUK                     Description of argument DUK
-% 
-%   DDUK                    Description of argument DDUK
-% 
-%   PDDUK                   Description of argument PDDUK
-% 
-%   OPTIONS                 Description of argument OPTIONS
+%   UP                      Nx1 array of predicted positions at time t_{k + 1}.
+%
+%   UDOTP                   Nx1 array of predicted velocities at time t_{k + 1}.
+%
+%   UDDOTP                  Nx1 array of predicted accelerations at time t_{k + 1}.
+%
+%   UDDOTN                  Nx1 array of accelerations at time t_{k + 1}.
+%
+%   OPTIONS                 Structure of Newmark-Beta integrator parameters.
 %
 % Outputs:
 %
-%   PUK                     Description of argument PUK
-% 
-%   PDUK                    Description of argument PDUK
+%   UN                      Nx1 array of corrected positions at time t_{k + 1}.
+%
+%   UDOTN                   Nx1 array of corrected velocities at time t_{k + 1}.
+%
+%   UDDOTN                  Nx1 array of corrected accelerations at time t_{k + 1}.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-28
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-28
 %       * Unify function names of Newmark-Beta integrator pack
 %   2022-02-20

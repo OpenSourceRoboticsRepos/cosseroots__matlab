@@ -5,38 +5,40 @@ function dxds = backward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#c
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Q                   Description of argument Q
+%   Q                       4xN array of quaternions.
 %
-%   R                   Description of argument R
+%   R                       3xN array of positions.
 %
-%   XI                  Description of argument XI
+%   XI                      6xN array of strain positions.
 %
-%   ETA                 Description of argument ETA
+%   ETA                     6xN array of cross-section twist.
 %
-%   XIDOT               Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETADOT              Description of argument ETADOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XIDDOT              Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
-%   L                   Description of argument L
+%   L                       6xN array of cross-section internal stresses.
 %
-%   QA                  Description of argument QA
+%   QA                      ExN vector of generalized internal stresses.
 %
 % Outputs:
 %
-%   DXDS                Description of argument DXDS
+%   DXDS                    (25+E)xN array of changes of state of backward ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-07
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-07
 %       * Fix H1 documentation
 %       * Remove suffix `s` in all arguments

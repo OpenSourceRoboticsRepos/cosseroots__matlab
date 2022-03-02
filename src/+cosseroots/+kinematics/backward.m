@@ -9,31 +9,39 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G1                  Description of argument G1
+%   G1                      7x1 homogeneous transformation paramter of
+%                           configuration of distal cross section.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   ETA1                Description of argument ETA1
+%   ETA1                    6x1 vector of distal twists.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT                   Nx1 vector of elastic velocities.
 %
-%   ETA1DOT             Description of argument ETA1DOT
+%   ETA1DOT                 6x1 vector of distal twist velocities.
 %
-%   QEDDOT              Description of argument QEDDOT
+%   QEDDOT                  Nx1 vector of elastic accelerations.
 %
-%   F1                  Description of argument F1
+%   F1                      Force on rod at S = 1 in local frame.
 %
-%   OPTIONS             Options structure for the underlying kinematics solver
-%                       algorithm. In case of an `INTEGRAL` solver, the options
-%                       structure must be valid ODE solver options. In case of a
-%                       `SPECTRAL` solver, the options structure must match the
-%                       options provided by ODESPEC.
+%   OPTIONS                 Options structure for the underlying kinematics
+%                           solver algorithm. In case of an `ODE` solver, the
+%                           options structure must be valid ODE solver options.
+%                           In case of a `SPECTRAL` solver, the options
+%                           structure must match the options provided by
+%                           ODESPEC.
 %
 % Outputs:
 %
-%   SOL                 Description of argument SOL
+%   S                       Nx1 array of path coordinates.
+%
+%   Y                       Nx(25+NQE) array of rod's state.
+%
+%   SOL                     Solution structure that can be used with DEVAL to
+%                           evaluate the state at intermediate points on the
+%                           integrating interval.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
@@ -43,8 +51,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-02
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-02
 %       * Replace argument `VARARGIN` by `OPTIONS` structure
 %       * Remove argument `SOLVER` and replace by checking `KINEMATICSSOLVER`

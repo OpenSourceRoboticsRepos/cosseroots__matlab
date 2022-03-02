@@ -1,32 +1,42 @@
 function [a, b, cb] = abbracket(u, v, stol)%#codegen
-%% ABBRACKET
+%% ABBRACKET Alpha-Beta brackets of two vectors
 %
-% [A, B] = ABBRACKET(U)
+% [A, B] = ABBRACKET(U) calculates alpha-beta brackets A and B of vector U with
+% itself.
 %
-% [___, CB] = ABBRACKET(U, V)
+% [___, CB] = ABBRACKET(U, V) also calculates ceil bracket CB of vector U and
+% vector V.
 %
-% [___] = ABBRACKET(___, STOL)
+% [___] = ABBRACKET(___, STOL) sets singularity tolerance to STOL needed to
+% distinguish singular vectors i.e., vectors with norm close to zero, from
+% non-singular values.
 %
 % Inputs:
 %
-%   U                       Description of argument U
+%   U                       3xK array of vectors.
 % 
-%   V                       Description of argument V
+%   V                       3xK array of vectors.
+%
+%   STOL                    Scalar value used as singulariy tolerance when
+%                           checking for close-to-zero vector norms.
+%                           Default: 1e-6.
 %
 % Outputs:
 %
-%   A                       Description of argument A
+%   A                       1xK array of alpha values.
 % 
-%   B                       Description of argument B
+%   B                       1xK array of beta values.
 % 
-%   CB                      Description of argument CB
+%   CB                      3x3xK array of ceil-brackets of A and B.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-17
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-17
 %     * Perform singularity check with `ISCLOSE(___, 0)` rather than
 %     `ISSINGULAR` as the latter excludes 0 from being checked

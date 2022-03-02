@@ -9,35 +9,34 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE                  Description of argument QE
+%   QE                      Nx1 vector of elastic positions.
 %
-%   ETA0                Description of argument ETA0
+%   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT               Description of argument QEDOT
+%   QEDOT                   Nx1 vector of elastic velocities.
 %
-%   ETA0DOT             Description of argument ETA0DOT
+%   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT              Description of argument QEDDOT
+%   QEDDOT                  Nx1 vector of elastic accelerations.
 %
-%   F0                  Force on rod at S = 0 in local frame.
+%   F0                      Force on rod at S = 0 in local frame.
 %
-%   OPTIONS             Options structure for the underlying kinematics solver
-%                       algorithm. In case of an `INTEGRAL` solver, the options
-%                       structure must be valid ODE solver options. In case of a
-%                       `SPECTRAL` solver, the options structure must match the
-%                       options provided by ODESPEC.
+%   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   S                   Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Y                   Description of argument Y
+%   Y                       Kx19 array of rod's state.
 %
-%   SOL                 Description of argument SOL
+%   SOL                     Solution structure that can be used with DEVAL to
+%                           evaluate the state at intermediate points on the
+%                           integrating interval.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
@@ -47,8 +46,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions

@@ -1,6 +1,6 @@
 classdef GegenbauerPolynomial < fem.ShapeFunction ...
     & fem.PolynomialShapeFunction
-  %% GEGENBAUERPOLYNOMIAL
+  %% GEGENBAUERPOLYNOMIAL Gegenbauer polynomial
   
   
   

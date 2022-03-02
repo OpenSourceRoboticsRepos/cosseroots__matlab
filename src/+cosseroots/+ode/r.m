@@ -7,38 +7,41 @@ function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
+%   ROD                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       Nx1 array of path coordinates.
 %
-%   Q                       Description of argument Q
+%   Q                       4xN array of quaternions.
 %
-%   R                       Description of argument R
+%   R                       3xN array of positions.
 %
-%   XI                      Description of argument XI
+%   XI                      6xN array of strain positions.
 %
-%   ETA                     Description of argument ETA
+%   ETA                     6xN array of cross-section twist.
 %
-%   XIDOT                   Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 %
-%   ETADOT                  Description of argument ETADOT
+%   ETADOT                  6xN array of cross-section twist velocities.
 %
-%   XIDDOT                  Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 %
 % Outputs:
 %
-%   DRDS                    Description of argument DRDS
+%   DRDS                    3xN array of changes of position over path
+%                           coordinate.
 %
-%   A                       Description of argument A
+%   A                       3x3xN array of linear form of the ODE.
 %
-%   B                       Description of argument B
+%   B                       3xN vector of linear form of the ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-11
 %       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them

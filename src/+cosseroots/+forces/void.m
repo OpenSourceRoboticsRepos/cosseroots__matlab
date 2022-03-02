@@ -25,12 +25,12 @@ function [f, jf] = void(~, s, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-09
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-09
 %       * Add output argument for Jacobian of void forces
-% Date: 2022-02-01
-% Changelog:
 %   2022-02-01
 %       * Vectorize function
 %       * Re-add argument `S`

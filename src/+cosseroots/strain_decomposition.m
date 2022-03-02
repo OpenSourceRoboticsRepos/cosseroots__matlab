@@ -3,20 +3,28 @@ function [B, Bbar] = strain_decomposition(xia)%#codegen
 %
 % Inputs:
 %
-%   XIA                 Description of argument XIA
+%   XIA                     1x6 logical array of allowed strains composed into
+%                           1xA allowed angular strains and 1xC constrained
+%                           linear strains.
 %
 % Outputs:
 %
-%   B                   Description of argument B
+%   B                       6xA array of logical values mapping allowed strains
+%                           into global strains such that
+%                           $\xi = B \xi_{a} + \bar{B} \xi_{c}$
 %
-%   BBAR                Description of argument BBAR
+%   BBAR                    6xC array of logical values mapping constrained
+%                           strains into global strains such that
+%                           $\xi = B \xi_{a} + \bar{B} \xi_{c}$
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2022-01-20

@@ -1,5 +1,5 @@
 classdef ( Abstract ) PolynomialShapeFunction < handle
-  %% POLYNOMIALSHAPEFUNCTION
+  %% POLYNOMIALSHAPEFUNCTION Generic class for polynomial shape functions
   
   
   

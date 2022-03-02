@@ -1,12 +1,23 @@
 function pretty(varargin)
-%% PRETTY 
+%% PRETTY Make a 3D plot of a rod pretty
+%
+% PRETTY() makes the current axes look pretty i.e., adds axes labels, adjusts
+% aspect ratios, etc.
+%
+% PRETTY(AX) makes axes AX pretty
+%
+% Inputs:
+%
+%   AX                      Axes handle of axes to make pretty.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-11-16

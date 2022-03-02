@@ -15,27 +15,30 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 %
 % Inputs:
 %
-%   ROD                 Description of argument ROD
+%   ROD                     Rod object.
 %
-%   G0                  Description of argument G0
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   QE0                 Description of argument QE0
+%   QE0                     Ex1 vector of initial guess of elastic positions.
 %
-%   F1                  Description of argument F1
+%   F1                      6x1 vector of distal force in world frame.
 %
-%   OPTIONS             Description of argument OPTIONS
+%   OPTIONS                 Options structure with configuration options of the
+%                           algorithm.
 %
 % Outputs:
 %
-%   QE                  Description of argument QE
+%   QE                      Ex1 vector of elastic positions.
 %
-%   FVAL                Description of argument FVAL
+%   FVAL                    Value of the objective function at the solution QE.
 %
-%   EXITFLAG            Description of argument EXITFLAG
+%   EXITFLAG                A flag that describes the exit condition of FSOLVE.
 %
-%   OUTPUT              Description of argument OUTPUT
+%   OUTPUT                  Structure with information about the optimization
+%                           process.
 %
-%   JACOBIAN            Description of argument JACOBIAN
+%   JACOBIAN                Jacobian of objective function at the solution QE.
 %
 % See also:
 %   COSSEROOTS.STATICS.ODE COSSEROOTS.ODE.STATICS.RHS FSOLVE
@@ -44,8 +47,10 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-01
 % Changelog:
+%   2022-03-01
+%       * Update H1 documentation
 %   2022-02-14
 %       * Replace homogeneous transformation matrices by their parameter vector.
 %       This now makes use of `htp*` instead of `tform*` functions
