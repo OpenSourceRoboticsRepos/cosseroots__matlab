@@ -10,30 +10,31 @@ function r = residual(refi1, refi2, refjr, posi, roti, veci, posj, rotj, vecj)%#
 %
 % Inputs:
 %
-%   REFI1           3x1 vector on body I spanning the plane.
+%   REFI1                   3x1 vector on body I spanning the plane.
 %
-%   REFI2           3x1 vector of body I spanning the plane.
+%   REFI2                   3x1 vector of body I spanning the plane.
 %
-%   REFJR           3x1 vector of axis of revolution of body J.
+%   REFJR                   3x1 vector of axis of revolution of body J.
 %
-%   POSI            3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
 % Outputs:
 %
-%   R               5x1 vector of constraint residuals i.e., the 3x1 deviation
-%                   of the location of body J with respect to body I's joint
-%                   location and the 2x1 vector of deviation of perpendicularity
-%                   of body J's rotation axis with respect to the
+%   R                       5x1 vector of constraint residuals i.e., the 3x1
+%                           deviation of the location of body J with respect to
+%                           body I's joint location and the 2x1 vector of
+%                           deviation of perpendicularity of body J's rotation
+%                           axis with respect to the
 %
 % See also
 %   CONSTRAINT.REVOLUTE.JACOBIAN CONSTRAINT.SPHERICAL
@@ -43,8 +44,10 @@ function r = residual(refi1, refi2, refjr, posi, roti, veci, posj, rotj, vecj)%#
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-03-01
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-03-01
 %       * Move into generic `constraint` package
 %       * Remove suffix `joint` from package name

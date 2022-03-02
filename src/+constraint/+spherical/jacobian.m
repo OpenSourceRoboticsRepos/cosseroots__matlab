@@ -3,23 +3,23 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj)
 %
 % Inputs:
 %
-%   POSI                3x1 vector of position of body I.
+%   POSI                    3x1 vector of position of body I.
 %
-%   ROTI                3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI                3x1 vector of position of constraint on body I.
+%   VECI                    3x1 vector of position of constraint on body I.
 %
-%   POJ                 3x1 vector of position of body J.
+%   POJ                     3x1 vector of position of body J.
 %
-%   ROTJ                3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ                3x1 vector of position of constraint on body J.
+%   VECJ                    3x1 vector of position of constraint on body J.
 %
 % Outputs:
 %
-%   JACI                3x6 matrix of constraint jacobian on body I.
+%   JACI                    3x6 matrix of constraint jacobian on body I.
 %
-%   JACJ                3x6 matrix of constraint jacobian on body J.
+%   JACJ                    3x6 matrix of constraint jacobian on body J.
 %
 % See also:
 %   CONSTRAINT.SPHERICAL.RESIDUAL CONSTRAINT.BASIC.COD
@@ -28,8 +28,10 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-03-01
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-03-01
 %       * Move into generic `constraint` package
 %       * Remove suffix `joint` from package name

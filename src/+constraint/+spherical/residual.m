@@ -8,22 +8,22 @@ function r = residual(posi, roti, veci, posj, rotj, vecj)%#codegen
 %
 % Inputs:
 %
-%   POSI            3x1 vector of position of body I.
+%   POSI                    3x1 vector of position of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 vector of position of constraint on body I.
+%   VECI                    3x1 vector of position of constraint on body I.
 %
-%   POJ             3x1 vector of position of body J.
+%   POJ                     3x1 vector of position of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 vector of position of constraint on body J.
+%   VECJ                    3x1 vector of position of constraint on body J.
 %
 % Outputs:
 %
-%   R               3x1 vector of constraint residual i.e., distance of point Q
-%                   along the three spatial axes X, Y, and Z.
+%   R                       3x1 vector of constraint residual i.e., distance of
+%                           point Q along the three spatial axes X, Y, and Z.
 %
 % See also:
 %   CONSTRAINT.SPHERICAL.JACOBIAN CONSTRAINT.BASIC.COD
@@ -32,8 +32,10 @@ function r = residual(posi, roti, veci, posj, rotj, vecj)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-03-01
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-03-01
 %       * Move into generic `constraint` package
 %       * Remove suffix `joint` from package name

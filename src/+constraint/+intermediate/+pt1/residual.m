@@ -7,25 +7,26 @@ function r = residual(refi1, refi2, vecc, roti, rotj)%#codegen
 %
 % Inputs:
 %
-%   REFI1           3x1 vector being the first base vector spanning the plane on
-%                   body I.
+%   REFI1                   3x1 vector being the first base vector spanning the
+%                           plane on body I.
 %
-%   REFI2           3x1 vector being the second base vector spanning the plane
-%                   on body I.
+%   REFI2                   3x1 vector being the second base vector spanning the
+%                           plane on body I.
 %
-%   VECC            3x1 vector that should be perpendicular to the plane spanned
-%                   by REFI1 and REFI2.
+%   VECC                    3x1 vector that should be perpendicular to the plane
+%                           spanned by REFI1 and REFI2.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
 % Outputs:
 %
-%   R               2x1 vector of constraint residual i.e., of deviation of
-%                   perpendicularity of vector VEC with respect to REFI1 and
-%                   REFI2. In essence, the entries are the result of the
-%                   dot-product of (VEC, REFI1) and (VEC, REFI2)
+%   R                       2x1 vector of constraint residual i.e., of deviation
+%                           of perpendicularity of vector VEC with respect to
+%                           REFI1 and REFI2. In essence, the entries are the
+%                           result of the dot-product of (VEC, REFI1) and (VEC,
+%                           REFI2)
 %
 % See also:
 %   CONSTRAINT.INTERMEDIATE.PT1.JACOBIAN CONSTRAINT.BASIC.DP1
@@ -34,8 +35,10 @@ function r = residual(refi1, refi2, vecc, roti, rotj)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

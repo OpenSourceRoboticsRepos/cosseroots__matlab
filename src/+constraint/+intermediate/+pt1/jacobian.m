@@ -7,26 +7,26 @@ function [jaci, jacj] = jacobian(refi1, refi2, vecc, roti, rotj)%#codegen
 %
 % Inputs:
 %
-%   REFI1           3x1 vector being the first base vector spanning the plane on
-%                   body I.
+%   REFI1                   3x1 vector being the first base vector spanning the
+%                           plane on body I.
 %
-%   REFI2           3x1 vector being the second base vector spanning the plane
-%                   on body I.
+%   REFI2                   3x1 vector being the second base vector spanning the
+%                           plane on body I.
 %
-%   VECC            3x1 vector that should be perpendicular to the plane spanned
-%                   by REFI1 and REFI2.
+%   VECC                    3x1 vector that should be perpendicular to the plane
+%                           spanned by REFI1 and REFI2.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
 % Outputs:
 %
-%   JACI            2x6 array of the perpendicular type-1 constraint Jacobian on
-%                   body I.
+%   JACI                    2x6 array of the perpendicular type-1 constraint
+%                           Jacobian on body I.
 %
-%   JACJ            2x6 array of the perpendicular type-1 constraint Jacobian on
-%                   body J.
+%   JACJ                    2x6 array of the perpendicular type-1 constraint
+%                           Jacobian on body J.
 %
 % See also:
 %   CONSTRAINT.INTERMEDIATE.PT1.RESIDUAL CONSTRAINT.BASIC.DP1
@@ -35,8 +35,10 @@ function [jaci, jacj] = jacobian(refi1, refi2, vecc, roti, rotj)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

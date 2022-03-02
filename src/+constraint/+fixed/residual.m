@@ -8,25 +8,25 @@ function r = residual(posi, roti, veci, posj, rotj, vecj)%#codegen
 %
 % Inputs:
 %
-%   POSI            3x1 vector of position of body I.
+%   POSI                    3x1 vector of position of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 vector of position of constraint on body I.
+%   VECI                    3x1 vector of position of constraint on body I.
 %
-%   POSJ            3x1 vector of position of body J.
+%   POSJ                    3x1 vector of position of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 vector of position of constraint on body J.
+%   VECJ                    3x1 vector of position of constraint on body J.
 %
 % Outputs:
 %
-%   R               6x1 vector of constraint residual i.e., 3x1 distance
-%                   of point Q along the three spatial axes X and Y; and 3x1
-%                   scalar of angular displacement of ROTJ wrt ROTI. The result
-%                   can be interpreted as the rotation vector (with encoded
-%                   magnitude) to turn ROTJ onto ROTI.
+%   R                       6x1 vector of constraint residual i.e., 3x1 distance
+%                           of point Q along the three spatial axes X and Y; and
+%                           3x1 scalar of angular displacement of ROTJ wrt ROTI.
+%                           The result can be interpreted as the rotation vector
+%                           (with encoded magnitude) to turn ROTJ onto ROTI.
 %
 % See also:
 %   CONSTRAINT.FIXED.JACOBIAN CONSTRAINT.BASIC.DP1 CONSTRAINT.HINGE
@@ -35,8 +35,10 @@ function r = residual(posi, roti, veci, posj, rotj, vecj)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

@@ -11,28 +11,30 @@ function r = residual(refi, posi, roti, veci, posj, rotj, vecj, dotp)%#codegen
 %
 % Inputs:
 %
-%   REFI            3x1 vector on body I that is reference for perpendicularity.
+%   REFI                    3x1 vector on body I that is reference for
+%                           perpendicularity.
 %
-%   POSI            3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
-%   DOTP            Scalar value of the dot product between vector REFI and the
-%                   vector connecting CONI and CONJ in world coordinates.
-%                   Default: 0 (i.e., perpendicularity).
+%   DOTP                    Scalar value of the dot product between vector REFI
+%                           and the vector connecting CONI and CONJ in world
+%                           coordinates.
+%                           efault: 0 (i.e., perpendicularity).
 %
 % Outputs:
 %
-%   R               1x1 scalar constraint residual i.e., deviation of dot
-%                   product between D and REFI with respect to DOTP.
+%   R                       1x1 scalar constraint residual i.e., deviation of
+%                           dot product between D and REFI with respect to DOTP.
 %
 % See also
 %   DOT CONSTRAINT.BASIC.DP2.JACOBIAN
@@ -41,8 +43,10 @@ function r = residual(refi, posi, roti, veci, posj, rotj, vecj, dotp)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

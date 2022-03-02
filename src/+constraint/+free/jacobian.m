@@ -3,23 +3,23 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj)%#codegen
 %
 % Inputs:
 %
-%   POSI                3x1 vector of position of body I.
+%   POSI                    3x1 vector of position of body I.
 %
-%   ROTI                3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI                3x1 vector of position of constraint on body I.
+%   VECI                    3x1 vector of position of constraint on body I.
 %
-%   POSJ                3x1 vector of position of body J.
+%   POSJ                    3x1 vector of position of body J.
 %
-%   ROTJ                3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ                3x1 vector of position of constraint on body J.
+%   VECJ                    3x1 vector of position of constraint on body J.
 %
 % Outputs:
 %
-%   JACI                0x6 matrix of constraint jacobian on body I.
+%   JACI                    0x6 matrix of constraint jacobian on body I.
 %
-%   JACJ                0x6 matrix of constraint jacobian on body J.
+%   JACJ                    0x6 matrix of constraint jacobian on body J.
 %
 % See also:
 %   CONSTRAINT.FREE.RESIDUAL
@@ -28,8 +28,10 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

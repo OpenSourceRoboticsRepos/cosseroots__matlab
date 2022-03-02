@@ -10,24 +10,27 @@ function r = residual(posi, roti, veci, posj, rotj, vecj, dist)%#codegen
 %
 % Inputs:
 %
-%   POSI            3x1 position vector of body I.
+%   CORD                    3x1 coordinate selecting vector.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   DIST            Scalar distance to enforce between point P and Q.
+%   VECJ                    3x1 position vector of constraint on body J.
+%
+%   DIST                    Scalar distance to enforce between points P and Q.
+%                           Default: 0.
 %
 % Outputs:
 %
-%   R               1x1 scalar constraint residual i.e., deviation of distance D
-%                   from its desired distance DIST.
+%   R                       1x1 scalar constraint residual i.e., deviation of
+%                           distance D from its desired distance DIST.
 %
 % See also:
 %   DOT CONSTRAINT.BASIC.D.JACOBIAN
@@ -36,8 +39,10 @@ function r = residual(posi, roti, veci, posj, rotj, vecj, dist)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

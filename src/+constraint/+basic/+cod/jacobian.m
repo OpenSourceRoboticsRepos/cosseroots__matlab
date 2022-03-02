@@ -11,29 +11,31 @@ function [jaci, jacj] = jacobian(cord, posi, roti, veci, posj, rotj, vecj, dist)
 %
 % Inputs:
 %
-%   CORD            3x1 coordinate selecting vector.
+%   CORD                    3x1 coordinate selecting vector.
 %
-%   POSI            3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
-%   DIST            Scalar distance that the respective coordinate should
-%                   attain.
-%                   Default: 0.
+%   DIST                    Scalar distance that the respective coordinate
+%                           should attain.
+%                           Default: 0.
 %
 % Outputs:
 %
-%   JACI            1x6 vector of the coordiante constraint Jacobian on body I.
+%   JACI                    1x6 vector of the coordiante constraint Jacobian on
+%                           body I.
 %
-%   JACJ            s1x6 vector of the coordinate constraint Jacobian on body J.
+%   JACJ                    1x6 vector of the coordinate constraint Jacobian on
+%                           body J.
 %
 % See also:
 %   CONSTRAINT.BASIC.COD.RESIDUAL
@@ -42,8 +44,10 @@ function [jaci, jacj] = jacobian(cord, posi, roti, veci, posj, rotj, vecj, dist)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

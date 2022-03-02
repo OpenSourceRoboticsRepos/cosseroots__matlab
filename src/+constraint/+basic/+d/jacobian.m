@@ -10,25 +10,30 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj, dist)%#code
 %
 % Inputs:
 %
-%   POSI            3x1 position vector of body I.
+%   CORD                    3x1 coordinate selecting vector.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   DIST            Scalar distance to enforce between point P and Q.
+%   VECJ                    3x1 position vector of constraint on body J.
+%
+%   DIST                    Scalar distance to enforce between points P and Q.
+%                           Default: 0.
 %
 % Outputs:
 %
-%   JACI            1x3 vector of the distance constraint Jacobian on body I.
+%   JACI                    1x3 vector of the distance constraint Jacobian on
+%                           body I.
 %
-%   JACJ            1x3 vector of the distance constraint Jacobian on body J.
+%   JACJ                    1x3 vector of the distance constraint Jacobian on
+%                           body J.
 %
 % See also:
 %   CONSTRAINT.BASIC.D.RESIDUAL
@@ -37,8 +42,10 @@ function [jaci, jacj] = jacobian(posi, roti, veci, posj, rotj, vecj, dist)%#code
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

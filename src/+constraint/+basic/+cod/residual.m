@@ -11,28 +11,29 @@ function r = residual(cord, posi, roti, veci, posj, rotj, vecj, dist)%#codegen
 %
 % Inputs:
 %
-%   CORD            3x1 coordinate selecting vector.
+%   CORD                    3x1 coordinate selecting vector.
 %
-%   POSI            3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
-%   DIST            Scalar distance that the respective coordinate should
-%                   attain.
-%                   Default: 0.
+%   DIST                    Scalar distance that the respective coordinate
+%                           should attain.
+%                           Default: 0.
 %
 % Outputs:
 %
-%   R               1x1 scalar constraint residual i.e., deviation of coordinate
-%                   distance of P and Q from its desired distance DIST.
+%   R                       1x1 scalar constraint residual i.e., deviation of
+%                           coordinate distance of P and Q from its desired
+%                           distance DIST.
 %
 % See also:
 %   DOT CONSTRAINT.BASIC.COD.JACOBIAN
@@ -41,8 +42,10 @@ function r = residual(cord, posi, roti, veci, posj, rotj, vecj, dist)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

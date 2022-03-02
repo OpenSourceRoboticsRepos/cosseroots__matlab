@@ -11,31 +11,32 @@ function [jaci, jacj] = jacobian(refi, posi, roti, veci, posj, rotj, vecj, dotp)
 %
 % Inputs:
 %
-%   REFI            3x1 vector on body I that is reference for perpendicularity.
+%   REFI                    3x1 vector on body I that is reference for
+%                           perpendicularity.
 %
-%   POSI            3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI            3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI            3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ            3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ            3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ            3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
-%   DOTP            Scalar value of the dot product between vector REFI and the
-%                   vector connecting CONI and CONJ in world coordinates.
-%                   Default: 0 (i.e., perpendicularity).
+%   DOTP                    Scalar value of the dot product between vector REFI
+%                           and the vector connecting CONI and CONJ in world
+%                           coordinates. Default: 0 (i.e., perpendicularity).
 %
 % Outputs:
 %
-%   JACI            1x6 vector of the dot-product type-2 constraint Jacobian on
-%                   body I.
+%   JACI                    1x6 vector of the dot-product type-2 constraint
+%                           Jacobian on body I.
 %
-%   JACJ            1x6 vector of the dot-product type-2 constraint Jacobian on
-%                   body J.
+%   JACJ                    1x6 vector of the dot-product type-2 constraint
+%                           Jacobian on body J.
 %
 % See also
 %   CONSTRAINT.BASIC.DP2.RESIDUAL
@@ -44,8 +45,10 @@ function [jaci, jacj] = jacobian(refi, posi, roti, veci, posj, rotj, vecj, dotp)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

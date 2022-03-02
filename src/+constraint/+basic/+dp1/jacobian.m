@@ -7,27 +7,27 @@ function [jaci, jacj] = jacobian(roti, veci, rotj, vecj, dotp)%#codegen
 % [JACI, JACJ] = JACOBIAN(ROTI, VECI, ROTJ, VECJ, DOTP) enforces the dot product
 % between VECI and VECJ to be DOTP.
 %
-% Inputs
+% Inputs:
 %
-%   ROTI            3x3 orientation of body I.
+%   ROTI                    3x3 orientation of body I.
 %
-%   VECI            3x1 vector on body I.
+%   VECI                    3x1 vector on body I.
 %
-%   ROTJ            3x3 orientation of body J.
+%   ROTJ                    3x3 orientation of body J.
 %
-%   VECJ            3x1 vector on body J.
+%   VECJ                    3x1 vector on body J.
 %
-%   DOTP            Scalar value of the dot product between the vector VECI and
-%                   vector VECJ.
-%                   Default: 0 (i.e., perpendicularity).
+%   DOTP                    Scalar value of the dot product between the vector
+%                           VECI and vector VECJ.
+%                           Default: 0 (i.e., perpendicularity).
 %
-% Outputs
+% Outputs:
 %
-%   JACI            1x6 vector of the dot-product type-1 constraint Jacobian on
-%                   body I.
+%   JACI                    1x6 vector of the dot-product type-1 constraint
+%                           Jacobian on body I.
 %
-%   JACJ            1x6 vector of the dot-product type-1 constraint Jacobian on
-%                   body J.
+%   JACJ                    1x6 vector of the dot-product type-1 constraint
+%                           Jacobian on body J.
 %
 % See also
 %   CONSTRAINT.BASIC.DP1.RESIDUAL
@@ -36,8 +36,10 @@ function [jaci, jacj] = jacobian(roti, veci, rotj, vecj, dotp)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-12-14
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-12-14
 %       * Remove generalization for planar and spatial case and only support
 %       spatial/3D case

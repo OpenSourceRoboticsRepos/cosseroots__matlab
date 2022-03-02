@@ -3,29 +3,29 @@ function [jaci, jacj] = jacobian(refi1, refi2, refjr, posi, roti, veci, posj, ro
 %
 % Inputs:
 %
-%   REFI1               3x1 vector on body I spanning the plane.
+%   REFI1                   3x1 vector on body I spanning the plane.
 %
-%   REFI2               3x1 vector of body I spanning the plane.
+%   REFI2                   3x1 vector of body I spanning the plane.
 %
-%   REFJR               3x1 vector of axis of revolution of body J.
+%   REFJR                   3x1 vector of axis of revolution of body J.
 %
-%   POSI                3x1 position vector of body I.
+%   POSI                    3x1 position vector of body I.
 %
-%   ROTI                3x3 orientation matrix of body I.
+%   ROTI                    3x3 orientation matrix of body I.
 %
-%   VECI                3x1 position vector of constraint on body I.
+%   VECI                    3x1 position vector of constraint on body I.
 %
-%   POSJ                3x1 position vector of body J.
+%   POSJ                    3x1 position vector of body J.
 %
-%   ROTJ                3x3 orientation matrix of body J.
+%   ROTJ                    3x3 orientation matrix of body J.
 %
-%   VECJ                3x1 position vector of constraint on body J.
+%   VECJ                    3x1 position vector of constraint on body J.
 %
 % Outputs:
 %
-%   JACI                3x6 matrix of constraint jacobian on body I.
+%   JACI                    3x6 matrix of constraint jacobian on body I.
 %
-%   JACJ                3x6 matrix of constraint jacobian on body J.
+%   JACJ                    3x6 matrix of constraint jacobian on body J.
 %
 % See also:
 %   CONSTRAINT.REVOLUTE.RESIDUAL CONSTRAINT.SPHERICAL
@@ -35,8 +35,10 @@ function [jaci, jacj] = jacobian(refi1, refi2, refjr, posi, roti, veci, posj, ro
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2021-03-01
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Update H1 documentation format
 %   2021-03-01
 %       * Move into generic `constraint` package
 %       * Remove suffix `joint` from package name
