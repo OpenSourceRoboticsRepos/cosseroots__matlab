@@ -15,7 +15,7 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 %
 % Outputs:
 %
-%   DQDS                    NQEx1 array of change of state of first-order
+%   DQDS                    Ex1 array of change of state of first-order
 %                           quasi-statics ODE.
 %
 % See also:

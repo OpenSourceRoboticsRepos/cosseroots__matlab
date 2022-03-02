@@ -15,18 +15,18 @@ function dxds = odewrapper(fun, rod, s, x, p)
 % 
 %   S                       Nx1 array of path coordinates.
 % 
-%   X                       13xN array, 19xN array, or (25+NQE)xN array of
+%   X                       13xN array, 19xN array, or (25+E)xN array of
 %                           states depending on which ODE function this wrapper
 %                           is for.
 % 
-%   P                       (36+3*NQE)x1 array of additional ODE parameters
+%   P                       (36+3*E)x1 array of additional ODE parameters
 %                           composed of mass matrix M, strain positions QE,
 %                           strain velocities QEDOT, and strain accelerations
 %                           QEDDOT.
 %
 % Outputs:
 %
-%   DXDS                    13xN array, 19xN array, or (25+NQE)xN array of
+%   DXDS                    13xN array, 19xN array, or (25+E)xN array of
 %                           changes of state for the respective ODE.
 
 

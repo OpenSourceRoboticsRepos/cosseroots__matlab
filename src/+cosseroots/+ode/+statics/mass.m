@@ -15,8 +15,8 @@ function M = mass(rod, t, qe, p)%#codegen
 %
 % Outputs:
 %
-%   M                       NQExNQE mass matrix of quasi-statics ODE equal to
-%                           the rod's damping matrix.
+%   M                       ExE mass matrix of quasi-statics ODE equal to the
+%                           rod's damping matrix.
 %
 % See also:
 %   COSSEROOTS.ODE.STATICS.RHS COSSEROOTS.STATICS.ODE COSSEROOTS.DYNAMICS.IDM

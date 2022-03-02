@@ -32,7 +32,7 @@ function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 %
 %   JDQADS                  Description of argument DJQADS
 %
-%   A                       NQEx(25+NQE)xN array of linear form of the ODE.
+%   A                       Ex(25+E)xN array of linear form of the ODE.
 %
 %   B                       6xN vector of linear form of the ODE.
 

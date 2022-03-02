@@ -32,7 +32,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       Nx(25+NQE) array of rod's state.
+%   Y                       Nx(25+E) array of rod's state.
 %
 %   SOL                     Solution structure that can be used with DEVAL to
 %                           evaluate the state at intermediate points on the
