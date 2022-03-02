@@ -1,4 +1,4 @@
-function [un, udotn, uddotn] = nwmrkcorrect_so3r3(up, udotp, uddotp, du, options)
+function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options)
 %% NWMRKCORRECT_SO3R3 Newmark-Beta correction step in SO3 x R3
 %
 % [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, DU, OPTIONS)
@@ -10,30 +10,36 @@ function [un, udotn, uddotn] = nwmrkcorrect_so3r3(up, udotp, uddotp, du, options
 %
 % Inputs:
 %
-%   UP                      Nx1 array of predicted positions at time t_{k + 1}.
+%   GP                      7x1 array of predicted configuration
+%                           parametrization.
+% 
+%   ETAP                    6x1 array of predicted twists.
+% 
+%   ETADOTP                 6x1 array of predicted twist velocities.
 %
-%   UDOTP                   Nx1 array of predicted velocities at time t_{k + 1}.
-%
-%   UDDOTP                  Nx1 array of predicted accelerations at time t_{k + 1}.
-%
-%   UDDOTN                  Nx1 array of accelerations at time t_{k + 1}.
+%   DU                      6x1 array of Newmark-Beta correction update.
 %
 %   OPTIONS                 Structure of Newmark-Beta integrator parameters.
 %
 % Outputs:
 %
-%   UN                      Nx1 array of corrected positions at time t_{k + 1}.
-%
-%   UDOTN                   Nx1 array of corrected velocities at time t_{k + 1}.
-%
-%   UDDOTN                  Nx1 array of corrected accelerations at time t_{k + 1}.
+%   GN                      7x1 array of corrected configuration
+%                           parametrization.
+% 
+%   ETAN                    6x1 array of corrected twists.
+% 
+%   ETADOTN                 6x1 array of corrected twist velocities.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-02
 % Changelog:
+%   2022-03-02
+%       * Rename variables to match their SO(3)xR(3) names
+%       * Remove prediction of elastic coordinates away and make this function
+%       predict only on SO(3) rather than be generic for the rod dynamics
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-28
@@ -45,10 +51,10 @@ function [un, udotn, uddotn] = nwmrkcorrect_so3r3(up, udotp, uddotp, du, options
 
 %% Parse arguments
 
-% NWMRKCORRECT_SO3R3(U, DU, DDU, NDDU, OPTIONS)
+% NWMRKCORRECT_SO3R3(GP, ETAP, ETADOTP, DU, OPTIONS)
 narginchk(5, 5);
 
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(___)
+% [GN, ETAN, ETADOTN] = NWMRKCORRECT_SO3R3(___)
 nargoutchk(3, 3);
 
 
@@ -56,32 +62,21 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta', 1 / 6, 'fast');
-g = odeget(options, 'Gamma', 1 / 2, 'fast');
+b = odeget(options, 'Beta',     1 / 6,    'fast');
+g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 h2 = h * h;
 
-% % Calculate more constants
-% atilde = 1 / ( b * h2 );
-% btilde = g / ( b * h );
-% % a = b * h2;
-% % b = g * h;
-
 % Split data at time step K
-[Q0_p, r0_p, qe_p]     = unbundle(up, 4, 3, -1);
-[eta0_p,     qedot_p]  = unbundle(udotp, 6, -1);
-[eta0dot_p,  qeddot_p] = unbundle(uddotp, 6, -1);
+[Q0_p, r0_p] = unbundle(gp, 4, 3);
 
 % Current rotation matrix
 R0_p = quat2rotm(Q0_p);
-[O0_p,    V0_p]    = unbundle(eta0_p, 3, 3);
-[O0dot_p, V0dot_p] = unbundle(eta0dot_p, 3, 3);
-
-% Split Newmark-Beta increment into rigid and elastics
-[deta0, dqe] = unbundle(du, 6, -1);
+[O0_p,    V0_p]    = unbundle(etap, 3, 3);
+[O0dot_p, V0dot_p] = unbundle(etadotp, 3, 3);
 
 % Split increment of twists into angular and linear increments
-[dT0, dV0] = unbundle(deta0, 3, 3);
+[dT0, dV0] = unbundle(du, 3, 3);
 
 % Obtain the predicted convected relative (incremental) rotation THETA_P from
 % the predicted angular velocities and angular accelerations
@@ -115,17 +110,10 @@ v0dot_n = v0dot_p +          dV0;
 V0_n    = R0t_n * v0_n;
 V0dot_n = R0t_n * v0dot_n - vec2skew(O0_n) * V0_n;
 
-% Build twists and twist velocities
-eta0_n    = [ O0_n    ; V0_n    ];
-eta0dot_n = [ O0dot_n ; V0dot_n ];
-
-% Elastic coordinates prediction
-[qe_n, qedot_n, qeddot_n] = nwmrkcorrect(qe_p, qedot_p, qeddot_p, dqe, options);
-
 % Bundle rigid coordinates with elastic coordinates
-un     = bundle(Q0_n, r0_n, qe_n);
-udotn  = bundle(eta0_n,     qedot_n);
-uddotn = bundle(eta0dot_n,  qeddot_n);
+gn      = [ Q0_n     ; r0_n ];
+etan    = [ O0_n    ; V0_n ];
+etadotn = [ O0dot_n ; V0dot_n ];
 
 
 end
