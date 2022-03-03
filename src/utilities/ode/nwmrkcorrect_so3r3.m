@@ -37,6 +37,8 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 % Date: 2022-03-03
 % Changelog:
 %   2022-03-03
+%       * Remove `0` (zero) in variable names as this generic function does not
+%       need this distinction
 %       * Remove not used `CORRECT_{G0,ETA0,ETA0DOT}` functions from this file
 %   2022-03-02
 %       * Rename variables to match their SO(3)xR(3) names
@@ -70,24 +72,24 @@ h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 h2 = h * h;
 
 % Split data at time step K
-[Q0_p, r0_p] = unbundle(gp, 4, 3);
+[Q_p, r_p] = unbundle(gp, 4, 3);
 
 % Current rotation matrix
-R0_p = quat2rotm(Q0_p);
-[O0_p,    V0_p]    = unbundle(etap, 3, 3);
-[O0dot_p, V0dot_p] = unbundle(etadotp, 3, 3);
+R_p = quat2rotm(Q_p);
+[O_p,    V_p]    = unbundle(etap, 3, 3);
+[Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
 
 % Split increment of twists into angular and linear increments
-[dT0, dV0] = unbundle(du, 3, 3);
+[dT, dV] = unbundle(du, 3, 3);
 
 % Obtain the predicted convected relative (incremental) rotation THETA_P from
 % the predicted angular velocities and angular accelerations
-T0_p = nwmrkinterp([ 0.0 ; 0.0 ; 0.0], O0_p, O0dot_p, zeros(3, 1), options);
+T_p = nwmrkinterp([ 0.0 ; 0.0 ; 0.0], O_p, Odot_p, zeros(3, 1), options);
 
 % With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
 % of the convected relative rotation and the associated angular velocities and
 % accelerations.
-[T0_n, O0_n, O0dot_n] = nwmrkcorrect(T0_p, O0_p, O0dot_p, dT0, options);
+[T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, dT, options);
 % T0_n = T0_p + b * h2 * dT0;
 
 % % Corrected angular velocities and accelerations
@@ -95,27 +97,27 @@ T0_p = nwmrkinterp([ 0.0 ; 0.0 ; 0.0], O0_p, O0dot_p, zeros(3, 1), options);
 % O0dot_n = O0dot_p +         dT0;
 
 % Corrected rotation matrix and its associated quaternion
-R0_n  = R0_p * expSO3(T0_n);
-R0t_n = transpose(R0_n);
-Q0_n  = rotm2quat(R0_n);
+R_n  = R_p * expSO3(T_n);
+Rt_n = transpose(R_n);
+Q_n  = rotm2quat(R_n);
 
 % Predicted velocities and accelerations in world frame
-v0_p    = R0_p * V0_p;
-v0dot_p = R0_p * ( V0dot_p + vec2skew(O0_p) * V0_p );
+v_p    = R_p * V_p;
+vdot_p = R_p * ( Vdot_p + vec2skew(O_p) * V_p );
 
 % Corrected linear positions, velocities, and accelerations in world frame
-r0_n    = r0_p    + b * h2 * dV0;
-v0_n    = v0_p    + g * h *  dV0;
-v0dot_n = v0dot_p +          dV0;
+r_n    = r_p    + b * h2 * dV;
+v_n    = v_p    + g * h *  dV;
+vdot_n = vdot_p +          dV;
 
 % Corrected linear components in body frame
-V0_n    = R0t_n * v0_n;
-V0dot_n = R0t_n * v0dot_n - vec2skew(O0_n) * V0_n;
+V_n    = Rt_n * v_n;
+Vdot_n = Rt_n * vdot_n - vec2skew(O_n) * V_n;
 
 % Bundle rigid coordinates with elastic coordinates
-gn      = [ Q0_n     ; r0_n ];
-etan    = [ O0_n    ; V0_n ];
-etadotn = [ O0dot_n ; V0dot_n ];
+gn      = [ Q_n     ; r_n ];
+etan    = [ O_n    ; V_n ];
+etadotn = [ Odot_n ; Vdot_n ];
 
 
 end
