@@ -33,8 +33,11 @@ function [gp, etap, etadotp] = nwmrkpredict_so3r3(g, eta, etadot, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-03
 % Changelog:
+%   2022-03-03
+%       * Use Newmark-Beta prediction for calculation of angular values rather
+%       than Newmark-Inteprolation
 %   2022-03-02
 %       * Rename variables to match their SO(3)xR(3) names
 %       * Remove prediction of elastic coordinates away and make this function
@@ -63,8 +66,6 @@ nargoutchk(3, 3);
 
 % Unbundle solutions into its components
 [Q, r] = unbundle(g, 4, 3);
-eta    = eta;
-etadot = etadot;
 
 % Rotation matrix of root cross-section
 R = quat2rotm(Q);
@@ -73,10 +74,9 @@ R = quat2rotm(Q);
 [O,    V]    = unbundle(eta, 3, 3);
 [Odot, Vdot] = unbundle(etadot, 3, 3);
 
-% Prediction angular components using standard Newmark-Beta interpolation,
-% however, with a zero-initial position for the angular position
-Odot_p = zeros(3, 1);
-[T_p, O_p] = nwmrkinterp(zeros(3, 1), O, Odot, Odot_p, options);
+% Prediction angular components using standard Newmark-Beta prediction, however,
+% with a zero-position for the angular position
+[T_p, O_p, Odot_p] = nwmrkpredict(zeros(3, 1), O, Odot, options);
 
 % Predict next rotation matrix and the respective Quaternion
 R_p  = R * expSO3(T_p);
@@ -84,7 +84,7 @@ Rt_p = transpose(R_p);
 Q_p  = rotm2quat(R_p);
 
 % Linear velocity and linear acceleration in world frame
-v = R * V;
+v    = R * V;
 vdot = R * ( Vdot + vec2skew(O) * V );
 
 % Prediction of linear components using the default Newmark-Beta prediction
