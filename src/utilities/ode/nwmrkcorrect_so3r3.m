@@ -34,8 +34,10 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-03
 % Changelog:
+%   2022-03-03
+%       * Remove not used `CORRECT_{G0,ETA0,ETA0DOT}` functions from this file
 %   2022-03-02
 %       * Rename variables to match their SO(3)xR(3) names
 %       * Remove prediction of elastic coordinates away and make this function
@@ -114,93 +116,6 @@ V0dot_n = R0t_n * v0dot_n - vec2skew(O0_n) * V0_n;
 gn      = [ Q0_n     ; r0_n ];
 etan    = [ O0_n    ; V0_n ];
 etadotn = [ O0dot_n ; V0dot_n ];
-
-
-end
-
-
-
-function g0n = crrct_g0(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
-%% C
-%
-% G0 = C(Q0, R0, ETA0, ETEA0DOT, NU0, NU0DOT, NU0DDOT)
-
-
-
-% Values at current time step
-[O0, V0] = unbundle(eta0, 3, 3);
-[O0dot, V0dot] = unbundle(eta0dot, 3, 3);
-R0 = quat2rotm(Q0);
-
-% Values at next time step
-[T0_n, r0_n] = unbundle(nu0, 3, 3);
-[O0_n, v0_n] = unbundle(nu0dot, 3, 3);
-[O0dot_n, v0dot_n] = unbundle(nu0ddot, 3, 3);
-
-% Configuration at next time step
-g0n = [ ...
-  R0 * expSE3(T0_n) , r0_n ; ...
-  zeros(1, 3)       , 1 ; ...
-];
-
-end
-
-
-
-function eta0n = crrct_eta0(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
-%% A
-%
-% ETA0 = A(Q0, R0, ETA0, ETEA0DOT, NU0, NU0DOT, NU0DDOT)
-
-
-
-% Values at current time step
-[O0, V0] = unbundle(eta0, 3, 3);
-[O0dot, V0dot] = unbundle(eta0dot, 3, 3);
-R0 = quat2rotm(Q0);
-
-% Values at next time step
-[T0_n, r0_n] = unbundle(nu0, 3, 3);
-[O0_n, v0_n] = unbundle(nu0dot, 3, 3);
-[O0dot_n, v0dot_n] = unbundle(nu0ddot, 3, 3);
-R0_n = R0 * expSO3(T0_n);
-R0_nT = transpose(R0_n);
-
-% Twists at next time step in body frame
-eta0n = [ ...
-  O0_n ; ...
-  transpose(R0_n) * v0_n ; ...
-];
-
-
-end
-
-
-
-function eta0dotn = crrct_eta0dot(Q0, r0, eta0, eta0dot, nu0, nu0dot, nu0ddot)
-%% B
-%
-% ETA0DOT = B(Q0, R0, ETA0, ETEA0DOT, NU0, NU0DOT, NU0DDOT)
-
-
-
-% Values at current time step
-[O0, V0] = unbundle(eta0, 3, 3);
-[O0dot, V0dot] = unbundle(eta0dot, 3, 3);
-R0 = quat2rotm(Q0);
-
-% Values at next time step
-[T0_n, r0_n] = unbundle(nu0, 3, 3);
-[O0_n, v0_n] = unbundle(nu0dot, 3, 3);
-[O0dot_n, v0dot_n] = unbundle(nu0ddot, 3, 3);
-R0_n = R0 * expSO3(T0_n);
-R0_nT = transpose(R0_n);
-
-% Twist velocities at next time step in body frame
-eta0dotn = [ ...
-  O0dot_n ; ...
-  R0_nT *  v0dot_n + vec2skew( R0_nT * v0_n ) * O0_n ; ...
-];
 
 
 end
