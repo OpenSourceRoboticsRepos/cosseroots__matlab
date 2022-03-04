@@ -36,8 +36,11 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-04
 % Changelog:
+%   2022-03-04
+%       * Fix calculation ot Newmark correction by changing from updates on the
+%       acceleration level to updates on the position level
 %   2022-03-02
 %       * Initial release
 
@@ -54,6 +57,15 @@ nargoutchk(3, 3);
 
 
 %% Algorithm
+
+% Extract parametrization of Newmark-Beta scheme from options structure
+b = odeget(options, 'Beta',     1 / 6,    'fast');
+g = odeget(options, 'Gamma',    1 / 2,    'fast');
+h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
+h2 = h * h;
+
+% Change DU from acceleration level to position level
+du = du / b / h2;
 
 % Split solutions into rigid and elastic solutions
 [un_r,     un_e]     = unbundle(up, 7, -1);
