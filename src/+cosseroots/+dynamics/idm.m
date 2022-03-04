@@ -45,8 +45,10 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-04
 % Changelog:
+%   2022-03-04
+%       * Fix call of function handle to kinematics solver not being done
 %   2022-03-02
 %       * Replace `FEVAL` by calling directly the function handle
 %   2022-02-03
@@ -100,7 +102,7 @@ end
 % Evaluate IDM with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.idm']);
-F0Qa = feval( ...
+F0Qa = fun( ...
     rod ...
   , g0, qe ...
   , eta0, qedot ...
