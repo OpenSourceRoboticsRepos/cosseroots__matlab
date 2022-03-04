@@ -71,15 +71,15 @@ nargoutchk(3, 4);
 %% Algorithm
 
 % Get function callbacks for prediction and correction functions
-fun_correct = nwmrkget(options, 'CorrectionFunction', @nwmrkcorrect, 'fast');
-fun_predict = nwmrkget(options, 'PredictionFunction', @nwmrkpredict, 'fast');
+fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 
 % Variables of Newton-Raphson solver
 converged = false;
 iteration = -1;
 
 % Predict solutions at next time step
-[u_n, udot_n, uddot_n] = fun_predict(u, udot, uddot, options);
+[u_n, udot_n, uddot_n] = fcn_predict(u, udot, uddot, options);
 % First step is zero
 step_uddot = 0 .* uddot_n;
 
@@ -90,7 +90,7 @@ while ~converged
   
   % Calculate corrected solutions i.e., take into account the step of the
   % previous Newton-Raphson loop
-  [u_nk, udot_nk, uddot_nk] = fun_correct(u_n, udot_n, uddot_n, step_uddot, options);
+  [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_uddot, options);
   
   % Solve residual and Jacobian for the new estimate
   [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
