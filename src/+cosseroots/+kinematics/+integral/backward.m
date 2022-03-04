@@ -46,8 +46,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-04
 % Changelog:
+%   2022-03-04
+%       * Replace uses of `FEVAL` with calling directly the function handle
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-15
@@ -197,12 +199,12 @@ if sensitivity
   [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
   % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds   = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
+  dxds =          odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity
 else
-  %           BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-  dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
+  %    BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+  dxds = odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
   
 end
 

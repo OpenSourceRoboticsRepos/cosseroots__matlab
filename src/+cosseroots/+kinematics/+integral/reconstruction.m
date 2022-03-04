@@ -40,8 +40,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-04
 % Changelog:
+%   2022-03-04
+%       * Replace uses of `FEVAL` with calling directly the function handle
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-15
@@ -183,12 +185,12 @@ if sensitivity
   [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
   
   % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds         = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
+  dxds =                odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else
   %     RECONSTRUCTION(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-  dxds = feval(odefun, rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
+  dxds =        odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
   
 end
 
