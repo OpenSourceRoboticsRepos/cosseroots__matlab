@@ -34,8 +34,11 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-03
+% Date: 2022-03-04
 % Changelog:
+%   2022-03-04
+%       * Remove superfluous code that is no longer needed and was already
+%       commented out
 %   2022-03-03
 %       * Remove `0` (zero) in variable names as this generic function does not
 %       need this distinction
@@ -82,24 +85,19 @@ R_p = quat2rotm(Q_p);
 % Split increment of twists into angular and linear increments
 [dT, dV] = unbundle(du, 3, 3);
 
-% Obtain the predicted convected relative (incremental) rotation THETA_P from
-% the predicted angular velocities and angular accelerations
-T_p = nwmrkinterp([ 0.0 ; 0.0 ; 0.0], O_p, Odot_p, zeros(3, 1), options);
-
 % With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
 % of the convected relative rotation and the associated angular velocities and
 % accelerations.
+T_p = [ 0.0 ; 0.0 ; 0.0 ];
 [T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, dT, options);
-% T0_n = T0_p + b * h2 * dT0;
 
-% % Corrected angular velocities and accelerations
-% O0_n    = O0_p    + g * h * dT0;
-% O0dot_n = O0dot_p +         dT0;
-
+% Correction of rotation matrix
+dR_n = expSO3(T_n);
 % Corrected rotation matrix and its associated quaternion
-R_n  = R_p * expSO3(T_n);
-Rt_n = transpose(R_n);
+R_n  = R_p * dR_n;
 Q_n  = rotm2quat(R_n);
+% Transpose of corrected rotation matrix
+Rt_n = transpose(R_n);
 
 % Predicted velocities and accelerations in world frame
 v_p    = R_p * V_p;
@@ -115,7 +113,7 @@ V_n    = Rt_n * v_n;
 Vdot_n = Rt_n * vdot_n - vec2skew(O_n) * V_n;
 
 % Bundle rigid coordinates with elastic coordinates
-gn      = [ Q_n     ; r_n ];
+gn      = [ Q_n    ; r_n ];
 etan    = [ O_n    ; V_n ];
 etadotn = [ Odot_n ; Vdot_n ];
 
