@@ -43,8 +43,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-05
 % Changelog:
+%   2022-03-05
+%       * Change initial value of iterations to 0 (zero)
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-28
@@ -76,7 +78,7 @@ fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 
 % Variables of Newton-Raphson solver
 converged = false;
-iteration = -1;
+iteration = 0;
 
 % Predict solutions at next time step
 [u_n, udot_n, uddot_n] = fcn_predict(u, udot, uddot, options);
