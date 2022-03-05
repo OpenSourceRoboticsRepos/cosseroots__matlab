@@ -11,8 +11,11 @@ function timer_update_rodplot(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-11
+% Date: 2022-03-05
 % Changelog:
+%   2022-03-05
+%       * Fix bug plotting trace points twice which would fail if there are no
+%       trace points to be plotted
 %   2022-02-11
 %       * Unify code variables and remove superfluous `s`-suffix
 %       * Ensure quaternions are normalized before using them
@@ -73,12 +76,6 @@ for ipt = 1:ntp
     , 'ZData', [ get(pt(ipt), 'ZData') , r(3,idxTP_) ] ...
   );
 end
-set( ...
-  pt(2) ...
-  , 'XData', [ get(pt(2), 'XData') , r(1,end) ] ...
-  , 'YData', [ get(pt(2), 'YData') , r(2,end) ] ...
-  , 'ZData', [ get(pt(2), 'ZData') , r(3,end) ] ...
-);
 % And plot each director by updating the QUIVER3 data
 for id = 1:3
   set( ...
