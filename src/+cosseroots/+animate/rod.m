@@ -64,8 +64,10 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-05
 % Changelog:
+%   2022-03-05
+%       * Inline source code documentation
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-21
@@ -159,8 +161,9 @@ idxR = fix(linspace(1, ns, nd));
 
 % Indices of trace points
 idxTP = pop(args, 'TracePoints', [1, ns]);
+% Negative numbers will be converted to indices starting at the end
 idxTP(idxTP < 0) = ns + idxTP(idxTP < 0) + 1;
-% idxTP = [ 1 , ns ];
+% And a nice counter of trace points
 ntp = numel(idxTP);
 
 % Position of proximal end; only needed for manipulator-like rods
