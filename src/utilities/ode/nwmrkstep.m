@@ -43,8 +43,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-05
+% Date: 2022-03-06
 % Changelog:
+%   2022-03-06
+%       * Change checking of function and step tolerances using infinity-norm
+%       rather than 2-norm
 %   2022-03-05
 %       * Change initial value of iterations to 0 (zero)
 %   2022-03-01
@@ -134,11 +137,11 @@ function [tf, flag] = is_converged(kiter, res, step, jac, options)
 tf = false;
 flag = [];
 
-if norm(res) <= options.FunctionTolerance
+if norm(res, Inf) <= options.FunctionTolerance
   tf = true;
   flag = 1;
   
-elseif norm(step) <= options.StepTolerance
+elseif norm(step, Inf) <= options.StepTolerance
   tf = true;
   flag = 2;
   
