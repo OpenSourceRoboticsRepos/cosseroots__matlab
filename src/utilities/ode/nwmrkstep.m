@@ -34,7 +34,7 @@ function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, opti
 %                           step T_{K + 1} = T + H.
 % 
 %   OUTPUT                  Structure with additional information about the
-%                           performance of the underlying Newton-Raphson loop.
+%                           performance of the underlying root-finding loop.
 %
 % See also:
 %   NWMRKINT
@@ -75,79 +75,20 @@ nargoutchk(3, 4);
 
 %% Algorithm
 
-% Get function callbacks for prediction and correction functions
-fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
-fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
+% Store default solver in a persistent variable
+persistent defaultSolver
 
-% Variables of Newton-Raphson solver
-converged = false;
-iteration = 0;
-
-% Predict solutions at next time step
-[u_n, udot_n, uddot_n] = fcn_predict(u, udot, uddot, options);
-% First step is zero
-step_uddot = 0 .* uddot_n;
-
-% As long as Newton-Raphson has not converged
-while ~converged
-  % Increase loop counter
-  iteration = iteration + 1;
-  
-  % Calculate corrected solutions i.e., take into account the step of the
-  % previous Newton-Raphson loop
-  [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_uddot, options);
-  
-  % Solve residual and Jacobian for the new estimate
-  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
-  
-  % Calculate step of residual
-  step_uddot = - jac \ res;
-  
-  % Check if converged
-  [converged, exitflag] = is_converged(iteration, res, step_uddot, jac, options);
-  
-  % Newton shift candidate to current value
-  u_n     = u_nk;
-  udot_n  = udot_nk;
-  uddot_n = uddot_nk;
-  
+if isempty(defaultSolver)
+  defaultSolver = 'newton-raphson';
 end
 
-% Output structure
-output = struct( ...
-  ... % Exit flag at end of Newton-Raphson loop
-    'exitflag', exitflag ...
-  ... % Function value at end / final residual
-  , 'fval', res ...
-  ... % Number of iterations
-  , 'iterations', iteration ...
-  ... % Final step size
-  , 'stepsize', step_uddot ...
-);
-
-
-end
-
-
-function [tf, flag] = is_converged(kiter, res, step, jac, options)
-%% IS_CONVERGED
-
-
-
-tf = false;
-flag = [];
-
-if norm(res, Inf) <= options.FunctionTolerance
-  tf = true;
-  flag = 1;
+% Solve dynamcis-equilibrium using FSOLVE?
+if isequal(lower(char(nwmrkget(options, 'Method', defaultSolver, 'fast'))), 'fsolve')
+  [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, options);
   
-elseif norm(step, Inf) <= options.StepTolerance
-  tf = true;
-  flag = 2;
-  
-elseif kiter >= options.MaxIterations
-  tf = true;
-  flag = 3;
+% Solve dynamcis-equilibrium using simple Newton-Raphson method?
+else
+  [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, options);
   
 end
 

@@ -1,0 +1,143 @@
+function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, options)
+%% NWMRKFSOLVE Newmark-Step using FSOLVE
+%
+% Inputs:
+%
+%   FUN                     Description of argument FUN
+% 
+%   T                       Description of argument T
+% 
+%   U                       Description of argument U
+% 
+%   UDOT                    Description of argument UDOT
+% 
+%   UDDOT                   Description of argument UDDOT
+% 
+%   OPTIONS                 Description of argument OPTIONS
+%
+% Outputs:
+%
+%   U_N                     Description of argument U_N
+% 
+%   UDOT_N                  Description of argument UDOT_N
+% 
+%   UDDOT_N                 Description of argument UDDOT_N
+% 
+%   OUTPUT                  Description of argument OUTPUT
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-03-07
+% Changelog:
+%   2022-03-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% NWMRKFSOLVE(FUN, T, U, UDOT, UDDOT, OPTIONS)
+narginchk(6, 6);
+
+% [U_N, UDOT_N, UDDOT_N, OUTPUT] = NWMRKFSOLVE(___)
+nargoutchk(4, 4);
+
+
+
+%% Algorithm
+
+% Get function callbacks for prediction and correction functions
+fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
+
+% Predict solutions at next time step
+[u_p, udot_p, uddot_p] = fcn_predict(u, udot, uddot, options);
+
+% Get user-defined options
+% fopts = nwmrkget(options, 'FSolveOptions', {}, 'fast');
+% fopts = optimoptions(optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt'), fopts{:});
+fopts = fsolve_options(options);
+
+% Find the optimal step
+[step_x, fval, exitflag, output, jacobian] = fsolve( ...
+    @(step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, step, options) ...
+  , zeros(size(uddot)) ...
+  , fopts ...
+);
+
+% Calculate corrected solutions i.e., take into account the step of the
+% previous Newton-Raphson loop
+[u_n, udot_n, uddot_n] = fcn_correct(u_p, udot_p, uddot_p, step_x, options);
+
+% Output structure
+output = struct( ...
+  ... % FSolve output
+    'algorithm', output ...
+  ... % Exit flag at end of Newton-Raphson loop
+  , 'exitflag', exitflag ...
+  ... % Function value at end / final residual
+  , 'fval', fval ...
+  ... % Number of iterations
+  , 'iterations', output.iterations ...
+  ... % Jacobian at end / final residual
+  , 'jacobian', jacobian ...
+  ... % Final step size
+  , 'stepsize', step_x ...
+);
+
+
+end
+
+
+function foptions = fsolve_options(options)
+%% FSOLVE_OPTIONS
+
+
+
+foptions = optimoptions( ...
+    'fsolve' ...
+  , 'Algorithm', 'levenberg-marquardt' ...
+);
+
+% Store user options here
+useroptions = cell(1, 0);
+for p = transpose(properties(foptions))
+  v = nwmrkget(options, p{1}, [], 'fast');
+  if ~isempty(v)
+    useroptions = [ useroptions , p{1}, v ];
+  end
+end
+
+% Merge user options
+if ~isempty(useroptions)
+  foptions = optimoptions(foptions, useroptions{:});
+end
+
+
+end
+
+
+function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, step_uddot, options)
+%% FSOLVEFCN
+
+
+
+% Get function callbacks for prediction and correction functions
+fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+
+% Calculate corrected solutions i.e., take into account the step of the
+% previous Newton-Raphson loop
+[u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_uddot, options);
+
+% Solve residual and Jacobian for the new estimate
+[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
