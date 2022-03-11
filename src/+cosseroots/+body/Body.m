@@ -1,4 +1,5 @@
-classdef ( Abstract ) Body < handle
+classdef ( Abstract ) Body < handle ...
+    & matlab.mixin.Copyable
   %% BODY
   %
   % BODY(NAME, VALUE, ...)
@@ -43,6 +44,7 @@ classdef ( Abstract ) Body < handle
       nargoutchk(0, 1);
       
       obj@handle();
+      obj@matlab.mixin.Copyable();
       
       ip = cosseroots.body.Body.inputParser();
       
@@ -136,6 +138,22 @@ classdef ( Abstract ) Body < handle
       
       obj.GravityDirection = g ./ gc;
       obj.GravityConstant = gc;
+      
+    end
+    
+  end
+  
+  
+  
+  %% OVERRIDEN PROTECTED METHODS
+  methods ( Access = protected )
+    
+    function cobj = copyElement(obj)
+      %% COPYELEMENT
+      
+      
+      
+      cobj = copyElement@matlab.mixin.Copyable(obj);
       
     end
     

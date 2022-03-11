@@ -1,4 +1,5 @@
-classdef Rod < cosseroots.body.Body
+classdef Rod < cosseroots.body.Body ...
+    & matlab.mixin.Copyable
   %% ROD
   %
   % ROD(Name, Value, ...)
@@ -150,6 +151,7 @@ classdef Rod < cosseroots.body.Body
       pargs = reshape(transpose([ fieldnames(ip.Unmatched) , struct2cell(ip.Unmatched) ]), [], 1);
       
       obj@cosseroots.body.Body(pargs{:});
+      obj@matlab.mixin.Copyable();
       
       % Short-hand variables for results
       sm = ip.Results.StrainModel;
@@ -313,6 +315,22 @@ classdef Rod < cosseroots.body.Body
       end
       
       ip = ip_;
+      
+    end
+    
+  end
+  
+  
+  
+  %% OVERRIDEN PROTECTED METHODS
+  methods ( Access = protected )
+    
+    function cobj = copyElement(obj)
+      %% COPYELEMENT
+      
+      
+      
+      cobj = copyElement@cosseroots.body.Body(obj);
       
     end
     
