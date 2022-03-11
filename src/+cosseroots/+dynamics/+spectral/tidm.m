@@ -189,9 +189,6 @@ etadot = transpose(etadot);
 
 %% Backward
 
-% Transform distal force in global frame into body frame
-F1 = transpose(adg(quat2tform(Q(:,end)))) * F1;
-
 % Flip order of all previously calculated values as they are on the forward
 % abscissae. Flipping their columns reverses their order onto the backward
 % absicssae
@@ -210,7 +207,7 @@ qab     = flip(qa, 2);
 [~, lambdab] = odespec( ...
   @(s) cosseroots.ode.lambda(rod, soutb, Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab) ...
   , [ 1.0 , 0.0 ] ...
-  , F1(:,1) ...
+  , transpose(adg(quat2tform(Q(:,end)))) * F1 ...
   , options ...
 );
 lambdab = transpose(lambdab);
@@ -338,7 +335,7 @@ for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
   jqab_     = flip(jqa_, 2);
   
   % Jacobian of distributed forces at ends
-  jfb = jfbar(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jeta_(:,end));
+  jfe = jfext(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
   
   % Internal stresses: tip to base
   [~, jlambdab_] = odespec( ...
@@ -349,7 +346,7 @@ for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
         , jpsib_, jxib_, jetab_, jxidotb_, jetadotb_, jxiddotb_, jlambdab_ ...
       ) ...
     , [ 1.0 , 0.0 ] ...
-    , jfb(:,end) ...
+    , jfe(:,end) ...
     , options ...
   );
   jlambdab_ = transpose(jlambdab_);
@@ -447,7 +444,7 @@ for iqe = drange(idxQe)
   jqab_     = flip(jqa_, 2);
 
   % Jacobian of distributed forces at end
-  jfb = jfbar(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jeta_(:,end));
+  jfe = jfext(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
   
   % Internal stresses: tip to base
   [~, jlambdab_] = odespec( ...
@@ -458,7 +455,7 @@ for iqe = drange(idxQe)
         , jpsib_, jxib_, jetab_, jxidotb_, jetadotb_, jxiddotb_, jlambdab_ ...
       ) ...
     , [ 1.0 , 0.0 ] ...
-    , jfb(:,end) ...
+    , jfe(:,end) ...
     , options ...
   );
   jlambdab_ = transpose(jlambdab_);
@@ -490,24 +487,50 @@ end
 end
 
 
-function jfb = jfbar(rod, s, Q, r, eta, jeta)
-%% JFBAR
+function jfe = jfext(rod, s, Q, r, eta, jpsi, jeta, F1)
+%% JFEXT
 %
-% JFBAR(ROD, S, Q, R, ETA, JETA)
+% JFEXT(ROD, S, Q, R, ETA, JPSI, JETA, F1)
 
 
+% External forces along path
+% fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+fd = cosseroots.forces.external(rod, s, tform(Q, r), eta, zeros(6, numel(s)), repmat(F1, 1, numel(s)));
 
-% Quick variables
-nn = numel(s);
-
-% Distributed forces along path
-fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+% Adjoint transformation to transfrom external world force into external body
+% force
+gd = adg(quat2tform(Q));
 
 % Build a 6x6 matrix to transform wrenches
-jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));
+jgd = ady(jpsi .* [ 1 ; 1 ; 1 ; 0 ; 0 ; 0 ]);
+% jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));
 
 % And transform the wrench with the incrementam angular twist
-jfb = permute(pagemult(jg, permute(fd, [1, 3, 2])), [1, 3, 2]);
+jfe = permute(pagemult(permute(jgd, [2, 1, 3]), pagemult(permute(gd, [2, 1, 3]), permute(fd, [1, 3, 2]))), [1, 3, 2]);
+
+
+end
+
+
+function jfb = jfbar(rod, s, Q, r, eta, jpsi, jeta)
+%% JFBAR
+%
+% JFBAR(ROD, S, Q, R, ETA, JPSI, JETA)
+
+
+
+% External forces along path
+fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+
+% Adjoint transformation to transfrom distributed world forces into external
+% body force
+gd = adg(quat2tform(Q));
+
+% Build a 6x6 matrix to transform wrenches
+jgd = ady(jpsi .* [ 1 ; 1 ; 1 ; 0 ; 0 ; 0 ]);
+
+% And transform the wrench with the incrementam angular twist
+jfb = permute(pagemult(permute(jgd, [2, 1, 3]), pagemult(permute(gd, [2, 1, 3]), permute(fd, [1, 3, 2]))), [1, 3, 2]);
 
 
 end
@@ -635,7 +658,7 @@ L = rod.Length;
 M = rod.MassMatrix;
 
 % Jacobian of distributed forces
-jfb = jfbar(rod, s, Q, r, eta, jeta);
+jfb = jfbar(rod, s, Q, r, eta, jpsi, jeta);
 
 % Build matrices of linear ODE
 A = permute(ady(xi), [2, 1, 3]);

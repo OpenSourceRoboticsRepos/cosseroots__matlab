@@ -1,4 +1,4 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, options)%#codegen
+function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
 %% FORWARD 
 %
 % [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)

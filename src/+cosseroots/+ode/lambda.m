@@ -111,8 +111,11 @@ L = rod.Length;
 M = rod.MassMatrix;
 g = tform(Q, r);
 
-% Transformation for distributed forces
+% Transformation for external forces
 gd = quat2tform(Q);
+
+% Distributed forces along rod
+fd = cosseroots.forces.distributed(rod, s, g, eta);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);
@@ -130,7 +133,7 @@ b = M * etadot + ...
       ) ...
     , [1, 3, 2] ...
   ) + ...
-  - permute(pagemult(permute(adg(gd), [2, 1, 3]), permute(cosseroots.forces.distributed(rod, s, g, eta), [1, 3, 2])), [1, 3, 2]);
+  - permute(pagemult(permute(adg(gd), [2, 1, 3]), permute(fd, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;

@@ -7,7 +7,7 @@ function f = distributed(rod, s, g, eta)%#codegen
 % This function makes use of the ROD object's property `FBar` to evaluate the
 % respective distributed in between at 0 < s < 1 (FBar).
 % `FBar` must be callbacks of (ROD, S, G, ETA) e.g.,
-%   FBar = @(ROD, S, G, ETA) adinv(g) * ROD.Rho * ROD.A * ROD.Gravity;
+%   FBar = @(ROD, S, G, ETA) ROD.Rho * ROD.A * ROD.Gravity;
 %
 % Inputs:
 %
@@ -30,8 +30,11 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Fix calculation of distributed forces such that they are as long as S
+%       yet non-zero only where S \in (0, 1) i.e., the open interval
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -72,15 +75,17 @@ end
 
 %% Algorithm
 
-% Distributed force
-if any(inside(s, 0.0, 1.0))
-  f = feval(rod.DistributedForces, rod, s, g, eta);
-  
-% Path coordinate outside boundary, no distributed forces then
-else
-  f = zeros(6, ns);
-  
-end
+% Indices of S in-bound and out-of-bound
+indP =   s <= 0.0;
+indD = 1.0 <= s;
+indI = ~( indP | indD );
+
+% External forces are tip forces combined with distributed forces
+f = [ ...
+    zeros(6, sum(indP)) ...
+  , feval(rod.DistributedForces, rod, s(indI), g(:,indI), eta(:,indI)) ...
+  , zeros(6, sum(indD)) ...
+];
 
 
 end
