@@ -7,8 +7,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 %
 %   ROD                     Rod object.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   G0                      7x1 homogeneous transformations of configuration of
+%                           proximal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -37,8 +37,12 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-25
@@ -79,7 +83,7 @@ nargoutchk(2, 2);
 % Default options
 defaultopt = struct( ...
     'Nodes', 31 ...
-  , 'ReferenceTransformation', htp(quatunit(), zeros(3, 1)) ...
+  , 'ReferenceTransformation', tformunit() ...
   , 'StepSize', 1e-3 ...
   , 'NewmarkBeta', 1 / 6  ...
   , 'NewmarkGamma', 1 / 2 ...
@@ -124,9 +128,9 @@ idxQe = 1:nqe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
 % Convert transformation of rod basis into rotation matrix and into position
-Q0 = htp2quat(g0);
-r0 = htp2trans(g0);
-R0 = htp2rotm(g0);
+Q0 = tform2quat(g0);
+r0 = tform2trans(g0);
+R0 = tform2rotm(g0);
 R0t = transpose(R0);
 
 % Pre-allocate arrays
@@ -160,7 +164,7 @@ R = quat2rotm(Q);
 );
 r = transpose(r);
 % Homogeneous transformation parameters
-g = htp(Q, r);
+g = tform(Q, r);
 
 % Twists
 [~, eta] = odespec( ...
@@ -185,7 +189,7 @@ etadot = transpose(etadot);
 %% Backward
 
 % Transform distal force in global frame into body frame
-F1 = transpose(adg(htp(Q(:,end), zeros(3, 1)))) * F1;
+F1 = transpose(adg(quat2tform(Q(:,end)))) * F1;
 
 % Flip order of all previously calculated values as they are on the forward
 % abscissae. Flipping their columns reverses their order onto the backward
@@ -235,7 +239,7 @@ F0Qa = [ ...
 jacF0Qa = zeros(6 + nqe, 6 + nqe);
 
 % Incremental transformation between reference and current transformation
-jg = htp2tform(gp) \ htp2tform(g0);
+jg = tform2mat(gp) \ tform2mat(g0);
 jR = jg([1,2,3],[1,2,3]);
 % jr = jg([1,2,3],4);
 
@@ -496,7 +500,7 @@ function jfb = jfbar(rod, s, Q, r, eta, jeta)
 nn = numel(s);
 
 % Distributed forces along path
-fd = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
+fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
 
 % Build a 6x6 matrix to transform wrenches
 jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));

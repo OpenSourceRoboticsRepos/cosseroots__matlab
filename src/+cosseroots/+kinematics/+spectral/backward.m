@@ -11,8 +11,8 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %
 %   ROD                     Rod object.
 %
-%   G1                      7x1 homogeneous transformation paramter of
-%                           configuration of distal cross section.
+%   G1                      7x1 homogeneous transformations of configuration of
+%                           distal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -46,8 +46,12 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -131,12 +135,12 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
 % Convert transformation of rod tip into quaternion and into position
-Q1 = htp2quat(g1);
-R1 = htp2rotm(g1);
-r1 = htp2trans(g1);
+Q1 = tform2quat(g1);
+R1 = tform2rotm(g1);
+r1 = tform2trans(g1);
 
 % Transform distal force in global frame into body frame
-F1 = transpose(adg(htp(Q1, zeros(3, 1)))) * F1;
+F1 = transpose(adg(quat2tform(Q1))) * F1;
 
 % Initialize arrays
 Q = zeros(4, nn);

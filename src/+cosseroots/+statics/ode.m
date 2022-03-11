@@ -17,8 +17,8 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 %
 %   ROD                     Rod object.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   G0                      7x1 homogeneous transformations of configuration of
+%                           proximal cross section.
 %
 %   QE0                     Ex1 vector of initial guess of elastic positions.
 %
@@ -39,8 +39,12 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -83,7 +87,7 @@ nargoutchk(0, 1);
 
 % ODE(ROD)
 if nargin < 2 || isempty(g0)
-  g0 = htp(quatunit(), zeros(3, 1));
+  g0 = tformunit();
 end
 
 % ODE(ROD, G0)

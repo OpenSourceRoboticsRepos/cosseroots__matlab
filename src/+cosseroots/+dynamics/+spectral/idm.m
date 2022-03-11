@@ -7,8 +7,8 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 %
 %   ROD                     Rod object.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   G0                      7x1 homogeneous transformations of configuration of
+%                           proximal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -35,8 +35,12 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -101,9 +105,9 @@ sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
 
 % Convert transformation of rod basis into rotation matrix and into position
-Q0 = htp2quat(g0);
-r0 = htp2trans(g0);
-R0 = htp2rotm(g0);
+Q0 = tform2quat(g0);
+r0 = tform2trans(g0);
+R0 = tform2rotm(g0);
 
 % Initialize arrays
 Q = zeros(4, nn);
@@ -158,7 +162,7 @@ etadot = transpose(etadot);
 %% Backward
 
 % Transform distal force in global frame into body frame
-F1 = transpose(adg(htp(Q(:,end), zeros(3, 1)))) * F1;
+F1 = transpose(adg(quat2tform(Q(:,end)))) * F1;
 
 % Flip order of all previously calculated values as they are on the forward
 % abscissae. Flipping their columns reverses their order onto the backward

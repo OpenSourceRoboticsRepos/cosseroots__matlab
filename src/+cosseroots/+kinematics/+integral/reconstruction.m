@@ -11,8 +11,8 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   G0                      7x1 homogeneous transformations of configuration of
+%                           proximal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -40,8 +40,12 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-04
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-04
 %       * Replace uses of `FEVAL` with calling directly the function handle
 %   2022-03-01
@@ -108,9 +112,9 @@ defaultopt = struct( ...
 p = bundle(rod.MassMatrix, qe, qedot);
 
 % Convert transformation of rod basis into rotation matrix and into position
-Q0 = htp2quat(g0);
-R0 = htp2rotm(g0);
-r0 = htp2trans(g0);
+Q0 = tform2quat(g0);
+R0 = tform2rotm(g0);
+r0 = tform2trans(g0);
 
 % Initial state
 x0 = [ ...

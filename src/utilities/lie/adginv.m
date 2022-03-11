@@ -7,18 +7,26 @@ function adi = adginv(g)%#codegen
 % Inputs:
 %
 %   G                       4x4xN homogeneous transformation matrices or 7xN
-%                           array of homogeneous transformation parameters
+%                           array of homogeneous transformations.
 %
 % Outputs:
 %
-%   AD                      6x6xN array of inverse adjoint transformations.
+%   AD                      6x6xN array of inverse adjoint transformation
+%                           matrices.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Simplify code by converting homogeneous transformations into their
+%       homogeneous transformation matrices first, then extracting data from
+%       that
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -55,19 +63,15 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Given a conventional homogeneous transformation
+% Convert 7xN homogeneous transformation matrices into their homogeneous
+% transformations
 if size(g, 1) == 4
-  % Extract rotations and translations from homogeneous transformation matrix
-  R = g([1,2,3],[1,2,3],:);
-  r = permute(g([1,2,3],4,:), [1, 3, 2]);
-  
-% Given a homogeneous transformation parametrization 
-else
-  % Extract rotations and translations from homogenous transformation parameters
-  R = htp2rotm(g);
-  r = htp2trans(g);
-  
+  g = tform2mat(g);
 end
+
+% Extract rotations and translations from homogenous transformation parameters
+R = g([1,2,3],[1,2,3],:);
+r = permute(g([1,2,3],4,:), [1, 3, 2]);
 
 % Count number of transformations
 n = size(R, 3);

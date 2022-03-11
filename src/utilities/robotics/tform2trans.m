@@ -1,44 +1,42 @@
-function [R, p] = htp2cart(h)%#codegen
-%% HTP2CART Convert homogeneous transformation parameters into Cartesian coordinates
+function p = tform2trans(g)%#codegen
+%% TFORM2TRANS
 %
-% [R, P] = HTP2CART(H)
+% P = TFORM2TRANS(G)
 %
 % Inputs:
 %
-%   H                       7xN array of homogeneous transformation parameters.
+%   G                       7xN array of homogeneous transformations.
 %
 % Outputs:
 %
-%   R                       3x3xN array of rotation matrices.
-% 
 %   P                       3xN array of translation vectors.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-11
 % Changelog:
-%   2022-02-14
+%   2022-03-11
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% HTP2CART(H)
+% TFORM2TRANS(G)
 narginchk(1, 1);
 
-% [R, P] = HTP2CART(___)
-nargoutchk(2, 2);
+% TFORM2TRANS(___)
+% P = TFORM2TRANS(___)
+nargoutchk(0, 1);
+
 
 
 %% Algorithm
 
-% Just dispatch
-R = htp2rotm(h);
-p = htp2trans(h);
-
+% Just extract
+p = g([5,6,7],:);
 
 
 end

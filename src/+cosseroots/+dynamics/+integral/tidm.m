@@ -7,8 +7,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 %
 %   ROD                     Rod object.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   G0                      7x1 homogeneous transformations of configuration of
+%                           proximal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -36,8 +36,12 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-16
@@ -80,11 +84,11 @@ options = mergestructs(defaultopt, options);
 % Get state with Jacobian at end
 y1      = reshape(transpose(yf(end,:)), 19, []);
 % [Q1, r1, eta1, eta1dot, jy1] = unbundle(y1, 4, 3, 6, 6, -1);
-% g1 = htp(Q1, r1);
+% g1 = tform(Q1, r1);
 % options.Jy1 = reshape(jy1, 4+3+6+6, []);
 Q1 = y1(0 + [1,2,3,4],:);
 r1 = y1(4 + [1,2,3],:);
-g1 = htp(Q1, r1);
+g1 = tform(Q1, r1);
 eta1 = y1(7 + [1,2,3,4,5,6],:);
 eta1dot = y1(13 + [1,2,3,4,5,6],:);
 

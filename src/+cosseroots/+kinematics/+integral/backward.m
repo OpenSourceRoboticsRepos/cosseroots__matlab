@@ -11,8 +11,8 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %
 %   ROD                     Rod object.
 %
-%   G1                      7x1 homogeneous transformation paramter of
-%                           configuration of distal cross section.
+%   G1                      7x1 homogeneous transformations of configuration of
+%                           distal cross section.
 %
 %   QE                      Nx1 vector of elastic positions.
 %
@@ -46,8 +46,12 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-04
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-04
 %       * Replace uses of `FEVAL` with calling directly the function handle
 %   2022-03-01
@@ -122,12 +126,12 @@ p = bundle(rod.MassMatrix, qe, qedot, qeddot);
 nqe = rod.NQe;
 
 % Convert transformation of rod tip into quaternion and into position
-Q1 = htp2quat(g1(:,1));
-R1 = htp2rotm(g1(:,1));
-r1 = htp2trans(g1(:,1));
+Q1 = tform2quat(g1(:,1));
+R1 = tform2rotm(g1(:,1));
+r1 = tform2trans(g1(:,1));
 
 % Transform distal force in global frame into body frame
-F10 = transpose(adg(htp(Q1, zeros(3, 1)))) * F1(:,1);
+F10 = transpose(adg(quat2tform(Q1))) * F1(:,1);
 
 % Initial state
 x0 = [ ...
@@ -230,17 +234,17 @@ if size(g1, 2) > 1
 
   % Calculate initial value of Jacobian of F_LAMBDA
   % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(htp2quat(g1_));
+  jr = quat2rotmjac(tform2quat(g1_));
   % Adjoint transformation of these rotation matrices
   gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
   % And multiply each derivative with the distal force
 %   j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
   % Derivative of Lambda with respect to only the distal force
-%   j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(htp2rotm(g1_), 0)));
+%   j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1_), 0)));
 %   jf1(:,[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
   
-  drqd = quat2rotmjac(htp2quat(g1_));
-  dQdy0 = htp2quat(g1);
+  drqd = quat2rotmjac(tform2quat(g1_));
+  dQdy0 = tform2quat(g1);
   dR1dy0 = drqd .* permute(dQdy0, [3, 4, 1, 2]);
   
   for iy0 = 1:size(g1, 2)
@@ -267,7 +271,7 @@ if size(g1, 2) > 1
     g1(:,1:19)      , zeros(7, 6)                                   , zeros(7, nqe) , g1(:,20:end)        ; ...
     eta1(:,1:19)    , zeros(6, 6)                                   , zeros(6, nqe) , eta1(:,20:end)      ; ...
     eta1dot(:,1:19) , zeros(6, 6)                                   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-    jf1(:,1:19)     , transpose(adg(blkdiag(htp2rotm(g1_), 1)))     , zeros(6, nqe) , jf1(:,20:end)       ; ...
+    jf1(:,1:19)     , transpose(adg(blkdiag(tform2rotm(g1_), 1)))   , zeros(6, nqe) , jf1(:,20:end)       ; ...
     zeros(nqe, 19)  , zeros(nqe, 6)                                 , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
   ];
 
@@ -277,13 +281,13 @@ else
 
   % Calculate initial value of Jacobian of F_LAMBDA
   % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(htp2quat(g1));
+  jr = quat2rotmjac(tform2quat(g1));
   % Adjoint transformation of these rotation matrices
   gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
   % And multiply each derivative with the distal force
   j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
   % Derivative of Lambda with respect to only the distal force
-  j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(htp2rotm(g1), 1)));
+  j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1), 1)));
   
 end
 

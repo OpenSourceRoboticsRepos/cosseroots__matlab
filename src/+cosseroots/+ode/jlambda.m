@@ -36,8 +36,11 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -88,8 +91,8 @@ jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
 % Distributed forces to calculate their Jacobian
-fd = cosseroots.forces.distributed(rod, s, htp(Q, r), eta);
-gfd = htp(Q, zeros(3, ns));
+fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+gfd = quat2tform(Q);
 
 % Matrix of Jacobians of solution with respect to initial values
 jy0 = [ jQ , jr , jeta , jetadot , jl ];
@@ -104,7 +107,7 @@ jy = [ jy0 , jp ];
 A = [ ...
   ... % d / d Q       % 6 x 4
     ... -jfd(:,0 + [1,2,3,4]) ...
-    -permute(pagemult(permute(adg(cat(1, cat(2, quat2rotmjac(htp2quat(gfd)), zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)))), [2, 1, 3]), fd), [1, 3, 2]) ...
+    -permute(pagemult(permute(adg(cat(1, cat(2, quat2rotmjac(tform2quat(gfd)), zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)))), [2, 1, 3]), fd), [1, 3, 2]) ...
   ... % d / d r       % 6 x 3
   , z_6_3 ... -jfd(:,4 + [1,2,3]) ...
   ... % d / d eta     % 6 x 6

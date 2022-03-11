@@ -40,8 +40,11 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -106,10 +109,10 @@ nargoutchk(0, 2);
 % Quick variables
 L = rod.Length;
 M = rod.MassMatrix;
-g = htp(Q, r);
+g = tform(Q, r);
 
 % Transformation for distributed forces
-gd = htp(Q, zeros(3, numel(s)));
+gd = quat2tform(Q);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

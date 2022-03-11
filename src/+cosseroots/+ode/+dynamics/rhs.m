@@ -24,8 +24,11 @@ function dydt = rhs(rod, ~, y, p)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -95,8 +98,8 @@ nqe = rod.NQe;
 
 % Position of reference frame and generalized strain parameters
 [Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = htp(Q0, r0);
-R0 = quat2rotm(Q0);
+g0 = tform(Q0, r0);
+R0 = tform2rotm(Q0);
 
 % Split parameter vector into external forces and generalized accutation forces
 [F1, Qad] = unbundle(p, 6, -1);

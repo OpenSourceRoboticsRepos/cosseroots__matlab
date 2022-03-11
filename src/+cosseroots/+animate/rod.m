@@ -30,8 +30,8 @@ function varargout = rod(rod, t, y, varargin)
 %   FPS                     Frames per second of animation.
 %                           Default: 25.
 %
-%   G0                      Homogeneous transformation needed when animating a
-%                           clamped-free rod.
+%   G0                      7x1 homogeneous transformations needed when
+%                           animating a clamped-free rod.
 %
 %   NDirectors              Number of directors to draw along the rod centerline.
 %                           Default: 5.
@@ -64,8 +64,12 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-05
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-05
 %       * Inline source code documentation
 %   2022-03-01
@@ -188,8 +192,8 @@ if size(y, 1) == 2 * nqe
   end
   
   % Convert homogeneous transformation matrices into quaternion and translation
-  Q0 = htp2quat(g0);
-  r0 = htp2trans(g0);
+  Q0 = tform2quat(g0);
+  r0 = tform2trans(g0);
   
   % Build extended state vector with the given data
   y = cat( ...
@@ -215,7 +219,7 @@ parfor it = 1:nt
   % Split state vector into its components
   [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
   % State to homogeneous transformation matrix parameters
-  g0 = htp(quatnormalized(Q0), r0);
+  g0 = tform(quatnormalized(Q0), r0);
   
   % Reconstruct rod shape
   sol_r = cosseroots.kinematics.reconstruction(rod, g0, qe, eta0, qedot);

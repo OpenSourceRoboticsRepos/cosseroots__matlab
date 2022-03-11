@@ -1,43 +1,42 @@
-function h = tform2htp(t)
-%% TFORM2HTP Convert homogeneous transformation matrix into its parameter form
+function R = tform2rotm(g)%#codegen
+%% TFORM2ROTM
 %
-% H = TFORM2HTP(T)
+% R = TFORM2ROTM(G)
 %
 % Inputs:
 %
-%   T                       4x4xN array of homogeneous transformation matrices.
+%   G                       7xN array of homogeneous transformations.
 %
 % Outputs:
 %
-%   H                       7xN array of homogeneous transformation parameters.
+%   ROT                     3x3xN array of rotation matrices.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-03-11
 % Changelog:
-%   2022-02-16
+%   2022-03-11
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORM2HTP(T)
+% TFORM2ROTM(G)
 narginchk(1, 1);
 
-% H = TFORM2HTP(___)
+% TFORM2ROTM(___)
+% R = TFORM2ROTM(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-h = [ ...
-  rotm2quat(t([1,2,3],[1,2,3],:)) ; ...
-  permute(t([1,2,3],4,:), [1, 3,2 ]) ; ...
-];
+% Extract quaternion and convert to rotation matrix
+R = quat2rotm(tform2quat(g));
 
 
 end

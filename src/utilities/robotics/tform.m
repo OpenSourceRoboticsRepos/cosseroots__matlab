@@ -1,52 +1,51 @@
-function h = htp(Q, p)%#codegen
-%% HTP Make a homogeneous transformation parameter
+function g = tform(Q, p)%#codegen
+%% TFORM Create a homogeneous transformation object
 %
-% H = HTP(Q, P)
+% G = TFORM(Q, P)
 %
 % Inputs:
 %
 %   Q                       4xN array of quaternions.
 % 
-%   P                       3xN array of translations.
+%   P                       4xN array of positions.
 %
 % Outputs:
 %
-%   H                       7xN array of homogeneous transformation parameters.
+%   G                       7xN array of homogeneous transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-14
+% Date: 2022-03-11
 % Changelog:
-%   2022-02-14
+%   2022-03-11
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% HTP(Q, P)
+% TFORM(Q, P)
 narginchk(2, 2);
 
-% HTP(___)
-% H = HTP(___)
+% TFORM(___)
+% T =TFORM(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Ensure both Q and P are column vectors
-if isvector(Q)
-  Q = Q(:);
-end
-if isvector(p)
-  p = p(:);
-end
+% Ensure Q and P are a column vectors
+Q = reshape(Q, 4, []);
+p = reshape(p, 3, []);
 
-h = [ Q ; p ];
-
+% Create matrix
+g = [ ...
+  Q ; ...
+  p ; ...
+];
 
 
 end
