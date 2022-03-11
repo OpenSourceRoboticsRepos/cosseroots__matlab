@@ -1,7 +1,8 @@
-function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
+function ddxdt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %% RHS Right-hand side of first-order ODE of rod forward dynamics
 %
-% DYDT = RHS(ROD, T, G0, QE, ETA0, QEDOT, F1)
+% DDXDT = RHS(ROD, T, G0, QE, ETA0, QEDOT, F1) calculates the right-hand side of
+% the second-order ODE of forward dynamics.
 %
 % Inputs:
 %
@@ -22,7 +23,7 @@ function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %
 % Outputs:
 %
-%   DDXDT                   (6+E)x1 array of accelerations 
+%   DDXDT                   (6+E)x1 array of accelerations.
 
 
 
@@ -31,6 +32,9 @@ function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Change behavior of function to match with other ODE functions in that
+%       it now returns the right-hand side of the second-order forward dynamics
+%       ODE.
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update function syntax to match that of other ODE functions
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
@@ -72,8 +76,7 @@ function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %   2021-10-21
 %     * Initial release
 % Todo:
-%   * Update argument syntax to match other ODE functions i.e., replace X and P
-%   by [Q, R, ETA, ETADOT] and [QE, QEDOT, QEDDOT, F1], respectively.
+%   * Add support for using F0 and Qad in a forward-dynamics simulation
 
 
 
@@ -106,19 +109,6 @@ F0Qa = [ ...
 % forces
 [FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
 
-% Extract angular and linear velocity of the reference cross-section frame
-[O0, V0] = unbundle(eta0, 3, 3);
-
-% Calculate quaternion multiplication matrix of angular velocity
-[~, A] = quatmat([0; O0]);
-
-% Change of positions including the time-reconstruction equation
-dpdt = [ ...
-  1.0 / 2.0 * A * Q0 ; ...
-  R0 * V0 ; ...
-  qedot ; ...
-];
-
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...
   z6 ; ...
@@ -126,17 +116,11 @@ F0Qq = [ ...
     + rod.GeneralizedDampingMatrix * qedot ; ...
 ];
 
-% Calculate change of velocities
-dvdt = F0Qa + ...
+% Calculate right-hand side
+ddxdt = F0Qa + ...
       - FcQc + ...
       - FvQv + ...
       - F0Qq;
-
-% Build vector of all changes of state
-dydt = [ ...
-  dpdt ; ...
-  dvdt ; ...
-];
 
 
 end

@@ -1,7 +1,7 @@
 function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
 %% MASS
 %
-% MASS(ROD, T, QE, P)
+% MASS(ROD, T, Q, R, QE, F1)
 %
 % Inputs:
 %

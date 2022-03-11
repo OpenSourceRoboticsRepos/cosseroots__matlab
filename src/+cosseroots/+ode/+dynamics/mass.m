@@ -31,6 +31,8 @@ function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Change behavior of function to match with other ODE functions in that
+%       it now returns the mass-matrix of the second-order forward dynamics ODE.
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update function syntax to match that of other ODE functions
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
@@ -63,8 +65,7 @@ function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %   2021-11-12
 %       * Initial release
 % Todo:
-%   * Update argument syntax to match other ODE functions i.e., replace X and P
-%   by [Q, R, ETA, ETADOT] and [QE, QEDOT, QEDDOT, F1], respectively.
+%   * Add support for using F0 and Qad in a forward-dynamics simulation
 
 
 
@@ -82,10 +83,7 @@ nargoutchk(0, 1);
 %% Calculate mass matrix
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, Mxdot] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
-
-% Mass matrix padded with integrator chain
-M = blkdiag(eye(nx, nx), Mxdot);
+M = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
 
 
 end
