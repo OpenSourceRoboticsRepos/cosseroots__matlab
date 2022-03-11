@@ -1,7 +1,7 @@
-function dqds = rhs(rod, t, qe, p)%#codegen
+function dqds = rhs(rod, t, Q, r, qe, F1)%#codegen
 %% RHS
 %
-% DQDS = RHS(ROD, T, QE, P)
+% DQDS = RHS(ROD, T, Q, R, QE, F1)
 %
 % Inputs:
 %
@@ -9,9 +9,13 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 %
 %   T                       Scalar time for which to calculate mass matrix.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   Q                       4x1 array of proximal rotation.
 %
-%   P                       Parameter vector of ODE defined as P = [ G0 ; F1 ].
+%   R                       3x1 array of proximal position.
+%
+%   QE                      Ex1 vector of elastic positions.
+%
+%   F1                      6x1 vector of distal rod forces.
 %
 % Outputs:
 %
@@ -25,8 +29,11 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Change arguments to `Q, R, QE, F1` to be in line with other ODE
+%       functions
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -61,8 +68,8 @@ function dqds = rhs(rod, t, qe, p)%#codegen
 
 %% Parse arguments
 
-% RHS(ROD, T, Q, P)
-narginchk(4, 4);
+% RHS(ROD, T, Q, R, QE, F1)
+narginchk(6, 6);
 
 % RHS(___)
 % DQDS = RHS(___)
@@ -77,13 +84,10 @@ zero_qe = 0 .* qe;
 % Zero twist velocities and twist accelerations on proximal end
 zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 
-% Extract proximal transformation and distal forces from parameter vector
-[g0, F1] = unbundle(p, 7, 6);
-
 % Calculate generalized strain forces Qc
 [~, Qc] = cosseroots.dynamics.idm( ...
     rod ...
-  , g0 ...              # G0
+  , tform(Q, r) ...     # G0
   , qe ...              # QE
   , zero_eta0 ...       # ETA0
   , zero_qe ...         # QEDOT

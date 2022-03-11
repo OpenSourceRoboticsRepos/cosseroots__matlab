@@ -50,6 +50,7 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update arguments in call of `COSSEROOTS.ODE.STATICS.RHS`
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
@@ -141,12 +142,13 @@ defaultopt = struct( ...
 options = mergestructs(defaultopt, options);
 options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
-% Create parameter vector for statics ODE function
-p = bundle(g0, F1);
+% Split proximal configuration into quaternion and position
+Q0 = tform2quat(g0);
+r0 = tform2trans(g0);
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) cosseroots.ode.statics.rhs(rod, 0, qek, p) ...
+    @(qek) cosseroots.ode.statics.rhs(rod, 0, Q0, r0, qek, F1) ...
   , qe0 ...
   , optimoptions('fsolve', options{:}) ...
 );

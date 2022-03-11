@@ -1,4 +1,4 @@
-function M = mass(rod, t, qe, p)%#codegen
+function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
 %% MASS
 %
 % MASS(ROD, T, QE, P)
@@ -6,12 +6,16 @@ function M = mass(rod, t, qe, p)%#codegen
 % Inputs:
 %
 %   ROD                     Rod object.
-% 
+%
 %   T                       Scalar time for which to calculate mass matrix.
-% 
-%   QE                      Nx1 vector of elastic positions.
-% 
-%   P                       Parameter vector of ODE defined as P = [ G0 ; F1 ].
+%
+%   Q                       4x1 array of proximal rotation.
+%
+%   R                       3x1 array of proximal position.
+%
+%   QE                      Ex1 vector of elastic positions.
+%
+%   F1                      6x1 vector of distal rod forces.
 %
 % Outputs:
 %
@@ -25,8 +29,11 @@ function M = mass(rod, t, qe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Change arguments to `Q, R, QE, F1` to be in line with other ODE
+%       functions
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -40,8 +47,8 @@ function M = mass(rod, t, qe, p)%#codegen
 
 %% Parse arguments
 
-% MASS(ROD, T, QE, P)
-narginchk(4, 4);
+% MASS(ROD, T, Q, R, QE, F1)
+narginchk(6, 6);
 
 % MASS(___)
 % M = MASS(___)
