@@ -1,4 +1,4 @@
-function qe = ode(rod, g0, qe0, F1, n, varargin)%#codegen
+function qe = ode(rod, g0, qe0, F1, n, options, solver)%#codegen
 %% ODE 
 %
 % QE = ODE(ROD)
@@ -11,7 +11,9 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)%#codegen
 %
 % QE = ODE(ROD, G0, QE0, F1, N)
 %
-% QE = ODE(___, Name, Value)
+% QE = ODE(___, OPTIONS)
+%
+% QE = ODE(___, OPTIONS, SOLVER)
 %
 % Inputs:
 %
@@ -26,6 +28,12 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)%#codegen
 %
 %   N                       Number of steps of increasing external force F1 from
 %                           0 (zero) to F1.
+%
+%   OPTIONS                 ODE-options structure compatible with ODESET.
+%                           Default: struct().
+%
+%   SOLVER                  ODE-solver for time-integration of quasi-static ODE.
+%                           Default: @ode15s.
 %
 % Outputs:
 %
@@ -42,6 +50,8 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)%#codegen
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Add argument `SOLVER`
+%       * Replace `VARARGIN` by `OPTIONS` structure
 %       * Update arguments in call of `COSSEROOTS.ODE.STATICS.RHS`
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
@@ -79,8 +89,9 @@ function qe = ode(rod, g0, qe0, F1, n, varargin)%#codegen
 % ODE(ROD, G0, QE0)
 % ODE(ROD, G0, QE0, F1)
 % ODE(ROD, G0, QE0, F1, N)
-% ODE(___, Name, Value)
-narginchk(2, Inf);
+% ODE(ROD, G0, QE0, F1, N, OPTIONS)
+% ODE(ROD, G0, QE0, F1, N, OPTIONS, SOLVER)
+narginchk(2, 7);
 
 % ODE(___)
 % QE = ODE(___)
@@ -106,12 +117,22 @@ if nargin < 5 || isempty(n)
   n = 10;
 end
 
+% ODE(ROD, G0, QE0, F1, N)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
+
+% ODE(ROD, G0, QE0, F1, N, OPTIONS)
+if nargin < 7 || isempty(solver)
+  solver = @ode15s;
+end
+
 
 
 %% Solve thing
 
 % Initialize ODE options
-oopts = odeset();
+options = odeset(struct(), options);
 
 % Tracking of initial states
 y0seq = zeros(rod.NQe, n + 1);
@@ -127,7 +148,7 @@ T = 5;
 dt = 1.00;
 
 % Mass matrix
-oopts.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, y, []);
+options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, Q0, r0, y, []);
 
 % Integrate ODE until a static state is achieved
 for in = 0:n
@@ -135,8 +156,9 @@ for in = 0:n
   y0 = y0seq(:,in + 1);
   
   % Integrate damped statics equation
-  [t, y] = ode23tb( ...
-    @(t_, y_) cosseroots.ode.statics.rhs( ...
+  [~, y] = feval( ...
+      solver ...
+    , @(t_, y_) cosseroots.ode.statics.rhs( ...
         rod ...
       , t_ ...
       , Q0 ...
@@ -146,8 +168,7 @@ for in = 0:n
     ) ...
     , [0, T] ...
     , y0 ...
-    ... % ODE options merged with user-supplied options
-    , odeset(oopts, varargin{:}) ...
+    , options ...
   );
   
   % Update new initial state from current initial state
