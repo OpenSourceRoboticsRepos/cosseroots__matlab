@@ -9,15 +9,15 @@ function [u0, udot0, uddot0] = nwmrkprepare(g0, qe, eta0, qedot, eta0dot, qeddot
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 % 
 %   OPTIONS                 Options structure of parametrization of Newmark-Beta
 %                         	integrator.

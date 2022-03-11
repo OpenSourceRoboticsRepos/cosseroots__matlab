@@ -12,18 +12,17 @@ function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
-%   DYDT                    (4+3+Q+6+Q)x1 array of changes of state Y with
-%                           respect to time.
+%   DDXDT                   (6+E)x1 array of accelerations 
 
 
 
@@ -32,6 +31,7 @@ function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update function syntax to match that of other ODE functions
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox

@@ -20,21 +20,21 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
-%   F0QA                    (6+N)x1 vector of proximal external forces and
+%   F0QA                    (6+E)x1 vector of proximal external forces and
 %                           generalized internal stresses.
 %
 %   JACF0QA                 Jacobian of F0QA with respect to configuration G0
@@ -42,7 +42,7 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 %
 %   F0                      6x1 vector of proximal external forces.
 %
-%   QA                      Nx1 vector of generalized internal stresses.
+%   QA                      Ex1 vector of generalized internal stresses.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.IDM
@@ -51,8 +51,10 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
 %       * Replace `FEVAL` by calling directly the function handle
 %   2022-03-01

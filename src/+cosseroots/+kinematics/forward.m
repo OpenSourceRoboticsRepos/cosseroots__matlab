@@ -14,15 +14,15 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F0                      Force on rod at S = 0 in local frame.
 %
@@ -51,8 +51,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F0, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
 %       * Replace `FEVAL` by calling directly the function handle
 %   2022-03-01

@@ -14,15 +14,15 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %   G1                      7x1 homogeneous transformation paramter of
 %                           configuration of distal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA1                    6x1 vector of distal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA1DOT                 6x1 vector of distal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %
@@ -37,7 +37,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       Nx(25+NQE) array of rod's state.
+%   Y                       Nx(25+E) array of rod's state.
 %
 %   SOL                     Solution structure that can be used with DEVAL to
 %                           evaluate the state at intermediate points on the
@@ -51,8 +51,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
 %       * Replace `FEVAL` by calling directly the function handle
 %   2022-03-01

@@ -10,15 +10,15 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
@@ -27,7 +27,7 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 %   F0                      6x1 vector of internal forces on proximal cross
 %                           section.
 %
-%   QA                      Nx1 vector of generalized internal stresses.
+%   QA                      Ex1 vector of generalized internal stresses.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.SPECTRAL.IDM COSSEROOTS.DYNAMICS.IDM
@@ -40,6 +40,7 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox

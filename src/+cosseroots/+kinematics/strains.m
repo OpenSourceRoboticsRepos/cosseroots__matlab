@@ -19,11 +19,11 @@ function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, 
 %
 %   S                       1xN array of abscissae at which to evaluate strains.
 %
-%   QE                      QxK array of generalized strain positions.
+%   QE                      ExK array of generalized strain positions.
 %
-%   QEDOT                   QxK array of generalized strain velocities.
+%   QEDOT                   ExK array of generalized strain velocities.
 %
-%   QEDDOT                  QxK array of generalized strain accelerations.
+%   QEDDOT                  ExK array of generalized strain accelerations.
 %
 % Outputs:
 %
@@ -33,18 +33,20 @@ function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, 
 %
 %   XIDDOT                  6xNxK array of strain accelerations.
 %
-%   JXI                     6xQxNxK array of Jacobian of strains.
+%   JXI                     6xExNxK array of Jacobian of strains.
 %
-%   JXIDOT                  6xQxNxK array of Jacobian of strains velocities.
+%   JXIDOT                  6xExNxK array of Jacobian of strains velocities.
 %
-%   JXIDDOT                 6xQxNxK array of Jacobian of strains accelerations.
+%   JXIDDOT                 6xExNxK array of Jacobian of strains accelerations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07

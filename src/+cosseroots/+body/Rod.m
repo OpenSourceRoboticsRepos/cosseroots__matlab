@@ -83,10 +83,10 @@ classdef Rod < cosseroots.body.Body ...
     % 6x6 global damping matrix
     DampingMatrix (6, 6) double = zeros(6, 6)
     
-    % NSxNS matrix of generalized damping terms
+    % ExE matrix of generalized damping terms
     GeneralizedDampingMatrix (:, :) double
     
-    % NSxNS matrix of generalized stiffness terms
+    % ExE matrix of generalized stiffness terms
     GeneralizedStiffnessMatrix (:, :) double
     
     % 6x6 Hookean matrix of block((3x3) , (3x3)) angular and linear hookean
@@ -104,23 +104,23 @@ classdef Rod < cosseroots.body.Body ...
     % Number of generalized elastic coordinates
     NQe (1, 1) double
     
-    % NSxNS damping matrix
+    % SxS damping matrix
     ReducedDampingMatrix (:, :) double
     
-    % NSxNS mass matrix
+    % SxS mass matrix
     ReducedMassMatrix (:, :) double
     
-    % NSxNS hookean matrix
+    % SxS hookean matrix
     ReducedHookeanMatrix (:, :) double
     
     % 6x1 vector of full reference strains
     ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
     
-    % NSx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
+    % Sx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
     % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainAllowed (:, 1) double
     
-    % (6-NS)x1 vector of reference strains of constrained strains ( BBar^T *
+    % (6-S)x1 vector of reference strains of constrained strains ( BBar^T *
     % xi_ref)
     % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainConstrained (:, 1) double

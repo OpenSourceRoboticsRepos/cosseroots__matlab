@@ -26,7 +26,7 @@ function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 %
 %   LAMBDA                  6xN vector of cross-section internal stresses.
 %
-%   QA                      Nx1 vector of generalized internal stresses.
+%   QA                      ExN vector of generalized internal stresses.
 %
 % Outputs:
 %
@@ -34,14 +34,16 @@ function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 %
 %   A                       Ex(25+E)xN array of linear form of the ODE.
 %
-%   B                       6xN vector of linear form of the ODE.
+%   B                       Ex(25+4*E)xN vector of linear form of the ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-11
 % Changelog:
+%   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14

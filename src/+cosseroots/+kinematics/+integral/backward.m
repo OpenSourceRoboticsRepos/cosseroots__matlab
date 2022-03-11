@@ -14,15 +14,15 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 %   G1                      7x1 homogeneous transformations of configuration of
 %                           distal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA1                    6x1 vector of distal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA1DOT                 6x1 vector of distal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %
@@ -49,6 +49,7 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox

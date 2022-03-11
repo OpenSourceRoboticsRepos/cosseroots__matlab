@@ -14,11 +14,11 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -43,6 +43,7 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox

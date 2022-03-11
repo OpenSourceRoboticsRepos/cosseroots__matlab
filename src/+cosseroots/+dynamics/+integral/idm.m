@@ -12,15 +12,15 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
 %
-%   QE                      Nx1 vector of elastic positions.
+%   QE                      Ex1 vector of elastic positions.
 %
 %   ETA0                    6x1 vector of proximal twists.
 %
-%   QEDOT                   Nx1 vector of elastic velocities.
+%   QEDOT                   Ex1 vector of elastic velocities.
 %
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
-%   QEDDOT                  Nx1 vector of elastic accelerations.
+%   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
@@ -28,7 +28,7 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 %
 %   F0                      6x1 vector of proximal external forces.
 %
-%   QA                      Nx1 vector of generalized internal stresses.
+%   QA                      Ex1 vector of generalized internal stresses.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
@@ -40,6 +40,7 @@ function F0Qa = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#cod
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
@@ -107,7 +108,7 @@ g1 = tform(Q1, r1);
 y0      = transpose(yb(end,:));
 
 % Evaluate root wrench and generalized internal forces
-% Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Nx1) ]
+% Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Ex1) ]
 [~, F0Qa] = unbundle(y0, 4 + 3 + 6 + 6, -1);
 % F0 = -F0;
 % Qa = -Qa; % TODO: stable but incorrect
