@@ -1,7 +1,7 @@
-function dydt = rhs(rod, ~, y, p)
+function dydt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %% RHS Right-hand side of first-order ODE of rod forward dynamics
 %
-% DYDT = RHS(ROD, T, Y, P)
+% DYDT = RHS(ROD, T, G0, QE, ETA0, QEDOT, F1)
 %
 % Inputs:
 %
@@ -9,11 +9,16 @@ function dydt = rhs(rod, ~, y, p)
 %
 %   T                       Scalar time for which to calculate right hand side.
 %
-%   Y                       State vector defined as
-%                           Y = [ G0 , QE , ETA0 , QEDOT ].
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   P                       Additional parameter vector defined as
-%                           P = [ F1(:) ; QAD(:) ].
+%   QE                      Nx1 vector of elastic positions.
+%
+%   ETA0                    6x1 vector of proximal twists.
+%
+%   QEDOT                   Nx1 vector of elastic velocities.
+%
+%   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
@@ -27,6 +32,7 @@ function dydt = rhs(rod, ~, y, p)
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update function syntax to match that of other ODE functions
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
 %   2022-03-01
@@ -79,38 +85,21 @@ if isempty(z6)
   z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% ODEFUN_RHS(ROD, T, Y, QAD)
-narginchk(4, 4);
+% RHS(ROD, T, G0, QE, ETA0, QEDOT, F1)
+narginchk(7, 7);
 
-% ODEFUN_RHS(___)
-% DYDT = ODEFUN_RHS(___)
+% RHS(___)
+% DYDT = RHS(___)
 nargoutchk(0, 1);
 
 
 
 %% Calculate right-hand side
 
-% Number of states of positions
-nqe = rod.NQe;
-
-% Split state into position and velocity components
-[x, xdot] = unbundle(y, 4 + 3 + nqe, 3 + 3 + nqe);
-
-% Position of reference frame and generalized strain parameters
-[Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = tform(Q0, r0);
-R0 = tform2rotm(Q0);
-
-% Split parameter vector into external forces and generalized accutation forces
-[F1, Qad] = unbundle(p, 6, -1);
-
-% Twist of reference frame and generalized strain rates
-[eta0, qedot] = unbundle(xdot, 6, nqe);
-
 % Vector of generalized external acceleration forces
 F0Qa = [ ...
   z6 ; ...
-  Qad ; ...
+  zeros(rod.NQe, 1) ; ...
 ];
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent

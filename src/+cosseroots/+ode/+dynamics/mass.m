@@ -1,7 +1,7 @@
-function M = mass(rod, ~, y, p)
+function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 %% MASS 
 %
-% M = MASS(ROD, T, Y, P)
+% M = MASS(ROD, T, G0, QE, ETA0, QEDOT, F1)
 %
 % Inputs:
 %
@@ -9,11 +9,16 @@ function M = mass(rod, ~, y, p)
 %
 %   T                       Scalar time for which to calculate mass matrix.
 %
-%   Y                       State vector defined as
-%                           Y = [ G0 , QE , ETA0 , QEDOT ].
+%   G0                      7x1 homogeneous transformation paramter of
+%                           configuration of proximal cross section.
 %
-%   P                       Additional parameter vector defined as
-%                           P = [ F1(:) ; QAD(:) ].
+%   QE                      Nx1 vector of elastic positions.
+%
+%   ETA0                    6x1 vector of proximal twists.
+%
+%   QEDOT                   Nx1 vector of elastic velocities.
+%
+%   F1                      6x1 vector of distal force in world frame.
 %
 % Outputs:
 %
@@ -26,6 +31,7 @@ function M = mass(rod, ~, y, p)
 % Date: 2022-03-11
 % Changelog:
 %   2022-03-11
+%       * Update function syntax to match that of other ODE functions
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
 %   2022-03-01
@@ -63,8 +69,8 @@ function M = mass(rod, ~, y, p)
 
 %% Parse arguments
 
-% MASS(ROD, T, Y, P)
-narginchk(4, 4);
+% MASS(ROD, T, G0, QE, ETA0, QEDOT, F1)
+narginchk(7, 7);
 
 % MASS(___)
 % M = MASS(___)
@@ -73,26 +79,6 @@ nargoutchk(0, 1);
 
 
 %% Calculate mass matrix
-
-% Number of states of positions
-nqe = rod.NQe;
-% Number of position states
-nx    = 4 + 3 + nqe;
-% Number of velocity states
-nxdot = 3 + 3 + nqe;
-
-% Split state into position and velocity components
-[x, xdot] = unbundle(y, nx, nxdot);
-
-% Position of reference frame and generalized strain parameters
-[Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = tform(Q0, r0);
-
-% Split parameter vector into external forces and generalized accutation forces
-[F1, Qad] = unbundle(p, 6, -1);
-
-% Twist of reference frame and generalized strain rates
-[eta0, qedot] = unbundle(xdot, 6, nqe);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, Mxdot] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
