@@ -1,13 +1,15 @@
-function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% Q Differential equation of Quaternions with respect to path coordinate
 %
-% [A, B] = Q(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% [A, B] = Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % DQDS = Q(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate Q ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -38,8 +40,10 @@ function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07
@@ -65,8 +69,8 @@ function [A, b] = q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% Q(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % Q(___)
 % DQDS = Q(___)

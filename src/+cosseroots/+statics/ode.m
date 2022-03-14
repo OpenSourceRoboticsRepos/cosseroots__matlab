@@ -1,15 +1,17 @@
-function qe = ode(rod, g0, qe0, F1, n, options, solver)%#codegen
+function qe = ode(rod, t, g0, qe0, F1, n, options, solver)%#codegen
 %% ODE 
 %
 % QE = ODE(ROD)
 %
-% QE = ODE(ROD, G0)
+% QE = ROD(ROD, T)
+%
+% QE = ODE(ROD, T, G0)
 % 
-% QE = ODE(ROD, G0, QE0)
+% QE = ODE(ROD, T, G0, QE0)
 %
-% QE = ODE(ROD, G0, QE0, F1)
+% QE = ODE(ROD, T, G0, QE0, F1)
 %
-% QE = ODE(ROD, G0, QE0, F1, N)
+% QE = ODE(ROD, T, G0, QE0, F1, N)
 %
 % QE = ODE(___, OPTIONS)
 %
@@ -18,6 +20,8 @@ function qe = ode(rod, g0, qe0, F1, n, options, solver)%#codegen
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to solve statics.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -47,8 +51,10 @@ function qe = ode(rod, g0, qe0, F1, n, options, solver)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Add argument `SOLVER`
 %       * Replace `VARARGIN` by `OPTIONS` structure
@@ -85,45 +91,52 @@ function qe = ode(rod, g0, qe0, F1, n, options, solver)%#codegen
 
 %% Parse arguments
 
-% ODE(ROD, G0)
-% ODE(ROD, G0, QE0)
-% ODE(ROD, G0, QE0, F1)
-% ODE(ROD, G0, QE0, F1, N)
-% ODE(ROD, G0, QE0, F1, N, OPTIONS)
-% ODE(ROD, G0, QE0, F1, N, OPTIONS, SOLVER)
-narginchk(2, 7);
+% ODE(ROD)
+% ODE(ROD, T)
+% ODE(ROD, T, G0)
+% ODE(ROD, T, G0, QE0)
+% ODE(ROD, T, G0, QE0, F1)
+% ODE(ROD, T, G0, QE0, F1, N)
+% ODE(ROD, T, G0, QE0, F1, N, OPTIONS)
+% ODE(ROD, T, G0, QE0, F1, N, OPTIONS, SOLVER)
+narginchk(1, 8);
 
 % ODE(___)
 % QE = ODE(___)
 nargoutchk(0, 1);
 
 % ODE(ROD)
-if nargin < 2 || isempty(g0)
+if nargin < 2 || isempty(t)
+  t = 0;
+end
+
+% ODE(ROD, T)
+if nargin < 3 || isempty(g0)
   g0 = tformunit();
 end
 
-% ODE(ROD, G0)
-if nargin < 3 || isempty(qe0)
+% ODE(ROD, T, G0)
+if nargin < 4 || isempty(qe0)
   qe0 = zeros(rod.NQe, 1);
 end
 
-% ODE(ROD, G0, QE0)
-if nargin < 4 || isempty(F1)
+% ODE(ROD, T, G0, QE0)
+if nargin < 5 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% ODE(ROD, G0, QE0, F1)
-if nargin < 5 || isempty(n)
+% ODE(ROD, T, G0, QE0, F1)
+if nargin < 6 || isempty(n)
   n = 10;
 end
 
-% ODE(ROD, G0, QE0, F1, N)
-if nargin < 6 || isempty(options)
+% ODE(ROD, T, G0, QE0, F1, N)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
-% ODE(ROD, G0, QE0, F1, N, OPTIONS)
-if nargin < 7 || isempty(solver)
+% ODE(ROD, T, G0, QE0, F1, N, OPTIONS)
+if nargin < 8 || isempty(solver)
   solver = @ode15s;
 end
 
@@ -160,7 +173,7 @@ for in = 0:n
       solver ...
     , @(t_, y_) cosseroots.ode.statics.rhs( ...
         rod ...
-      , t_ ...
+      , t ...
       , Q0 ...
       , r0 ...
       , y_ ...

@@ -1,12 +1,15 @@
-function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+function dxds = forward_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% FORWARD_SENSITIVITY Right-hand side of the path-forward ODE
 %
-% DXDS = FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L,
+% DXDS = FORWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L,
 % QA, JQ, JR, JETA, JETADOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate forward
+%                           sensitivities ODE.
 %
 %   S                       Nx1 array of path coordinates.
 %
@@ -33,8 +36,10 @@ function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-10
@@ -48,8 +53,8 @@ function dxds = forward_sensitivity(rod, s, Q, r, xi, eta, xidot, etadot, xiddot
 
 %% Parse arguments
 
-% FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-narginchk(16, 16);
+% FORWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+narginchk(17, 17);
 
 % FORWARD_SENSITIVITY(___)
 % DXDS = FORWARD_SENSITIVITY(___)
@@ -65,12 +70,12 @@ dxds = reshape( ...
     ... % Matrix form [ DXDS(___) , D DXDS / D ( Y , P) ]
     [ ...
       ... % Regular ODE
-      cosseroots.ode.forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
+      cosseroots.ode.forward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ...
       ... % Sensitivity ODEs
       , [ ...
-             cosseroots.ode.jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
-           cosseroots.ode.jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
-        cosseroots.ode.jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+             cosseroots.ode.jg(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+           cosseroots.ode.jeta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+        cosseroots.ode.jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
       ] ...
     ] ...
   , [] ...

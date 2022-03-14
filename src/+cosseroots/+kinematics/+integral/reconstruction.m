@@ -1,15 +1,18 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
+% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate reconstruction
+%                           kinematics.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -40,8 +43,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -83,18 +88,17 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(5, 6);
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+narginchk(6, 7);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
-% [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-if nargin < 6 || isempty(options)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -143,7 +147,7 @@ end
 
 % Integrate
 [varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, s, x, p, sensitvity) ...
+    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
@@ -153,7 +157,7 @@ end
 end
 
 
-function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
+function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
 %% ODEWRAPPER
 
 
@@ -189,13 +193,13 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
   
-  % RECONSTRUCTION_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =                odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
+  % RECONSTRUCTION_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  dxds =                odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else
-  %     RECONSTRUCTION(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-  dxds =        odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
+  %     RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+  dxds =        odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot);
   
 end
 

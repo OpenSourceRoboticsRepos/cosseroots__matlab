@@ -1,12 +1,15 @@
-function f = gravity(rod, s, ~, ~)%#codegen
+function f = gravity(rod, ~, s, ~, ~)%#codegen
 %% GRAVITY Calculate gravitational forces on the rod
 %
-% FE = GRAVITY(ROD, S, G, ETA) evaluates the distributed gravitational forces on
+% FE = GRAVITY(ROD, T, S, G, ETA) evaluates the distributed gravitational forces on
 % the rod at path coordinate S.
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to calculate graviational
+%                           forces.
 % 
 %   S                       Path coordinate at which the external forces are
 %                           being evaluated.
@@ -25,8 +28,10 @@ function f = gravity(rod, s, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -60,9 +65,9 @@ function f = gravity(rod, s, ~, ~)%#codegen
 
 %% Parse arguments
 
-% GRAVITY(ROD, S, G)
-% GRAVITY(ROD, S, G, ETA)
-narginchk(3, 4);
+% GRAVITY(ROD, T, S, G)
+% GRAVITY(ROD, T, S, G, ETA)
+narginchk(4, 5);
 
 % F = GRAVITY(___)
 % [F, JF] = GRAVITY(___)

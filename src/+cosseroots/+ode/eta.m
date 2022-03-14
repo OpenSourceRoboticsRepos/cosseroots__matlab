@@ -1,13 +1,15 @@
-function [A, b] = eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% ETA Differential equation of twists with respect to path coordinate
 %
-% [A, B] = ETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% [A, B] = ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % DETADS = ETA(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate ETA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -38,8 +40,10 @@ function [A, b] = eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-04
@@ -68,8 +72,8 @@ function [A, b] = eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% ETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % ETA(___)
 % DETAS = ETA(___)

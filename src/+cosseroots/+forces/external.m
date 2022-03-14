@@ -1,4 +1,4 @@
-function f = external(rod, s, g, eta, F0, F1)%#codegen
+function f = external(rod, t, s, g, eta, F0, F1)%#codegen
 %% EXTERNAL Calculate external forces in body frame
 %
 % F = EXTERNAL(ROD, S, G, ETA) calculates the all external forces F acting on
@@ -33,6 +33,7 @@ function f = external(rod, s, g, eta, F0, F1)%#codegen
 % Date: 2022-03-14
 % Changelog:
 %   2022-03-14
+%       * Add argument `T`
 %       * Update H1 documentation
 %       * Change name of output variable
 %   2022-03-09
@@ -42,8 +43,8 @@ function f = external(rod, s, g, eta, F0, F1)%#codegen
 
 %% Parse arguments
 
-% EXTERNAL(ROD, S, G, ETA, F0, F1)
-narginchk(6, 6);
+% EXTERNAL(ROD, T, S, G, ETA, F0, F1)
+narginchk(7, 7);
 
 % F = EXTERNAL(___)
 nargoutchk(0, 1);
@@ -60,7 +61,7 @@ indI = ~( indP | indD );
 % External forces are tip forces combined with distributed forces
 f = [ ...
     repmat(F0, 1, sum(indP)) ...
-  , feval(rod.DistributedForces, rod, s(indI), g(:,indI), eta(:,indI)) ...
+  , feval(rod.DistributedForces, rod, t, s(indI), g(:,indI), eta(:,indI)) ...
   , repmat(F1, 1, sum(indD)) ...
 ];
 

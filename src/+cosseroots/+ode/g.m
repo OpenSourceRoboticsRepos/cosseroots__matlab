@@ -1,9 +1,11 @@
-function dgds = g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function dgds = g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% G Differential equation of coordinate transformation with respect to path coordinate
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate G ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -30,8 +32,10 @@ function dgds = g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-02-03
 %       * Update H1 documentation
 %       * Move ODE scaling factor `ROD.LENGTH` into each sub-ODE function
@@ -57,8 +61,8 @@ function dgds = g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% G(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% G(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % G(___)
 % DGDS = G(___)
@@ -70,9 +74,9 @@ nargoutchk(0, 1);
 
 dgds = [ ...
   ... % d Q / d s
-  cosseroots.ode.q(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
   ... % d r / d s
-  cosseroots.ode.r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

@@ -1,13 +1,15 @@
-function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% ETADOT Differential equation of accelerations with respect to path coordinate
 %
-% [A, B] = ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% [A, B] = ETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % DETADOTDS = ETADOT(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate ETADOT ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -38,8 +40,10 @@ function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07
@@ -70,8 +74,8 @@ function [A, b] = etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% ETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% ETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % ETADOT(___)
 % DETADTDS = ETADOT(___)

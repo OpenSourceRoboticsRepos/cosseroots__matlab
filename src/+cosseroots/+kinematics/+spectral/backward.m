@@ -1,15 +1,18 @@
-function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
+function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
 %% BACKWARD 
 %
-% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
-% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
 %
 % SOL = BACKWARD(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate backwards
+%                           kinematics.
 %
 %   G1                      7x1 homogeneous transformations of configuration of
 %                           distal cross section.
@@ -46,8 +49,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -93,18 +98,17 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% Parse arguments
 
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(8, 9);
+% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+narginchk(9, 10);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
-% [T, Y, TE, YE, IE] = BACKWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 9 || isempty(options)
+% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -139,9 +143,6 @@ sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
 Q1 = tform2quat(g1);
 R1 = tform2rotm(g1);
 r1 = tform2trans(g1);
-
-% Transform distal force in global frame into body frame
-F1 = transpose(adg(quat2tform(Q1))) * F1;
 
 % Initialize arrays
 Q = zeros(4, nn);
@@ -191,7 +192,8 @@ etadot = transpose(etadot);
 [~, lambda] = odespec( ...
   @(s) cosseroots.ode.lambda(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda) ...
   , [ 1.0 , 0.0 ] ...
-  , F1(:,1) ...
+  ... % @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
+  , transpose(adg(quat2tform(Q1))) * F1 ...
   , options ...
 );
 lambda = transpose(lambda);

@@ -1,12 +1,14 @@
-function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
+function [A, b] = jqa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
 %% JQA Differential equation of generalized strains with respect to path coordinate
 %
-% DJQADS = JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE,
+% DJQADS = JQA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE,
 % JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JQA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -40,8 +42,10 @@ function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-01
@@ -58,8 +62,8 @@ function [A, b] = jqa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, j
 
 %% Parse arguments
 
-% JQA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
-narginchk(20, 20);
+% JQA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
+narginchk(21, 21);
 
 % JQA(___)
 % DJQADS = JQA(___)

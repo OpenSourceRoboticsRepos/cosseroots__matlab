@@ -1,12 +1,14 @@
-function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl)%#codegen
+function [A, b] = jlambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl)%#codegen
 %% JLAMBDA Differential equation of accelerations with respect to twists
 %
-% DJLAMBDADS = JLAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ, JR,
-% JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
+% DJLAMBDADS = JLAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ,
+% JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JLAMBDA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -36,8 +38,10 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
@@ -60,8 +64,8 @@ function [A, b] = jlambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, j
 
 %% Parse arguments
 
-% JLAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
-narginchk(18, 18);
+% JLAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
+narginchk(19, 19);
 
 % JLAMBDA(___)
 % DJLAMBDADS = JLAMBDA(___)
@@ -91,7 +95,7 @@ jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
 % Distributed forces to calculate their Jacobian
-fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+fd = cosseroots.forces.distributed(rod, t, s, tform(Q, r), eta);
 gfd = quat2tform(Q);
 
 % Matrix of Jacobians of solution with respect to initial values

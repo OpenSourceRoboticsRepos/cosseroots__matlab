@@ -1,8 +1,9 @@
-function f = distributed(rod, s, g, eta)%#codegen
+function f = distributed(rod, t, s, g, eta)%#codegen
 %% DISTRIBUTED Calculate distributed forces along the rod
 %
-% FE = DISTRIBUTED(ROD, S, G, ETA) evaluates the distributed forces on the rod
-% at path coordinate S with homogeneous transformation G and twist vector ETA.
+% FE = DISTRIBUTED(ROD, T, S, G, ETA) evaluates the distributed forces on the
+% rod at path coordinate S with homogeneous transformation G and twist vector
+% ETA.
 %
 % This function makes use of the ROD object's property `FBar` to evaluate the
 % respective distributed in between at 0 < s < 1 (FBar).
@@ -12,6 +13,8 @@ function f = distributed(rod, s, g, eta)%#codegen
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate distributed forces.
 % 
 %   S                       Path coordinate at which the distributed forces are
 %                           being evaluated.
@@ -30,8 +33,10 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Fix calculation of distributed forces such that they are as long as S
 %       yet non-zero only where S \in (0, 1) i.e., the open interval
@@ -56,9 +61,9 @@ function f = distributed(rod, s, g, eta)%#codegen
 
 %% Parse arguments
 
-% DISTRIBUTED(ROD, S, G)
-% DISTRIBUTED(ROD, S, G, ETA)
-narginchk(3, 4);
+% DISTRIBUTED(ROD, T, S, G)
+% DISTRIBUTED(ROD, T, S, G, ETA)
+narginchk(4, 5);
 
 % F = DISTRIBUTED(___)
 nargoutchk(0, 1);
@@ -66,8 +71,8 @@ nargoutchk(0, 1);
 % Number of path coordinates for vectorized support
 ns = numel(s);
 
-% DISTRIBUTED(ROD, S, G)
-if nargin < 4 || isempty(eta)
+% DISTRIBUTED(ROD, T, S, G)
+if nargin < 5 || isempty(eta)
   eta = zeros(6, ns);
 end
 
@@ -83,7 +88,7 @@ indI = ~( indP | indD );
 % External forces are tip forces combined with distributed forces
 f = [ ...
     zeros(6, sum(indP)) ...
-  , feval(rod.DistributedForces, rod, s(indI), g(:,indI), eta(:,indI)) ...
+  , feval(rod.DistributedForces, rod, t, s(indI), g(:,indI), eta(:,indI)) ...
   , zeros(6, sum(indD)) ...
 ];
 

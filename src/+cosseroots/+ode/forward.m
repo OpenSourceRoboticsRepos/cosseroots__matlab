@@ -1,11 +1,13 @@
-function dxds = forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function dxds = forward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% FORWARD Right-hand side of the path-forward ODE
 %
-% DXDS = FORWARD(ROD, S, Q, R, XI, ETA, XISDOT, ETASDOT, XISDDOT)
+% DXDS = FORWARD(ROD, T, S, Q, R, XI, ETA, XISDOT, ETASDOT, XISDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate forward ODE.
 %
 %   S                       Nx1 array of path coordinates.
 %
@@ -31,8 +33,10 @@ function dxds = forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07
@@ -66,8 +70,8 @@ function dxds = forward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% FORWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % FORWARD(___)
 % DXDS = FORWARD(___)
@@ -79,9 +83,9 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
-     cosseroots.ode.eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
-  cosseroots.ode.etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+       cosseroots.ode.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+     cosseroots.ode.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

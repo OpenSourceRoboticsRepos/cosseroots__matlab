@@ -1,9 +1,9 @@
-function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
+function [FcQc, FvQv, M] = lagrangian(rod, t, g0, qe, eta0, qedot, F1)
 %% LAGRANGIAN Calculate components of the Lagrangian moel of a rod
 %
-% [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
 %
-% [FCQC, FVQV, M] = LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT, F1)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT, F1)
 %
 % FCQC = LAGRANGIAN(____) only returns the configuration dependent generalized
 % forces.
@@ -14,6 +14,8 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to calculate Lagrangian.
 %
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
@@ -41,8 +43,10 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-01
@@ -74,9 +78,9 @@ function [FcQc, FvQv, M] = lagrangian(rod, g0, qe, eta0, qedot, F1)
 
 %% Parse arguments
 
-% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
-% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT, F1)
-narginchk(5, 6);
+% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
+% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT, F1)
+narginchk(6, 7);
 
 % LAGRANGIAN(___)
 % FCQC = LAGRANGIAN(___)
@@ -84,8 +88,8 @@ narginchk(5, 6);
 % [FCQC, FVQV, M] = LAGRANGIAN(___)
 nargoutchk(0, 3);
 
-% LAGRANGIAN(ROD, G0, QE, ETA0, QEDOT)
-if nargin < 6 || isempty(F1)
+% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
+if nargin < 7 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
@@ -106,12 +110,13 @@ zero_eta  = 0 .* eta0;
 % Constant terms
 FcQc = cosseroots.dynamics.idm( ...
     rod ...
-  , g0 ...            # g
-  , qe ...            # qe
-  , zero_eta ...      # eta0
-  , zero_qe ...       # qedot
-  , zero_eta ...      # eta0dot
-  , zero_qe ...       # qeddot
+  , t ...             # T
+  , g0 ...            # G0
+  , qe ...            # QE
+  , zero_eta ...      # ETA0
+  , zero_qe ...       # QEDOT
+  , zero_eta ...      # ETA0DOT
+  , zero_qe ...       # QEDDOT
   , F1 ...            # F1
 );
 
@@ -121,12 +126,13 @@ FcQc = cosseroots.dynamics.idm( ...
 if nargout > 1
   FvQv = cosseroots.dynamics.idm( ...
       rod ...
-    , g0 ...            # g
-    , qe ...            # qe
-    , eta0 ...          # eta0
-    , qedot ...         # qedot
-    , zero_eta ...      # eta0dot
-    , zero_qe ...       # qeddot
+    , t ...             % T
+    , g0 ...            # G0
+    , qe ...            # QE
+    , eta0 ...          # ETA0
+    , qedot ...         # QEDOT
+    , zero_eta ...      # ETA0DOT
+    , zero_qe ...       # QEDDOT
     , F1 ...            # F1
   ) - FcQc;
   
@@ -141,12 +147,13 @@ if nargout > 2
   for di = [1,2,3,4,5,6]
     M0Me0(:,di) = cosseroots.dynamics.idm( ...
         rod ...
-      , g0 ...            # g0
-      , qe ...            # qe
-      , zero_eta ...      # eta0
-      , zero_qe ...       # qedot
-      , Di(:,di) ...      # eta0dot
-      , zero_qe ...       # qeddot
+      , t ...             # T
+      , g0 ...            # G0
+      , qe ...            # QE
+      , zero_eta ...      # ETA0
+      , zero_qe ...       # QEDOT
+      , Di(:,di) ...      # ETA0DOT
+      , zero_qe ...       # QEDDOT
       , F1 ...            # F1
     ) - FcQc;
 
@@ -159,12 +166,13 @@ if nargout > 2
   for da = dax
     M0eMee(:,da) = cosseroots.dynamics.idm( ...
         rod ...
-      , g0 ...            # g0
-      , qe ...            # qe
-      , zero_eta ...      # eta0
-      , zero_qe ...       # qedot
-      , zero_eta ...      # eta0dot
-      , Da(:,da) ...      # qeddot
+      , t ...             # T
+      , g0 ...            # G0
+      , qe ...            # QE
+      , zero_eta ...      # ETA0
+      , zero_qe ...       # QEDOT
+      , zero_eta ...      # ETA0DOT
+      , Da(:,da) ...      # QEDDOT
       , F1 ...            # F1
     ) - FcQc;
 

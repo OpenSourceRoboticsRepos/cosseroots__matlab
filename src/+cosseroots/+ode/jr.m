@@ -1,12 +1,14 @@
-function [A, b] = jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+function [A, b] = jr(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% JR Differential equation of positions with respect to path coordinate
 %
-% DJRDS = JR(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA,
+% DJRDS = JR(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA,
 % JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JR ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -36,8 +38,10 @@ function [A, b] = jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -55,8 +59,8 @@ function [A, b] = jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, 
 
 %% Parse arguments
 
-% JR(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-narginchk(16, 16);
+% JR(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+narginchk(17, 17);
 
 % JR(___)
 % DJRDS = JR(___)

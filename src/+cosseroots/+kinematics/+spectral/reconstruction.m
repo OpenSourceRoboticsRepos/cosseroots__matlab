@@ -1,15 +1,18 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
 %
-% [S, Y] = RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
+% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate reconstruction
+%                           kinematics.s
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -40,8 +43,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -85,18 +90,17 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(5, 6);
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+narginchk(6, 7);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
-% [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
-nargoutchk(0, 5);
+nargoutchk(0, 3);
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-if nargin < 6 || isempty(options)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -137,7 +141,7 @@ etadot = zeros(6, nn);
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.q(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+    @(s) cosseroots.ode.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , Q0 ...
   , options ...
@@ -146,7 +150,7 @@ Q = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.r(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+    @(s) cosseroots.ode.r(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , r0 ...
   , options ...
@@ -155,7 +159,7 @@ r = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-  @(s) cosseroots.ode.eta(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+  @(s) cosseroots.ode.eta(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , eta0 ...
   , options ...

@@ -1,12 +1,14 @@
-function [A, b] = jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+function [A, b] = jeta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% JETA Differential equation of twists with respect to path coordinate
 %
-% DJETADS = JETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE,
+% DJETADS = JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE,
 % JETA, JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JETA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -36,8 +38,10 @@ function [A, b] = jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-09
@@ -50,8 +54,8 @@ function [A, b] = jeta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe
 
 %% Parse arguments
 
-% JETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-narginchk(16, 16);
+% JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+narginchk(17, 17);
 
 % JETA(___)
 % DJETAS = JETA(___)

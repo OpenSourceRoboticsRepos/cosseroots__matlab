@@ -1,11 +1,11 @@
-function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function varargout = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
-% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 %
-% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % F0QA_JACF0QA = TIDM(___)
 %
@@ -16,6 +16,8 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Time at which to evaluate TIDM.
 %
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
@@ -51,8 +53,10 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
@@ -69,10 +73,10 @@ function varargout = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options
 
 %% Parse arguments
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(7, 9);
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(8, 10);
 
 % F0QA_JACF0QA = TIDM(___)
 % [F0QA, JACF0QA] = TIDM(___)
@@ -80,13 +84,13 @@ narginchk(7, 9);
 % [F0, QA, JACF0, JACQA] = TIDM(___)
 nargoutchk(0, 4);
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 8 || isempty(F1)
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+if nargin < 9 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-if nargin < 9 || isempty(options)
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -99,6 +103,7 @@ end
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.tidm']);
 [F0Qa, JacF0Qa] = fun( ...
     rod ...
+  , t ...
   , g0, qe ...
   , eta0, qedot ...
   , eta0dot, qeddot ...

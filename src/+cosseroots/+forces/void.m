@@ -1,12 +1,14 @@
-function f = void(~, s, ~, ~)%#codegen
+function f = void(~, ~, s, ~, ~)%#codegen
 %% VOID Calculate zero-forces on the rod
 %
-% F = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
-% S. This force equals to zero.
+% F = VOID(ROD, T, S, G, ETA) evaluates a void-force on the rod at path
+% coordinate S. This force equals to zero.
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to calculate voiding forces.
 %
 %   S                       1xN path coordinate at which voiding forces are
 %                           being evaluated.
@@ -27,6 +29,7 @@ function f = void(~, s, ~, ~)%#codegen
 % Date: 2022-03-14
 % Changelog:
 %   2022-03-14
+%       * Add argument `T`
 %       * Fix H1 documentation
 %       * Fix `NARGOUTCHK`
 %   2022-03-01
@@ -44,8 +47,8 @@ function f = void(~, s, ~, ~)%#codegen
 
 %% Parse arguments
 
-% VOID(ROD, S, G, ETA)
-narginchk(4, 4);
+% VOID(ROD, T, S, G, ETA)
+narginchk(5, 5);
 
 % F = VOID(___)
 nargoutchk(0, 1);

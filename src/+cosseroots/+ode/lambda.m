@@ -1,13 +1,15 @@
-function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codegen
+function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
-% [A, B] = LAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
+% [A, B] = LAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
 %
 % DLAMBDADS = LAMBDA(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate LAMBDA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -40,8 +42,10 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
 %       MATLAB's robotics toolbox
@@ -94,8 +98,8 @@ function [A, b] = lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codeg
 
 %% Parse arguments
 
-% LAMBDA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
-narginchk(10, 10);
+% LAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
+narginchk(11, 11);
 
 % LAMBDA(___)
 % DLAMBDADS = LAMBDA(___)
@@ -115,7 +119,7 @@ g = tform(Q, r);
 gd = quat2tform(Q);
 
 % Distributed forces along rod
-fd = cosseroots.forces.distributed(rod, s, g, eta);
+fd = cosseroots.forces.distributed(rod, t, s, g, eta);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

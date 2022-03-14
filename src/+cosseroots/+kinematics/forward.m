@@ -1,15 +1,17 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
+function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
 %% FORWARD 
 %
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate forward kinematics.
 %
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
@@ -51,8 +53,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
@@ -90,25 +94,24 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
-narginchk(7, 9);
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+narginchk(8, 10);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
-% [T, Y, TE, YE, IE] = FORWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 3);
 
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
-% FORWARD(ROD, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
-if nargin < 8
+% FORWARD(ROD, T, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
+% FORWARD(ROD, T, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
+if nargin < 9
   F0 = [];
 end
 
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -121,6 +124,7 @@ end
 fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']);
 [varargout{1:nargout}] = fun( ...
     rod ...
+  , t ...
   , g0, qe ...
   , eta0, qedot ...
   , eta0dot, qeddot ...

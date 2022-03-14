@@ -1,15 +1,18 @@
-function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
+function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
 %% BACKWARD 
 %
-% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
 %
-% [S, Y] = BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
 %
 % SOL = BACKWARD(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate backward
+%                           kinematics.
 %
 %   G1                      7x1 homogeneous transformations of configuration of
 %                           distal cross section.
@@ -46,8 +49,10 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -94,18 +99,17 @@ function varargout = backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, opt
 
 %% Parse arguments
 
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(8, 9);
+% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+narginchk(9, 10);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
-% [T, Y, TE, YE, IE] = BACKWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
-% BACKWARD(ROD, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 9 || isempty(options)
+% BACKWARD(ROD, T G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -132,6 +136,7 @@ R1 = tform2rotm(g1(:,1));
 r1 = tform2trans(g1(:,1));
 
 % Transform distal force in global frame into body frame
+% @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
 F10 = transpose(adg(quat2tform(Q1))) * F1(:,1);
 
 % Initial state
@@ -140,7 +145,7 @@ x0 = [ ...
   r1(:,1) ; ...           % 3   x 1
   eta1(:,1) ; ...         % 6   x 1
   eta1dot(:,1) ; ...      % 6   x 1
-  F10 ; ...           % 6   x 1
+  F10 ; ...               % 6   x 1
   zeros(nqe, 1) ; ...     % nqe x 1
 ];
 
@@ -150,7 +155,7 @@ xspan = [ 1.0 , 0.0 ];
 % Setup ODE function for sensitivity ODE
 if sensitvity
   % Obtain initial values of ODE from given initial values
-  [jy0, jp] = initial_jacobians(rod, g1, eta1, eta1dot, F1);
+  [jy0, jp] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1);
   
   % Push initial state of sensitivities into state vector
   x0 = [ x0 , jy0 , jp ];
@@ -166,7 +171,7 @@ end
 
 % Integrate
 [varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, s, x, p, sensitvity) ...
+    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
@@ -176,7 +181,7 @@ end
 end
 
 
-function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
+function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
 %% ODEWRAPPER
 
 
@@ -203,13 +208,13 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
-  % BACKWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =          odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
+  % BACKWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  dxds =          odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity
 else
-  %    BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-  dxds = odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
+  %    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+  dxds = odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
   
 end
 
@@ -217,7 +222,7 @@ end
 end
 
 
-function [jy0, jp0] = initial_jacobians(rod, g1, eta1, eta1dot, F1)
+function [jy0, jp0] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1)
 %% INITIAL_JACOBIANS
 
 

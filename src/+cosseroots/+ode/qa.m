@@ -1,13 +1,15 @@
-function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#codegen
+function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#codegen
 %% QA Differential equation of generalized strains with respect to path coordinate
 %
-% [A, B] = QA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
+% [A, B] = QA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
 %
 % DQADS = QA(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate QA ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -42,8 +44,10 @@ function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-04
@@ -69,8 +73,8 @@ function [A, b] = qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa)%#
 
 %% Parse arguments
 
-% QA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
-narginchk(11, 11);
+% QA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA)
+narginchk(12, 12);
 
 % QA(___)
 % DQADS = QA(___)

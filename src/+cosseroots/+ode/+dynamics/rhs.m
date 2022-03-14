@@ -107,7 +107,7 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
+[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, g0, qe, eta0, qedot, F1);
 
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...

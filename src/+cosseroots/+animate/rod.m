@@ -64,8 +64,10 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add passing of time to underlying kinematics/dynamics algorithms
 %   2022-03-11
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
@@ -222,7 +224,7 @@ parfor it = 1:nt
   g0 = tform(quatnormalized(Q0), r0);
   
   % Reconstruct rod shape
-  sol_r = cosseroots.kinematics.reconstruction(rod, g0, qe, eta0, qedot);
+  sol_r = cosseroots.kinematics.reconstruction(rod, t(it), g0, qe, eta0, qedot);
   
   % Evaluate rod shape along path
   ys = deval(sol_r, s);

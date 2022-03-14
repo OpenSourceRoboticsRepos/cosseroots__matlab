@@ -1,11 +1,13 @@
-function dxds = reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% RECONSTRUCTION Right-hand side of the path-forward ODE
 %
-% DXDS = RECONSTRUCTION(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DXDS = RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate reconstruction ODE.
 %
 %   S                       Nx1 array of path coordinates.
 %
@@ -32,8 +34,10 @@ function dxds = reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#co
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07
@@ -67,8 +71,8 @@ function dxds = reconstruction(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#co
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, S, Q, R, XI, ETAS, XISDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% RECONSTRUCTION(ROD, T, S, Q, R, XI, ETAS, XISDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % RECONSTRUCTION(___)
 % DXDS = RECONSTRUCTION(___)
@@ -80,8 +84,8 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-    cosseroots.ode.g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
-  cosseroots.ode.eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+    cosseroots.ode.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

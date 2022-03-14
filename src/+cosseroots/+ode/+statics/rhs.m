@@ -7,7 +7,7 @@ function dqds = rhs(rod, t, Q, r, qe, F1)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time for which to calculate mass matrix.
+%   T                       Scalar time at which to evaluate right-hand side
 %
 %   Q                       4x1 array of proximal rotation.
 %
@@ -87,13 +87,14 @@ zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
 % Calculate generalized strain forces Qc
 [~, Qc] = cosseroots.dynamics.idm( ...
     rod ...
-  , tform(Q, r) ...     # G0
-  , qe ...              # QE
-  , zero_eta0 ...       # ETA0
-  , zero_qe ...         # QEDOT
-  , zero_eta0 ...       # ETA0DOT
-  , zero_qe ...         # QEDDOT
-  , F1 ...              # F1
+  , t ...               % T
+  , tform(Q, r) ...     % G0
+  , qe ...              % QE
+  , zero_eta0 ...       % ETA0
+  , zero_qe ...         % QEDOT
+  , zero_eta0 ...       % ETA0DOT
+  , zero_qe ...         % QEDDOT
+  , F1 ...              % F1
 );
 
 % Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc

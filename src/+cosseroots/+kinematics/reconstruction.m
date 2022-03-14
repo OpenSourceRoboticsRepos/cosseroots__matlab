@@ -1,17 +1,20 @@
-function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, G0, QE)
+% RECONSTRUCTION(ROD, T, G0, QE)
 %
-% RECONSTRUCTION(ROD, G0, QE, ETA0)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
 %
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
 %
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, OPTIONS)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate reconstruction
+%                           kinematics.
 %
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
@@ -47,8 +50,10 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-02
@@ -84,12 +89,11 @@ function varargout = reconstruction(rod, g0, qe, eta0, qedot, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, G0, QE)
-% RECONSTRUCTION(ROD, G0, QE, ETA0)
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT, SOLVER)
-% RECONSTRUCTION(___, Name, Value)
-narginchk(3, 6);
+% RECONSTRUCTION(ROD, T, G0, QE)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+narginchk(4, 7);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
@@ -97,18 +101,18 @@ narginchk(3, 6);
 % [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
 nargoutchk(0, 5);
 
-% RECONSTRUCTION(ROD, G0, QE)
-if nargin < 4 || isempty(eta0)
+% RECONSTRUCTION(ROD, T, G0, QE)
+if nargin < 5 || isempty(eta0)
   eta0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0)
-if nargin < 5 || isempty(qedot)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
+if nargin < 6 || isempty(qedot)
   qedot = 0 .* qe;
 end
 
-% RECONSTRUCTION(ROD, G0, QE, ETA0, QEDOT)
-if nargin < 6 || isempty(options)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -121,6 +125,7 @@ end
 fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.reconstruction']);
 [varargout{1:nargout}] = fun( ...
     rod ...
+  , t ...
   , g0, qe ...
   , eta0, qedot ...
   , options ...

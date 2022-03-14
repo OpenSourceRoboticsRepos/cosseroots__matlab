@@ -1,11 +1,13 @@
-function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for spectral kinematics
 %
-% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate TIDM.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -37,8 +39,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -71,8 +75,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% Parse arguments
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 9);
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(10, 10);
 
 % [F0QA, JACF0QA] = TIDM(___)
 nargoutchk(2, 2);
@@ -207,6 +211,7 @@ qab     = flip(qa, 2);
 [~, lambdab] = odespec( ...
   @(s) cosseroots.ode.lambda(rod, soutb, Qb, rb, xib, etab, xibdot, etabdot, xibddot, lambdab) ...
   , [ 1.0 , 0.0 ] ...
+  ... # @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
   , transpose(adg(quat2tform(Q(:,end)))) * F1 ...
   , options ...
 );
@@ -335,7 +340,7 @@ for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
   jqab_     = flip(jqa_, 2);
   
   % Jacobian of distributed forces at ends
-  jfe = jfext(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
+  jfe = jfext(rod, t, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
   
   % Internal stresses: tip to base
   [~, jlambdab_] = odespec( ...
@@ -444,7 +449,7 @@ for iqe = drange(idxQe)
   jqab_     = flip(jqa_, 2);
 
   % Jacobian of distributed forces at end
-  jfe = jfext(rod, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
+  jfe = jfext(rod, t, sout(end), Q(:,end), r(:,end), eta(:,end), jpsi_(:,end), jeta_(:,end), F1);
   
   % Internal stresses: tip to base
   [~, jlambdab_] = odespec( ...
@@ -487,15 +492,15 @@ end
 end
 
 
-function jfe = jfext(rod, s, Q, r, eta, jpsi, jeta, F1)
+function jfe = jfext(rod, t, s, Q, r, eta, jpsi, jeta, F1)
 %% JFEXT
 %
-% JFEXT(ROD, S, Q, R, ETA, JPSI, JETA, F1)
+% JFEXT(ROD, T, S, Q, R, ETA, JPSI, JETA, F1)
 
 
 % External forces along path
 % fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
-fd = cosseroots.forces.external(rod, s, tform(Q, r), eta, zeros(6, numel(s)), repmat(F1, 1, numel(s)));
+fd = cosseroots.forces.external(rod, t, s, tform(Q, r), eta, zeros(6, numel(s)), repmat(F1, 1, numel(s)));
 
 % Adjoint transformation to transfrom external world force into external body
 % force
@@ -512,15 +517,15 @@ jfe = permute(pagemult(permute(jgd, [2, 1, 3]), pagemult(permute(gd, [2, 1, 3]),
 end
 
 
-function jfb = jfbar(rod, s, Q, r, eta, jpsi, jeta)
+function jfb = jfbar(rod, t, s, Q, r, eta, jpsi, jeta)
 %% JFBAR
 %
-% JFBAR(ROD, S, Q, R, ETA, JPSI, JETA)
+% JFBAR(ROD, T, S, Q, R, ETA, JPSI, JETA)
 
 
 
 % External forces along path
-fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
+fd = cosseroots.forces.distributed(rod, t, s, tform(Q, r), eta);
 
 % Adjoint transformation to transfrom distributed world forces into external
 % body force

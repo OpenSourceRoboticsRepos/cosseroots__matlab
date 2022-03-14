@@ -1,11 +1,13 @@
-function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
-% [F0QA, JACF0QA] = TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate TIDM.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -36,8 +38,10 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -61,8 +65,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, o
 
 %% Parse arguments
 
-% TIDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 9);
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(10, 10);
 
 % [F0QA, JACF0QA] = TIDM(___)
 nargoutchk(2, 2);
@@ -81,7 +85,7 @@ options = mergestructs(defaultopt, options);
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.integral.forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
+[~, yf] = cosseroots.kinematics.integral.forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
 % Get state with Jacobian at end
 y1      = reshape(transpose(yf(end,:)), 19, []);
 % [Q1, r1, eta1, eta1dot, jy1] = unbundle(y1, 4, 3, 6, 6, -1);
@@ -96,7 +100,7 @@ eta1dot = y1(13 + [1,2,3,4,5,6],:);
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
 % [s_0, y_0] = cosseroots.kinematics.backward(...);
-[~, yb] = cosseroots.kinematics.integral.backward(rod, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options);
+[~, yb] = cosseroots.kinematics.integral.backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options);
 yb0      = transpose(yb(end,:));
 
 nqe = rod.NQe;

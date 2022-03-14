@@ -1,21 +1,25 @@
-function varargout = fsolve(rod, g0, qe0, F1, options)
+function varargout = fsolve(rod, t, g0, qe0, F1, options)
 %% FSOLVE 
 %
 % QE = FSOLVE(ROD)
 %
-% QE = FSOLVE(ROD, G0)
+% QE = FSOLVE(ROD, T)
 %
-% QE = FSOLVE(ROD, G0, F1)
+% QE = FSOLVE(ROD, T, G0)
 %
-% QE = FSOLVE(ROD, G0, F1, QE0)
+% QE = FSOLVE(ROD, T, G0, F1)
 %
-% QE = FSOLVE(ROD, G0, F1, QE0, OPTIONS)
+% QE = FSOLVE(ROD, T, G0, F1, QE0)
+%
+% QE = FSOLVE(ROD, T, G0, F1, QE0, OPTIONS)
 %
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to solve the statics.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -47,8 +51,10 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update arguments in call of `COSSEROOTS.ODE.STATICS.RHS`
 %       * Update H1 documentation
@@ -90,11 +96,12 @@ function varargout = fsolve(rod, g0, qe0, F1, options)
 %% Parse arguments
 
 % FSOLVE(ROD)
-% FSOLVE(ROD, G0)
-% FSOLVE(ROD, G0, F1)
-% FSOLVE(ROD, G0, F1, QE0)
-% FSOLVE(ROD, G0, F1, QE0, OPTIONS)
-narginchk(1, 5);
+% FSOLVE(ROD, T)
+% FSOLVE(ROD, T, G0)
+% FSOLVE(ROD, T, G0, F1)
+% FSOLVE(ROD, T, G0, F1, QE0)
+% FSOLVE(ROD, T, G0, F1, QE0, OPTIONS)
+narginchk(1, 6);
 
 % FSOLVE(___)
 % QE = FSOLVE(___)
@@ -105,22 +112,27 @@ narginchk(1, 5);
 nargoutchk(0, 5);
 
 % FSOLVE(ROD)
-if nargin < 2 || isempty(g0)
+if nargin < 2 || isempty(t)
+  t = 0;
+end
+
+% FSOLVE(ROD, T)
+if nargin < 3 || isempty(g0)
   g0 = tformunit();
 end
 
-% FSOLVE(ROD, G0)
-if nargin < 3 || isempty(F1)
+% FSOLVE(ROD, T, G0)
+if nargin < 4 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% FSOLVE(ROD, G0, QE0)
-if nargin < 4 || isempty(qe0)
+% FSOLVE(ROD, T, G0, QE0)
+if nargin < 5 || isempty(qe0)
   qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
 end
 
-% FSOLVE(ROD, G0, QE0, F1)
-if nargin < 5 || isempty(options)
+% FSOLVE(ROD, T, G0, QE0, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -148,7 +160,7 @@ r0 = tform2trans(g0);
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) cosseroots.ode.statics.rhs(rod, 0, Q0, r0, qek, F1) ...
+    @(qek) cosseroots.ode.statics.rhs(rod, t, Q0, r0, qek, F1) ...
   , qe0 ...
   , optimoptions('fsolve', options{:}) ...
 );

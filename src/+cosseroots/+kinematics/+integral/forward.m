@@ -1,15 +1,17 @@
-function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
+function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
 %
-% [S, Y] = FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
 %
 % SOL = FORWARD(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate forward kinematics.
 %
 %   G0                      7x1 homogeneous transformations of configuration of
 %                           proximal cross section.
@@ -46,8 +48,10 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %       * Update H1 documentation
@@ -89,18 +93,17 @@ function varargout = forward(rod, g0, qe, eta0, qedot, eta0dot, qeddot, ~, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
-narginchk(8, 9);
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+narginchk(9, 10);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
-% [T, Y, TE, YE, IE] = FORWARD(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
-% FORWARD(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -152,7 +155,7 @@ end
 
 % Integrate
 [varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, s, x, p, sensitvity) ...
+    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
@@ -162,7 +165,7 @@ end
 end
 
 
-function dxds = odewrapper(odefun, rod, s, x, p, sensitivity)
+function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
 %% ODEWRAPPER
 
 
@@ -187,13 +190,13 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
-  % FORWARD_SENSITIVITY(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =         odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
+  % FORWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  dxds =         odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
 else
-  %     FORWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-  dxds = odefun(rod, s, Q, r, xi, eta, xidot, etadot, xiddot);
+  %     FORWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+  dxds = odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot);
   
 end
 

@@ -1,13 +1,15 @@
-function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 %% R Differential equation of positions with respect to path coordinate
 %
-% [A, B] = R(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% [A, B] = R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
 %
 % DRDS = R(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate R ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -38,8 +40,10 @@ function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-11
@@ -66,8 +70,8 @@ function [A, b] = r(rod, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% R(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(9, 9);
+% R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+narginchk(10, 10);
 
 % R(___)
 % DRDS = R(___)

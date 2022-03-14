@@ -1,11 +1,14 @@
-function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+function djgds = jg(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% JG Differential equation of coordinate transformation with respect to path coordinate
 %
-% DJGDS = JG(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+% DJGDS = JG(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA,
+% JETADOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JG ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -31,8 +34,10 @@ function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -46,8 +51,8 @@ function djgds = jg(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, j
 
 %% Parse arguments
 
-% JG(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
-narginchk(16, 16);
+% JG(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+narginchk(17, 17);
 
 % JG(___)
 % DGDS = JG(___)
@@ -59,9 +64,9 @@ nargoutchk(0, 1);
 
 djgds = [ ...
   ... % d / ds ( d Q / d y )
-  cosseroots.ode.jq(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+  cosseroots.ode.jq(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
   ... % d / ds ( d r / d y )
-  cosseroots.ode.jr(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
+  cosseroots.ode.jr(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot) ; ...
 ];
 
 

@@ -1,11 +1,13 @@
-function dxds = backward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#codegen
+function dxds = backward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+% DXDS = BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate backward ODE.
 %
 %   S                       Nx1 array of path coordinates.
 %
@@ -35,8 +37,10 @@ function dxds = backward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#c
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-07
@@ -70,8 +74,8 @@ function dxds = backward(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#c
 
 %% Parse arguments
 
-% BACKWARD(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-narginchk(11, 11);
+% BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+narginchk(12, 12);
 
 % BACKWARD(___)
 % DXDS = BACKWARD(___)
@@ -83,11 +87,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.g(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 7   x 1
-     cosseroots.ode.eta(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
-  cosseroots.ode.etadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
-  cosseroots.ode.lambda(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l) ; ...      % 6   x 1
-      cosseroots.ode.qa(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa) ; ...  % nqe x 1
+       cosseroots.ode.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 7   x 1
+     cosseroots.ode.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
+  cosseroots.ode.etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
+  cosseroots.ode.lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l) ; ...      % 6   x 1
+      cosseroots.ode.qa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa) ; ...  % nqe x 1
 ];
 
 

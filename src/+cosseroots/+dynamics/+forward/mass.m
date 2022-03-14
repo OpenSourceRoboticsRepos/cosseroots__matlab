@@ -19,8 +19,10 @@ function m = mass(rod, t, y, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add passing of time to underlying kinematics/dynamics algorithms
 %   2022-03-11
 %       * Initial release
 
@@ -60,7 +62,7 @@ g0 = tform(Q0, r0);
 [F1, Qad] = unbundle(p, 6, -1);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
+[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, g0, qe, eta0, qedot, F1);
 
 % Mass matrix padded with integrator chain
 m = blkdiag(eye(nx, nx), m_);

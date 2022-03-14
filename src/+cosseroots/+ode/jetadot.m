@@ -1,11 +1,13 @@
-function [A, b] = jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+function [A, b] = jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
 %% ETADOT Differential equation of accelerations with respect to twists
 %
-% DJETADS = JETA(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+% DJETADS = JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate JETADOT ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -35,8 +37,10 @@ function [A, b] = jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -51,8 +55,8 @@ function [A, b] = jetadot(rod, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, 
 
 %% Parse arguments
 
-% JETADOT(ROD, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-narginchk(16, 16);
+% JETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+narginchk(17, 17);
 
 % JETADOT(___)
 % DJETDOTAS = JETADOT(___)

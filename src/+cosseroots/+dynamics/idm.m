@@ -1,17 +1,19 @@
-function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+  function varargout = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
-% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
 %
-% F0QA = IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
 %
 % [F0, QA] = IDM(___)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   T                       Scalar time at which to evaluate IDM.
 %
 %   G0                      7x1 homogeneous transformation paramter of
 %                           configuration of proximal cross section.
@@ -45,8 +47,10 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-04
@@ -77,23 +81,23 @@ function varargout = idm(rod, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)
 
 %% Parse arguments
 
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(7, 9);
+% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+narginchk(8, 10);
 
 % IDM(___)
 % F0QA = IDM(___)
 % [F0, QA] = IDM(___)
 nargoutchk(0, 2);
 
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 8 || isempty(F1)
+% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+if nargin < 9 || isempty(F1)
   F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% IDM(ROD, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-if nargin < 9 || isempty(options)
+% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+if nargin < 10 || isempty(options)
   options = struct();
 end
 
@@ -106,6 +110,7 @@ end
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.idm']);
 F0Qa = fun( ...
     rod ...
+  , t ...
   , g0, qe ...
   , eta0, qedot ...
   , eta0dot, qeddot ...
