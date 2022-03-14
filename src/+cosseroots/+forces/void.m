@@ -1,32 +1,34 @@
-function [f, jf] = void(~, s, ~, ~)%#codegen
+function f = void(~, s, ~, ~)%#codegen
 %% VOID Calculate zero-forces on the rod
 %
-% FE = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
+% F = VOID(ROD, S, G, ETA) evaluates a void-force on the rod at path coordinate
 % S. This force equals to zero.
 %
 % Inputs:
 %
 %   ROD                     Rod object.
-% 
-%   S                       Path coordinate at which the external forces are
+%
+%   S                       1xN path coordinate at which voiding forces are
 %                           being evaluated.
 % 
-%   G                       4x4 homogeneous transformation matrix of the
+%   G                       4x4xN homogeneous transformation matrix of the
 %                           cross-sections at S.
 % 
-%   ETA                     6x1 vector of cross-section twists at S.
+%   ETA                     6xN vector of cross-section twists at S.
 %
 % Outputs:
 %
-%   FE                      6x1 vector of gravitational wrench at path
-%                           coordinate S.
+%   F                       6xN vector of voiding forces along path S.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Fix H1 documentation
+%       * Fix `NARGOUTCHK`
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-09
@@ -42,23 +44,18 @@ function [f, jf] = void(~, s, ~, ~)%#codegen
 
 %% Parse arguments
 
-% VOID(ROD, S, G)
 % VOID(ROD, S, G, ETA)
-narginchk(3, 4);
+narginchk(4, 4);
 
-% FE = VOID(___)
-nargoutchk(0, 2);
+% F = VOID(___)
+nargoutchk(0, 1);
 
 
 
 %% Algorithm
-% Number of path coordinates
-ns = numel(s);
 
 % No force applied, so F is equal to all zeros
-f = zeros(6, ns);
-jf = zeros(6, 13, ns);
-
+f = zeros(6, numel(s));
 
 
 end
