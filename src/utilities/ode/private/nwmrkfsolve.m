@@ -29,10 +29,13 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Change of internal variable names
 %   2022-03-07
-%       * Initial release
+%       * Initial release as stand-alone function using FSOLVE for finding the
+%       residual-minimizing state
 
 
 

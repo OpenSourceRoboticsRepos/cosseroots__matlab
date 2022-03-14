@@ -32,6 +32,21 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 % Date: 2022-03-07
 % Changelog:
 %   2022-03-07
+%       * Initial release as stand-alone function using Newton-Raphson for
+%       finding the residual-minimizing state
+%   2022-03-06
+%       * Change checking of function and step tolerances using infinity-norm
+%       rather than 2-norm
+%   2022-03-05
+%       * Change initial value of iterations to 0 (zero)
+%   2022-03-01
+%       * Update H1 documentation
+%   2022-02-28
+%       * Add `OUTPUT` output argument
+%       * Introduce of use custom prediction and correction functions in
+%       Newton-Raphson loop
+%       * Unify function names of Newmark-Beta integrator pack
+%   2022-02-25
 %       * Initial release
 
 
