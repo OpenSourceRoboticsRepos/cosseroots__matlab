@@ -3,7 +3,8 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 %
 % Inputs:
 %
-%   FUN                     Description of argument FUN
+%   FUN                     Function handle to calculate the dynamics residual
+%                           as a function F(T, U, UDOT, UDDOT, STEP, OPTIONS).
 % 
 %   T                       Description of argument T
 % 
@@ -32,6 +33,8 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 % Date: 2022-03-14
 % Changelog:
 %   2022-03-14
+%       * Change calling syntax of residual function and replace passing current
+%       and previous states by passing current states and solution update step
 %       * Change of internal variable names
 %   2022-03-07
 %       * Initial release as stand-alone function using FSOLVE for finding the
@@ -122,7 +125,7 @@ end
 end
 
 
-function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, step_uddot, options)
+function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, step_x, options)
 %% FSOLVEFCN
 
 
@@ -132,10 +135,10 @@ fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 
 % Calculate corrected solutions i.e., take into account the step of the
 % previous Newton-Raphson loop
-[u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_uddot, options);
+[u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_x, options);
 
 % Solve residual and Jacobian for the new estimate
-[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
+[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, step_x, options);
 
 
 end

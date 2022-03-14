@@ -3,7 +3,8 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 %
 % Inputs:
 %
-%   FUN                     Description of argument FUN
+%   FUN                     Function handle to calculate the dynamics residual
+%                           as a function F(T, U, UDOT, UDDOT, STEP, OPTIONS).
 % 
 %   T                       Description of argument T
 % 
@@ -29,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-03-14
 % Changelog:
+%   2022-03-14
+%       * Change calling syntax of residual function and replace passing current
+%       and previous states by passing current states and solution update step
 %   2022-03-07
 %       * Initial release as stand-alone function using Newton-Raphson for
 %       finding the residual-minimizing state
@@ -86,7 +90,7 @@ while ~converged
   [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_x, options);
   
   % Solve residual and Jacobian for the new estimate
-  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, u_n, udot_n, uddot_n, options);
+  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, step_x, options);
   
   % Calculate step of residual
   step_x = - jacobian \ fval;
