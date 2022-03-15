@@ -21,8 +21,10 @@ function [B, Bbar] = strain_decomposition(xia)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Source code formatting
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -131,7 +133,6 @@ end
 
 
 end
-
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as

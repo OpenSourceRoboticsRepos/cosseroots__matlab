@@ -32,6 +32,7 @@ function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 % Changelog:
 %   2022-03-15
 %       * Fix wrong assignment of outputs of `LAGRANGIAN` function
+%       * Source code formatting
 %   2022-03-11
 %       * Change behavior of function to match with other ODE functions in that
 %       it now returns the mass-matrix of the second-order forward dynamics ODE.
@@ -82,7 +83,7 @@ nargoutchk(0, 1);
 
 
 
-%% Calculate mass matrix
+%% Algorithm
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, M] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);

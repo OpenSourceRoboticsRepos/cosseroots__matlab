@@ -29,8 +29,10 @@ function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Source code formatting
 %   2022-03-11
 %       * Change arguments to `Q, R, QE, F1` to be in line with other ODE
 %       functions
@@ -68,4 +70,3 @@ end
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
 % will be acknowledged in the "Changelog" section of the header.
-
