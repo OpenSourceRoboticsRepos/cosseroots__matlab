@@ -48,8 +48,10 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Update to respect new location of sensitivity ODE
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -145,7 +147,7 @@ if sensitvity
   x0 = [ x0 , eye(19, 19), zeros(19, 3 * rod.NQe) ];
   x0 = x0(:);
   
-  odefun = @cosseroots.ode.forward_sensitivity;
+  odefun = @cosseroots.ode.sensitivity.forward;
 
 % Setup ODE function for non-sensitivity ODE
 else
@@ -190,7 +192,7 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
-  % FORWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  % SENSITIVITY.FORWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds =         odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity

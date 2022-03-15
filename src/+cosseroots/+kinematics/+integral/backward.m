@@ -49,8 +49,10 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Update to respect new location of sensitivity ODE
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -161,7 +163,7 @@ if sensitvity
   x0 = [ x0 , jy0 , jp ];
   x0 = x0(:);
   
-  odefun = @cosseroots.ode.backward_sensitivity;
+  odefun = @cosseroots.ode.sensitivity.backward;
 
 % Setup ODE function for non-sensitivity ODE
 else
@@ -208,7 +210,7 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
   
-  % BACKWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  % SENSITIVITY.BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds =          odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
   
 % Dispatch to ODE function without sensitivity

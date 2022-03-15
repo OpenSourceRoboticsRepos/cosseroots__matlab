@@ -1,7 +1,7 @@
-function dxds = backward_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
-%% BACKWARD_SENSITIVITY Right-hand side of the path-backward ODE
+function dxds = backward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
+%% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT,
+% DXDS = BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT,
 % L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 %
 % Inputs:
@@ -35,13 +35,19 @@ function dxds = backward_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etadot, xi
 %
 %   DXDS                    (25+E)x(1+25+E+3*E)xN array of changes of state
 %                           and their sensitivities of backward ODE.
+%
+% See also:
+%   COSSEROOTS.ODE.BACKWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Add 'See also' section in H1
+%       * Move into `SENSITIVITY` subpackage and rename to `BACKWARD`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -57,11 +63,11 @@ function dxds = backward_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etadot, xi
 
 %% Parse arguments
 
-% BACKWARD_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
+% BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 narginchk(21, 21);
 
-% BACKWARD_SENSITIVITY(___)
-% DXDS = BACKWARD_SENSITIVITY(___)
+% BACKWARD(___)
+% DXDS = BACKWARD(___)
 nargoutchk(0, 1);
 
 

@@ -1,7 +1,7 @@
-function dxds = reconstruction_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
-%% RECONSTRUCTION_SENSITIVITY Right-hand side of the path-forward ODE
+function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+%% RECONSTRUCTION Right-hand side of the path-forward ODE
 %
-% DXDS = RECONSTRUCTION_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT,
+% DXDS = RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT,
 % XIDDOT, JQ, JR, JETA, JETADOT)
 %
 % Inputs:
@@ -31,13 +31,19 @@ function dxds = reconstruction_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etad
 %
 %   DXDS                    13x(1+13+3*E)xN array of changes of state and their
 %                           sensitivites of reconstruction ODE.
+%
+% See also:
+%   COSSEROOTS.ODE.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Add 'See also' section in H1
+%       * Move into `SENSITIVITY` subpackage and rename to `RECONSTRUCTION`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -53,11 +59,11 @@ function dxds = reconstruction_sensitivity(rod, t, s, Q, r, xi, eta, xidot, etad
 
 %% Parse arguments
 
-% RECONSTRUCTION_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
+% RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JETA, JETADOT)
 narginchk(17, 17);
 
-% RECONSTRUCTION_SENSITIVITY(___)
-% DXDS = RECONSTRUCTION_SENSITIVITY(___)
+% RECONSTRUCTION(___)
+% DXDS = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
 

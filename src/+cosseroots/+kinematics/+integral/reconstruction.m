@@ -43,8 +43,10 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Update to respect new location of sensitivity ODE
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -137,7 +139,7 @@ if sensitvity
   x0 = [ x0 , eye(13, 13) , zeros(13, 2 * rod.NQe)];
   x0 = x0(:);
   
-  odefun = @cosseroots.ode.reconstruction_sensitivity;
+  odefun = @cosseroots.ode.sensitivity.reconstruction;
 
 % Setup ODE function for non-sensitivity ODE
 else
@@ -193,7 +195,7 @@ if sensitivity
   % Split padded parameter Jacobian into its sub-Jacobians
   [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
   
-  % RECONSTRUCTION_SENSITIVITY(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+  % SENSITIVITY.RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
   dxds =                odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
   
 % Dispatch to ODE function without sensitivity
