@@ -1,4 +1,4 @@
-function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, incg0, incqe, options)%#codegen
 %% TIDM Tangent inverse dynamics model for spectral kinematics
 %
 % [F0QA, JACF0QA] = TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
@@ -23,6 +23,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1
 %   QEDDOT                  Ex1 vector of elastic accelerations.
 %
 %   F1                      6x1 vector of distal force in world frame.
+%
+%   INCG0                   Incremental update of configuration 
 %
 % Outputs:
 %
@@ -66,8 +68,6 @@ function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1
 %   2022-02-08
 %       * Initial release
 % Todo:
-%   * Check initial conditions are correct
-%   * Add variation of distributed forces
 %   * Check if we can actually merge all `ODE_DEL_*` and `ODE_DEL_*_2` functions
 %   * Out sorce all `ODE_DEL_*` functions
 
@@ -75,8 +75,8 @@ function [F0Qa, jacF0Qa] = tidm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1
 
 %% Parse arguments
 
-% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(10, 10);
+% TIDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, INCG0, INCQE, OPTIONS)
+narginchk(12, 12);
 
 % [F0QA, JACF0QA] = TIDM(___)
 nargoutchk(2, 2);
@@ -88,7 +88,7 @@ nargoutchk(2, 2);
 % Default options
 defaultopt = struct( ...
     'Nodes', 31 ...
-  , 'ReferenceTransformation', tformunit() ...
+  ... , 'ReferenceTransformation', tformunit() ...
   , 'StepSize', 1e-3 ...
   , 'NewmarkBeta', 1 / 6  ...
   , 'NewmarkGamma', 1 / 2 ...
@@ -109,9 +109,6 @@ a = Beta * h * h;
 b = Gamma * h;
 atilde = 1 / a;
 btilde = b / a;
-
-% Get the homogeneous transformation at the previous time step or Newton step
-gp = options.ReferenceTransformation;
 
 % Path coordinate that goes out
 sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
@@ -152,7 +149,7 @@ qa     = z_nqe_nn;
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.q(rod, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
+    @(s) cosseroots.ode.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
   , [ 0.0 , 1.0 ] ...
   , Q0 ...
   , options ...
@@ -241,13 +238,8 @@ F0Qa = [ ...
 % Allocate memory
 jacF0Qa = zeros(6 + nqe, 6 + nqe);
 
-% Incremental transformation between reference and current transformation
-jg = tform2mat(gp) \ tform2mat(g0);
-jR = jg([1,2,3],[1,2,3]);
-% jr = jg([1,2,3],4);
-
-% Obtain rotation vector from rotation matrix
-theta_n = tSO3(logSO3(jR));
+% Obtain rotation vector from configuration update step
+theta_n = tSO3(incg0([1,2,3]));
 
 % Pre-calculate some skew-symmetric matrices
 O0 = eta0([1,2,3]);
@@ -499,19 +491,18 @@ function jfe = jfext(rod, t, s, Q, r, eta, jpsi, jeta, F1)
 
 
 % External forces along path
-% fd = cosseroots.forces.distributed(rod, s, tform(Q, r), eta);
-fd = cosseroots.forces.external(rod, t, s, tform(Q, r), eta, zeros(6, numel(s)), repmat(F1, 1, numel(s)));
+fe = cosseroots.forces.external(rod, t, s, tform(Q, r), eta, zeros(6, numel(s)), repmat(F1, 1, numel(s)));
 
 % Adjoint transformation to transfrom external world force into external body
 % force
-gd = adg(quat2tform(Q));
+ge = adg(quat2tform(Q));
 
 % Build a 6x6 matrix to transform wrenches
 jgd = ady(jpsi .* [ 1 ; 1 ; 1 ; 0 ; 0 ; 0 ]);
 % jg = cat(1, zeros(3, 6, nn), cat(2, zeros(3, 3, nn), permute(vec2skew(jeta([1,2,3],:)), [2, 1, 3])));
 
 % And transform the wrench with the incrementam angular twist
-jfe = permute(pagemult(permute(jgd, [2, 1, 3]), pagemult(permute(gd, [2, 1, 3]), permute(fd, [1, 3, 2]))), [1, 3, 2]);
+jfe = permute(pagemult(permute(jgd, [2, 1, 3]), pagemult(permute(ge, [2, 1, 3]), permute(fe, [1, 3, 2]))), [1, 3, 2]);
 
 
 end
@@ -524,7 +515,7 @@ function jfb = jfbar(rod, t, s, Q, r, eta, jpsi, jeta)
 
 
 
-% External forces along path
+% Distributed forces along path
 fd = cosseroots.forces.distributed(rod, t, s, tform(Q, r), eta);
 
 % Adjoint transformation to transfrom distributed world forces into external
