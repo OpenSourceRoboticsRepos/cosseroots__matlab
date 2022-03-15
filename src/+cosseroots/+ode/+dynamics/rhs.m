@@ -1,4 +1,4 @@
-function ddxdt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
+function ddxdt = rhs(rod, t, g0, qe, eta0, qedot, F1)%#codegen
 %% RHS Right-hand side of first-order ODE of rod forward dynamics
 %
 % DDXDT = RHS(ROD, T, G0, QE, ETA0, QEDOT, F1) calculates the right-hand side of
@@ -29,8 +29,10 @@ function ddxdt = rhs(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Replace placeholder argument `~` with `T`
 %   2022-03-11
 %       * Change behavior of function to match with other ODE functions in that
 %       it now returns the right-hand side of the second-order forward dynamics
