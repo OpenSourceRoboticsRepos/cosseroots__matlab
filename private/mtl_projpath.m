@@ -1,7 +1,7 @@
 function p = mtl_projpath()
 %% MTL_PROJPATH returns this project's paths for MATLAB search path
 %
-%   Outputs:
+% Outputs:
 %
 %   P                   1xN cell array of paths needed to be added to MATLAB's
 %                       search path

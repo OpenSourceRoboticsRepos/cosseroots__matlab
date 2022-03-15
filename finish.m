@@ -5,8 +5,10 @@ function finish()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-31
+% Date: 2022-03-15
 % Changelog:
+%   2022-03-15
+%       * Add loading dependencies to startup script
 %   2022-01-31
 %       * Fix removing of paths in incorrect order
 %   2021-09-20
@@ -16,9 +18,13 @@ function finish()
 
 %% Shut down this project
 
-% Remove project's directories from MATLAB's search path
+% Remove project's dependencies' paths to MATLAB's search path
+p = mtl_depspath();
+cellfun(@(dp) run(fullfile(dp, 'finish.m')), p(end:-1:1));
+
+% Remove project's directories to MATLAB's search path
 p = mtl_projpath();
-rmpath(p{end:-1:1});
+addpath(p{end:-1:1});
 
 
 end
