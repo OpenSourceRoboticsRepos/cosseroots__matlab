@@ -1,12 +1,15 @@
 % ROBOTICS
 %
 % Files
-%   cart2htp    - CART2HTP Convert Cartesian coordinates to homogeneous transformation parameters
-%   htp         - HTP Make a homogeneous transformation parameter
-%   htp2cart    - HTP2CART Convert homogeneous transformation parameters into Cartesian coordinates
-%   htp2quat    - HTP2QUAT Extract quaternion from homogeneous transformation parameters
-%   htp2rotm    - HTP2ROTM Extract translation from homogeneous transformation parameters
-%   htp2tform   - HTP2TFORM Convert homogeneous transformation parameters into its transformation form
-%   htp2trans   - HTP2TRANS Extract translation from homogeneous transformation parameters
-%   tform2htp   - TFORM2HTP Convert homogeneous transformation matrix into its parameter form
+%   mat2tform     - MAT2TFORM Turn homogeneous transformation matrix into homogeneous transformation
+%   quat2tform    - QUAT2TFORM
+%   rotm2tform    - ROTM2TFORM
+%   tform         - TFORM Create a homogeneous transformation object
+%   tform2inv     - TFORM2INV Calculate inverse of homogeneous transformation matrix
+%   tform2mat     - TFORM2MAT Convert homogeneous transformation to its matrix form
+%   tform2quat    - TFORM2QUAT
+%   tform2rotm    - TFORM2ROTM
+%   tform2trans   - TFORM2TRANS
+%   tformunit     - TFORMUNIT Create unit homogeneous transformations.
+%   trans2tform   - TRANS2TFORM
 
