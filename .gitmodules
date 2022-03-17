@@ -1,6 +1,0 @@
-[submodule ".dependencies/eco-design/geometry"]
-	path = .dependencies/eco-design/geometry
-	url = https://gitlab.com/ls2n/armen/eco-design/geometry.git
-[submodule ".dependencies/philipptempel/matlab-tooling"]
-	path = .dependencies/philipptempel/matlab-tooling
-	url = https://gitlab.com/philipptempel/matlab-tooling.git

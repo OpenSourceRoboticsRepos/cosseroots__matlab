@@ -22,9 +22,7 @@ function finish()
 p = mtl_projpath();
 rmpath(p{end:-1:1});
 
-% Remove project's dependencies' paths to MATLAB's search path
-p = mtl_depspath();
-cellfun(@(dp) run(fullfile(dp, 'finish.m')), p(end:-1:1));
+setup('finish');
 
 
 end
