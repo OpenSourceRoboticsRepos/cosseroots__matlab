@@ -15,8 +15,10 @@ function m = tform2mat(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-18
 % Changelog:
+%   2022-03-18
+%       * Add deprecation notice
 %   2022-03-11
 %       * Initial release
 
@@ -35,21 +37,9 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Ensure T is a column vector
-g = reshape(g, 7, []);
+warning('COSSEROOTS:DeprecatedFunction', 'Warning, you are using a deprecated function. Please use ''tform2tmat'' instead of ''tform2mat''.');
 
-% Count number of transformations
-nn = size(g, 2);
-
-% Get rotation matrix and positions
-R = tform2rotm(g);
-p = tform2trans(g);
-
-% Build matrix
-m = zeros(4, 4, nn);
-m(4,4,:) = ones(1, 1, nn);
-m([1,2,3],[1,2,3],:) = R;
-m([1,2,3],4,:) = permute(p, [1, 3, 2]);
+m = tform2tmat(g);
 
 
 end

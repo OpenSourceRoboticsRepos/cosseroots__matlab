@@ -18,8 +18,10 @@ function adi = adginv(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-17
+% Date: 2022-03-18
 % Changelog:
+%   2022-03-18
+%       * Replace deprecated `TFORM2MAT` by `TFORM2TMAT`
 %   2022-03-17
 %       * Fix bug when passing a 7xN TFORM object
 %   2022-03-11
@@ -68,7 +70,7 @@ nargoutchk(0, 1);
 % Convert 7xN homogeneous transformation matrices into their homogeneous
 % transformations
 if size(g, 1) == 7
-  g = tform2mat(g);
+  g = tform2tmat(g);
 end
 
 % Extract rotations and translations from homogenous transformation parameters
