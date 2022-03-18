@@ -30,7 +30,7 @@ function g = tform(Q, p)%#codegen
 narginchk(2, 2);
 
 % TFORM(___)
-% T =TFORM(___)
+% T = TFORM(___)
 nargoutchk(0, 1);
 
 
