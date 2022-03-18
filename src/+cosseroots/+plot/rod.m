@@ -19,8 +19,10 @@ function varargout = rod(rod, s, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-18
 % Changelog:
+%   2022-03-18
+%       * Add cleanup object to set axes' viewport to 3D when done plotting
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -85,6 +87,7 @@ ax = newplot(ax);
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
+  coView    = onCleanup(@() view(ax, 3));
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');
