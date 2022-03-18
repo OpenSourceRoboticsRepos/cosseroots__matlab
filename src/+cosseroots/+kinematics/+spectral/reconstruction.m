@@ -43,8 +43,10 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-03-18
 % Changelog:
+%   2022-03-18
+%       * Fix calls to ODE functions missing argument `T`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
