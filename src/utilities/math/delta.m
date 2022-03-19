@@ -1,26 +1,33 @@
-function d = delta(idx, dim)%#codegen
+function d = delta(ind, dim)%#codegen
 %% DELTA Create N-dim zero vector with a single 1 (one).
 %
-% D = DELTA(IDX, DIM) creates a DIM-dimensional vector D where the IDX-th entry
-% is 1.
+% D = DELTA(IND, DIM) creates a DIM-dimensional vector D where the IND-th
+% entries are 1.
+%
+% D = DELTA(DIM, IND) same behavior as above, however, a different interface
+% that may be more consistent with human language or some mathematicians
+% thinking.
 %
 % Inputs:
 %
-%   IDX                     Kx1 vector of (row)-indices that should be 1.
+%   IND                     Kx1 vector of (row)-indices that should be 1.
 %
-%   DIM                     Scalar value defining the dimension of the returning
-%                           vector/array D.
+%   DIM                     Scalar value defining the number of rows of D.
 %
 % Outputs:
 %
-%   D                       NxK arary with 1s in the IDX'th row(s).
+%   D                       Nx1 with 1's in the IND's rows.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-19
 % Changelog:
+%   2022-03-19
+%       * Add support for `DELTA(DIM, IND)`
+%       * Remove support for returning DIMxNIND arrays. Now, all values D
+%       returned are DIMx1
 %   2022-03-01
 %       * Update H1 documentation
 %   2021-11-30
@@ -44,8 +51,14 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-d = eye(dim, dim);
-d = d(:,idx);
+% Add support for `DELTA(6, 1)`
+if any(ind > dim)
+  [ind, dim] = deal(dim, ind);
+end
+
+d = zeros(dim, 1);
+% And set the IND-th entry to 1
+d(ind) = 1;
 
 
 end
