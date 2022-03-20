@@ -92,6 +92,7 @@ classdef ( Abstract ) Body < handle ...
       %% GRAVITY
       
       
+      
       g = obj.Gravity;
       
     end
