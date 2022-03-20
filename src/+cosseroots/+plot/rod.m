@@ -19,8 +19,11 @@ function varargout = rod(rod, s, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-03-20
 % Changelog:
+%   2022-03-20
+%       * Remove plotting of a world marker. This is somethign that should be
+%       done in the parent script/function and not in this function
 %   2022-03-18
 %       * Add cleanup object to set axes' viewport to 3D when done plotting
 %   2022-03-01
@@ -100,7 +103,6 @@ hold(ax, 'on');
 gt = pop(kwargs, 'Tag', 'Rod');
 cargs = pop(kwargs, 'Centerline', {});
 dargs = pop(kwargs, 'Directors', {});
-wargs = pop(kwargs, 'World', {});
 
 % A group to hold all plots
 hg = hggroup('Parent', ax, 'Tag', gt);
@@ -111,11 +113,8 @@ hc = cosseroots.plot.centerline(ax, rod, s, y, kwargs.Args{:}, cargs{:});
 % Directors
 hd = cosseroots.plot.directors(ax, rod, s, y, kwargs.Args{:}, dargs{:});
 
-% World root marker
-hr = cosseroots.plot.frame(ax, zeros(3, 1), eye(3, 3), kwargs.Args{:}, wargs{:}, 'Directors', {'LineWidth', 3});
-
 % Set parent of both subplots to be the group
-set([hc, hd, hr], 'Parent', hg);
+set([hc, hd], 'Parent', hg);
 
 
 
