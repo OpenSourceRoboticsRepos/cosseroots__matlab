@@ -19,8 +19,12 @@ function varargout = directors(rod, s, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-03-20
 % Changelog:
+%   2022-03-20
+%       * Add `UserData` to each frame indicating its path index. This is useful
+%       if a user wants to update the plot later on and wants to know at which
+%       path coordinate the frame was plotted.
 %   2022-03-18
 %       * Add cleanup object to set axes' viewport to 3D when done plotting
 %   2022-03-01
@@ -119,6 +123,7 @@ for id = 1:nd
     , r(:,idxD(id)) ...
     , R(:,:,idxD(id)) ...
     , 'Tag', sprintf('Frame%d', id) ...
+    , 'UserData', struct('indPath', idxD(id)) ...
   );
 end
 
