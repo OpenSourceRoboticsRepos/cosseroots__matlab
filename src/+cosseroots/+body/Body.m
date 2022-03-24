@@ -71,7 +71,7 @@ classdef ( Abstract ) Body < handle ...
       if isempty(ip_)
         ip_ = inputParser();
         addParameter(ip_, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
-        addParameter(ip_, 'GravityConstant', 0);
+        addParameter(ip_, 'GravityConstant', 0.00);
         
         ip_.KeepUnmatched = true;
         ip_.FunctionName = 'cosseroots.body.Body';

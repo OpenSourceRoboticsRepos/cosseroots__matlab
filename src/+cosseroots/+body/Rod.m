@@ -1,5 +1,4 @@
-classdef Rod < cosseroots.body.Body ...
-    & matlab.mixin.Copyable
+classdef Rod < cosseroots.body.Body
   %% ROD
   %
   % ROD(Name, Value, ...)
@@ -144,24 +143,20 @@ classdef Rod < cosseroots.body.Body ...
       nargoutchk(0, 1);
       
       % Parse variable input arguments
-      ip = cosseroots.body.Rod.inputParser();
-      parse(ip, varargin{:});
+      [args, pargs] = cosseroots.body.Rod.parse(varargin{:});
       
-      % Parent arguments
-      pargs = reshape(transpose([ fieldnames(ip.Unmatched) , struct2cell(ip.Unmatched) ]), [], 1);
-      
-      obj@cosseroots.body.Body(pargs{:});
-      obj@matlab.mixin.Copyable();
+      % Call parent constructor with the structure of unmatched arguments
+      obj@cosseroots.body.Body(pargs);
       
       % Short-hand variables for results
-      sm = ip.Results.StrainModel;
-      L = ip.Results.Length;
-      rho = ip.Results.Density;
-      E = ip.Results.YoungModulus;
-      G = ip.Results.ShearModulus;
-      cs = ip.Results.CrossSection;
-      sf = ip.Results.ShapeFunction;
-      df = ip.Results.DistributedForces;
+      sm  = args.StrainModel;
+      L   = args.Length;
+      rho = args.Density;
+      E   = args.YoungModulus;
+      G   = args.ShearModulus;
+      cs  = args.CrossSection;
+      sf  = args.ShapeFunction;
+      df  = args.DistributedForces;
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = sm;
@@ -203,19 +198,17 @@ classdef Rod < cosseroots.body.Body ...
       % Full spatial hookean matrix
       obj.HookeanMatrix = blkdiag( ...
           diag([G, E, E]) .* obj.MomentOfInertia ...
-        , obj.CrossSectionArea .* diag([E, G, G]) ...
+        , diag([E, G, G]) .* obj.CrossSectionArea ...
       );
       % Full spatial mass matrix
-      if ~isempty(ip.Results.MassMatrix)
-        obj.MassMatrix = ip.Results.MassMatrix;
-        
-      else
-        obj.MassMatrix = blkdiag( ...
+      if isempty(args.MassMatrix)
+        args.MassMatrix = blkdiag( ...
               obj.Density .* obj.MomentOfInertia ...
             , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
         );
       end
-
+      obj.MassMatrix = args.MassMatrix;
+      
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
       obj.ReducedHookeanMatrix = transpose(obj.B) * obj.HookeanMatrix * obj.B;
@@ -236,7 +229,7 @@ classdef Rod < cosseroots.body.Body ...
       obj.ReferenceStrainAllowed = transpose(obj.B) * obj.ReferenceStrain;
       
       % Kinematics solver: spectral or integral
-      obj.KinematicsSolver = ip.Results.KinematicsSolver;
+      obj.KinematicsSolver = args.KinematicsSolver;
       
     end
     
@@ -288,6 +281,20 @@ classdef Rod < cosseroots.body.Body ...
   
   %% PROTECTED STATIC METHODS
   methods ( Static, Access = private )
+    
+    function [args, pargs] = parse(varargin)
+      %% PARSE
+      
+      
+      
+      ip = cosseroots.body.Rod.inputParser();
+      parse(ip, varargin{:});
+      
+      args = ip.Results;
+      pargs = ip.Unmatched;
+      
+    end
+    
     
     function ip = inputParser()
       %% INPUTPARSER
