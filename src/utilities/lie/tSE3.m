@@ -13,8 +13,10 @@ function a = tSE3(v, d, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-18
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%     * Minor code improvements
 %   2022-02-18
 %     * Fix capitalization of function name in source code
 %   2022-02-17
@@ -52,6 +54,7 @@ vn2 = sum(v .^ 2, 1);
 % Norm of each vector V
 vn = sqrt(vn2);
 
+% Pre-calculate some skew-symmetric matrices
 dskew = vec2skew(d);
 vskew = vec2skew(v);
 
@@ -64,13 +67,15 @@ vn2 = permute(vn2, [1, 3, 2]);
 % Find indices of vectors being singular i.e., close to zero
 indsing = isclose(vn, 0, stol);
 
-% Calculate all values
-tc = -( b ./ 2 ) .* dskew + ...
-      + ( ( 1 - a ) ./ vn2 ) .* cb + ...
+% Common coefficient to all values
+tb = - ( b ./ 2 ) .* dskew;
+% Relative 
+c = ( ( 1 - a ) ./ vn2 ) .* cb + ...
       + ( vd ./ vn2 ) .* ( ( b - a ) .* vskew + ( ( b ./ 2 ) - ( 3 * ( 1 - a ) ./ vn2 ) ) .* pagemult(vskew, vskew) );
-
-% Calculate matrices for singular values
-tc(:,:,indsing) = b(:,:,indsing) ./ 2 .* dskew(:,:,indsing);
+% Set C equal to 0 where norm of V is almost 0
+c(:,:,indsing) = 0;
+% Then calculate all matrices
+tc = tb + c;
 
 tso3_v = tso3(v);
 
