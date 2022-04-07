@@ -44,7 +44,7 @@ slvrmd = lower(nwmrkget(options, 'Mode', 'acceleration', 'fast'));
 
 % In "position" update mode, we need to change the step size which is usually
 % on an acceleration level to a position level
-if equal(char(slvrmd), 'position')
+if isequal(char(slvrmd), 'position')
   % Extract parametrization of Newmark-Beta scheme from options structure
   b = odeget(options, 'Beta',     1 / 6,    'fast');
   % g = odeget(options, 'Gamma',    1 / 2,    'fast');

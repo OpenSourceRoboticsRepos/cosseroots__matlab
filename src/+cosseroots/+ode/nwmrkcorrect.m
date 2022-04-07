@@ -64,15 +64,6 @@ nargoutchk(3, 3);
 
 %% Algorithm
 
-% Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta',     1 / 6,    'fast');
-g = odeget(options, 'Gamma',    1 / 2,    'fast');
-h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
-h2 = h * h;
-
-% Change INCK from acceleration level to position level
-inck = inck / b / h2;
-
 % Split solutions into rigid and elastic solutions
 [un_r,     un_e]     = unbundle(up, 7, -1);
 [udotn_r,  udotn_e]  = unbundle(udotp, 6, -1);
