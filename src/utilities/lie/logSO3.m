@@ -1,4 +1,4 @@
-function v = logSO3(a, stol)
+function v = logSO3(a, stol)%#codegen
 %% LOGSO3
 %
 % Inputs:
@@ -13,8 +13,10 @@ function v = logSO3(a, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-17
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%     * Add codegen directive
 %   2022-02-17
 %     * Perform singularity check with `ISCLOSE(___, 0)` rather than
 %     `ISSINGULAR` as the latter excludes 0 from being checked

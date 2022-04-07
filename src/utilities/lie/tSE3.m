@@ -1,4 +1,4 @@
-function a = tSE3(v, d, stol)
+function a = tSE3(v, d, stol)%#codegen
 %% TSE3
 %
 % Inputs:
@@ -16,6 +16,7 @@ function a = tSE3(v, d, stol)
 % Date: 2022-04-07
 % Changelog:
 %   2022-04-07
+%     * Add codegen directive
 %     * Minor code improvements
 %   2022-02-18
 %     * Fix capitalization of function name in source code

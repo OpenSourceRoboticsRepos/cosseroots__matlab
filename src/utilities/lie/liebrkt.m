@@ -1,4 +1,4 @@
-function l = liebrkt(a, b)
+function l = liebrkt(a, b)%#codegen
 %% LIEBRKT Lie bracket operation
 %
 % Inputs:
@@ -15,8 +15,10 @@ function l = liebrkt(a, b)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%     * Add codegen directive
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-03

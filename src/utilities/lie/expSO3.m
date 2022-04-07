@@ -1,4 +1,4 @@
-function a = expSO3(v)
+function a = expSO3(v)%#codegen
 %% EXPSO3 exponential map of vector in SO3
 %
 % A = EXPSO3(V) calculates the exponential  map of vector V in SO3.
@@ -15,8 +15,10 @@ function a = expSO3(v)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%     * Add codegen directive
 %   2022-02-16
 %       * Initial release
 

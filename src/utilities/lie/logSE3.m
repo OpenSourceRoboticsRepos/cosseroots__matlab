@@ -1,4 +1,4 @@
-function v = logSE3(R, p, stol)
+function v = logSE3(R, p, stol)%#codegen
 %% LOGSE3
 %
 % Inputs:
@@ -13,8 +13,10 @@ function v = logSE3(R, p, stol)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%     * Add codegen directive
 %   2022-02-16
 %       * Initial release
 
