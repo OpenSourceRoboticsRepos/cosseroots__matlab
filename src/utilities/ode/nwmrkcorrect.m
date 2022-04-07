@@ -1,7 +1,7 @@
-function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)
+function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, inck, options)
 %% NWMRKCORRECT Calculate corrected solutions in Newmark-Beta scheme
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCN, OPTIONS) perform
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCK, OPTIONS) perform
 % correction of the predicted positions UP, velocities UDOTP, and accelerations
 % UDDOTP by the increment DU to calculate the corrected positions UN, velocities
 % UDOTN, and accelerations UDDOTN at the next time step.
@@ -17,7 +17,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)
 %   UDDOTP                  Nx1 array of predicted accelerations at time
 %                           $t_{k + 1}$.
 %
-%   INCN                    6x1 array of Newmark-Beta correction updates at time
+%   INCK                    6x1 array of Newmark-Beta correction updates at time
 %                           $t_{k + 1}$
 %
 %   OPTIONS                 Structure of Newmark-Beta integrator parameters.
@@ -37,9 +37,11 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-04-07
 % Changelog:
 %   2022-04-07
+%     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
+%     step
 %     * Rename argument `DU` to `INCN`
 %   2022-03-01
 %       * Update H1 documentation
@@ -54,7 +56,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)
 
 %% Parse arguments
 
-% NWMRKCORRECT(UP, UDOTP, UDDOTP, INCN, OPTIONS)
+% NWMRKCORRECT(UP, UDOTP, UDDOTP, INCK, OPTIONS)
 narginchk(5, 5);
 
 % [UN, UDOTN, UDDOTN] = NWMRKCORRECT(___)
@@ -70,9 +72,9 @@ g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 
 % Corrected solutions: positions, velocities, and accelerations
-un     = up     + b * h * h * incn;
-udotn  = udotp  +     g * h * incn;
-uddotn = uddotp +             incn;
+un     = up     + b * h * h * inck;
+udotn  = udotp  +     g * h * inck;
+uddotn = uddotp +             inck;
 
 
 end

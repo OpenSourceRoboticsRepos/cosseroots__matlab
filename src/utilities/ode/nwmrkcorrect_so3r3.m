@@ -1,9 +1,9 @@
-function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, incn, options)
+function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, options)
 %% NWMRKCORRECT_SO3R3 Newmark-Beta correction step in SO3 x R3
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, INCN, OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, INCK, OPTIONS)
 % calculates corrected solutions UN, UDOTN, UDDOTN for a Newmark-Beta step given
-% change of solutions INCN. This algorithm respects the properties of SO3 by
+% change of solutions INCK. This algorithm respects the properties of SO3 by
 % assuming UP([1,2,3,4]) to be the predicted quaternions and an incremental
 % update between quaternions of DU([1,2,3]), which is the convected relative
 % (incremental) rotation.
@@ -17,7 +17,7 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, incn, optio
 % 
 %   ETADOTP                 6x1 array of predicted twist velocities.
 %
-%   INCN                    6x1 array of Newmark-Beta correction updates.
+%   INCK                    6x1 array of Newmark-Beta correction updates.
 %
 %   OPTIONS                 Structure of Newmark-Beta integrator parameters.
 %
@@ -34,9 +34,11 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, incn, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-04-07
 % Changelog:
 %   2022-04-07
+%     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
+%     step
 %     * Rename argument `DU` to `INCN`
 %   2022-03-04
 %       * Remove superfluous code that is no longer needed and was already
@@ -60,7 +62,7 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, incn, optio
 
 %% Parse arguments
 
-% NWMRKCORRECT_SO3R3(GP, ETAP, ETADOTP, INCN, OPTIONS)
+% NWMRKCORRECT_SO3R3(GP, ETAP, ETADOTP, INCK, OPTIONS)
 narginchk(5, 5);
 
 % [GN, ETAN, ETADOTN] = NWMRKCORRECT_SO3R3(___)
@@ -85,7 +87,7 @@ R_p = quat2rotm(Q_p);
 [Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
 
 % Split increment of twists into angular and linear increments
-[inct, incp] = unbundle(incn, 3, 3);
+[inct, incp] = unbundle(inck, 3, 3);
 
 % With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
 % of the convected relative rotation and the associated angular velocities and

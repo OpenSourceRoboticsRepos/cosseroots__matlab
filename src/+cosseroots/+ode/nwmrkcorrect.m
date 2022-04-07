@@ -1,7 +1,7 @@
-function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)%#codegen
+function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, inck, options)%#codegen
 %% NWMRKCORRECT Newmark-Beta corrector for a single Rod
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCN) corrects next
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCK) corrects next
 % generalized positions UN, generalized velocities UDOTN, and generalized
 % accelerations UDDOTN based on current prediected generalized positions UP,
 % generalized velocities UDOTP, and generalized accelerations UDDOTP.
@@ -18,7 +18,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)%#c
 %   UDDOTP                  (6+E)x1 array of predicted generalized
 %                           accelerations.
 %
-%   INCN                    (6+E)x1 array of Newmark beta update step.
+%   INCK                    (6+E)x1 array of Newmark beta update step.
 % 
 %   OPTIONS                 Structure of parameters for Newmark-Beta
 %                           intergrator.
@@ -36,9 +36,11 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)%#c
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-04-07
 % Changelog:
 %   2022-04-07
+%     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
+%     step
 %     * Rename argument `DU` to `INCN`
 %   2022-03-04
 %       * Fix calculation ot Newmark correction by changing from updates on the
@@ -50,7 +52,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)%#c
 
 %% Parse arguments
 
-% NWMRKCORRECT(U, UDOT, UDDOT, INCN, OPTIONS)
+% NWMRKCORRECT(U, UDOT, UDDOT, INCK, OPTIONS)
 narginchk(5, 5);
 
 % [UP, UDOTP, UDDOTP] = NWMRKCORRECT(___)
@@ -66,14 +68,14 @@ g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 h2 = h * h;
 
-% Change INCN from acceleration level to position level
-incn = incn / b / h2;
+% Change INCK from acceleration level to position level
+inck = inck / b / h2;
 
 % Split solutions into rigid and elastic solutions
 [un_r,     un_e]     = unbundle(up, 7, -1);
 [udotn_r,  udotn_e]  = unbundle(udotp, 6, -1);
 [uddotn_r, uddotn_e] = unbundle(uddotp, 6, -1);
-[incu_r,   incu_e]   = unbundle(incn, 6, -1);
+[incu_r,   incu_e]   = unbundle(inck, 6, -1);
 
 % Correct rigid solutions using SO3
 [un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(un_r, udotn_r, uddotn_r, incu_r, options);
