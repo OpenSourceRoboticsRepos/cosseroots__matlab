@@ -101,6 +101,24 @@ classdef ( Abstract ) Body < handle ...
   
   
   
+  %% CONVERSION
+  methods
+    
+    function s = struct(obj)
+      %% STRUCT
+      
+      
+      
+      s = struct();
+      s.GravityConstant  = obj.GravityConstant;
+      s.GravityDirection = obj.GravityDirection;
+    
+    end
+    
+  end
+  
+  
+  
   %% GETTERS
   methods
     

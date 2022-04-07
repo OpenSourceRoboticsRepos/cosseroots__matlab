@@ -263,6 +263,48 @@ classdef Rod < cosseroots.body.Body
   
   
   
+  %% CONVERSION
+  methods
+    
+    function so = struct(obj)
+      %% STRUCT
+      
+      
+      
+      so = struct();
+      so.CrossSection               = struct(obj.CrossSection);
+      so.Density                    = obj.Density;
+      so.DistributedForces          = func2str(obj.DistributedForces);
+      so.KinematicsSolver           = obj.KinematicsSolver;
+      so.Length                     = obj.Length;
+      so.ShearModulus               = obj.ShearModulus;
+      so.ShapeFunction              = struct(obj.ShapeFunction);
+      so.YoungModulus               = obj.YoungModulus;
+      so.AllowedStrains             = obj.AllowedStrains;
+      so.DampingMatrix              = obj.DampingMatrix;
+      so.GeneralizedDampingMatrix   = obj.GeneralizedDampingMatrix;
+      so.GeneralizedStiffnessMatrix = obj.GeneralizedStiffnessMatrix;
+      so.HookeanMatrix              = obj.HookeanMatrix;
+      so.MassMatrix                 = obj.MassMatrix;
+      so.MomentOfInertia            = obj.MomentOfInertia;
+      so.NS                         = obj.NS;
+      so.NQe                        = obj.NQe;
+      so.ReducedDampingMatrix       = obj.ReducedDampingMatrix;
+      so.ReducedMassMatrix          = obj.ReducedMassMatrix;
+      so.ReducedHookeanMatrix       = obj.ReducedHookeanMatrix;
+      so.ReferenceStrain            = obj.ReferenceStrain;
+      so.ReferenceStrainAllowed     = obj.ReferenceStrainAllowed;
+      so.ReferenceStrainConstrained = obj.ReferenceStrainConstrained;
+      so.StrainModel                = obj.StrainModel;
+      
+      s = mergestructs(s, struct@cosseroots.body.Body(obj));
+      
+    end
+    
+  end
+  
+  
+  
   %% SETTERS
   methods
     
