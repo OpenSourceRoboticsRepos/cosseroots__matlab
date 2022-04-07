@@ -1,5 +1,4 @@
-classdef Monomial < fem.ShapeFunction ...
-    & fem.PolynomialShapeFunction
+classdef Monomial < fem.PolynomialShapeFunction
   %% MONOMIAL Momonial of degree D
   
   
@@ -17,7 +16,6 @@ classdef Monomial < fem.ShapeFunction ...
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@fem.ShapeFunction();
       obj@fem.PolynomialShapeFunction(d);
       
     end

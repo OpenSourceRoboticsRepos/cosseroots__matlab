@@ -1,5 +1,4 @@
-classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction ...
-    & fem.PolynomialShapeFunction
+classdef ChebyshevPolynomialFirstKind < fem.PolynomialShapeFunction
   %% CHEBYSHEVPOLYNOMIALFIRSTKIND Chebyshev polynomial of the first kind of degree D
   
   
@@ -17,7 +16,6 @@ classdef ChebyshevPolynomialFirstKind < fem.ShapeFunction ...
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@fem.ShapeFunction();
       obj@fem.PolynomialShapeFunction(d);
       
     end

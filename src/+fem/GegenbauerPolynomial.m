@@ -1,5 +1,4 @@
-classdef GegenbauerPolynomial < fem.ShapeFunction ...
-    & fem.PolynomialShapeFunction
+classdef GegenbauerPolynomial < fem.PolynomialShapeFunction
   %% GEGENBAUERPOLYNOMIAL Gegenbauer polynomial
   
   
@@ -33,7 +32,6 @@ classdef GegenbauerPolynomial < fem.ShapeFunction ...
         a = 1;
       end
       
-      obj@fem.ShapeFunction();
       obj@fem.PolynomialShapeFunction(d);
       
       obj.Alpha = a;

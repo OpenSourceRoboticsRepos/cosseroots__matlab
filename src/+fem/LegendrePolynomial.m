@@ -1,5 +1,4 @@
-classdef LegendrePolynomial < fem.ShapeFunction ...
-    & fem.PolynomialShapeFunction
+classdef LegendrePolynomial < fem.PolynomialShapeFunction
   %% LEGENDREPOLYNOMIAL Legendre polynomial of degree D
   
   
@@ -17,7 +16,6 @@ classdef LegendrePolynomial < fem.ShapeFunction ...
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@fem.ShapeFunction();
       obj@fem.PolynomialShapeFunction(d);
       
     end

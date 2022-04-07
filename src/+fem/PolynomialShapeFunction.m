@@ -1,4 +1,4 @@
-classdef ( Abstract ) PolynomialShapeFunction < handle
+classdef ( Abstract ) PolynomialShapeFunction < fem.ShapeFunction
   %% POLYNOMIALSHAPEFUNCTION Generic class for polynomial shape functions
   
   
@@ -6,9 +6,9 @@ classdef ( Abstract ) PolynomialShapeFunction < handle
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    Degree
+    Degree (1, 1) double
     
-    Order
+    Order (1, 1) double
     
   end
   
@@ -22,7 +22,7 @@ classdef ( Abstract ) PolynomialShapeFunction < handle
       
       
       
-      obj@handle();
+      obj@fem.ShapeFunction();
       
       narginchk(1, 1);
       nargoutchk(0, 1);
