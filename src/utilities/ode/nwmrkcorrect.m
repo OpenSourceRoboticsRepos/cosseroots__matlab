@@ -1,37 +1,46 @@
-function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
+function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incn, options)
 %% NWMRKCORRECT Calculate corrected solutions in Newmark-Beta scheme
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, DU, OPTIONS) perform
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCN, OPTIONS) perform
 % correction of the predicted positions UP, velocities UDOTP, and accelerations
 % UDDOTP by the increment DU to calculate the corrected positions UN, velocities
 % UDOTN, and accelerations UDDOTN at the next time step.
 %
 % Inputs:
 %
-%   UP                      Nx1 array of predicted positions at time t_{k + 1}.
+%   UP                      Nx1 array of predicted positions at time
+%                           $t_{k + 1}$.
 %
-%   UDOTP                   Nx1 array of predicted velocities at time t_{k + 1}.
+%   UDOTP                   Nx1 array of predicted velocities at time
+%                           $t_{k + 1}$.
 %
-%   UDDOTP                  Nx1 array of predicted accelerations at time t_{k + 1}.
+%   UDDOTP                  Nx1 array of predicted accelerations at time
+%                           $t_{k + 1}$.
 %
-%   UDDOTN                  Nx1 array of accelerations at time t_{k + 1}.
+%   INCN                    6x1 array of Newmark-Beta correction updates at time
+%                           $t_{k + 1}$
 %
 %   OPTIONS                 Structure of Newmark-Beta integrator parameters.
 %
 % Outputs:
 %
-%   UN                      Nx1 array of corrected positions at time t_{k + 1}.
+%   UN                      Nx1 array of corrected positions at time
+%                           $t_{k + 1}$.
 %
-%   UDOTN                   Nx1 array of corrected velocities at time t_{k + 1}.
+%   UDOTN                   Nx1 array of corrected velocities at time
+%                           $t_{k + 1}$.
 %
-%   UDDOTN                  Nx1 array of corrected accelerations at time t_{k + 1}.
+%   UDDOTN                  Nx1 array of corrected accelerations at time
+%                           $t_{k + 1}$.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-03-07
 % Changelog:
+%   2022-04-07
+%     * Rename argument `DU` to `INCN`
 %   2022-03-01
 %       * Update H1 documentation
 %       * Code syntax updates
@@ -45,7 +54,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)
 
 %% Parse arguments
 
-% NWMRKCORRECT(UP, UDOTP, UDDOTP, UDDOTN, OPTIONS)
+% NWMRKCORRECT(UP, UDOTP, UDDOTP, INCN, OPTIONS)
 narginchk(5, 5);
 
 % [UN, UDOTN, UDDOTN] = NWMRKCORRECT(___)
@@ -61,9 +70,9 @@ g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
 
 % Corrected solutions: positions, velocities, and accelerations
-un     = up     + b * h * h * du;
-udotn  = udotp  + g * h * du;
-uddotn = uddotp + du;
+un     = up     + b * h * h * incn;
+udotn  = udotp  +     g * h * incn;
+uddotn = uddotp +             incn;
 
 
 end

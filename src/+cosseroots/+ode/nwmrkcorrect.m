@@ -1,7 +1,7 @@
-function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)%#codegen
+function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, incu, options)%#codegen
 %% NWMRKCORRECT Newmark-Beta corrector for a single Rod
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, DU) corrects next
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT(UP, UDOTP, UDDOTP, INCU) corrects next
 % generalized positions UN, generalized velocities UDOTN, and generalized
 % accelerations UDDOTN based on current prediected generalized positions UP,
 % generalized velocities UDOTP, and generalized accelerations UDDOTP.
@@ -18,7 +18,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)%#cod
 %   UDDOTP                  (6+E)x1 array of predicted generalized
 %                           accelerations.
 %
-%   DU                      (6+E)x1 array of Newmark beta update step.
+%   INCU                    (6+E)x1 array of Newmark beta update step.
 % 
 %   OPTIONS                 Structure of parameters for Newmark-Beta
 %                           intergrator.
@@ -48,7 +48,7 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, du, options)%#cod
 
 %% Parse arguments
 
-% NWMRKCORRECT(U, UDOT, UDDOT, DU, OPTIONS)
+% NWMRKCORRECT(U, UDOT, UDDOT, INCU, OPTIONS)
 narginchk(5, 5);
 
 % [UP, UDOTP, UDDOTP] = NWMRKCORRECT(___)
@@ -58,25 +58,25 @@ nargoutchk(3, 3);
 
 %% Algorithm
 
-% Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta',     1 / 6,    'fast');
-g = odeget(options, 'Gamma',    1 / 2,    'fast');
+% % Extract parametrization of Newmark-Beta scheme from options structure
+% b = odeget(options, 'Beta',     1 / 6,    'fast');
+% g = odeget(options, 'Gamma',    1 / 2,    'fast');
 h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
-h2 = h * h;
+% h2 = h * h;
 
-% Change DU from acceleration level to position level
-du = du / b / h2;
+% % Change INCU from acceleration level to position level
+% du = du / b / h2;
 
 % Split solutions into rigid and elastic solutions
 [un_r,     un_e]     = unbundle(up, 7, -1);
 [udotn_r,  udotn_e]  = unbundle(udotp, 6, -1);
 [uddotn_r, uddotn_e] = unbundle(uddotp, 6, -1);
-[du_r,    du_e]      = unbundle(du, 6, -1);
+[incu_r,   incu_e]   = unbundle(incu, 6, -1);
 
 % Correct rigid solutions using SO3
-[un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(un_r, udotn_r, uddotn_r, du_r, options);
+[un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(un_r, udotn_r, uddotn_r, incu_r, options);
 % And correct elastic solutions using standard vector space prediction
-[un_e, udotn_e, uddotn_e] = nwmrkcorrect(un_e, udotn_e, uddotn_e, du_e, options);
+[un_e, udotn_e, uddotn_e] = nwmrkcorrect(un_e, udotn_e, uddotn_e, incu_e, options);
 
 % Re-combine solutions4
 un     = [ un_r ;     un_e ];

@@ -78,7 +78,7 @@ iteration = 0;
 % Predict solutions at next time step
 [u_n, udot_n, uddot_n] = fcn_predict(u, udot, uddot, options);
 % First step is zero
-step_x = 0 .* uddot_n;
+incn = 0 .* uddot_n;
 
 % As long as Newton-Raphson has not converged
 while ~converged
@@ -87,16 +87,16 @@ while ~converged
   
   % Calculate corrected solutions i.e., take into account the step of the
   % previous Newton-Raphson loop
-  [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_x, options);
+  [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, incn, options);
   
   % Solve residual and Jacobian for the new estimate
-  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, step_x, options);
+  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, incn, options);
   
   % Calculate step of residual
-  step_x = - jacobian \ fval;
+  incn = - jacobian \ fval;
   
   % Check if converged
-  [converged, exitflag] = is_converged(iteration, fval, step_x, jacobian, options);
+  [converged, exitflag] = is_converged(iteration, fval, incn, jacobian, options);
   
   % Newton shift candidate to current value
   u_n     = u_nk;
@@ -118,7 +118,7 @@ output = struct( ...
   ... % Jacobian at end / final residual
   , 'jacobian', jacobian ...
   ... % Final step size
-  , 'stepsize', step_x ...
+  , 'stepsize', incn ...
 );
 
 

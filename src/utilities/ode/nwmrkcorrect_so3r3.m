@@ -1,9 +1,9 @@
-function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options)
+function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, incn, options)
 %% NWMRKCORRECT_SO3R3 Newmark-Beta correction step in SO3 x R3
 %
-% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, DU, OPTIONS)
+% [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, INCN, OPTIONS)
 % calculates corrected solutions UN, UDOTN, UDDOTN for a Newmark-Beta step given
-% change of solutions DU. This algorithm respects the properties of SO3 by
+% change of solutions INCN. This algorithm respects the properties of SO3 by
 % assuming UP([1,2,3,4]) to be the predicted quaternions and an incremental
 % update between quaternions of DU([1,2,3]), which is the convected relative
 % (incremental) rotation.
@@ -17,7 +17,7 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 % 
 %   ETADOTP                 6x1 array of predicted twist velocities.
 %
-%   DU                      6x1 array of Newmark-Beta correction update.
+%   INCN                    6x1 array of Newmark-Beta correction updates.
 %
 %   OPTIONS                 Structure of Newmark-Beta integrator parameters.
 %
@@ -34,8 +34,10 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-04
+% Date: 2022-03-07
 % Changelog:
+%   2022-04-07
+%     * Rename argument `DU` to `INCN`
 %   2022-03-04
 %       * Remove superfluous code that is no longer needed and was already
 %       commented out
@@ -58,7 +60,7 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, du, options
 
 %% Parse arguments
 
-% NWMRKCORRECT_SO3R3(GP, ETAP, ETADOTP, DU, OPTIONS)
+% NWMRKCORRECT_SO3R3(GP, ETAP, ETADOTP, INCN, OPTIONS)
 narginchk(5, 5);
 
 % [GN, ETAN, ETADOTN] = NWMRKCORRECT_SO3R3(___)
@@ -83,13 +85,13 @@ R_p = quat2rotm(Q_p);
 [Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
 
 % Split increment of twists into angular and linear increments
-[dT, dV] = unbundle(du, 3, 3);
+[inct, incp] = unbundle(incn, 3, 3);
 
 % With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
 % of the convected relative rotation and the associated angular velocities and
 % accelerations.
 T_p = [ 0.0 ; 0.0 ; 0.0 ];
-[T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, dT, options);
+[T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, inct, options);
 
 % Correction of rotation matrix
 dR_n = expSO3(T_n);
@@ -104,9 +106,9 @@ v_p    = R_p * V_p;
 vdot_p = R_p * ( Vdot_p + vec2skew(O_p) * V_p );
 
 % Corrected linear positions, velocities, and accelerations in world frame
-r_n    = r_p    + b * h2 * dV;
-v_n    = v_p    + g * h *  dV;
-vdot_n = vdot_p +          dV;
+r_n    = r_p    + b * h2 * incp;
+v_n    = v_p    + g * h *  incp;
+vdot_n = vdot_p +          incp;
 
 % Corrected linear components in body frame
 V_n    = Rt_n * v_n;
