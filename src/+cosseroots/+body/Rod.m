@@ -266,7 +266,7 @@ classdef Rod < cosseroots.body.Body
   %% CONVERSION
   methods
     
-    function so = struct(obj)
+    function s = struct(obj)
       %% STRUCT
       
       
@@ -297,7 +297,7 @@ classdef Rod < cosseroots.body.Body
       so.ReferenceStrainConstrained = obj.ReferenceStrainConstrained;
       so.StrainModel                = obj.StrainModel;
       
-      s = mergestructs(s, struct@cosseroots.body.Body(obj));
+      s = mergestructs(so, struct@cosseroots.body.Body(obj));
       
     end
     
