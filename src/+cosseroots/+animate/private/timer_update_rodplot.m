@@ -11,8 +11,10 @@ function timer_update_rodplot(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-05
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%       * Add title to axes displaying elapsed time and total time
 %   2022-03-05
 %       * Fix bug plotting trace points twice which would fail if there are no
 %       trace points to be plotted
@@ -51,6 +53,7 @@ ntp = tmr.UserData.NTP;
 pc = tmr.UserData.Plot_Centerline;
 pt = tmr.UserData.Plot_TracePoints;
 pd = tmr.UserData.Plot_Directors;
+hax = tmr.UserData.Axes;
 
 % Get current plot data
 yf_ = yf(:,:,it);
@@ -88,6 +91,9 @@ for id = 1:3
     , 'WData', D(3,idxR,id) ...
   );
 end
+
+% Update axes
+hax.Title.String = tmr.UserData.Title(tmr.UserData.Time(it), tmr.UserData.Time(end));
 
 
 end

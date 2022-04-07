@@ -64,8 +64,10 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%       * Add title to axes displaying elapsed time and total time
 %   2022-03-14
 %       * Add passing of time to underlying kinematics/dynamics algorithms
 %   2022-03-11
@@ -252,6 +254,7 @@ tud.NTP = ntp;
 tud.Directors = idxR;
 tud.FPS = fps;
 tud.Time = t;
+tud.Title = pop(args, 'Title', @(t_, T) sprintf('$%.2f / %.2f\\mathrm{s}$', t_, T));
 
 tud.StartFcn = [ ...
   { @timer_start_figure } ...

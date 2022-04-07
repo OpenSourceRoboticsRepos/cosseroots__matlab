@@ -11,8 +11,10 @@ function timer_start_figure(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-26
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%       * Add title to axes displaying elapsed time and total time
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
 %   2021-11-16
@@ -85,6 +87,9 @@ hax.YAxis.Limits = yl;
 hax.ZAxis.Limits = zl;
 hax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
 hax.DataAspectRatio = [ 1 , 1 , 1 ];
+
+% Set axis title
+hax.Title.String = tmr.UserData.Title(t, T);
 
 % Set axes viewport to ISO
 viewiso(hax);
