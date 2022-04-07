@@ -30,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%       * Use function `NWMRKINCSCALE` to scale increment depending on the
+%       integrator's operation mode
 %   2022-03-14
 %       * Change calling syntax of residual function and replace passing current
 %       and previous states by passing current states and solution update step
@@ -93,7 +96,7 @@ while ~converged
   [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
   
   % Calculate step of residual
-  inck = - jacobian \ fval;
+  inck = nwmrkincscale(- jacobian \ fval, options);
   
   % Check if converged
   [converged, exitflag] = is_converged(iteration, fval, inck, jacobian, options);

@@ -30,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-07
 % Changelog:
+%   2022-04-07
+%       * Use function `NWMRKINCSCALE` to scale increment depending on the
+%       integrator's operation mode
 %   2022-03-14
 %       * Change calling syntax of residual function and replace passing current
 %       and previous states by passing current states and solution update step
@@ -68,7 +71,7 @@ fopts = fsolve_options(options);
 
 % Find the optimal step
 [step_x, fval, exitflag, output, jacobian] = fsolve( ...
-    @(step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, step, options) ...
+    @(step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(step, options), options) ...
   , zeros(size(uddot)) ...
   , fopts ...
 );
@@ -125,7 +128,7 @@ end
 end
 
 
-function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, step_x, options)
+function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, inck, options)
 %% FSOLVEFCN
 
 
@@ -135,10 +138,10 @@ fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 
 % Calculate corrected solutions i.e., take into account the step of the
 % previous Newton-Raphson loop
-[u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, step_x, options);
+[u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, inck, options);
 
 % Solve residual and Jacobian for the new estimate
-[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, step_x, options);
+[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
 
 
 end

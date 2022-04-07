@@ -42,6 +42,8 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, inck, options)%#c
 %     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
 %     step
 %     * Rename argument `DU` to `INCN`
+%     * Remove scaling of `DU` as it is now handled by the outer `NWMRKSTEP`
+%     loop depending on the solver parametrization
 %   2022-03-04
 %       * Fix calculation ot Newmark correction by changing from updates on the
 %       acceleration level to updates on the position level
