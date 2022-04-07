@@ -103,4 +103,22 @@ classdef GegenbauerPolynomial < fem.PolynomialShapeFunction
     
   end
   
+  
+  
+  %% CONVERSION
+  methods
+    
+    function s = struct(obj)
+      %% STRUCT
+      
+      
+      so = struct();
+      so.Alpha = obj.Alpha;
+      
+      s = mergestructs(so, struct@fem.PolynomialShapeFunction(obj));
+      
+    end
+    
+  end
+  
 end

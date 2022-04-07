@@ -46,4 +46,23 @@ classdef ( Abstract ) PolynomialShapeFunction < fem.ShapeFunction
     
   end
   
+  
+  
+  %% CONVERSION
+  methods
+    
+    function s = struct(obj)
+      %% STRUCT
+      
+      
+      so = struct();
+      so.Degree = obj.Degree;
+      so.Order  = obj.Order;
+      
+      s = mergestructs(so, struct@fem.ShapeFunction(obj));
+      
+    end
+    
+  end
+  
 end

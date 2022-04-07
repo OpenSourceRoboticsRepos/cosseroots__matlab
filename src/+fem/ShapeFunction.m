@@ -32,8 +32,17 @@ classdef ( Abstract ) ShapeFunction < handle
   
   
   
-  %% GENERAL METHODS
+  %% CONVERSION
   methods
+    
+    function s = struct(obj)
+      %% STRUCT
+
+      
+      
+      s = struct();
+      
+    end
     
   end
   
