@@ -64,8 +64,10 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-04-11
 % Changelog:
+%   2022-04-11
+%       * Increase temporal chunk size to 100
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-28
@@ -109,7 +111,7 @@ nudot  = numel(udot0);
 nuddot = numel(uddot0);
 
 % Chunk size of pre-allocated memory
-chunk = 5;
+chunk = 100;
 
 % Initialize loop variables
 u_out     = zeros(nu, chunk);
