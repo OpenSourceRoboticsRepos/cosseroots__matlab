@@ -373,6 +373,7 @@ classdef Rod < cosseroots.body.Body
         addParameter(ip_, 'CrossSection', geometry.shape.Ellipse.circle(1e-3));
         addParameter(ip_, 'Density', 1000);
         addParameter(ip_, 'DistributedForces', @cosseroots.forces.void);
+        addParameter(ip_, 'HookeanMatrix', []);
         addParameter(ip_, 'Length', 1);
         addParameter(ip_, 'KinematicsSolver', 'spectral');
         addParameter(ip_, 'MassMatrix', []);
