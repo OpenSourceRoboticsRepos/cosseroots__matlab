@@ -11,8 +11,10 @@ function timer_start_figure(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-04-11
 % Changelog:
+%   2022-04-11
+%       * Fix callback creating elapsed time title
 %   2022-04-07
 %       * Add title to axes displaying elapsed time and total time
 %   2022-01-26
@@ -33,6 +35,9 @@ nargoutchk(0, 0);
 
 
 %% Process
+
+% Number of times the task has been executed
+it = 1;
 
 % Retrieve rod object and state per frame
 yf = tmr.UserData.State;
@@ -89,7 +94,8 @@ hax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
 hax.DataAspectRatio = [ 1 , 1 , 1 ];
 
 % Set axis title
-hax.Title.String = tmr.UserData.Title(t, T);
+hax.Title.Interpreter = 'latex';
+hax.Title.String = tmr.UserData.Title(tmr.UserData.Time(it), tmr.UserData.Time(end));
 
 % Set axes viewport to ISO
 viewiso(hax);
@@ -110,6 +116,7 @@ function [x, y, z] = find_axes_limits(data3d)
 %% FIND_AXES_LIMITS
 %
 % [X, Y, Z] = FIND_AXES_LIMITS(DATA3D)
+
 
 
 % Find minima and maxima in the data
