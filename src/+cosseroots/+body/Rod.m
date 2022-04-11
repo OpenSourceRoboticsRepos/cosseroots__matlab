@@ -207,7 +207,7 @@ classdef Rod < cosseroots.body.Body
       if isempty(args.MassMatrix)
         args.MassMatrix = blkdiag( ...
               obj.Density .* obj.MomentOfInertia ...
-            , obj.Density * obj.CrossSectionArea .* eye(3, 3) ...
+            , obj.Density .* obj.CrossSectionArea .* eye(3, 3) ...
         );
       end
       obj.MassMatrix = args.MassMatrix;
@@ -215,10 +215,10 @@ classdef Rod < cosseroots.body.Body
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
       obj.ReducedHookeanMatrix = transpose(obj.B) * obj.HookeanMatrix * obj.B;
-      obj.ReducedMassMatrix = transpose(obj.B) * obj.MassMatrix * obj.B;
+      obj.ReducedMassMatrix    = transpose(obj.B) * obj.MassMatrix    * obj.B;
       
       % % Generalized stiffness and damping matrix for elastic coordinates
-      obj.GeneralizedDampingMatrix = cosseroots.generalized_damping(obj, 'ode');
+      obj.GeneralizedDampingMatrix   = cosseroots.generalized_damping(obj, 'ode');
       obj.GeneralizedStiffnessMatrix = cosseroots.generalized_stiffness(obj, 'ode');
       
       % State-dependent external wrench in local rod frame
@@ -229,7 +229,7 @@ classdef Rod < cosseroots.body.Body
       % Reference strain of constrained strains
       obj.ReferenceStrainConstrained = transpose(obj.BBar) * obj.ReferenceStrain;
       % Reference strain of free strains
-      obj.ReferenceStrainAllowed = transpose(obj.B) * obj.ReferenceStrain;
+      obj.ReferenceStrainAllowed     = transpose(obj.B)    * obj.ReferenceStrain;
       
       % Kinematics solver: spectral or integral
       obj.KinematicsSolver = args.KinematicsSolver;
