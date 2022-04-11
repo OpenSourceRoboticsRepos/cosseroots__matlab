@@ -14,8 +14,10 @@ function pretty(varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-04-11
 % Changelog:
+%   2022-04-11
+%       * Use `textinterpreters` to set all text interpreters
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -95,6 +97,9 @@ ax.ZAxis.Label.String = '$z / \mathrm{m}$';
 ax.ZAxis.Label.FontSize = 12;
 ax.ZAxis.TickLabelInterpreter = 'latex';
 ax.ZAxis.FontSize = 12;
+
+% Set all text interpreters to be the same
+textinterpreters(ax, 'latex');
 
 
 end

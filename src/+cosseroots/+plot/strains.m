@@ -18,8 +18,12 @@ function varargout = strains(rod, s, qe, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-04-11
 % Changelog:
+%   2022-04-11
+%       * Use `textinterpreters` to set all text interpreters
+%       * Ensure label/legend interpreter is set before typesetting LaTeX
+%       labels/legends
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-01
@@ -155,26 +159,31 @@ set(hxi, 'Parent', hg);
 %% Finalization
 
 % Adjust x-axis
-ax.XAxis.Label.String = '$X / \mathrm{m}$';
 ax.XAxis.Label.Interpreter = 'latex';
+ax.XAxis.Label.String = '$X / \mathrm{m}$';
 ax.XAxis.Label.FontSize = 18;
+ax.XAxis.TickLabelInterpreter = 'latex';
 ax.XAxis.Limits = [ 0.0 , 1.0 ];
+ax.XAxis.TickLabels = arrayfun(@(xt) sprintf(ax.XAxis.TickLabelFormat, xt * rod.Length), ax.XAxis.TickValues, 'UniformOutput', false);
 
 % Adjust left y-axis
 ax.YAxis(1).Color = [ 0.0 , 0.0 , 0.0 ];
-ax.YAxis(1).Label.String = '$K / \left( \cdot \right)$';
 ax.YAxis(1).Label.Interpreter = 'latex';
+ax.YAxis(1).Label.String = '$K / \left( \cdot \right)$';
 ax.YAxis(1).Label.FontSize = 18;
 ax.YAxis(1).Limits = [ -1.05 , +1.05 ] * max(abs(ax.YAxis(1).Limits));
+ax.YAxis(1).TickLabelInterpreter = 'latex';
 
 % Adjust right y-axis
 ax.YAxis(2).Color = [ 0.0 , 0.0 , 0.0 ];
-ax.YAxis(2).Label.String = '$\Gamma / \left( \cdot \right)$';
 ax.YAxis(2).Label.Interpreter = 'latex';
+ax.YAxis(2).Label.String = '$\Gamma / \left( \cdot \right)$';
 ax.YAxis(2).Label.FontSize = 18;
 ax.YAxis(2).Limits = [ -1.05 , +1.05 ] * max(abs(ax.YAxis(2).Limits));
+ax.YAxis(2).TickLabelInterpreter = 'latex';
 
 % Axis title
+ax.Title.Interpreter = 'latex';
 ax.Title.String = 'Strains';
 
 % Add a legend
@@ -188,8 +197,14 @@ ax.Legend.String = { ...
   , '$\Gamma_{1}$', '$\Gamma_{2}$', '$\Gamma_{3}$' ...
 };
 
+% Set all text interpreters to be the same
+textinterpreters(ax, 'latex');
 
-% Assign output(s)
+
+
+%% Outputs
+
+% H = STRAINS(___)
 if nargout > 0
   varargout{1} = hg;
 end
