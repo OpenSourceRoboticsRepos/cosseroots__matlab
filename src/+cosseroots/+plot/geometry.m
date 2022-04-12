@@ -1,11 +1,11 @@
-function varargout = shape(rod, s, y, varargin)
-%% SHAPE
+function varargout = geometry(rod, s, y, varargin)
+%% GEOMETRY
 %
-% SHAPE(ROD, S, Y)
+% GEOMETRY(ROD, S, Y)
 %
-% SHAPE(ROD, S, Y, Name, Value, ...)
+% GEOMETRY(ROD, S, Y, Name, Value, ...)
 %
-% SHAPE(AX, ___)
+% GEOMETRY(AX, ___)
 %
 % Inputs:
 %
@@ -41,29 +41,29 @@ function varargout = shape(rod, s, y, varargin)
 
 %% Parse arguments
 
-% SHAPE(ROD, S, Y)
-% SHAPE(ROD, S, Y, ___)
-% SHAPE(AX, ROD, S, Y)
-% SHAPE(AX, ROD, S, Y, ___)
+% GEOMETRY(ROD, S, Y)
+% GEOMETRY(ROD, S, Y, ___)
+% GEOMETRY(AX, ROD, S, Y)
+% GEOMETRY(AX, ROD, S, Y, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, s, y, varargin{:});
 
-% SHAPE(ROD, S, Y)
-% SHAPE(ROD, S, Y, Name, Value)
+% GEOMETRY(ROD, S, Y)
+% GEOMETRY(ROD, S, Y, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
 
-% SHAPE(AX, ROD, S, Y)
-% SHAPE(AX, ROD, S, Y, Name, Value)
+% GEOMETRY(AX, ROD, S, Y)
+% GEOMETRY(AX, ROD, S, Y, Name, Value)
 else
   narginchk(4, Inf);
   
 end
 
-% SHAPE(___)
-% HP = SHAPE(___)
+% GEOMETRY(___)
+% HP = GEOMETRY(___)
 nargoutchk(0, 1);
 
 
@@ -105,16 +105,16 @@ Q = quatnormalized(y(0 + [1,2,3,4],:));
 r = y(4 + [1,2,3],:);
 R = quat2rotm(Q);
 
-% Sweep the cross section shape along the curve
+% Sweep the cross section geometry along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});
-[X, Y, Z] = sweep3(rod.CrossSection, r, R, sweepArgs{:});
+[X, Y, Z] = sweep3(rod.Geometry, r, R, sweepArgs{:});
 
 % Surface plot of the rod's outer surface
 hg = surf( ...
     ax ...
   , X, Y, Z ...
   , ones(size(Z)) ... # Color
-  , 'Tag', 'Shape' ...
+  , 'Tag', 'Geometry' ...
   , kwargs.Args{:} ...
 );
 
