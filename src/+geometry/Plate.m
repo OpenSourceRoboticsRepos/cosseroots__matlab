@@ -1,0 +1,169 @@
+classdef Plate < geometry.PlanarGeometry
+  %% PLATE
+  %
+  % PLATE(WIDTH, HEIGHT)
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Width (1,1) double = 1.0
+    
+    Height (1,1) double = 1.0
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR
+  methods
+    
+    function obj = Plate(w, h)
+      %% PLATE
+      
+      
+      
+      obj@geometry.PlanarGeometry();
+      
+      obj.Width = w;
+      obj.Height = h;
+      
+    end
+    
+  end
+  
+  
+  
+  %% STATIC CONSTRUCTORS
+  methods ( Static )
+    
+    function obj = unit()
+      %% UNIT
+      
+      
+      
+      obj = geometry.Plate(1.0, 1.0);
+      
+    end
+    
+    
+    function obj = square(w)
+      %% SQUARE
+      
+      
+      
+      % SQUARE()
+      % SQUARE(W)
+      narginchk(0, 1);
+      
+      % SQUARE(___)
+      % OBJ = SQUARE(___)
+      nargoutchk(0, 1);
+      
+      % SQUARE()
+      if nargin < 1 || isempty(w)
+        w = 1.0;
+      end
+      
+      obj = geometry.Plate(w, w);
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function a = area(obj)
+      %% AREA
+      
+      
+      
+      w = obj.Width;
+      h = obj.Height;
+      
+      a = w * h;
+      
+    end
+    
+    
+    function varargout = perimeter(obj, varargin)
+      %% PERIMETER
+      
+      
+      
+      % PERIMETER(OBJ)
+      % PERIMETER(OBJ, ARG1, ...)
+      narginchk(1, Inf);
+      
+      % PERIMETER(___)
+      % XY = PERIMETER(___)
+      % [X, Y] = PERIMETER(___)
+      nargoutchk(0, 2);
+      
+      w = obj.Width;
+      h = obj.Height;
+      
+      x = [ +1 ; -1 ; -1 ; +1 ; +1 ] .* w / 2;
+      y = [ +1 ; +1 ; -1 ; -1 ; +1 ] .* h / 2;
+      
+      % [X, Y] = PERIMETER(___)
+      if nargout > 1
+        varargout = { x , y };
+        
+      % PERIMETER(___)
+      % XY = PERIMETER(___)
+      else
+        varargout = {[ x , y ]};
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% GEOMETRY METHODS
+  methods ( Access = protected )
+    
+    function ami = make_planar_second_moment_of_area(obj)
+      %% MAKE_PLANAR_SECOND_MOMENT_OF_AREA
+      
+      
+      
+      w = obj.Width;
+      h = obj.Height;
+      
+      wh = w * h;
+      hh = h * h;
+      ww = w * w;
+      
+      ami = 1 / 12 * diag([ wh * hh , wh * ww ]);
+      
+      
+    end
+    
+    
+    function pmi = make_polar_second_moment_of_area(obj)
+      %% MAKE_POLAR_SECOND_MOMENT_OF_AREA
+      
+      
+      
+      w = obj.Width;
+      h = obj.Height;
+      
+      wh = w * h;
+      hh = h * h;
+      ww = w * w;
+      
+      pmi = 1 / 12 * wh * ( ww + hh );
+      
+    end
+    
+  end
+  
+end
