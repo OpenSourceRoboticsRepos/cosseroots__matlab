@@ -1,5 +1,0 @@
-% +TEST
-%
-% Files
-%   RodTestCase   - RODTESTCASE
-
