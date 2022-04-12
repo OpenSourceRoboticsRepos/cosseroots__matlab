@@ -22,11 +22,17 @@ classdef ( Abstract ) ShapeFunction < handle
   
   
   
-  %% ABSTRACT METHODS
-  methods ( Abstract )
+  %% EVALUATION METHODS
+  methods
     
-    varargout = evaluate(obj, x, varargin);
+    function y = evaluate(obj, x, varargin)
       %% EVALUATE
+      
+      
+      
+      y = zeros(1, 0);
+      
+    end
     
   end
   
