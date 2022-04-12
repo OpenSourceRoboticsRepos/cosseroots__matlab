@@ -1,5 +1,14 @@
-classdef ( Abstract ) ShapeFunction < handle
+classdef ShapeFunction < handle
   %% SHAPEFUNCTION Generic class for any FEM shape function
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    DegreesOfFreedom (1, :) double
+    
+  end
   
   
   

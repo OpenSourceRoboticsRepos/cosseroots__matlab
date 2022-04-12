@@ -28,7 +28,8 @@ classdef ( Abstract ) PolynomialShapeFunction < fem.ShapeFunction
       nargoutchk(0, 1);
       
       obj.Degree = d;
-      obj.Order = obj.Degree + 1;
+      obj.Order  = obj.Degree + 1;
+      obj.DegreesOfFreedom = obj.Order;
       
     end
     
