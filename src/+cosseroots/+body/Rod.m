@@ -1,11 +1,11 @@
-classdef Rod < cosseroots.body.Body
+classdef Rod < cosseroots.body.ElasticBody
   %% ROD
   %
   % ROD(Name, Value, ...)
   %
   % Name/value input arguments
   %
-  %   CrossSection
+  %   Geometry
   %
   %   Density
   %
@@ -20,7 +20,7 @@ classdef Rod < cosseroots.body.Body
   %   YoungModulus
   %
   % See also
-  %   COSSEROOTS.BODY.BODY
+  %   COSSEROOTS.BODY.ELASTICBODY
   
   
   
@@ -29,17 +29,17 @@ classdef Rod < cosseroots.body.Body
     
     % Object representing the shape of the cross-section. Mostly just used in
     % visualization
-    CrossSection %geometry.shape.PlanarShape
+    Geometry geometry.PlanarGeometry
     
     % Rod density [ kg / m3 ]
     Density (1, 1) double = 1
     
     % Callback of distributed forces
     % F(ROD, S, G, ETA)
-    DistributedForces %boyer.forces.DistributedForce
+    DistributedForces
     
     % Indicator how the rod's kinematics should be solved
-    KinematicsSolver (1,:) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
+    KinematicsSolver (1, :) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
     
     % Unstrained length of rod [ m ]
     Length (1, 1) double = 1
@@ -48,7 +48,7 @@ classdef Rod < cosseroots.body.Body
     ShearModulus (1, 1) double = 1
     
     % Shape function object used to evaluate $\Phi$
-    ShapeFunction %fem.ShapeFunction
+    ShapeFunction fem.ShapeFunction
     
     % Linear elastic modulus [ Pa ]
     YoungModulus (1, 1) double = 1
@@ -68,13 +68,13 @@ classdef Rod < cosseroots.body.Body
   properties ( SetAccess = protected )
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
-    AllowedStrains double
+    AllowedStrains (1, 6) double
     
     % Mapping matrix of all strains to allowed strains
-    B logical
+    B (6, :) logical
     
     % Mapping matrix of all strains to constrained strains
-    BBar logical
+    BBar (6, :) logical
     
     % Rod's cross section area [ m2 ]
     CrossSectionArea (1, 1) double
@@ -142,56 +142,57 @@ classdef Rod < cosseroots.body.Body
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      % Parse variable input arguments
-      [args, pargs] = cosseroots.body.Rod.parse(varargin{:});
+      [args, vargs, nargs] = cosseroots.body.Rod.parse( ...
+          cosseroots.body.Rod.inputParser() ...
+        , varargin{:} ....
+      );
       
       % Call parent constructor with the structure of unmatched arguments
-      obj@cosseroots.body.Body(pargs);
-      
-      % Short-hand variables for results
-      sm  = args.StrainModel;
-      L   = args.Length;
-      rho = args.Density;
-      E   = args.YoungModulus;
-      G   = args.ShearModulus;
-      cs  = args.CrossSection;
-      sf  = args.ShapeFunction;
-      df  = args.DistributedForces;
+      obj@cosseroots.body.ElasticBody(vargs);
       
       % Set strain model and convert into logical vector form
-      obj.StrainModel = sm;
+      obj.StrainModel = args.StrainModel;
       obj.AllowedStrains = cosseroots.model2allowedstrains(obj.StrainModel{:});
       
       % Strain decomposition matrices
       [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrains);
       
       % Cross-section of beam
-      obj.CrossSection = cs;
+      obj.Geometry = args.Geometry;
       
       % Length of beam
-      obj.Length = L;
+      obj.Length = args.Length;
       % Elastic modulus of beam
-      obj.YoungModulus = E;
+      obj.YoungModulus = args.YoungModulus;
+      E = obj.YoungModulus;
       % Shear modulus of beam
-      obj.ShearModulus = G;
+      obj.ShearModulus = args.ShearModulus;
+      G = obj.ShearModulus;
       % Density of rod
-      obj.Density = rho;
+      obj.Density = args.Density;
       
       % Cross sectional area of beam
-      obj.CrossSectionArea = area(cs);
+      if isempty(args.CrossSectionArea)
+        args.CrossSectionArea = area(obj.Geometry);
+      end
+      obj.CrossSectionArea = args.CrossSectionArea;
+      
       % Second moment of area of rods
-      pmi = polar_moment_of_inertia(cs);
-      ami = area_moment_of_inertia(cs);
-      obj.MomentOfInertia = blkdiag(pmi, ami);
+      if isempty(args.MomentOfInertia)
+        args.MomentOfInertia = blkdiag( ...
+            obj.Geometry.PolarSecondMomentOfArea ...
+          , obj.Geometry.PlanarSecondMomentOfArea ...
+        );
+      end
+      obj.MomentOfInertia = args.MomentOfInertia;
       
       % Shape function basis object
-      obj.ShapeFunction = sf;
-      
+      obj.ShapeFunction = args.ShapeFunction;
       
       % Number of strains
       obj.NS = sum(obj.AllowedStrains);
       % Number of generalized coordinates
-      obj.NQe = obj.ShapeFunction.Order * obj.NS;
+      obj.NQe = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
       
       % Full spatial damping matrix
       obj.DampingMatrix = diag(zeros(6, 1));
@@ -222,7 +223,7 @@ classdef Rod < cosseroots.body.Body
       obj.GeneralizedStiffnessMatrix = cosseroots.generalized_stiffness(obj, 'ode');
       
       % State-dependent external wrench in local rod frame
-      obj.DistributedForces = df;
+      obj.DistributedForces = args.DistributedForces;
       
       % Reference strain configuration
       obj.ReferenceStrain = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
@@ -250,7 +251,7 @@ classdef Rod < cosseroots.body.Body
       
       r = cosseroots.body.Rod( ...
           'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'CrossSection', geometry.shape.Ellipse.circle(0.0176) ...
+        , 'Geometry', geometry.Ellipse.circle(0.0176) ...
         , 'Density', 7800 ...
         , 'GravityConstant', 0 ...
         , 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ] ...
@@ -270,7 +271,7 @@ classdef Rod < cosseroots.body.Body
       
       r = cosseroots.body.Rod( ...
           'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'CrossSection', geometry.shape.Ellipse.circle(0.01) ...
+        , 'Geometry', geometry.Ellipse.circle(0.01) ...
         , 'Density', 7800 ...
         , 'GravityConstant', 0 ...
         , 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ] ...
@@ -289,7 +290,7 @@ classdef Rod < cosseroots.body.Body
       
       r = cosseroots.body.Rod( ...
           'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'CrossSection', geometry.shape.Ellipse.circle(0.07) ...
+        , 'Geometry', geometry.Ellipse.circle(0.07) ...
         , 'Density', 950 ...
         , 'GravityConstant', 0 ...
         , 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ] ...
@@ -316,7 +317,7 @@ classdef Rod < cosseroots.body.Body
       
       
       so = struct();
-      so.CrossSection               = struct(obj.CrossSection);
+      so.Geometry                   = struct(obj.Geometry);
       so.Density                    = obj.Density;
       so.DistributedForces          = func2str(obj.DistributedForces);
       so.KinematicsSolver           = obj.KinematicsSolver;
@@ -341,7 +342,7 @@ classdef Rod < cosseroots.body.Body
       so.ReferenceStrainConstrained = obj.ReferenceStrainConstrained;
       so.StrainModel                = obj.StrainModel;
       
-      s = mergestructs(so, struct@cosseroots.body.Body(obj));
+      s = mergestructs(so, struct@cosseroots.body.ElasticBody(obj));
       
     end
     
@@ -366,49 +367,34 @@ classdef Rod < cosseroots.body.Body
   
   
   %% PROTECTED STATIC METHODS
-  methods ( Static, Access = private )
-    
-    function [args, pargs] = parse(varargin)
-      %% PARSE
-      
-      
-      
-      ip = cosseroots.body.Rod.inputParser();
-      parse(ip, varargin{:});
-      
-      args = ip.Results;
-      pargs = ip.Unmatched;
-      
-    end
-    
+  methods ( Static, Access = protected )
     
     function ip = inputParser()
       %% INPUTPARSER
       
       
-      persistent ip_
       
-      if isempty(ip_)
-        ip_ = inputParser();
-        
-        addParameter(ip_, 'CrossSection', geometry.shape.Ellipse.circle(1e-3));
-        addParameter(ip_, 'Density', 1000);
-        addParameter(ip_, 'DistributedForces', @cosseroots.forces.void);
-        addParameter(ip_, 'HookeanMatrix', []);
-        addParameter(ip_, 'Length', 1);
-        addParameter(ip_, 'KinematicsSolver', 'spectral');
-        addParameter(ip_, 'MassMatrix', []);
-        addParameter(ip_, 'ShapeFunction', fem.LegendrePolynomial(2));
-        addParameter(ip_, 'ShearModulus', 1e6);
-        addParameter(ip_, 'StrainModel', {'inextensible', 'kirchhoff'});
-        addParameter(ip_, 'YoungModulus', 1e9);
-        
-        ip_.KeepUnmatched = true;
-        ip_.FunctionName = 'cosseroots.body.Rod';
-        
-      end
+      ip = inputParser();
+
+      addParameter(ip, 'Geometry', geometry.Ellipse.circle(0.10));
+      addParameter(ip, 'CrossSectionArea', pi * (0.10^2));
+      addParameter(ip, 'Density', 1000);
+      addParameter(ip, 'DistributedForces', @cosseroots.forces.void);
+      addParameter(ip, 'HookeanMatrix', []);
+      addParameter(ip, 'Length', 1);
+      addParameter(ip, 'KinematicsSolver', 'spectral');
+      addParameter(ip, 'MassMatrix', []);
+      addParameter(ip, 'MomentOfInertia', []);
+      addParameter(ip, 'ShapeFunction', fem.LegendrePolynomial(2));
+      addParameter(ip, 'ShearModulus', 1e6);
+      addParameter(ip, 'StrainModel', {'inextensible', 'kirchhoff'});
+      addParameter(ip, 'YoungModulus', 1e9);
       
-      ip = ip_;
+      ip.CaseSensitive = false;
+      ip.FunctionName = 'cosseroots.body.Rod';
+      ip.KeepUnmatched = true;
+      ip.PartialMatching = true;
+      ip.StructExpand = true;
       
     end
     
@@ -424,7 +410,7 @@ classdef Rod < cosseroots.body.Body
       
       
       
-      cobj = copyElement@cosseroots.body.Body(obj);
+      cobj = copyElement@cosseroots.body.ElasticBody(obj);
       
     end
     

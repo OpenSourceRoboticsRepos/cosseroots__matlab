@@ -43,15 +43,16 @@ classdef ( Abstract ) Body < handle ...
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
+      [args, vargs, nargs] = cosseroots.body.Body.parse( ...
+          cosseroots.body.Body.inputParser() ...
+        , varargin{:} ....
+      );
+      
       obj@handle();
       obj@matlab.mixin.Copyable();
       
-      ip = cosseroots.body.Body.inputParser();
-      
-      parse(ip, varargin{:});
-      
-      obj.GravityConstant = ip.Results.GravityConstant;
-      obj.GravityDirection = ip.Results.GravityDirection;
+      obj.GravityConstant  = args.GravityConstant;
+      obj.GravityDirection = args.GravityDirection;
       
     end
     
@@ -60,24 +61,39 @@ classdef ( Abstract ) Body < handle ...
   
   
   %% STATIC METHODS
-  methods ( Static, Access = private )
+  methods ( Static, Access = protected )
+    
+    function [args, vargs, nargs] = parse(ip, varargin)
+      %% PARSE
+      
+      
+      
+      narginchk(1, Inf);
+      nargoutchk(0, 3);
+      
+      parse(ip, varargin{:});
+      
+      args  = ip.Results;
+      vargs = ip.Unmatched;
+      nargs = numel(fieldnames(args));
+      
+    end
+    
     
     function ip = inputParser()
       %% INPUTPARSER
       
       
-      persistent ip_
       
-      if isempty(ip_)
-        ip_ = inputParser();
-        addParameter(ip_, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
-        addParameter(ip_, 'GravityConstant', 0.00);
-        
-        ip_.KeepUnmatched = true;
-        ip_.FunctionName = 'cosseroots.body.Body';
-      end
+      ip = inputParser();
+      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
+      addParameter(ip, 'GravityConstant', 0.00);
       
-      ip = ip_;
+      ip.CaseSensitive   = true;
+      ip.FunctionName    = 'cosseroots.body.Body';
+      ip.KeepUnmatched   = true;
+      ip.PartialMatching = true;
+      ip.StructExpand    = true;
       
     end
     
