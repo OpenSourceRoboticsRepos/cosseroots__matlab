@@ -152,7 +152,10 @@ classdef Rod < cosseroots.body.ElasticBody
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = args.StrainModel;
-      obj.AllowedStrains = cosseroots.model2allowedstrains(obj.StrainModel{:});
+      if ~isempty(args.AllowedStrains)
+        args.AllowedStrains = cosseroots.model2allowedstrains(obj.StrainModel{:});
+      end
+      obj.AllowedStrains = args.AllowedStrains;
       
       % Strain decomposition matrices
       [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrains);
@@ -389,6 +392,7 @@ classdef Rod < cosseroots.body.ElasticBody
       addParameter(ip, 'ShearModulus', 1e6);
       addParameter(ip, 'StrainModel', {'inextensible', 'kirchhoff'});
       addParameter(ip, 'YoungModulus', 1e9);
+      addParameter(ip, 'AllowedStrains', []);
       
       ip.CaseSensitive = false;
       ip.FunctionName = 'cosseroots.body.Rod';
