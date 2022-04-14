@@ -68,7 +68,7 @@ classdef Rod < cosseroots.body.ElasticBody
   properties ( SetAccess = protected )
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
-    AllowedStrains (1, 6) double
+    AllowedStrain (1, 6) double
     
     % Mapping matrix of all strains to allowed strains
     B (6, :) logical
@@ -98,7 +98,7 @@ classdef Rod < cosseroots.body.ElasticBody
     % 3x3 Moment of inertia as diag(POLAR, AREA(1), AREA(2))
     MomentOfInertia (3, 3) double = zeros(3, 3)
     
-    % Number of free strains, inferred from OBJ.ALLOWEDSTRAINS
+    % Number of free strains, inferred from OBJ.ALLOWEDSTRAIN
     NS (1, 1) double
     % Number of generalized elastic coordinates
     NQe (1, 1) double
@@ -152,13 +152,13 @@ classdef Rod < cosseroots.body.ElasticBody
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = args.StrainModel;
-      if ~isempty(args.AllowedStrains)
-        args.AllowedStrains = cosseroots.model2allowedstrains(obj.StrainModel{:});
+      if ~isempty(args.AllowedStrain)
+        args.AllowedStrain = cosseroots.model2allowedstrains(obj.StrainModel{:});
       end
-      obj.AllowedStrains = args.AllowedStrains;
+      obj.AllowedStrain = args.AllowedStrain;
       
       % Strain decomposition matrices
-      [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrains);
+      [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrain);
       
       % Cross-section of beam
       obj.Geometry = args.Geometry;
@@ -193,7 +193,7 @@ classdef Rod < cosseroots.body.ElasticBody
       obj.ShapeFunction = args.ShapeFunction;
       
       % Number of strains
-      obj.NS = sum(obj.AllowedStrains);
+      obj.NS = sum(obj.AllowedStrain);
       % Number of generalized coordinates
       obj.NQe = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
       
@@ -328,7 +328,7 @@ classdef Rod < cosseroots.body.ElasticBody
       so.ShearModulus               = obj.ShearModulus;
       so.ShapeFunction              = struct(obj.ShapeFunction);
       so.YoungModulus               = obj.YoungModulus;
-      so.AllowedStrains             = obj.AllowedStrains;
+      so.AllowedStrain              = obj.AllowedStrain;
       so.DampingMatrix              = obj.DampingMatrix;
       so.GeneralizedDampingMatrix   = obj.GeneralizedDampingMatrix;
       so.GeneralizedStiffnessMatrix = obj.GeneralizedStiffnessMatrix;
@@ -392,7 +392,7 @@ classdef Rod < cosseroots.body.ElasticBody
       addParameter(ip, 'ShearModulus', 1e6);
       addParameter(ip, 'StrainModel', {'inextensible', 'kirchhoff'});
       addParameter(ip, 'YoungModulus', 1e9);
-      addParameter(ip, 'AllowedStrains', []);
+      addParameter(ip, 'AllowedStrain', []);
       
       ip.CaseSensitive = false;
       ip.FunctionName = 'cosseroots.body.Rod';
