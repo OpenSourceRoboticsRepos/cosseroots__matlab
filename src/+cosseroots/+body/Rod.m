@@ -152,7 +152,7 @@ classdef Rod < cosseroots.body.ElasticBody
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = args.StrainModel;
-      if ~isempty(args.AllowedStrain)
+      if  isempty(args.AllowedStrain)
         args.AllowedStrain = cosseroots.model2allowedstrains(obj.StrainModel{:});
       end
       obj.AllowedStrain = args.AllowedStrain;
