@@ -402,7 +402,7 @@ classdef Rod < cosseroots.body.ElasticBody
       ip = inputParser();
 
       addParameter(ip, 'Geometry', geometry.Ellipse.circle(0.10));
-      addParameter(ip, 'CrossSectionArea', pi * (0.10^2));
+      addParameter(ip, 'CrossSectionArea', []);
       addParameter(ip, 'Density', 1000);
       addParameter(ip, 'DistributedForces', @cosseroots.forces.void);
       addParameter(ip, 'HookeanMatrix', []);
