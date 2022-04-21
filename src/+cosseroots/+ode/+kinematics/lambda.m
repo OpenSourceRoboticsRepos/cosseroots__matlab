@@ -118,7 +118,8 @@ g = tform(Q, r);
 % Transformation for external forces
 gd = quat2tform(Q);
 
-% Distributed forces along rod
+% Distributed forces along rod in world frame (they are later transformed into
+% body frame)
 fd = cosseroots.forces.distributed(rod, t, s, g, eta);
 
 % Build matrices for linear ODE
