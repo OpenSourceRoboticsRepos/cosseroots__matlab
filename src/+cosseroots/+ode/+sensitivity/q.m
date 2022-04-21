@@ -1,13 +1,14 @@
-function [A, b] = jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
-%% ETADOT Differential equation of accelerations with respect to twists
+function [A, b] = q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+%% Q Differential equation of Quaternions with respect to path coordinate
 %
-% DJETADS = JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+% DJQDS = Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA,
+% JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate JETADOT ODE.
+%   T                       Scalar time at which to evaluate JQ ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -27,9 +28,9 @@ function [A, b] = jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, j
 %
 % Outputs:
 %
-%   DJETADOTDS              Description of argument DJETADOTDS
+%   DQDS                    Description of argument DQDS
 %
-%   A                       6x19xN array of linear form of the ODE.
+%   A                       4x19xN array of linear form of the ODE.
 %
 %   B                       6xN vector of linear form of the ODE.
 
@@ -37,8 +38,11 @@ function [A, b] = jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, j
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Move function into subpackage `cosseroots.ode.sensitivity`
+%       * Rename function to `Q`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -55,12 +59,12 @@ function [A, b] = jetadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, j
 
 %% Parse arguments
 
-% JETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+% Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
 narginchk(17, 17);
 
-% JETADOT(___)
-% DJETDOTAS = JETADOT(___)
-% [A, B] = JETADOT(___)
+% Q(___)
+% DJQDS = Q(___)
+% [A, B] = Q(___)
 nargoutchk(0, 2);
 
 
@@ -70,17 +74,26 @@ nargoutchk(0, 2);
 % Quick variables
 L = rod.Length;
 nqe = rod.NQe;
-z_6_3   = zeros(6, 3);
-z_6_4   = zeros(6, 4);
-z_6_19  = zeros(6, 19);
+z_4_3   = zeros(4, 3);
+z_4_6   = zeros(4, 6);
+z_4_19  = zeros(4, 19);
+z_4_nqe = zeros(4, nqe);
 
-phi = cosseroots.basis(rod, s);
 B = rod.B;
+phi = cosseroots.basis(rod, s);
+
+% Split strains into angular and linear strains
+[K, ~] = cosseroots.kinematics.splitstrain(xi);
 
 % Jacobian of strains wrt elastic coordinates
-jxi     = pagemult(B, phi);
-jxidot  = pagemult(B, phi);
-jxiddot = pagemult(B, phi);
+jxi = pagemult(B, phi);
+
+% Jacobian of angular and linear strains
+[jK, ~] = cosseroots.kinematics.splitstrain(jxi);
+
+% Build matrices of quaternion ODE
+[~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
+A_q = quatmat(Q);
 
 % Matrix of Jacobians of solution with respect to initial values
 jy0 = [ jQ , jr , jeta , jetadot ];
@@ -90,29 +103,29 @@ jp  = [ jqe , jqedot, jqeddot ];
 % Total Jacobian of system
 jy = [ jy0 , jp ];
 
-% Derivative of function with respect to state vector
+% Derivative of function with respect to state vector Y
 %   Y = [ Q , R , ETA , ETADOT ]
 A = [ ...
-  ... % d / d Q       % 6 x 4
-    z_6_4 ...
-  ... % d / d r       % 6 x 3
-  , z_6_3 ...
-  ... % d / d eta     % 6 x 6
-  , -ady(xidot) ...
-  ... % d / d etadot  % 6 x 6
-  , -ady(xi) ...
+  ... % d / d Q       % 4 x 4
+    1 / 2 * A_k ...
+  ... % d / d r       % 4 x 3
+  , z_4_3 ...
+  ... % d / d eta     % 4 x 6
+  , z_4_6 ...
+  ... % d / d etadot  % 4 x 6
+  , z_4_6 ...
 ];
 
 % Derivative of function with respect initial values vector Y0
-dfq_dy0 = z_6_19;
+dfq_dy0 = z_4_19;
 % Derivaitve of function with respect to parameters (elastic coordinates)
 dfq_dp = [ ...
-  ... % d / d qe      % 6 x nqe
-    permute(pagemult(-ady(jxi), permute(etadot, [1, 3, 2])), [1, 3, 2]) ...
-  ... % d / d qedot   % 6 x nqe
-  , permute(pagemult(-ady(jxidot), permute(eta, [1, 3, 2])), [1, 3, 2]) ...
-  ... % d / d qeddot  % 6 x nqe
-  , jxiddot ...
+  ... % d / d qe      % 4 x nqe
+    1 / 2 * A_q * [ zeros(1, nqe) ; jK ] ...
+  ... % d / d qedot   % 4 x nqe
+  , z_4_nqe ...
+  ... % d / d qeddot  % 4 x nqe
+  , z_4_nqe ...
 ];
 b = [ dfq_dy0 , dfq_dp ];
 
@@ -120,7 +133,7 @@ b = [ dfq_dy0 , dfq_dp ];
 A = L * A;
 b = L * b;
 
-% DJETADOTDS = JETADOT(___)
+% DJQDS = Q(___)
 if nargout < 2
   % Compose right hand side of ODE
   A = A * jy(1:size(A,2),:) + b;

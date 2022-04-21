@@ -1,7 +1,7 @@
-function [A, b] = jqa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
-%% JQA Differential equation of generalized strains with respect to path coordinate
+function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl, jqa)%#codegen
+%% QA Differential equation of generalized strains with respect to path coordinate
 %
-% DJQADS = JQA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE,
+% DJQADS = QA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE,
 % JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 %
 % Inputs:
@@ -42,8 +42,11 @@ function [A, b] = jqa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Move function into subpackage `cosseroots.ode.sensitivity`
+%       * Rename function to `QA`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -62,12 +65,12 @@ function [A, b] = jqa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ
 
 %% Parse arguments
 
-% JQA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
+% QA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL, JQA)
 narginchk(21, 21);
 
-% JQA(___)
-% DJQADS = JQA(___)
-% [A, B] = JQA(___)
+% QA(___)
+% DJQADS = QA(___)
+% [A, B] = QA(___)
 nargoutchk(0, 2);
 
 
@@ -129,7 +132,7 @@ b = [ dfq_dy0 , dfq_dp ];
 A = L * A;
 b = L * b;
 
-% DJQADS = JQA(___)
+% DJQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
   A = A * jy(1:size(A,2),:) + b;

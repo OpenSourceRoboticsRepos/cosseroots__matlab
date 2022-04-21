@@ -43,8 +43,11 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Remove option `Sensitivity` since this is now in package
+%       `cosseroots.sensitivity`
 %   2022-03-15
 %       * Update to respect new location of sensitivity ODE
 %   2022-03-14
@@ -112,8 +115,9 @@ end
 defaultopt = struct( ...
     'AbsTol', 1e-6 ...
   , 'RelTol', 1e-6 ...
+  , 'Solver', @ode45 ...
 );
-[options, sensitvity] = odearguments(defaultopt, options);
+[options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Parameter state
 p = bundle(rod.MassMatrix, qe, qedot);
@@ -133,44 +137,23 @@ x0 = [ ...
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
 
-% Setup ODE function for sensitivity ODE
-if sensitvity
-  % Push initial state of sensitivities into state vector
-  x0 = [ x0 , eye(13, 13) , zeros(13, 2 * rod.NQe)];
-  x0 = x0(:);
-  
-  odefun = @cosseroots.ode.sensitivity.reconstruction;
-
-% Setup ODE function for non-sensitivity ODE
-else
-  odefun = @cosseroots.ode.reconstruction;
-  
-end
-
 % Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
+[varargout{1:nargout}] = solver( ...
+    @odewrapper ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
+  , rod, t, p ...
 );
 
 
 end
 
 
-function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
+function dxds = odewrapper(s, x, rod, t, p)
 %% ODEWRAPPER
 
 
-
-% Persistent variables that don't change for multiple calls to this function
-persistent etadot
-
-% "Fake" twist accelerations for reconstruction
-if isempty(etadot)
-  etadot  = zeros(6, 1);
-end
 
 % Quick variables
 nqe = rod.NQe;
@@ -182,28 +165,17 @@ nqe = rod.NQe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
+[Q, r, eta] = unbundle(x, 4, 3, 6);
+etadot = 0 .* eta;
 
-% Populate non-existing accelerations
-jqeddot = zeros(19, nqe);
-
-% Dispatch to ODE function including sensitivity matrices
-if sensitivity
-  % Split padded solution Jacobian into its sub-Jacobians
-  [jQ, jr, jeta, jetadot] = splitjy0(blkdiag(dy_dy0, zeros(6, 6)));
-  
-  % Split padded parameter Jacobian into its sub-Jacobians
-  [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
-  
-  % SENSITIVITY.RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =                odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
-  
-% Dispatch to ODE function without sensitivity
-else
-  %     RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-  dxds =        odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot);
-  
-end
+% Call ODE
+dxds = cosseroots.ode.kinematics.reconstruction( ...
+    rod ...
+  , t, s ...
+  , Q, r, xi ...
+  , eta, xidot ...
+  , etadot, xiddot ...
+);
 
 
 end

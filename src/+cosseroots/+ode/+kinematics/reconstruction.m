@@ -34,8 +34,11 @@ function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
+%       subpackage
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -84,8 +87,8 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-    cosseroots.ode.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
-  cosseroots.ode.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+    cosseroots.ode.kinematics.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.kinematics.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
 ];
 
 

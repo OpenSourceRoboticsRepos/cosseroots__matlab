@@ -1,14 +1,14 @@
-function [A, b] = jlambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot, jl)%#codegen
-%% JLAMBDA Differential equation of accelerations with respect to twists
+function [A, b] = r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+%% R Differential equation of positions with respect to path coordinate
 %
-% DJLAMBDADS = JLAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ,
-% JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
+% DJRDS = R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA,
+% JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate JLAMBDA ODE.
+%   T                       Scalar time at which to evaluate JR ODE.
 % 
 %   S                       Nx1 array of path coordinates.
 %
@@ -28,9 +28,9 @@ function [A, b] = jlambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ
 %
 % Outputs:
 %
-%   DJLAMBDADS              Description of argument DJLAMBDADS
+%   DJRDS                   Description of argument DJRDS
 %
-%   A                       6x25xN array of linear form of the ODE.
+%   A                       3x19xN array of linear form of the ODE.
 %
 %   B                       6xN vector of linear form of the ODE.
 
@@ -38,19 +38,17 @@ function [A, b] = jlambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Move function into subpackage `cosseroots.ode.sensitivity`
+%       * Rename function to `R`
 %   2022-03-14
 %       * Add argument `T`
-%   2022-03-11
-%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
-%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
 %       * Fix incorrect stripping of dimensions in full system state Jacobian
-%       * Replace homogeneous transformation matrices by their parameter vector.
-%       This now makes use of `htp*` instead of `tform*` functions
 %   2022-02-11
 %       * Except quaternion Q to be normalized when calling this function
 %       * Ensure quaternions are normalized before using them
@@ -64,12 +62,12 @@ function [A, b] = jlambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, jQ
 
 %% Parse arguments
 
-% JLAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT, JL)
-narginchk(19, 19);
+% R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+narginchk(17, 17);
 
-% JLAMBDA(___)
-% DJLAMBDADS = JLAMBDA(___)
-% [A, B] = JLAMBDA(___)
+% R(___)
+% DJRDS = R(___)
+% [A, B] = R(___)
 nargoutchk(0, 2);
 
 
@@ -77,29 +75,33 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-ns = numel(s);
 L = rod.Length;
-M = rod.MassMatrix;
 nqe = rod.NQe;
-% e_6_6   = eye(6, 6);
-z_6_3   = zeros(6, 3);
-% z_6_4   = zeros(6, 4);
-% z_6_6   = zeros(6, 6);
-z_6_25  = zeros(6, 25);
-z_6_nqe = zeros(6, nqe);
-phi = cosseroots.basis(rod, s);
+z_3_3   = zeros(3, 3);
+z_3_6   = zeros(3, 6);
+z_3_19  = zeros(3, 19);
+z_3_nqe = zeros(3, nqe);
+
 B = rod.B;
+phi = cosseroots.basis(rod, s);
+
+% Rotation matrix
+R = quat2rotm(Q);
+% Derivative of rotation matrix wrt to Quaternion
+dR = quat2rotmjac(Q);
+
+% Split strains into angular and linear strains
+[~, G] = cosseroots.kinematics.splitstrain(xi);
 
 % Jacobian of strains wrt elastic coordinates
 jxi    = pagemult(B, phi);
 % jxidot = pagemult(B, phi);
 
-% Distributed forces to calculate their Jacobian
-fd = cosseroots.forces.distributed(rod, t, s, tform(Q, r), eta);
-gfd = quat2tform(Q);
+% Jacobian of angular and linear strains
+[~, jG] = cosseroots.kinematics.splitstrain(jxi);
 
 % Matrix of Jacobians of solution with respect to initial values
-jy0 = [ jQ , jr , jeta , jetadot , jl ];
+jy0 = [ jQ , jr , jeta , jetadot ];
 % Matrix of Jacobians of solution with respect to parameters (elastic
 % coordinates)
 jp  = [ jqe , jqedot, jqeddot ];
@@ -107,40 +109,36 @@ jp  = [ jqe , jqedot, jqeddot ];
 jy = [ jy0 , jp ];
 
 % Derivative of function with respect to state vector
-%   Y = [ Q , R , ETA , ETADOT , LAMBDA ]
+%   Y = [ Q , R , ETA , ETADOT ]
 A = [ ...
-  ... % d / d Q       % 6 x 4
-    ... -jfd(:,0 + [1,2,3,4]) ...
-    -permute(pagemult(permute(adg(cat(1, cat(2, quat2rotmjac(tform2quat(gfd)), zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)))), [2, 1, 3]), fd), [1, 3, 2]) ...
-  ... % d / d r       % 6 x 3
-  , z_6_3 ... -jfd(:,4 + [1,2,3]) ...
-  ... % d / d eta     % 6 x 6
-  , -permute(ady(eta), [2, 1]) * M ...
-  ... % d / d etadot  % 6 x 6
-  , M ...
-  ... % d / d lambda  % 6 x 6
-  , permute(ady(xi), [2, 1, 3]) ...
+  ... % d / d Q       % 3 x 4
+    permute(sum(dR .* permute(G, [2, 1, 3]), 2), [1, 3, 2]) ...
+  ... % d / d r       % 3 x 3
+  , z_3_3 ...
+  ... % d / d eta     % 3 x 6
+  , z_3_6 ...
+  ... % d / d etadot  % 3 x 6
+  , z_3_6 ...
 ];
 
 % Derivative of function with respect initial values vector Y0
-dfq_dy0 = z_6_25;
+dfq_dy0 = z_3_19;
 % Derivaitve of function with respect to parameters (elastic coordinates)
 dfq_dp = [ ...
-  ... % d / d qe      % 6 x nqe
-    permute(pagemult(permute(ady(jxi), [2, 1, 3]), permute(l, [1, 3, 2])), [1, 3, 2]) ...
-  ... % d / d qedot   % 6 x nqe
-  , z_6_nqe ...
-  ... % d / d qeddot  % 6 x nqe
-  , z_6_nqe ...
-]; % d / d eta
-
-b = [ dfq_dy0 , dfq_dp ] + permute(pagemult(permute(-ady(jy(4+3+[1,2,3,4,5,6],:)), [2, 1, 3]), M * eta), [1, 3, 2]);
+  ... % d / d qe      % 3 x nqe
+    permute(pagemult(R, permute(jG, [1, 3, 2])), [1, 3, 2]) ...
+  ... % d / d qedot   % 3 x nqe
+  , z_3_nqe ...
+  ... % d / d qeddot  % 3 x nqe
+  , z_3_nqe ...
+];
+b = [ dfq_dy0 , dfq_dp ];
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
 
-% DJLAMBDADS = JLAMBDA(___)
+% DJRDS = R(___)
 if nargout < 2
   % Compose right hand side of ODE
   A = A * jy(1:size(A,2),:) + b;

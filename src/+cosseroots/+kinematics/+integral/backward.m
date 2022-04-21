@@ -49,8 +49,11 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Remove option `Sensitivity` since this is now in package
+%       `cosseroots.sensitivity`
 %   2022-03-15
 %       * Update to respect new location of sensitivity ODE
 %   2022-03-14
@@ -123,8 +126,9 @@ end
 defaultopt = struct( ...
     'AbsTol', 1e-6 ...
   , 'RelTol', 1e-6 ...
+  , 'Solver', @ode45 ...
 );
-[options, sensitvity] = odearguments(defaultopt, options);
+[options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Parameter state
 p = bundle(rod.MassMatrix, qe, qedot, qeddot);
@@ -154,36 +158,20 @@ x0 = [ ...
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
 
-% Setup ODE function for sensitivity ODE
-if sensitvity
-  % Obtain initial values of ODE from given initial values
-  [jy0, jp] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1);
-  
-  % Push initial state of sensitivities into state vector
-  x0 = [ x0 , jy0 , jp ];
-  x0 = x0(:);
-  
-  odefun = @cosseroots.ode.sensitivity.backward;
-
-% Setup ODE function for non-sensitivity ODE
-else
-  odefun = @cosseroots.ode.backward;
-  
-end
-
 % Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
+[varargout{1:nargout}] = solver( ...
+    @odewrapper ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
+  , rod, t, p ...
 );
 
 
 end
 
 
-function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
+function dxds = odewrapper(s, x, rod, t, p)
 %% ODEWRAPPER
 
 
@@ -198,114 +186,20 @@ nqe = rod.NQe;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
 
 % Get configuration and Jacobian matrices from state vector
-ny = 25 + nqe;
-np = 3 * nqe;
-[Q, r, eta, etadot, l, qa, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, 6, 6, nqe, [ny, ny], [ny, np]);
+[Q, r, eta, etadot, l, qa] = unbundle(x, 4, 3, 6, 6, 6, nqe);
 
-% Dispatch to ODE function including sensitivity matrices
-if sensitivity
-  % Split padded solution Jacobian into its sub-Jacobians
-  [jQ, jr, jeta, jeteadot, jl, jqa] = splitjy0(dy_dy0);
-  
-  % Split padded parameter Jacobian into its sub-Jacobians
-  [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
-  
-  % SENSITIVITY.BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =          odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
-  
-% Dispatch to ODE function without sensitivity
-else
-  %    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-  dxds = odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
-  
-end
+%    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+dxds = cosseroots.ode.kinematics.backward( ...
+    rod ...
+  , t, s ...
+  , Q, r, xi ...
+  , eta, xidot ...
+  , etadot, xiddot ...
+  , l, qa ...
+);
 
 
 end
-
-
-function [jy0, jp0] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1)
-%% INITIAL_JACOBIANS
-
-
-
-% Quick variables
-nqe = rod.NQe;
-
-% Initial Jacobians given
-if size(g1, 2) > 1
-  g1_ = g1(:,1);
-  g1(:,1) = [];
-  eta1(:,1) = [];
-  eta1dot(:,1) = [];
-  jf1 = zeros(6, 19 + 3 * nqe);
-
-  % Calculate initial value of Jacobian of F_LAMBDA
-  % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(tform2quat(g1_));
-  % Adjoint transformation of these rotation matrices
-  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
-  % And multiply each derivative with the distal force
-%   j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  % Derivative of Lambda with respect to only the distal force
-%   j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1_), 0)));
-%   jf1(:,[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  
-  drqd = quat2rotmjac(tform2quat(g1_));
-  dQdy0 = tform2quat(g1);
-  dR1dy0 = drqd .* permute(dQdy0, [3, 4, 1, 2]);
-  
-  for iy0 = 1:size(g1, 2)
-    for iq = 1:4
-      nr = 1;
-      jr = drqd(:,:,iq) * dQdy0(iq,iy0);
-      gjr = cat(1, cat(2, jr, zeros(3, 1, nr)), cat(2, zeros(1, 3, nr), ones(1, 1, nr)));
-      gjr = blkdiag(jr, 1);
-      jf1(:,iy0) = jf1(:,iy0) + transpose(adg(gjr)) * F1;
-    end
-  end
-  
-%   % Build initial Jacobian from sub-Jacobians
-%   j0 = [ ...
-%     g1(:,1:19)      , zeros(7, 6)   , zeros(7, nqe) , g1(:,20:end)        ; ...
-%     eta1(:,1:19)    , zeros(6, 6)   , zeros(6, nqe) , eta1(:,20:end)      ; ...
-%     eta1dot(:,1:19) , zeros(6, 6)   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-%     zeros(6, 19)    , eye(6, 6)     , zeros(6, nqe) , zeros(6, 3 * nqe)   ; ...
-%     zeros(nqe, 19)  , zeros(nqe, 6) , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
-%   ];
-  
-  % Build initial Jacobian from sub-Jacobians
-  j0 = [ ...
-    g1(:,1:19)      , zeros(7, 6)                                   , zeros(7, nqe) , g1(:,20:end)        ; ...
-    eta1(:,1:19)    , zeros(6, 6)                                   , zeros(6, nqe) , eta1(:,20:end)      ; ...
-    eta1dot(:,1:19) , zeros(6, 6)                                   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-    jf1(:,1:19)     , transpose(adg(blkdiag(tform2rotm(g1_), 1)))   , zeros(6, nqe) , jf1(:,20:end)       ; ...
-    zeros(nqe, 19)  , zeros(nqe, 6)                                 , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
-  ];
-
-% No initial Jacobians given, so we will guess them
-else
-  j0 = [ eye(25 + nqe, 25 + nqe) , zeros(25 + nqe , 3 * nqe) ];
-
-  % Calculate initial value of Jacobian of F_LAMBDA
-  % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(tform2quat(g1));
-  % Adjoint transformation of these rotation matrices
-  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
-  % And multiply each derivative with the distal force
-  j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  % Derivative of Lambda with respect to only the distal force
-  j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1), 1)));
-  
-end
-
-% Split into Jacobian WRT initial state and wrt parameters
-jy0 = j0(:,1:(25+nqe));
-jp0 = j0(:,(25+nqe+1):end);
-
-
-end
-
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as

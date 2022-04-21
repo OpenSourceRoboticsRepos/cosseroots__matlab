@@ -1,7 +1,7 @@
-function [A, b] = jeta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
-%% JETA Differential equation of twists with respect to path coordinate
+function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot)%#codegen
+%% ETA Differential equation of twists with respect to path coordinate
 %
-% DJETADS = JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE,
+% DJETADS = ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE,
 % JETA, JQEDOT, JETADOT, JQEDDOT)
 %
 % Inputs:
@@ -38,8 +38,11 @@ function [A, b] = jeta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-21
 % Changelog:
+%   2022-04-21
+%       * Move function into subpackage `cosseroots.ode.sensitivity`
+%       * Rename function to `ETA`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -54,12 +57,12 @@ function [A, b] = jeta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, 
 
 %% Parse arguments
 
-% JETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
+% ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
 narginchk(17, 17);
 
-% JETA(___)
-% DJETAS = JETA(___)
-% [A, B] = JETA(___)
+% ETA(___)
+% DJETAS = ETA(___)
+% [A, B] = ETA(___)
 nargoutchk(0, 2);
 
 
@@ -120,7 +123,7 @@ b = [ dfq_dy0 , dfq_dp ];
 A = L * A;
 b = L * b;
 
-% DJETADS = JETA(___)
+% DJETADS = ETA(___)
 if nargout < 2
   % Compose right hand side of ODE
   A = A * jy(1:size(A,2),:) + b;
