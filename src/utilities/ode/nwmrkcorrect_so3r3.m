@@ -37,6 +37,8 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 % Date: 2022-04-22
 % Changelog:
 %   2022-04-22
+%       * Use function `SO3XR32SE3` and `SE32SO3xR3` for converting data from
+%       respective source space into target space
 %       * Perform Newmark update of linear quantities using `NWMRKCORRECT`
 %       instead of an explicit equation
 %       * Use `TFORM` to create `GN` instead of simple vector concatenation
@@ -76,19 +78,15 @@ nargoutchk(3, 3);
 
 %% Algorithm
 
-% Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta',     1 / 6,    'fast');
-g = odeget(options, 'Gamma',    1 / 2,    'fast');
-h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
-h2 = h * h;
-
 % Split data at time step K
 [Q_p, r_p] = unbundle(gp, 4, 3);
 
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
-[O_p,    V_p]    = unbundle(etap, 3, 3);
-[Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
+% [O_p,    V_p]    = unbundle(etap, 3, 3);
+O_p = unbundle(etap, 3);
+% [Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
+Odot_p = unbundle(etadotp, 3);
 
 % Split increment of twists into angular and linear increments
 [inct, incp] = unbundle(inck, 3, 3);
@@ -104,28 +102,20 @@ dR_n = expSO3(T_n);
 % Corrected rotation matrix and its associated quaternion
 R_n  = R_p * dR_n;
 Q_n  = rotm2quat(R_n);
-% Transpose of corrected rotation matrix
-Rt_n = transpose(R_n);
 
 % Predicted velocities and accelerations in world frame
-v_p    = R_p * V_p;
-vdot_p = R_p * ( Vdot_p + vec2skew(O_p) * V_p );
+[~, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
 
 % Corrected linear positions, velocities, and accelerations in world frame
-% r_n    = r_p    + b * h2 * incp;
-% v_n    = v_p    + g * h *  incp;
-% vdot_n = vdot_p +          incp;
-[r_n, v_n, vdot_n] = nwmrkcorrect(r_p, v_p, vdot_p, incp, options);
+[r_n, v_n, a_n] = nwmrkcorrect(r_p, v_p, a_p, incp, options);
 
-% Corrected linear components in body frame
-V_n    = Rt_n * v_n;
-Vdot_n = Rt_n * vdot_n - vec2skew(O_n) * V_n;
-
-% Bundle rigid coordinates with elastic coordinates
-gn      = tform(Q_n, r_n);
-etan    = [ O_n    ; V_n ];
-etadotn = [ Odot_n ; Vdot_n ];
-
+% Project coordinates from SO(3) x IR(3) into SE(3)
+gn = tform(Q_n, r_n);
+[~, etan, etadotn] = SO3xR32SE3( ...
+    gn ...
+  , [ O_n    ; v_n ] ...
+  , [ Odot_n ; a_n ] ...
+);
 
 end
 
