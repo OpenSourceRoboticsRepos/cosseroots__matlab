@@ -53,6 +53,8 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 % Changelog:
 %   2022-04-22
 %       * Remove argument `F0` to simplify interface
+%       * Fix incorrect nargoutchk. Function supports only up to 2 outputs, not
+%       3
 %   2022-04-21
 %       * Initial release as copy of `cosseroots.kinematics.forwards` focusing
 %       only on evaluating the sensitivities
@@ -68,7 +70,7 @@ narginchk(8, 9);
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
-nargoutchk(0, 3);
+nargoutchk(0, 2);
 
 % FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 if nargin < 9 || isempty(options)
