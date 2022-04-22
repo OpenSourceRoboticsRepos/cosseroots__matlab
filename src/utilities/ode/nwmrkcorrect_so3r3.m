@@ -37,6 +37,8 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 % Date: 2022-04-22
 % Changelog:
 %   2022-04-22
+%       * Perform Newmark update of linear quantities using `NWMRKCORRECT`
+%       instead of an explicit equation
 %       * Use `TFORM` to create `GN` instead of simple vector concatenation
 %   2022-04-07
 %       * Rename argument `INCN` to `INCK` indicating the increment at the
@@ -110,9 +112,10 @@ v_p    = R_p * V_p;
 vdot_p = R_p * ( Vdot_p + vec2skew(O_p) * V_p );
 
 % Corrected linear positions, velocities, and accelerations in world frame
-r_n    = r_p    + b * h2 * incp;
-v_n    = v_p    + g * h *  incp;
-vdot_n = vdot_p +          incp;
+% r_n    = r_p    + b * h2 * incp;
+% v_n    = v_p    + g * h *  incp;
+% vdot_n = vdot_p +          incp;
+[r_n, v_n, vdot_n] = nwmrkcorrect(r_p, v_p, vdot_p, incp, options);
 
 % Corrected linear components in body frame
 V_n    = Rt_n * v_n;
