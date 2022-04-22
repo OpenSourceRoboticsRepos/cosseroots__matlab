@@ -30,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-04-22
 % Changelog:
+%   2022-04-22
+%       * Make sure the final step obtained from `FSOLVE` is correctly scaled
+%       when calculating the corrected solution returned by `NWMRKFSOLVE`
 %   2022-04-07
 %       * Use function `NWMRKINCSCALE` to scale increment depending on the
 %       integrator's operation mode
@@ -70,15 +73,18 @@ fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 fopts = fsolve_options(options);
 
 % Find the optimal step
-[step_x, fval, exitflag, output, jacobian] = fsolve( ...
-    @(step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(step, options), options) ...
+[incx, fval, exitflag, output, jacobian] = fsolve( ...
+    @(k_step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(k_step, options), options) ...
   , zeros(size(uddot)) ...
   , fopts ...
 );
 
+% Final step size must be scaled depending on acceleration or position mode
+incx = nwmrkincscale(incx, options);
+
 % Calculate corrected solutions i.e., take into account the step of the
 % previous Newton-Raphson loop
-[u_n, udot_n, uddot_n] = fcn_correct(u_p, udot_p, uddot_p, step_x, options);
+[u_n, udot_n, uddot_n] = fcn_correct(u_p, udot_p, uddot_p, incx, options);
 
 % Output structure
 output = struct( ...
@@ -93,7 +99,7 @@ output = struct( ...
   ... % Jacobian at end / final residual
   , 'jacobian', jacobian ...
   ... % Final step size
-  , 'stepsize', step_x ...
+  , 'stepsize', incx ...
 );
 
 
