@@ -1,9 +1,9 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
+function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
 %
 % SOL = FORWARD(___)
 %
@@ -25,8 +25,6 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 %   ETA0DOT                 6x1 vector of proximal twist velocities.
 %
 %   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F0                      Force on rod at S = 0 in local frame.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -57,17 +55,17 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
-narginchk(9, 10);
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
+narginchk(8, 9);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-if nargin < 10 || isempty(options)
+% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+if nargin < 9 || isempty(options)
   options = struct();
 end
 
