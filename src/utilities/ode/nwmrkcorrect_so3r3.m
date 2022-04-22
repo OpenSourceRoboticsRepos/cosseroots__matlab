@@ -34,12 +34,14 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-04-22
 % Changelog:
+%   2022-04-22
+%       * Use `TFORM` to create `GN` instead of simple vector concatenation
 %   2022-04-07
-%     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
-%     step
-%     * Rename argument `DU` to `INCN`
+%       * Rename argument `INCN` to `INCK` indicating the increment at the
+%       `K`-th step
+%       * Rename argument `DU` to `INCN`
 %   2022-03-04
 %       * Remove superfluous code that is no longer needed and was already
 %       commented out
@@ -117,7 +119,7 @@ V_n    = Rt_n * v_n;
 Vdot_n = Rt_n * vdot_n - vec2skew(O_n) * V_n;
 
 % Bundle rigid coordinates with elastic coordinates
-gn      = [ Q_n    ; r_n ];
+gn      = tform(Q_n, r_n);
 etan    = [ O_n    ; V_n ];
 etadotn = [ Odot_n ; Vdot_n ];
 
