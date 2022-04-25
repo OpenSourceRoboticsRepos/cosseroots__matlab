@@ -104,18 +104,19 @@ nqe = rod.NQe;
 Beta = options.Beta;
 Gamma = options.Gamma;
 h = options.StepSize;
-a = Beta * h * h;
-b = Gamma * h;
-atilde = 1 / a;
-btilde = b / a;
+BetaH = Beta * h;
+% Scaling factor from position increments to velocity increments
+POS2VEL = Gamma / BetaH;
+% Scaling factor from position increments to acceleration increments
+POS2ACC = 1 / ( BetaH * h );
 
 % Path coordinate that goes out
 sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
 
 % Quick variables of some zeros and eye matrices
 e_nqe    = eye(nqe, nqe);
-e_3_3    = eye(3, 3);
-z_3_3    = zeros(3, 3);
+% e_3_3    = eye(3, 3);
+% z_3_3    = zeros(3, 3);
 z_3_nn   = zeros(3, nn);
 z_4_nn   = zeros(4, nn);
 z_6_1    = zeros(6, 1);
@@ -132,7 +133,7 @@ idxQe = 1:nqe;
 Q0 = tform2quat(g0);
 r0 = tform2trans(g0);
 R0 = tform2rotm(g0);
-R0t = transpose(R0);
+% R0t = transpose(R0);
 
 % Pre-allocate arrays
 Q      = z_4_nn;
@@ -239,33 +240,14 @@ F0Qa = [ ...
 % Allocate memory
 vF0Qa = zeros(6 + nqe, 6 + nqe);
 
-% Obtain rotation vector from configuration update step
-theta_n = tSO3(incg0([1,2,3]));
-
-% Pre-calculate some skew-symmetric matrices
-O0 = eta0([1,2,3]);
-V0 = eta0([4,5,6]);
-O0_skew = vec2skew(O0);
-V0_skew = vec2skew(V0);
-% O0dot = eta0dot([1,2,3]);
-V0dot = eta0dot([4,5,6]);
-% V0dot_skew = vec2skew(V0dot);
-
 % Initial values for tangents
-psi0 = [ ...
-  theta_n , z_3_3 ; ...
-  z_3_3   , R0t  ; ...
-];
-deta0 = [ ...
-  btilde * e_3_3    , z_3_3        ; ...
-  V0_skew * theta_n , btilde * R0t ; ...
-];
-deta0dot = [ ...
-  atilde * e_3_3 , z_3_3 ; ...
-  ( vec2skew( V0dot + O0_skew * V0 ) - O0_skew * V0_skew ) * theta_n + ...
-    + btilde * V0_skew ...
-    , atilde * R0t - btilde * O0_skew * R0t ; ...
-];
+[psi0, deta0, deta0dot] = jacobian_SO3xR32SE3(g0, eta0, eta0dot, vnu, POS2VEL, POS2ACC);
+
+% Variation of strains
+phi = cosseroots.basis(rod, sout);
+vxi     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
+vxidot  = POS2VEL * vxi;
+vxiddot = POS2ACC * vxi;
 
 % Loop over variation of each configuration variable
 for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
@@ -371,12 +353,6 @@ for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
   ];
 
 end
-
-% Variation of strains
-phi = cosseroots.basis(rod, sout);
-vxi     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
-vxidot  = btilde * vxi;
-vxiddot = atilde * vxi;
 
 % Variation of each elastic coordinate
 for iqe = drange(idxQe)
