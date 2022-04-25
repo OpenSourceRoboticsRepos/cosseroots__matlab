@@ -74,161 +74,166 @@ output_sol = nargout <= 1;
 
 %% Algorithm
 
-% Options for spectral integration
-options = mergestructs( ...
-    struct( ...
-      'Nodes', 31 ...
-    ) ...
-  , options ...
+% Default options
+defaultopt = struct( ...
+    'Nodes', 31 ...
+  , 'StepSize', 1e-3 ...
+  , 'Beta', 1 / 6  ...
+  , 'Gamma', 1 / 2 ...
 );
 
-% Number of (...)
+% Options for spectral integration
+options = mergestructs(defaultopt, options);
+
+% Number of nodes
+nn = options.Nodes;
+% Number of elastic coordinates of rod
 nqe = rod.NQe;
-nn  = options.Nodes;
+% Properties of Newmark-Beta scheme
+Beta = options.Beta;
+Gamma = options.Gamma;
+h = options.StepSize;
+BetaH = Beta * h;
+% Scaling factor from position increments to velocity increments
+POS2VEL = Gamma / BetaH;
+% Scaling factor from position increments to acceleration increments
+POS2ACC = 1 / ( BetaH * h );
 
 % Path coordinate that goes out
-sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+sspan = [ 0.0 , 1.0 ];
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Quick variables of some zeros and eye matrices
+e_nqe    = eye(nqe, nqe);
+% e_3_3    = eye(3, 3);
+% z_3_3    = zeros(3, 3);
+z_3_nn   = zeros(3, nn);
+z_4_nn   = zeros(4, nn);
+z_6_1    = zeros(6, 1);
+z_6_nn   = zeros(6, nn);
+z_nqe_1  = zeros(nqe, 1);
+z_nqe_nn = zeros(nqe, nn);
+% Indices of elastic coordinates
+idxQe = 1:nqe;
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, []);
-
-% Convert transformation of rod basis into quaternion and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
-
-R0t = transpose(R0);
 
 
 
 %% Kinematics reconstruction
 
-% First, reconstruct the kinematics quantities
+% Reconstruct the kinematics quantities
 [~, y] = cosseroots.kinematics.spectral.reconstruction(rod, t, g0, qe, eta0, qedot, options);
 y = transpose(y);
-Q = y(0 + [1,2,3,4],:);
-r = y(4 + [1,2,3],:);
-eta    = y(7 + [1,2,3,4,5,6],:);
-
-% Then, initialize arrays of solution of variation
-var_psi = zeros(6, 6 + nqe, nn);
-var_eta = zeros(6, 6 + nqe, nn);
+Q   = y(0 + [1,2,3,4],:);
+r   = y(4 + [1,2,3],:);
+eta = y(7 + [1,2,3,4,5,6],:);
 
 
 
 %% Variation reconstruction
 
-% Get variation of rotation and of position
-[var_theta, var_r0] = unbundle(varnu0, 3, 3);
-% Obtain "rotation matrix" from variation of rotation
-theta_n = tSO3(var_theta);
+% Initialize arrays of solution of variation
+var_psi = zeros(6, 6 + nqe, nn);
+var_eta = zeros(6, 6 + nqe, nn);
 
 % Variation of strains
 phi = cosseroots.basis(rod, sout);
 vxi     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
-vxidot  = btilde * vxi;
-vxiddot = atilde * vxi;
-
-% Some memory allocation of common patrices
-e_3_3 = speye(3, 3);
-z_3_3 = sparse(zeros(3, 3));
+vxidot  = POS2VEL * vxi;
+vxiddot = POS2ACC * vxi;
 
 % Initial values for tangents
-psi0 = [ ...
-  theta_n , z_3_3 ; ...
-  z_3_3   , R0t  ; ...
-];
-deta0 = [ ...
-  btilde * e_3_3    , z_3_3        ; ...
-  V0_skew * theta_n , btilde * R0t ; ...
-];
+[psi0, deta0, ~] = jacobian_SO3xR32SE3(g0, eta0, 0 .* eta0dot, varnu0, POS2VEL, POS2ACC);
 
 % Loop over variation of each configuration variable
 for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
   
   % Initialize variations
-  vpsi_    = z_6_nn;
-  vxi_     = z_6_nn;
-  veta_    = z_6_nn;
-  vxidot_  = z_6_nn;
-  vetadot_ = z_6_nn;
-  vxiddot_ = z_6_nn;
+  vpsi_i    = z_6_nn;
+  veta_i    = z_6_nn;
+  vetadot_i = z_6_nn;
+  vxi_i     = z_6_nn;
+  vxidot_i  = z_6_nn;
+  vxiddot_i = z_6_nn;
   
   % Configuration: base to tip
-  [~, vpsi_] = odespec( ...
+  [~, vpsi_i] = odespec( ...
       @(s) cosseroots.ode.variation.psi( ...
           rod ...
         , t, sout ...
         , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_, vxi_, veta_, vxidot_, vetadot_, vxiddot_ ...
+        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
       ) ...
-    , [ 0.0 , 1.0 ] ...
+    , sspan ...
     , psi0(:,ipsi) ...
     , options ...
   );
-  vpsi_ = transpose(vpsi_);
+  vpsi_i = transpose(vpsi_i);
   
   % Twists: base to tip
-  [~, veta_] = odespec( ...
+  [~, veta_i] = odespec( ...
       @(s) cosseroots.ode.variation.eta( ...
           rod ...
         , t, sout ...
         , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_, vxi_, veta_, vxidot_, vetadot_, vxiddot_ ...
+        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
       ) ...
-    , [ 0.0 , 1.0 ] ...
+    , sspan ...
     , deta0(:,ipsi) ...
     , options ...
   );
-  veta_ = transpose(veta_);
+  veta_i = transpose(veta_i);
   
   % Push into storage
-  var_psi(:,ipsi,:) = vpsi_;
-  var_eta(:,ipsi,:) = veta_;
+  var_psi(:,ipsi,:) = vpsi_i;
+  var_eta(:,ipsi,:) = veta_i;
 
 end
 
 % Variation of each elastic coordinate
 for iqe = drange(idxQe)
+  
   % Initialize variations
-  vpsi_    = z_6_nn;
-  vxi_     = vxi(:,:,iqe);
-  veta_    = z_6_nn;
-  vxidot_  = vxidot(:,:,iqe);
-  vetadot_ = z_6_nn;
-  vxiddot_ = vxiddot(:,:,iqe);
+  vpsi_i    = z_6_nn;
+  veta_i    = z_6_nn;
+  vetadot_i = z_6_nn;
+  vxi_i     = vxi(:,:,iqe);
+  vxidot_i  = vxidot(:,:,iqe);
+  vxiddot_i = vxiddot(:,:,iqe);
   
   % Configuration: base to tip
-  [~, vpsi_] = odespec( ...
+  [~, vpsi_i] = odespec( ...
       @(s) cosseroots.ode.variation.psi( ...
           rod ...
         , t, sout ...
         , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_, vxi_, veta_, vxidot_, vetadot_, vxiddot_ ...
+        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
       ) ...
-    , [ 0.0 , 1.0 ] ...
+    , sspan ...
     , z_6_1 ...
     , options ...
   );
-  vpsi_ = transpose(vpsi_);
+  vpsi_i = transpose(vpsi_i);
   
   % Twists: base to tip
-  [~, veta_] = odespec( ...
+  [~, veta_i] = odespec( ...
       @(s) cosseroots.ode.variation.eta( ...
           rod ...
         , t, sout ...
         , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_, vxi_, veta_, vxidot_, vetadot_, vxiddot_ ...
+        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
       ) ...
-    , [ 0.0 , 1.0 ] ...
+    , sspan ...
     , z_6_1 ...
     , options ...
   );
-  veta_ = transpose(veta_);
+  veta_i = transpose(veta_i);
   
   % Push into storage
-  var_psi(:,6 + iqe,:) = vpsi_;
-  var_eta(:,6 + iqe,:) = veta_;
+  var_psi(:,6 + iqe,:) = vpsi_i;
+  var_eta(:,6 + iqe,:) = veta_i;
   
 end
 
