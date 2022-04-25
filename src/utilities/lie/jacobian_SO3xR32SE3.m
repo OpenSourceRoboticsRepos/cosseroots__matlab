@@ -65,10 +65,8 @@ R  = tform2rotm(g);
 Rt = permute(R, [2, 1, 3]);
 
 % Extract angular and linear velocities and accelerations
-O = eta([1,2,3],:);
-V = eta([4,5,6],:);
-% Odot = etadot([1,2,3],:);
-Vdot = etadot([4,5,6],:);
+[O, V] = twist2cart(eta);
+[~, Vdot] = twist2cart(etadot);
 
 % Pre-calculate some skew-symmetric matrices
 O_skew = vec2skew(O);
