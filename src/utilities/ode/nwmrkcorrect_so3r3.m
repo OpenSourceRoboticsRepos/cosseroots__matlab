@@ -37,6 +37,8 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 % Date: 2022-04-25
 % Changelog:
 %   2022-04-25
+%       * Replace explicit code by functions `TWIST2{ANG,CART,LIN}` and their
+%       inversion counterparts
 %       * Fix calculation of corrected linear quantities
 %   2022-04-22
 %       * Use function `SO3XR32SE3` and `SE32SO3xR3` for converting data from
@@ -86,9 +88,11 @@ nargoutchk(3, 3);
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
 % [O_p,    V_p]    = unbundle(etap, 3, 3);
-O_p = unbundle(etap, 3);
+% O_p = unbundle(etap, 3);
+O_p = twist2ang(etap);
 % [Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
-Odot_p = unbundle(etadotp, 3);
+% Odot_p = unbundle(etadotp, 3);
+Odot_p = twist2ang(etadotp);
 
 % Split increment of twists into angular and linear increments
 [inct, incp] = unbundle(inck, 3, 3);
@@ -109,14 +113,14 @@ Q_n  = rotm2quat(R_n);
 [g_p, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
 
 % Corrected linear positions, velocities, and accelerations in world frame
-[r_n, v_n, a_n] = nwmrkcorrect(g_p([5,6,7]), v_p([4,5,6]), a_p([4,5,6]), incp, options);
+[r_n, v_n, a_n] = nwmrkcorrect(tform2trans(g_p), twist2lin(v_p), twist2lin(a_p), incp, options);
 
 % Project coordinates from SO(3) x IR(3) into SE(3)
 gn = tform(Q_n, r_n);
 [~, etan, etadotn] = SO3xR32SE3( ...
     gn ...
-  , [ O_n    ; v_n ] ...
-  , [ Odot_n ; a_n ] ...
+  , cart2twist(O_n, v_n) ...
+  , cart2twist(Odot_n, a_n) ...
 );
 
 end
