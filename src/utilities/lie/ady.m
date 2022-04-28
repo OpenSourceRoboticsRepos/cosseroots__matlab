@@ -5,18 +5,23 @@ function ad = ady(Y)%#codegen
 %
 % Inputs:
 %
-%   Y                       6xN vector.
+%   Y                       6xN vector with columns [ W ; U ].
 %
 % Outputs:
 %
-%   AD                      6x6xN matrix of adjoint matrix.
+%   AD                      6x6xN matrix of adjoint operation:
+%                             | skew(W) ,      0  |
+%                             | skew(U) , skew(W) |
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-04-28
 % Changelog:
+%   2022-04-28
+%       * Update H1 documentation providing better explanation of how the inputs
+%       and outputs (must) look like
 %   2022-03-01
 %       * Update H1 documentation
 %   2021-11-19
@@ -43,12 +48,12 @@ n = size(Y, 2);
 
 %% Algorithm
 
-Y1 = Y([1,2,3],:);
-Y2 = Y([4,5,6],:);
+W = Y([1,2,3],:);
+U = Y([4,5,6],:);
 
 ad = zeros(6, 6, n);
-ad([1,2,3],[1,2,3],:) = vec2skew(Y1);
-ad([4,5,6],[1,2,3],:) = vec2skew(Y2);
+ad([1,2,3],[1,2,3],:) = vec2skew(W);
+ad([4,5,6],[1,2,3],:) = vec2skew(U);
 ad([4,5,6],[4,5,6],:) = ad([1,2,3],[1,2,3],:);
 
 

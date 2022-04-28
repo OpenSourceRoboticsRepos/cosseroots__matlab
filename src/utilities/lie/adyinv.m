@@ -5,11 +5,13 @@ function Y = adyinv(ad)%#codegen
 %
 % Inputs:
 %
-%   Y                       6x6xN matrix of adjoint matrices.
+%   Y                       6x6xN matrix of adjoint matrices
+%                             | skew(W) ,      0  |
+%                             | skew(U) , skew(W) |
 %
 % Outputs:
 %
-%   AD                      6xN matrix of vectors.
+%   AD                      6xN matrix of vectors with columns [ W ; U ].
 
 
 

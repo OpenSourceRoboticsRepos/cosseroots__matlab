@@ -7,19 +7,28 @@ function adi = adginv(g)%#codegen
 % Inputs:
 %
 %   G                       4x4xN homogeneous transformation matrices or 7xN
-%                           array of homogeneous transformations.
+%                           array of homogeneous transformations. Either
+%                             | R , P |
+%                             | 0 , 1 |
+%                           or
+%                             [ Q ; P ]
 %
 % Outputs:
 %
 %   AD                      6x6xN array of inverse adjoint transformation
 %                           matrices.
+%                             | R^T         , -R^t * skew(P) |
+%                             | 0           ,  R^t           |
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-04-28
 % Changelog:
+%   2022-04-28
+%       * Update H1 documentation providing better explanation of how the inputs
+%       and outputs (must) look like
 %   2022-03-18
 %       * Replace deprecated `TFORM2MAT` by `TFORM2TMAT`
 %   2022-03-17
