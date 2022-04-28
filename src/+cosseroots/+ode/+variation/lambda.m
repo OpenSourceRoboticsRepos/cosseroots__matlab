@@ -62,7 +62,7 @@ function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda
 narginchk(18, 18);
 
 % [A, B] = LAMBDA(___)
-nargoutchk(2, 2);
+nargoutchk(0, 2);
 
 
 
@@ -119,6 +119,13 @@ b = M * vetadot + ...
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
+
+% DVLAMBDADS = LAMBDA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(vlambda, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

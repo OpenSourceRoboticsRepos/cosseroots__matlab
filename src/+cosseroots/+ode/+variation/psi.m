@@ -59,8 +59,10 @@ function [A, b] = psi(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, vxi
 % PSI(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, VPSI, VXI, VETA, VXIDOT, VETADOT, VXIDDOT)
 narginchk(16, 16);
 
+% PSI(___)
+% DVPSIDS = PSI(___)
 % [A, B] = PSI(___)
-nargoutchk(2, 2);
+nargoutchk(0, 2);
 
 
 
@@ -76,6 +78,13 @@ b = vxi;
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
+
+% DVPSIDS = PSI(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(vpsi, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

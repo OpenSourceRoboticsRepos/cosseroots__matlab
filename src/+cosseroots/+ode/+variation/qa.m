@@ -64,7 +64,7 @@ function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, lambda, qa, xiddot
 narginchk(20, 20);
 
 % [A, B] = QA(___)
-nargoutchk(2, 2);
+nargoutchk(0, 2);
 
 
 
@@ -93,6 +93,13 @@ b = permute( ...
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
+
+% DVQADS = QA(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(vqa, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end

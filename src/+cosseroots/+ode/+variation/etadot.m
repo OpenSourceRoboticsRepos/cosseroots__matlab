@@ -60,7 +60,7 @@ function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, 
 narginchk(16, 16);
 
 % [A, B] = ETADOT(___)
-nargoutchk(2, 2);
+nargoutchk(0, 2);
 
 
 
@@ -105,6 +105,13 @@ b = permute( ...
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
 b = L * b;
+
+% DVETADOTDS = ETADOT(___)
+if nargout < 2
+  % Compose right hand side of ODE
+  A = permute(pagemult(A, permute(vetadot, [1, 3, 2])), [1, 3, 2]) + b;
+
+end
 
 
 end
