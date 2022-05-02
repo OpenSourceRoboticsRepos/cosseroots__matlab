@@ -1,39 +1,40 @@
-function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, vxi, veta, vxidot, vetadot, vxiddot)
-%% ETA
+function [A, b] = eta(s, xk, xvk, xd, xvd, p)%#codegen
+%% ETA Variation of twists
+%
+% DVETADS = ETA(S, XK, XVK, XD, XVD, P)
+%
+% [A, B] = ETA(___)
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
-% 
-%   T                       Description of argument T
-% 
-%   S                       Description of argument S
-% 
-%   Q                       Description of argument Q
-% 
-%   R                       Description of argument R
-% 
-%   XI                      Description of argument XI
-% 
-%   ETA                     Description of argument ETA
-% 
-%   XIDOT                   Description of argument XIDOT
-% 
-%   ETADOT                  Description of argument ETADOT
-% 
-%   XIDDOT                  Description of argument XIDDOT
-% 
-%   VPSI                    Description of argument VPSI
-% 
-%   VXI                     Description of argument VXI
-% 
-%   VETA                    Description of argument VETA
-% 
-%   VXIDOT                  Description of argument VXIDOT
-% 
-%   VETADOT                 Description of argument VETADOT
-% 
-%   VXIDDOT                 Description of argument VXIDDOT
+%   S                       1xN array of path coordinates.
+%
+%   XK                      Reconstruction kinematics, forward kinematics, or
+%                           backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%
+%   XVK                     Reconstruction kinematics variation, forward
+%                           kinematics variation, or backward kinematics
+%                           variation structure with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%
+%   XD                      Deformation state structure with fields
+%                             xi      ExNsize(xvk.zeta, 2) > 1
+%                             xidot   ExN
+%                             xiddot  ExN
+%
+%   XVD                     Deformation variation state structure with fields
+%                             xi      ExVxN
+%                             xidot   ExVxN
+%                             xiddot  ExVxN
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    Scalar time
 %
 % Outputs:
 %
@@ -41,7 +42,7 @@ function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, vxi
 %
 %   B                       Description of argument B
 %
-%   VR                      Description of argument VR
+%   DVETADS                 Description of argument DVETADS
 
 
 
@@ -56,9 +57,11 @@ function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, vxi
 
 %% Parse arguments
 
-% ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, VPSI, VXI, VETA, VXIDOT, VETADOT, VXIDDOT)
-narginchk(16, 16);
+% ETA(S, XK, XVK, XD, XVD, P)
+narginchk(6, 6);
 
+% ETA(___)
+% DVETADS = ETA(___)
 % [A, B] = ETA(___)
 nargoutchk(0, 2);
 
@@ -67,21 +70,12 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xi);
-b = permute( ...
-      pagemult( ...
-          -ady(vxi) ...
-        , permute( ...
-            eta ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
-  ) + ...
-  + vxidot;
+A = -ady(xd.xi);
+b = pagemult(ady(xk.eta), xvd.xi) + ...
+  + xvd.xidot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -90,7 +84,7 @@ b = L * b;
 % DVETADS = ETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(veta, [1, 3, 2])), [1, 3, 2]) + b;
+  A = pagemult(A, xvk.eta) + b;
 
 end
 

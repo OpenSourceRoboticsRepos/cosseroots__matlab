@@ -1,7 +1,7 @@
-function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
+function M = mass(rod, ~, ~, ~, ~)%#codegen
 %% MASS
 %
-% MASS(ROD, T, Q, R, QE, F1)
+% MASS(ROD, T, XK, XE, F1)
 %
 % Inputs:
 %
@@ -29,8 +29,11 @@ function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-15
 %       * Source code formatting
 %   2022-03-11
@@ -49,8 +52,8 @@ function M = mass(rod, ~, ~, ~, ~, ~)%#codegen
 
 %% Parse arguments
 
-% MASS(ROD, T, Q, R, QE, F1)
-narginchk(6, 6);
+% MASS(ROD, T, XK, XE, F1)
+narginchk(5, 5);
 
 % MASS(___)
 % M = MASS(___)

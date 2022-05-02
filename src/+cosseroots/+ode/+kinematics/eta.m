@@ -1,31 +1,28 @@
-function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = eta(s, xk, xd, p)%#codegen
 %% ETA Differential equation of twists with respect to path coordinate
 %
-% [A, B] = ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DETADS = ETA(S, XK, XD, P)
 %
-% DETADS = ETA(___)
+% [A, B] = ETA(___)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate ETA ODE.
-% 
-%   S                       Nx1 array of path coordinates.
+%   XK                      Reconstruction kinematics, forward kinematics, or
+%                           backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   Q                       4xN array of quaternions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -40,8 +37,14 @@ function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-26
+%       * Simplify list of arguments and introduce state structure `X` and
+%       parameter structure `P`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -72,8 +75,8 @@ function [A, b] = eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% ETA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% ETA(S, XK, XD, P)
+narginchk(4, 4);
 
 % ETA(___)
 % DETAS = ETA(___)
@@ -85,11 +88,11 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xi);
-b = xidot;
+A = -ady(xd.xi);
+b = xd.xidot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -98,7 +101,7 @@ b = L * b;
 % DETADS = ETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(eta, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(xk.eta, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

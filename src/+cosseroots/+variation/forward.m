@@ -1,9 +1,11 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, incnu0, incqe, options)%#codegen
+function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %% FORWARD 
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, INCG0, INCQE)
+% [S, Y] = FORWARD(ROD, T, XK, XE, XVK, XVE)
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, INCG0, INCQE, OPTIONS)
+% [S, Y] = FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+%
+% SOL = FORWARD(___)
 %
 % Inputs:
 %
@@ -11,18 +13,25 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, incnu
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XVE                     Joint state variation structure with fields
+%                             q       Ex1
+%                             qdot    Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `INTEGRAL` solver,
@@ -49,26 +58,30 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, incnu
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
-%       * Initial release as copy from `cosseroots.kinematics.forward`
+%       * Initial release as copy of `cosseroots.kinematics.forward` focusing
+%       only on evaluating the variation
 
 
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, INCG0, INCQE)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, INCG0, INCQE, OPTIONS)
-narginchk(10, 11);
+% FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+narginchk(6, 7);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, INCG0, INCQE)
-if nargin < 11 || isempty(options)
+% FORWARD(ROD, T, XK, XE, XVK, XVE)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -82,10 +95,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.forward']);
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g0, qe ...
-  , eta0, qedot ...
-  , eta0dot, qeddot ...
-  , incnu0, incqe ...
+  , xk, xe ...
+  , xvk, xve ...
   , options ...
 );
 

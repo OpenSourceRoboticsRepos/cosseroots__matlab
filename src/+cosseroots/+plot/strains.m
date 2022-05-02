@@ -198,7 +198,7 @@ ax.Legend.String = { ...
 };
 
 % Set all text interpreters to be the same
-textinterpreters(ax, 'latex');
+% textinterpreters(ax, 'latex');
 
 
 

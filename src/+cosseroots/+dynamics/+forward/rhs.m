@@ -27,8 +27,11 @@ function dydt = rhs(rod, t, y, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-11
 %       * Initial release
 
@@ -47,37 +50,30 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of states of positions
+% Number of states of elastic coordinates
 nqe = rod.NQe;
 
-% Split state into position and velocity components
-[x, xdot] = unbundle(y, 4 + 3 + nqe, 3 + 3 + nqe);
+% Split ODE state into its position and velocity components
+[g0, qe, eta0, qedot] = unbundle(y, 7, nqe, 6, nqe);
 
-% Position of reference frame and generalized strain parameters
-[Q0, r0, qe] = unbundle(x, 4, 3, nqe);
-g0 = tform(Q0, r0);
-R0 = tform2rotm(Q0);
-
-% Split parameter vector into external forces and generalized accutation forces
-[F1, Qad] = unbundle(p, 6, -1);
-
-% Twist of reference frame and generalized strain rates
-[eta0, qedot] = unbundle(xdot, 6, nqe);
+% Create state structures for kinematic and joint variables
+xk = cosseroots.state.kinematics(g0, eta0);
+xe = cosseroots.state.joint(qe, qedot);
 
 % Extract angular and linear velocity of the reference cross-section frame
-[O0, V0] = unbundle(eta0, 3, 3);
+[O0, V0] = unbundle(xk.eta, 3, 3);
 
 % Calculate quaternion multiplication matrix of angular velocity
-[~, A] = quatmat([0; O0]);
+[~, A] = quatmat([ 0 ; O0 ]);
 
 % Build vector of integrator-chain and dynamics ODE
 dydt = [ ...
   ... % ODE of velocities
-  0.5 * A * Q0 ; ...
-  R0 * V0 ; ...
+  0.5 * A * tform2quat(xk.g) ; ...
+  tform2rotm(xk.g) * V0 ; ...
   qedot ; ...
   .... % ODE of accelerations
-  cosseroots.ode.dynamics.rhs(rod, t, g0, qe, eta0, qedot, F1) ; ...
+  cosseroots.ode.dynamics.rhs(rod, t, xk, xe, p) ; ...
 ];
 
 

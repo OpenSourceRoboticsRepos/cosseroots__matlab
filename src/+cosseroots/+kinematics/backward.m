@@ -1,11 +1,9 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
+function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
+% BACKWARD(ROD, T, XK, XE, F1)
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-%
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -14,18 +12,15 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformation paramter of
-%                           configuration of distal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA1                    6x1 vector of distal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %
@@ -54,8 +49,11 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaners
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -93,24 +91,17 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(8, 10);
+% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
 nargoutchk(0, 2);
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], OPTIONS)
-if nargin < 8 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -124,9 +115,8 @@ fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.backward']);
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g1, qe ...
-  , eta1, qedot ...
-  , eta1dot, qeddot ...
+  , xk ...
+  , xe ...
   , F1 ...
   , options ...
 );

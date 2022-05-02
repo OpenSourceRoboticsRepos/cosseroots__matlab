@@ -1,31 +1,28 @@
-function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = etadot(s, xk, xd, p)%#codegen
 %% ETADOT Differential equation of accelerations with respect to path coordinate
 %
-% [A, B] = ETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DETADOTDS = ETADOT(S, XK, XD, P)
 %
-% DETADOTDS = ETADOT(___)
+% [A, B] = ETADOT(___)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate ETADOT ODE.
-% 
-%   S                       Nx1 array of path coordinates.
+%   XK                      Forward kinematics or backward kinematics structure
+%                           with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   Q                       4xN array of quaternions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -40,8 +37,14 @@ function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-26
+%       * Simplify list of arguments and introduce state structure `X` and
+%       parameter structure `P`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -74,8 +77,8 @@ function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codeg
 
 %% Parse arguments
 
-% ETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% ETADOT(S, XK, XD, P)
+narginchk(4, 4);
 
 % ETADOT(___)
 % DETADTDS = ETADOT(___)
@@ -87,12 +90,12 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xi);
-b = permute(pagemult(-ady(xidot), permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
-    + xiddot;
+A = -ady(xd.xi);
+b = permute(pagemult(-ady(xd.xidot), permute(xk.eta, [1, 3, 2])), [1, 3, 2]) + ...
+    + xd.xiddot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -101,7 +104,7 @@ b = L * b;
 % DETADOTDS = ETADOT(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(etadot, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(xk.etadot, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

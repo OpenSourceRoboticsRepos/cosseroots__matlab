@@ -1,7 +1,7 @@
-function dqds = rhs(rod, t, Q, r, qe, F1)%#codegen
+function dqds = rhs(rod, t, xk, xe, F1)%#codegen
 %% RHS
 %
-% DQDS = RHS(ROD, T, Q, R, QE, F1)
+% DQDS = RHS(ROD, T, XK, XE, F1)
 %
 % Inputs:
 %
@@ -29,8 +29,11 @@ function dqds = rhs(rod, t, Q, r, qe, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-11
 %       * Change arguments to `Q, R, QE, F1` to be in line with other ODE
 %       functions
@@ -68,8 +71,8 @@ function dqds = rhs(rod, t, Q, r, qe, F1)%#codegen
 
 %% Parse arguments
 
-% RHS(ROD, T, Q, R, QE, F1)
-narginchk(6, 6);
+% RHS(ROD, T, XK, XE, F1)
+narginchk(5, 5);
 
 % RHS(___)
 % DQDS = RHS(___)
@@ -79,27 +82,18 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Zero strain velocities and accelerations
-zero_qe = 0 .* qe;
-% Zero twist velocities and twist accelerations on proximal end
-zero_eta0 = [ 0.0 ; 0.0  ; 0.0  ; 0.0  ; 0.0  ; 0.0 ];
-
 % Calculate generalized strain forces Qc
+% IDM(rod, t, xk, xe, F1, options)
 [~, Qc] = cosseroots.dynamics.idm( ...
     rod ...
-  , t ...               % T
-  , tform(Q, r) ...     % G0
-  , qe ...              % QE
-  , zero_eta0 ...       % ETA0
-  , zero_qe ...         % QEDOT
-  , zero_eta0 ...       % ETA0DOT
-  , zero_qe ...         % QEDDOT
-  , F1 ...              % F1
+  , t ...
+  , xk, xe ...
+  , F1 ...
 );
 
 % Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc
 dqds = -Qc + ...
-        - rod.GeneralizedStiffnessMatrix * qe;
+        - rod.GeneralizedStiffnessMatrix * xe.q;
 
 
 end

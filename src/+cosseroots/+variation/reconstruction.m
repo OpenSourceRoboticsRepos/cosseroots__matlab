@@ -1,9 +1,11 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, incnu0, incqe, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, INCG0, INCQE)
+% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
 %
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, INCG0, INCQE, OPTIONS)
+% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+%
+% SOL = RECONSTRUCTION(___)
 %
 % Inputs:
 %
@@ -12,14 +14,25 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, incnu0, incqe, 
 %   T                       Scalar time at which to evaluate reconstruction
 %                           kinematics.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XVE                     Joint state variation structure with fields
+%                             q       Ex1
+%                             qdot    Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -46,27 +59,30 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, incnu0, incqe, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
-%       * Initial release as adjusted copy of
-%       `cosseroots.kinematics.reconstruction`
+%       * Initial release as copy of `cosseroots.kinematics.reconstruction`
+%       focusing only on evaluating the variation
 
 
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, INCG0, INCQE)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, INCG0, INCQE, OPTIONS)
-narginchk(8, 9);
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+narginchk(6, 7);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
 nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, INCG0, INCQE)
-if nargin < 9 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -80,9 +96,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.reconstructio
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g0, qe ...
-  , eta0, qedot ...
-  , incnu0, incqe ...
+  , xk, xe ...
+  , xvk, xve ...
   , options ...
 );
 

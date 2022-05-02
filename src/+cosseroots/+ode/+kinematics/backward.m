@@ -1,33 +1,25 @@
-function dxds = backward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)%#codegen
+function dxds = backward(s, xk, xd, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
+% DXDS = BACKWARD(S, XK, XD, P)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
-%
-%   T                       Scalar time at which to evaluate backward ODE.
-%
 %   S                       Nx1 array of path coordinates.
 %
-%   Q                       4xN array of quaternions.
+%   XK                      Backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   R                       3xN array of positions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
-%
-%   L                       6xN array of cross-section internal stresses.
-%
-%   QA                      ExN vector of generalized internal stresses.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -37,8 +29,11 @@ function dxds = backward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
 %       subpackage
@@ -77,8 +72,8 @@ function dxds = backward(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa)
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-narginchk(12, 12);
+% BACKWARD(S, XK, XD, P)
+narginchk(4, 4)
 
 % BACKWARD(___)
 % DXDS = BACKWARD(___)
@@ -90,11 +85,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.kinematics.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 7   x 1
-     cosseroots.ode.kinematics.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
-  cosseroots.ode.kinematics.etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...         % 6   x 1
-  cosseroots.ode.kinematics.lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l) ; ...      % 6   x 1
-      cosseroots.ode.kinematics.qa(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa) ; ...  % nqe x 1
+       cosseroots.ode.kinematics.g(s, xk, xd, p) ; ...   % 7   x 1
+     cosseroots.ode.kinematics.eta(s, xk, xd, p) ; ...   % 6   x 1
+  cosseroots.ode.kinematics.etadot(s, xk, xd, p) ; ...   % 6   x 1
+  cosseroots.ode.kinematics.lambda(s, xk, xd, p) ; ...   % 6   x 1
+      cosseroots.ode.kinematics.qa(s, xk, xd, p) ; ...   % nqe x 1
 ];
 
 

@@ -1,17 +1,14 @@
-function varargout = fsolve(rod, t, g0, qe0, F1, options)
+function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
+% fsolve(rod, F1, qe0, xk, t, options)
 %% FSOLVE 
 %
-% QE = FSOLVE(ROD)
+% QE = FSOLVE(ROD, F1, QE0)
 %
-% QE = FSOLVE(ROD, T)
+% QE = FSOLVE(ROD, F1, QE0, XK)
 %
-% QE = FSOLVE(ROD, T, G0)
+% QE = FSOLVE(ROD, F1, QE0, XK, T)
 %
-% QE = FSOLVE(ROD, T, G0, F1)
-%
-% QE = FSOLVE(ROD, T, G0, F1, QE0)
-%
-% QE = FSOLVE(ROD, T, G0, F1, QE0, OPTIONS)
+% QE = FSOLVE(ROD, F1, QE0, XK, T, OPTIONS)
 %
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 %
@@ -19,14 +16,16 @@ function varargout = fsolve(rod, t, g0, qe0, F1, options)
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to solve the statics.
-%
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
-%
-%   QE0                     Ex1 vector of initial guess of elastic positions.
-%
 %   F1                      6x1 vector of distal force in world frame.
+%
+%   QE0                     Ex1 vector of initial values for statics solver.
+%
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
+%
+%   T                       Scalar time at which to solve the statics.
 %
 %   OPTIONS                 Options structure with configuration options of the
 %                           algorithm.
@@ -51,8 +50,11 @@ function varargout = fsolve(rod, t, g0, qe0, F1, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -95,13 +97,11 @@ function varargout = fsolve(rod, t, g0, qe0, F1, options)
 
 %% Parse arguments
 
-% FSOLVE(ROD)
-% FSOLVE(ROD, T)
-% FSOLVE(ROD, T, G0)
-% FSOLVE(ROD, T, G0, F1)
-% FSOLVE(ROD, T, G0, F1, QE0)
-% FSOLVE(ROD, T, G0, F1, QE0, OPTIONS)
-narginchk(1, 6);
+% FSOLVE(ROD, F1, QE0)
+% FSOLVE(ROD, F1, QE0, XK)
+% FSOLVE(ROD, F1, QE0, XK, T)
+% FSOLVE(ROD, F1, QE0, XK, T, OPTIONS)
+narginchk(3, 6);
 
 % FSOLVE(___)
 % QE = FSOLVE(___)
@@ -111,27 +111,17 @@ narginchk(1, 6);
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 nargoutchk(0, 5);
 
-% FSOLVE(ROD)
-if nargin < 2 || isempty(t)
-  t = 0;
+% FSOLVE(ROD, F1, FQ0)
+if nargin < 4 || isempty(xk)
+  xk = tformunit();
 end
 
-% FSOLVE(ROD, T)
-if nargin < 3 || isempty(g0)
-  g0 = tformunit();
+% FSOLVE(ROD, F1, FQ0, XK)
+if nargin < 5 || isempty(t)
+  t = 0.0;
 end
 
-% FSOLVE(ROD, T, G0)
-if nargin < 4 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% FSOLVE(ROD, T, G0, QE0)
-if nargin < 5 || isempty(qe0)
-  qe0 = 1e-6 * ( rand(rod.NQe, 1) - 0.5 );
-end
-
-% FSOLVE(ROD, T, G0, QE0, F1)
+% FSOLVE(ROD, F1, FQ0, XK, T)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -154,13 +144,14 @@ defaultopt = struct( ...
 options = mergestructs(defaultopt, options);
 options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
-% Split proximal configuration into quaternion and position
-Q0 = tform2quat(g0);
-r0 = tform2trans(g0);
+% Parameter structure
+p = struct('time', [], 'rod', []);
+p.time = t;
+p.rod = rod;
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) cosseroots.ode.statics.rhs(rod, t, Q0, r0, qek, F1) ...
+    @(qek) cosseroots.ode.statics.rhs(rod, t, xk, cosseroots.state.joint(qek), F1) ...
   , qe0 ...
   , optimoptions('fsolve', options{:}) ...
 );

@@ -1,31 +1,28 @@
-function [A, b] = q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = q(s, xk, xd, p)%#codegen
 %% Q Differential equation of Quaternions with respect to path coordinate
 %
-% [A, B] = Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DQDS = Q(S, XK, XD, P)
 %
-% DQDS = Q(___)
+% [A, B] = Q(___)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate Q ODE.
-% 
-%   S                       Nx1 array of path coordinates.
+%   XK                      Reconstruction kinematics, forward kinematics, or
+%                           backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   Q                       4xN array of quaternions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -40,8 +37,14 @@ function [A, b] = q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-26
+%       * Simplify list of arguments and introduce state structure `X` and
+%       parameter structure `P`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -69,8 +72,8 @@ function [A, b] = q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% Q(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% Q(S, XK, XD, P)
+narginchk(4, 4);
 
 % Q(___)
 % DQDS = Q(___)
@@ -82,10 +85,10 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Split strains into angular and linear strains
-[K, ~] = cosseroots.kinematics.splitstrain(xi);
+[K, ~] = cosseroots.kinematics.splitstrain(xd.xi);
 
 % Build matrices of quaternion ODE
 [~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
@@ -101,7 +104,7 @@ b = L * b;
 % DQDS = Q(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(Q, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2quat(xk.g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 
