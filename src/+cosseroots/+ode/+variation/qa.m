@@ -1,43 +1,41 @@
-function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, lambda, qa, xiddot, vpsi, vxi, veta, vxidot, vetadot, vxiddot, vlambda, vqa)
+function [A, b] = qa(s, xk, xvk, xd, xvd, p)%#codegen
 %% QA
+%
+% DVQADS = QA(S, XK, XVK, XD, XVD, P)
+%
+% [A, B] = QA(___)
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
-% 
-%   T                       Description of argument T
-% 
-%   S                       Description of argument S
-% 
-%   Q                       Description of argument Q
-% 
-%   R                       Description of argument R
-% 
-%   XI                      Description of argument XI
-% 
-%   ETA                     Description of argument ETA
-% 
-%   XIDOT                   Description of argument XIDOT
-% 
-%   ETADOT                  Description of argument ETADOT
-% 
-%   XIDDOT                  Description of argument XIDDOT
-% 
-%   VPSI                    Description of argument VPSI
-% 
-%   VXI                     Description of argument VXI
-% 
-%   VETA                    Description of argument VETA
-% 
-%   VXIDOT                  Description of argument VXIDOT
-% 
-%   VETADOT                 Description of argument VETADOT
-% 
-%   VXIDDOT                 Description of argument VXIDDOT
-% 
-%   VLAMBDA                 Description of argument VLAMBDA
-% 
-%   VQA                     Description of argument VQA
+%   S                       1xN array of path coordinates.
+%
+%   XK                      Backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%                             lambda  6xN
+%                             qa      6xN
+%
+%   XVK                     Backward kinematics variation structure with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%                             lambda  6xVxN
+%                             qa      6xVxN
+%
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
+%
+%   XVD                     Deformation variation structure with fields
+%                             xi      ExVxN
+%                             xidot   ExVxN
+%                             xiddot  ExVxN
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    Scalar time
 %
 % Outputs:
 %
@@ -45,7 +43,7 @@ function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, lambda, qa, xiddot
 %
 %   B                       Description of argument B
 %
-%   VR                      Description of argument VR
+%   DVQADS                  Description of argument DVQADS
 
 
 
@@ -60,9 +58,11 @@ function [A, b] = qa(rod, t, s, Q, r, xi, eta, xidot, etadot, lambda, qa, xiddot
 
 %% Parse arguments
 
-% QA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, QA, VPSI, VXI, VETA, VXIDOT, VETADOT, VXIDDOT, VLAMBDA, VQA)
-narginchk(20, 20);
+% QA(S, XK, XVK, XD, XVD, P)
+narginchk(6, 6);
 
+% QA(___)
+% DVQADS = QA(___)
 % [A, B] = QA(___)
 nargoutchk(0, 2);
 
@@ -71,23 +71,21 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
+rod = p.rod;
 L   = rod.Length;
 nqe = rod.NQe;
 
 % Build matrices for linear ODE
 A = zeros(nqe, nqe, numel(s));
-b = permute( ...
-    pagemult( ...
-        -permute( ...
-            pagemult( ...
-                rod.B ...
-              , cosseroots.basis(rod, s) ...
-            ) ...
-          , [2, 1, 3] ...
+b = pagemult( ...
+    permute( ...
+        pagemult( ...
+            -rod.B ...
+          , cosseroots.basis(rod, s) ...
         ) ...
-      , permute(vlambda, [1, 3, 2]) ...
+      , [2, 1, 3] ...
     ) ...
-  , [1, 3, 2] ...
+  , xvk.lambda ...
 );
 
 % Scaling to take ODE boundary and rod length into account
@@ -97,7 +95,7 @@ b = L * b;
 % DVQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(vqa, [1, 3, 2])), [1, 3, 2]) + b;
+  A = pagemult(A, xvk.qa) + b;
 
 end
 

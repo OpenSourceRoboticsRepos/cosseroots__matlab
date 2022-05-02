@@ -1,33 +1,29 @@
-function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#codegen
+function [A, b] = lambda(s, xk, xd, p)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
-% [A, B] = LAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
+% DLAMBDADS = LAMBDA(S, XK, XD, P)
 %
-% DLAMBDADS = LAMBDA(___)
+% [A, B] = LAMBDA(___)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate LAMBDA ODE.
-% 
-%   S                       Nx1 array of path coordinates.
+%   XK                      Backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%                             lambda  6xN
+%                             qa      ExN
 %
-%   Q                       4xN array of quaternions.
+%   XD                      Deformation structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
-%
-%   LAMBDA                  6xN vector of cross-section internal stresses.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -42,8 +38,11 @@ function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#co
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-04-26
 % Changelog:
+%   2022-04-26
+%       * Simplify list of arguments and introduce state structure `X` and
+%       parameter structure `P`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -98,8 +97,8 @@ function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l)%#co
 
 %% Parse arguments
 
-% LAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA)
-narginchk(11, 11);
+% LAMBDA(S, XK, XD, P)
+narginchk(4, 4);
 
 % LAMBDA(___)
 % DLAMBDADS = LAMBDA(___)
@@ -111,34 +110,35 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
+rod = p.rod;
 L = rod.Length;
 M = rod.MassMatrix;
-g = tform(Q, r);
+eta = xk.eta;
 
-% Transformation for external forces
-gd = quat2tform(Q);
+% Transformation for distributed forces
+% gd = quat2tform(tform2quat(xk.g));
 
 % Distributed forces along rod in world frame (they are later transformed into
 % body frame)
-fd = cosseroots.forces.distributed(rod, t, s, g, eta);
+fd = cosseroots.forces.distributed(rod, p.time, s, xk.g, eta);
 
 % Build matrices for linear ODE
-A = permute(ady(xi), [2, 1, 3]);
-b = M * etadot + ...
+A = permute(ady(xd.xi), [2, 1, 3]);
+b = M * xk.etadot + ...
   - permute( ...
       pagemult( ...
           permute( ...
-              ady(eta) ...
+              ady(xk.eta) ...
             , [2, 1, 3] ...
           ) ...
         , permute( ...
-            M * eta ...
+            M * xk.eta ...
           , [1, 3, 2] ...
         ) ...
       ) ...
     , [1, 3, 2] ...
   ) + ...
-  - permute(pagemult(permute(adg(gd), [2, 1, 3]), permute(fd, [1, 3, 2])), [1, 3, 2]);
+  - fd;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -147,7 +147,7 @@ b = L * b;
 % DLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(l, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(xk.lambda, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

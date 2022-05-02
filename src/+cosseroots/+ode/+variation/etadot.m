@@ -1,39 +1,39 @@
-function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, vxi, veta, vxidot, vetadot, vxiddot)
-%% ETADOT
+function [A, b] = etadot(s, xk, xvk, xd, xvd, p)%#codegen
+%% ETADOT Variation of accelerations
+%
+% DVETADOTDS = ETADOT(S, XK, XVK, XD, XVD, P)
+%
+% [A, B] = ETADOT(___)
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
-% 
-%   T                       Description of argument T
-% 
-%   S                       Description of argument S
-% 
-%   Q                       Description of argument Q
-% 
-%   R                       Description of argument R
-% 
-%   XI                      Description of argument XI
-% 
-%   ETA                     Description of argument ETA
-% 
-%   XIDOT                   Description of argument XIDOT
-% 
-%   ETADOT                  Description of argument ETADOT
-% 
-%   XIDDOT                  Description of argument XIDDOT
-% 
-%   VPSI                    Description of argument VPSI
-% 
-%   VXI                     Description of argument VXI
-% 
-%   VETA                    Description of argument VETA
-% 
-%   VXIDOT                  Description of argument VXIDOT
-% 
-%   VETADOT                 Description of argument VETADOT
-% 
-%   VXIDDOT                 Description of argument VXIDDOT
+%   S                       Nx1 array of path coordinates.
+%
+%   XK                      Forward kinematics, or backward kinematics structure
+%                           with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%
+%   XVK                     Forward kinematics variation or backward kinematics
+%                           variation structure with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
+%
+%   XVD                     Deformation variation state structure with fields
+%                             xi      ExVxN
+%                             xidot   ExVxN
+%                             xiddot  ExVxN
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    Scalar time
 %
 % Outputs:
 %
@@ -41,7 +41,7 @@ function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, 
 %
 %   B                       Description of argument B
 %
-%   VR                      Description of argument VR
+%   DVETADOTSDS             Description of argument DVETADOTDS
 
 
 
@@ -56,9 +56,11 @@ function [A, b] = etadot(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, vpsi, 
 
 %% Parse arguments
 
-% ETADOT(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, VPSI, VXI, VETA, VXIDOT, VETADOT, VXIDDOT)
-narginchk(16, 16);
+% ETADOT(S, XK, XVK, XD, XVD, P)
+narginchk(6, 6);
 
+% ETADOT(___)
+% DVETADOTDS = ETADOT(___)
 % [A, B] = ETADOT(___)
 nargoutchk(0, 2);
 
@@ -67,40 +69,23 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xi);
-b = permute( ...
-      pagemult( ...
-          -ady(xidot) ...
-        , permute( ...
-            veta ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
+A = -ady(xd.xi);
+b = pagemult( ...
+      -ady(xd.xidot) ...
+    , xvk.eta ...
   ) + ...
-  + permute( ...
-      pagemult( ...
-        -ady(vxidot) ...
-      , permute( ...
-          eta ...
-        , [1, 3, 2]) ...
-      ) ...
-    , [1, 3, 2] ...
+  + pagemult( ...
+      ady(xk.eta) ...
+    , xvd.xidot ...
   ) + ...
-  + permute( ...
-      pagemult( ...
-          -ady(vxi) ...
-        , permute( ...
-            etadot ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
+  + pagemult( ...
+      ady(xk.etadot) ...
+    , xvd.xi ...
   ) + ...
-  + vxiddot;
+  + xvd.xiddot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -109,7 +94,7 @@ b = L * b;
 % DVETADOTDS = ETADOT(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(vetadot, [1, 3, 2])), [1, 3, 2]) + b;
+  A = pagemult(A, xvk.etadot) + b;
 
 end
 
