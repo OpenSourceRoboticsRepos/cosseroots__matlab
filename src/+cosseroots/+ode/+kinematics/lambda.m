@@ -115,11 +115,7 @@ L = rod.Length;
 M = rod.MassMatrix;
 eta = xk.eta;
 
-% Transformation for distributed forces
-% gd = quat2tform(tform2quat(xk.g));
-
-% Distributed forces along rod in world frame (they are later transformed into
-% body frame)
+% Distributed forces along rod in body frame
 fd = cosseroots.forces.distributed(rod, p.time, s, xk.g, eta);
 
 % Build matrices for linear ODE

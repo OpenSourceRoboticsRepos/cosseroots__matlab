@@ -19,8 +19,10 @@ function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
-% 
-%   F1                      6x1 vector of distal force in world frame.
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             F1      6x1 distal force in body frame
 %
 % Outputs:
 %
@@ -118,8 +120,8 @@ F0Qa = [ ...
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...
   z6 ; ...
-      rod.GeneralizedStiffnessMatrix * xe.q + ...
-    + rod.GeneralizedDampingMatrix * xe.qdot ; ...
+        rod.GeneralizedDampingMatrix * xe.qdot + ...
+    + rod.GeneralizedStiffnessMatrix * xe.q ; ...
 ];
 
 % Calculate right-hand side

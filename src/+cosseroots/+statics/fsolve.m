@@ -16,7 +16,7 @@ function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   F1                      6x1 vector of distal force in world frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   QE0                     Ex1 vector of initial values for statics solver.
 %
@@ -111,17 +111,17 @@ narginchk(3, 6);
 % [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 nargoutchk(0, 5);
 
-% FSOLVE(ROD, F1, FQ0)
+% FSOLVE(ROD, F1, EQ0)
 if nargin < 4 || isempty(xk)
-  xk = tformunit();
+  xk = cosseroots.state.kinematics(tformunit());
 end
 
-% FSOLVE(ROD, F1, FQ0, XK)
+% FSOLVE(ROD, F1, EQ0, XK)
 if nargin < 5 || isempty(t)
   t = 0.0;
 end
 
-% FSOLVE(ROD, F1, FQ0, XK, T)
+% FSOLVE(ROD, F1, EQ0, XK, T)
 if nargin < 6 || isempty(options)
   options = struct();
 end

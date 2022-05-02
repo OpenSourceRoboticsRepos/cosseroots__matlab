@@ -9,13 +9,17 @@ function M = mass(rod, ~, ~, ~, ~)%#codegen
 %
 %   T                       Scalar time for which to calculate mass matrix.
 %
-%   Q                       4x1 array of proximal rotation.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   R                       3x1 array of proximal position.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   F1                      6x1 vector of distal rod forces.
+%   F1                      6x1 vector of distal rod forces in body frame.
 %
 % Outputs:
 %

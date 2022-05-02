@@ -91,9 +91,11 @@ defaultopt = struct( ...
 
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
+% Number of variations
+nv  = 6 + nqe;
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe);
+p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
 p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
@@ -104,24 +106,24 @@ z_6_nqe   = zeros(6, nqe);
 %% Integration
 
 % Initialize state of integration
-xk0 = cosseroots.state.forward( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ....
-);
+xk0 = [ ...
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
+];
 
 % State vector of initial variations
-xvk0 = cosseroots.state.variation.forward( ...
-    [ xvk.zeta   , z_6_nqe ] ...
-  , [ xvk.eta    , z_6_nqe ] ...
-  , [ xvk.etadot , z_6_nqe ] ...
-);
+xvk0 = [ ...
+  [ xvk.zeta   , z_6_nqe ] ; ...
+  [ xvk.eta    , z_6_nqe ] ; ...
+  [ xvk.etadot , z_6_nqe ] ; ...
+];
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
 x0 = [ ...
-  reshape([ xk0.g     ; xk.eta   ; xk.etadot ], [], 1) ; ...
-  reshape([ xvk0.zeta ; xvk0.eta ; xvk0.etadot ], [], 1) ; ...
+  xk0(:) ; ...
+  xvk0(:) ; ...
 ];
 
 % Span of integration
@@ -164,15 +166,12 @@ function dxds = odewrapper(s, x, xe, xve, p)
 
 
 
-% Number of elastic coordinates
-nqe = p.nqe;
-
 % Number of total variations
-nv  = 6 + nqe;
+nv = p.nv;
 
 % Split ODE state into kinematics state and kinematic variations state
 xb = x(1:19);
-xv = reshape(x(20:end), 18, nv);
+xv = reshape(x(20:end), 18, p.nv);
 
 % Forward kinematics state structure
 xk = cosseroots.state.forward(xb);
@@ -192,7 +191,7 @@ xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Build state of variation of deformation coordinates
 % 6 x V x 1
-BPhi = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
+BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
 vxi     = zeros(6, nv);
 vxidot  = vxi;
 vxiddot = vxidot;

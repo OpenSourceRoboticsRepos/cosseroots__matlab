@@ -95,7 +95,7 @@ nz = size(zeta, 2);
 
 % RECONSTRUCTION(Y)
 if nargin == 1 && nx > 6
-  zeta_   = zeta(indG,:);
+  zeta_   = zeta(indZeta,:);
   eta_    = [];
   etadot_ = [];
   lambda_ = [];

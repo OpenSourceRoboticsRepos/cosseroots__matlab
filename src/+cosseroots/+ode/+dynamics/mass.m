@@ -1,24 +1,27 @@
-function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
+function M = mass(rod, t, xk, xe, p)%#codegen
 %% MASS 
 %
-% M = MASS(ROD, T, G0, QE, ETA0, QEDOT, F1)
+% M = MASS(ROD, T, XK, XE, P)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time for which to calculate mass matrix.
+%   T                       Scalar time for which to calculate right hand side.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             F1      6x1 distal force in body frame
 %
 % Outputs:
 %
@@ -28,8 +31,11 @@ function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-15
 %       * Fix wrong assignment of outputs of `LAGRANGIAN` function
 %       * Source code formatting
@@ -74,8 +80,8 @@ function M = mass(rod, ~, g0, qe, eta0, qedot, F1)%#codegen
 
 %% Parse arguments
 
-% MASS(ROD, T, G0, QE, ETA0, QEDOT, F1)
-narginchk(7, 7);
+% RHS(ROD, T, XK, XE, P)
+narginchk(5, 5);
 
 % MASS(___)
 % M = MASS(___)
@@ -86,7 +92,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, M] = cosseroots.dynamics.lagrangian(rod, g0, qe, eta0, qedot, F1);
+[~, ~, M] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
 
 
 end

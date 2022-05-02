@@ -1,11 +1,9 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
+function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 %% BACKWARD 
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, T, XK, XE, F1)
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-%
-% SOL = BACKWARD(___)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -14,20 +12,17 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformations of configuration of
-%                           distal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -49,8 +44,11 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Remove option `Sensitivity` since this is now in package
 %       `cosseroots.sensitivity`
@@ -104,17 +102,17 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 10);
+% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
 nargoutchk(0, 2);
 
-% BACKWARD(ROD, T G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -130,30 +128,17 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot, qeddot);
-
-% Quick variables
-nqe = rod.NQe;
-
-% Convert transformation of rod tip into quaternion and into position
-Q1 = tform2quat(g1(:,1));
-R1 = tform2rotm(g1(:,1));
-r1 = tform2trans(g1(:,1));
-
-% Transform distal force in global frame into body frame
-% @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
-F10 = transpose(adg(quat2tform(Q1))) * F1(:,1);
-
 % Initial state
 x0 = [ ...
-  Q1(:,1) ; ...           % 4   x 1 
-  r1(:,1) ; ...           % 3   x 1
-  eta1(:,1) ; ...         % 6   x 1
-  eta1dot(:,1) ; ...      % 6   x 1
-  F10 ; ...               % 6   x 1
-  zeros(nqe, 1) ; ...     % nqe x 1
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
+  F1(:,1) ; ...
+  zeros(rod.NQe, 1) ; ...
 ];
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
 
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
@@ -164,39 +149,52 @@ xspan = [ 1.0 , 0.0 ];
   , xspan ...
   , x0 ...
   , odeset(options) ...
-  , rod, t, p ...
+  , xe, p_ ...
 );
 
 
 end
 
 
-function dxds = odewrapper(s, x, rod, t, p)
+function dxds = odewrapper(s, x, xe, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       (25+E)x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    (25+E)x1 array of change of states.
 
 
 
-% Quick variables
-nqe = rod.NQe;
-
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Turn array into rigid body structure
+xr = cosseroots.state.backward(x);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
-
-% Get configuration and Jacobian matrices from state vector
-[Q, r, eta, etadot, l, qa] = unbundle(x, 4, 3, 6, 6, 6, nqe);
-
-%    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-dxds = cosseroots.ode.kinematics.backward( ...
-    rod ...
-  , t, s ...
-  , Q, r, xi ...
-  , eta, xidot ...
-  , etadot, xiddot ...
-  , l, qa ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xe.q, xe.qdot, xe.qddot ...
 );
+
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
+
+% Call ODE
+dxds = cosseroots.ode.kinematics.backward(s, xr, xd, p);
 
 
 end

@@ -31,7 +31,7 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qdot    ExE
 %                             qddot   ExE
 %
-%   F1                      6x1 vector of distal force in world frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure compatible with ODESET.
 %
@@ -92,7 +92,7 @@ end
 
 %% Algorithm
 
-raise(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented'));
+raise(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
 
 
 end

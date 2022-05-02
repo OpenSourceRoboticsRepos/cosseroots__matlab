@@ -25,7 +25,7 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, xk, xe, F1)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   F1                      6x1 vector of distal force in world frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 % Outputs:
 %

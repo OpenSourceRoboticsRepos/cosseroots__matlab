@@ -1,33 +1,36 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
+function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %% BACKWARD 
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-%
-% SOL = BACKWARD(___)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate backward
+%   T                       Scalar time at which to evaluate backwards
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformations of configuration of
-%                           distal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x6
+%                             eta     6x6
+%                             etadot  6x6
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      Force on rod at S = 1 in local frame.
+%   XVE                     Joint state variation structure with fields
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -49,8 +52,11 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Remove option `Sensitivity` since this is now in package
 %       `cosseroots.sensitivity`
@@ -104,17 +110,17 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 10);
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+narginchk(7, 8);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
 nargoutchk(0, 2);
 
-% BACKWARD(ROD, T G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+if nargin < 8 || isempty(options)
   options = struct();
 end
 
@@ -130,73 +136,133 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot, qeddot);
-
-% Quick variables
+% Number of elastic coordinates of rod
 nqe = rod.NQe;
+% Number of variations
+nv  = 6 + nqe;
 
-% Convert transformation of rod tip into quaternion and into position
-Q1 = tform2quat(g1(:,1));
-R1 = tform2rotm(g1(:,1));
-r1 = tform2trans(g1(:,1));
+% Parameter structure
+p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
+p_.rod = rod;
 
-% Transform distal force in global frame into body frame
-% @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
-F10 = transpose(adg(quat2tform(Q1))) * F1(:,1);
+% Pre-allocate memory for some empty matrices
+z_6_nqe   = zeros(6, nqe);
 
-% Initial state
+
+
+%% Integration
+
+% Initialize state of integration
+xk0 = [ ...
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
+  F1(:,1) ; ...
+  zeros(nqe, 1) ; ...
+];
+
+% State vector of initial variations
+xvk0 = [ ...
+  [ xvk.zeta   , z_6_nqe ] ; ...
+  [ xvk.eta    , z_6_nqe ] ; ...
+  [ xvk.etadot , z_6_nqe ] ; ...
+  [ cosseroots.variation.force(xvk.zeta, F1) , z_6_nqe ] ; ...
+  zeros(nqe, 6 + nqe) ; ...
+];
+
+% Initial state composed of initial state of kinematics and initial state of
+% variation
 x0 = [ ...
-  Q1(:,1) ; ...           % 4   x 1 
-  r1(:,1) ; ...           % 3   x 1
-  eta1(:,1) ; ...         % 6   x 1
-  eta1dot(:,1) ; ...      % 6   x 1
-  F10 ; ...               % 6   x 1
-  zeros(nqe, 1) ; ...     % nqe x 1
+  xk0(:) ; ...
+  xvk0(:) ; ...
 ];
 
 % Span of integration
-xspan = [ 1.0 , 0.0 ];
+sspan = [ 1.0 , 0.0 ];
 
 % Integrate
 [varargout{1:nargout}] = solver( ...
     @odewrapper ...
-  , xspan ...
+  , sspan ...
   , x0 ...
   , odeset(options) ...
-  , rod, t, p ...
+  , xe, xve, p_ ...
 );
 
 
 end
 
 
-function dxds = odewrapper(s, x, rod, t, p)
+function dxds = odewrapper(s, x, xd, xvd, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       (25+E+(25+E)*(6+E))x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    (25+E)x1 array of change of states.
 
 
 
-% Quick variables
-nqe = rod.NQe;
+% Number of total variations
+nv  = p.nv;
+nqe = p.rod.NQe;
 
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Split ODE state into kinematics state and kinematic variations state
+xr = x(1:(25 + nqe));
+xv = reshape(x((25 + nqe + 1):end), 24 + nqe, nv);
+
+% Reconstruction kinematics state structure
+xk = cosseroots.state.backward(xr);
+
+% Reconstruction variation state struture
+xvk = cosseroots.state.variation.backward(xv);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
-
-% Get configuration and Jacobian matrices from state vector
-[Q, r, eta, etadot, l, qa] = unbundle(x, 4, 3, 6, 6, 6, nqe);
-
-%    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-dxds = cosseroots.ode.kinematics.backward( ...
-    rod ...
-  , t, s ...
-  , Q, r, xi ...
-  , eta, xidot ...
-  , etadot, xiddot ...
-  , l, qa ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xd.q, xd.qdot, xd.qddot ...
 );
+
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
+
+% Build state of variation of deformation coordinates
+% 6 x V x 1
+BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
+vxi     = zeros(6, nv);
+vxidot  = vxi;
+vxiddot = vxi;
+    vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
+ vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
+vxiddot(:,7:end,:) = pagemult(BPhi, xvd.qddot);
+% 12 x V x N
+xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+
+% Call ODE for reconstruction kinematics
+dxkds = cosseroots.ode.kinematics.backward(s, xk, xd, p);
+% Call ODE for reconstruction  variation
+dxvkds = cosseroots.ode.variation.backward(s, xk, xvk, xd, xvd, p);
+
+% Build total change of state
+dxds = [ ...
+  dxkds(:) ; ...
+  dxvkds(:) ; ...
+];
 
 
 end

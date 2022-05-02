@@ -22,7 +22,7 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
