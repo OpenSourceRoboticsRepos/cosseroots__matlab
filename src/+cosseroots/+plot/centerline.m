@@ -1,9 +1,9 @@
-function varargout = centerline(rod, s, y, varargin)
+function varargout = centerline(rod, s, xk, varargin)
 %% CENTERLINE
 %
-% CENTERLINE(ROD, S, Y)
+% CENTERLINE(ROD, S, XK)
 %
-% CENTERLINE(ROD, S, Y, Name, Value, ...)
+% CENTERLINE(ROD, S, XK, Name, Value, ...)
 %
 % CENTERLINE(AX, ___)
 %
@@ -13,14 +13,19 @@ function varargout = centerline(rod, s, y, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       13xN array or 19xN array of rod's state.
+%   XK                      Kinematic state structure with fields
+%                             g       7xS
+%                             eta     6xS
+%                             etadot  6xS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-20
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept only a kinematic state structure
 %   2022-03-20
 %       * Ensure centerline has a `LineStyle` and a `Color` pre-set so it isn't
 %       random when plotting multiple rods at the same time
@@ -40,22 +45,22 @@ function varargout = centerline(rod, s, y, varargin)
 
 %% Parse arguments
 
-% CENTERLINE(ROD, S, Y)
-% CENTERLINE(ROD, S, Y, ___)
-% CENTERLINE(AX, ROD, S, Y)
-% CENTERLINE(AX, ROD, S, Y, ___)
+% CENTERLINE(ROD, S, XK)
+% CENTERLINE(ROD, S, XK, ___)
+% CENTERLINE(AX, ROD, S, XK)
+% CENTERLINE(AX, ROD, S, XK, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
-% CENTERLINE(ROD, S, Y)
-% CENTERLINE(ROD, S, Y, Name, Value)
+% CENTERLINE(ROD, S, XK)
+% CENTERLINE(ROD, S, XK, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
   
-% CENTERLINE(AX, ROD, S, Y)
-% CENTERLINE(AX, ROD, S, Y, Name, Value)
+% CENTERLINE(AX, ROD, S, XK)
+% CENTERLINE(AX, ROD, S, XK, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -75,7 +80,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-y = args{2};
+xk = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -100,7 +105,7 @@ hold(ax, 'on');
 %% Plot
 
 % Extract centerline coordinates
-rs = y(4 + [1,2,3],:);
+rs = tform2trans(xk.g);
 
 % Plot centerline
 hg = plot3( ...

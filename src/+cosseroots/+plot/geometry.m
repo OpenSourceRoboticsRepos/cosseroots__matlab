@@ -1,9 +1,9 @@
-function varargout = geometry(rod, s, y, varargin)
+function varargout = geometry(rod, s, xk, varargin)
 %% GEOMETRY
 %
-% GEOMETRY(ROD, S, Y)
+% GEOMETRY(ROD, S, XK)
 %
-% GEOMETRY(ROD, S, Y, Name, Value, ...)
+% GEOMETRY(ROD, S, XK, Name, Value, ...)
 %
 % GEOMETRY(AX, ___)
 %
@@ -13,14 +13,19 @@ function varargout = geometry(rod, s, y, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       13xN array or 19xN array of rod's state.
+%   XK                      Kinematic state structure with fields
+%                             g       7xS
+%                             eta     6xS
+%                             etadot  6xS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept only a kinematic state structure
 %   2022-03-18
 %       * Add cleanup object to set axes' viewport to 3D when done plotting
 %   2022-03-01
@@ -41,22 +46,22 @@ function varargout = geometry(rod, s, y, varargin)
 
 %% Parse arguments
 
-% GEOMETRY(ROD, S, Y)
-% GEOMETRY(ROD, S, Y, ___)
-% GEOMETRY(AX, ROD, S, Y)
-% GEOMETRY(AX, ROD, S, Y, ___)
+% GEOMETRY(ROD, S, XK)
+% GEOMETRY(ROD, S, XK, ___)
+% GEOMETRY(AX, ROD, S, XK)
+% GEOMETRY(AX, ROD, S, XK, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
-% GEOMETRY(ROD, S, Y)
-% GEOMETRY(ROD, S, Y, Name, Value)
+% GEOMETRY(ROD, S, XK)
+% GEOMETRY(ROD, S, XK, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
 
-% GEOMETRY(AX, ROD, S, Y)
-% GEOMETRY(AX, ROD, S, Y, Name, Value)
+% GEOMETRY(AX, ROD, S, XK)
+% GEOMETRY(AX, ROD, S, XK, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -76,7 +81,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-y = args{2};
+xk = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -101,9 +106,8 @@ hold(ax, 'on');
 %% Plot
 
 % Extract geometric properties from solution
-Q = quatnormalized(y(0 + [1,2,3,4],:));
-r = y(4 + [1,2,3],:);
-R = quat2rotm(Q);
+R = tform2rotm(xk.g);
+r = tform2trans(xk.g);
 
 % Sweep the cross section geometry along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});
