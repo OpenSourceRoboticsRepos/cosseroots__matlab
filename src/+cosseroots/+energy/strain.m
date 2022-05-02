@@ -1,11 +1,11 @@
-function e = strain(rod, y, varargin)
+function e = strain(rod, xk, xe, mode, options)
 %% STRAIN
 %
-% STRAIN(ROD, Y)
+% STRAIN(ROD, XK, XE)
 %
-% STRAIN(ROD, Y, MODE)
+% STRAIN(ROD, XK, XE, MODE)
 %
-% STRAIN(___, Name, Value)
+% STRAIN(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
@@ -26,8 +26,11 @@ function e = strain(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -43,16 +46,31 @@ function e = strain(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% STRAIN(ROD, XK, XE)
+% STRAIN(ROD, XK, XE, MODE)
+% STRAIN(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% STRAIN(___)
+% E = STRAIN(___)
 nargoutchk(0, 1);
+
+% STRAIN(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% STRAIN(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
 %% Algorithm
 
-e = cosseroots.energy.linear_strain(rod, y, varargin{:}) + ...
-    + cosseroots.energy.angular_strain(rod, y, varargin{:});
+e = cosseroots.energy.linear_strain(rod, xk, xe, mode, options) + ...
+    + cosseroots.energy.angular_strain(rod, xk, xe, mode, options);
 
 
 end
