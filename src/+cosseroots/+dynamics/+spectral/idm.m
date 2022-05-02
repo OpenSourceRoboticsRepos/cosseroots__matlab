@@ -11,36 +11,39 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   F1                      6x1 vector of distal force in body frame.
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   OPTIONS                 Options structure compatible with ODESPEC.
 %
 % Outputs:
 %
-%   F0                      6x1 vector of proximal external forces.
-%
-%   QA                      Ex1 vector of generalized internal stresses.
+%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
+%                             F0  6x1 vector of proximal external forces
+%                             QA  Ex1 vector of generalized internal stresses
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
+%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESPEC
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Remove option to return two output arguments F0 and QA
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -79,8 +82,6 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %   2021-10-07
 %       * Initial release
 
-import dev.*
-
 
 
 %% Parse arguments
@@ -89,7 +90,6 @@ import dev.*
 % IDM(ROD, T, XK, XE, F1, OPTIONS)
 narginchk(5, 6);
 
-% IDM(___)
 % F0QA = IDM(___)
 nargoutchk(0, 1);
 
@@ -223,7 +223,6 @@ F0Qa = [ ...
   -xkb_.lambda(:,end) ; ...
   -xkb_.qa(:,end) ; ...
 ];
-
 
 
 end

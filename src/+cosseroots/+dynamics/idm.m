@@ -1,11 +1,9 @@
-function varargout = idm(rod, t, xk, xe, F1, options)%#codegen
+function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
 % F0QA = IDM(ROD, T, XK, XE, F1)
 %
 % F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
-%
-% [F0, QA] = IDM(___)
 %
 % Inputs:
 %
@@ -25,14 +23,18 @@ function varargout = idm(rod, t, xk, xe, F1, options)%#codegen
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
+%   OPTIONS                 Options structure for the underlying kinematics
+%                           solver algorithm. In case of an `ODE` solver, the
+%                           options structure must be valid ODE solver options.
+%                           In case of a `SPECTRAL` solver, the options
+%                           structure must match the options provided by
+%                           ODESPEC.
+%
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of proximal external forces and
-%                           generalized internal stresses.
-%
-%   F0                      6x1 vector of proximal external forces.
-%
-%   QA                      Ex1 vector of generalized internal stresses.
+%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
+%                             F0  6x1 vector of proximal external forces
+%                             QA  Ex1 vector of generalized internal stresses
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.SPECTRAL.IDM
@@ -45,6 +47,7 @@ function varargout = idm(rod, t, xk, xe, F1, options)%#codegen
 % Date: 2022-05-02
 % Changelog:
 %   2022-05-02
+%       * Remove option to return two output arguments F0 and QA
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
 %   2022-03-14
@@ -85,7 +88,6 @@ narginchk(5, 6);
 
 % IDM(___)
 % F0QA = IDM(___)
-% [F0, QA] = IDM(___)
 nargoutchk(0, 2);
 
 % IDM(ROD, T, XK, XE, F1)
@@ -107,18 +109,6 @@ F0Qa = fun( ...
   , F1 ...
   , options ...
 );
-
-% [F0, QA] = IDM(___)
-if nargout > 1
-  [F0, Qa] = unbundle(F0Qa, 6, -1);
-  varargout = {F0, Qa};
-  
-% IDM(___)
-% F0QA = IDM(___)
-else
-  varargout = {F0Qa};
-  
-end
 
 
 end

@@ -11,22 +11,29 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate TIDM.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   XVK                     Kinematic variation state structure with fields
+%                             zeta    6x6
+%                             eta     6x6
+%                             etadot  6x6
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XVE                     Joint state variation structure with fields
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
-%   INCG0                   Incremental update of configuration 
+%   OPTIONS                 Options structure compatible with ODESPEC.
 %
 % Outputs:
 %
@@ -37,14 +44,17 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.SPECTRAL.IDM COSSEROOTS.DYNAMICS.IDM
-%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
+%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESPEC
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -72,8 +82,6 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 % Todo:
 %   * Check if we can actually merge all `ODE_DEL_*` and `ODE_DEL_*_2` functions
 %   * Out sorce all `ODE_DEL_*` functions
-
-import dev.*
 
 
 
@@ -385,6 +393,7 @@ F0Qa = [ ...
   -xk_10.qa(:,end) ; ...
 ];
 
+% Extract variation of proximal forces and generalized strains
 vF0Qa = [ ...
   -xvk_10.lambda(:,:,end) ; ...
   -xvk_10.qa(:,:,end) ; ...
