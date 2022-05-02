@@ -144,11 +144,6 @@ defaultopt = struct( ...
 options = mergestructs(defaultopt, options);
 options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
-% Parameter structure
-p = struct('time', [], 'rod', []);
-p.time = t;
-p.rod = rod;
-
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
     @(qek) cosseroots.ode.statics.rhs(rod, t, xk, cosseroots.state.joint(qek), F1) ...
