@@ -1,11 +1,11 @@
-function e = internal(rod, y, varargin)
+function e = internal(rod, xk, xe, mode, options)
 %% INTERNAL
 %
-% INTERNAL(ROD, Y)
+% INTERNAL(ROD, XK, XE)
 %
-% INTERNAL(ROD, Y, MODE)
+% INTERNAL(ROD, XK, XE, MODE)
 %
-% INTERNAL(___, Name, Value)
+% INTERNAL(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
@@ -26,8 +26,11 @@ function e = internal(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -43,15 +46,30 @@ function e = internal(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% INTERNAL(ROD, XK, XE)
+% INTERNAL(ROD, XK, XE, MODE)
+% INTERNAL(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% INTERNAL(___)
+% E = INTERNAL(___)
 nargoutchk(0, 1);
+
+% INTERNAL(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% INTERNAL(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
 %% Algorithm
 
-e = cosseroots.energy.strain(rod, y, varargin{:});
+e = cosseroots.energy.strain(rod, xk, xe, mode, options);
 
 
 

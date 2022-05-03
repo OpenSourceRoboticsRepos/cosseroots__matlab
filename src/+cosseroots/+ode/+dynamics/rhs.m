@@ -1,8 +1,8 @@
-function ddxdt = rhs(rod, t, g0, qe, eta0, qedot, F1)%#codegen
+function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 %% RHS Right-hand side of first-order ODE of rod forward dynamics
 %
-% DDXDT = RHS(ROD, T, G0, QE, ETA0, QEDOT, F1) calculates the right-hand side of
-% the second-order ODE of forward dynamics.
+% DDXDT = RHS(ROD, T, XK, XE, P) calculates the right-hand side of the
+% second-order ODE of forward dynamics.
 %
 % Inputs:
 %
@@ -10,16 +10,19 @@ function ddxdt = rhs(rod, t, g0, qe, eta0, qedot, F1)%#codegen
 %
 %   T                       Scalar time for which to calculate right hand side.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             F1      6x1 distal force in body frame
 %
 % Outputs:
 %
@@ -29,8 +32,11 @@ function ddxdt = rhs(rod, t, g0, qe, eta0, qedot, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-15
 %       * Replace placeholder argument `~` with `T`
 %   2022-03-11
@@ -90,8 +96,8 @@ if isempty(z6)
   z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% RHS(ROD, T, G0, QE, ETA0, QEDOT, F1)
-narginchk(7, 7);
+% RHS(ROD, T, XK, XE, P)
+narginchk(5, 5);
 
 % RHS(___)
 % DYDT = RHS(___)
@@ -109,13 +115,13 @@ F0Qa = [ ...
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, g0, qe, eta0, qedot, F1);
+[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
 
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...
   z6 ; ...
-  rod.GeneralizedStiffnessMatrix * qe + ...
-    + rod.GeneralizedDampingMatrix * qedot ; ...
+        rod.GeneralizedDampingMatrix * xe.qdot + ...
+    + rod.GeneralizedStiffnessMatrix * xe.q ; ...
 ];
 
 % Calculate right-hand side

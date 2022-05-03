@@ -1,9 +1,9 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
+function varargout = forward(rod, t, xk, xe, options)%#codegen
 %% FORWARD 
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, XK, XE)
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
 %
 % Inputs:
 %
@@ -11,18 +11,15 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `INTEGRAL` solver,
@@ -49,8 +46,11 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
 %       * Remove argument `F0` to simplify interface
 %       * Fix incorrect nargoutchk. Function supports only up to 2 outputs, not
@@ -94,17 +94,17 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-narginchk(8, 9);
+% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -118,9 +118,8 @@ fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']);
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g0, qe ...
-  , eta0, qedot ...
-  , eta0dot, qeddot ...
+  , xk ...
+  , xe ...
   , options ...
 );
 

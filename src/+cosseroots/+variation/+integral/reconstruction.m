@@ -1,11 +1,9 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
 %
 % Inputs:
 %
@@ -14,14 +12,25 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 %   T                       Scalar time at which to evaluate reconstruction
 %                           kinematics.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XVE                     Joint state variation structure with fields
+%                             q       Ex1
+%                             qdot    Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -43,8 +52,11 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Remove option `Sensitivity` since this is now in package
 %       `cosseroots.sensitivity`
@@ -119,63 +131,124 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot);
+% Number of elastic coordinates of rod
+nqe = rod.NQe;
+% Number of variations
+nv  = 6 + nqe;
 
-% Convert transformation of rod basis into rotation matrix and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
+% Parameter structure
+p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
+p_.rod = rod;
 
-% Initial state
+% Pre-allocate memory for some empty matrices
+z_6_nqe   = zeros(6, nqe);
+
+
+
+%% Integration
+
+% Initialize state of integration
+xk0 = [ ...
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+];
+
+% State vector of initial variations
+xvk0 = [ ...
+  [ xvk.zeta   , z_6_nqe ] ; ...
+  [ xvk.eta    , z_6_nqe ] ; ...
+];
+
+% Initial state composed of initial state of kinematics and initial state of
+% variation
 x0 = [ ...
-  Q0(:) ; ...
-  r0(:) ; ...
-  eta0(:) ; ...
+  xk0(:) ; ...
+  xvk0(:) ; ...
 ];
 
 % Span of integration
-xspan = [ 0.0 , 1.0 ];
+sspan = [ 0.0 , 1.0 ];
 
 % Integrate
 [varargout{1:nargout}] = solver( ...
     @odewrapper ...
-  , xspan ...
+  , sspan ...
   , x0 ...
   , odeset(options) ...
-  , rod, t, p ...
+  , xe, xve, p_ ...
 );
 
 
 end
 
 
-function dxds = odewrapper(s, x, rod, t, p)
+function dxds = odewrapper(s, x, xd, xvd, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       (13+12*(6+E))x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    (25+E)x1 array of change of states.
 
 
 
-% Quick variables
-nqe = rod.NQe;
+% Number of total variations
+nv  = p.nv;
 
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Split ODE state into kinematics state and kinematic variations state
+xr = x(1:13);
+xv = reshape(x(14:end), 12, nv);
+
+% Reconstruction kinematics state structure
+xk = cosseroots.state.reconstruction(xr);
+
+% Reconstruction variation state struture
+xvk = cosseroots.state.variation.reconstruction(xv);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
-
-% Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta] = unbundle(x, 4, 3, 6);
-etadot = 0 .* eta;
-
-% Call ODE
-dxds = cosseroots.ode.kinematics.reconstruction( ...
-    rod ...
-  , t, s ...
-  , Q, r, xi ...
-  , eta, xidot ...
-  , etadot, xiddot ...
+[xi, xidot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xd.q, xd.qdot ...
 );
+
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot);
+
+% Build state of variation of deformation coordinates
+% 6 x V x 1
+BPhi   = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
+vxi    = zeros(6, nv);
+vxidot = vxi;
+   vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
+vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
+% 12 x V x N
+xvd = cosseroots.state.variation.deformation(vxi, vxidot);
+
+% Call ODE for reconstruction kinematics
+dxkds = cosseroots.ode.kinematics.reconstruction(s, xk, xd, p);
+% Call ODE for reconstruction  variation
+dxvkds = cosseroots.ode.variation.reconstruction(s, xk, xvk, xd, xvd, p);
+
+% Build total change of state
+dxds = [ ...
+  dxkds(:) ; ...
+  dxvkds(:) ; ...
+];
 
 
 end

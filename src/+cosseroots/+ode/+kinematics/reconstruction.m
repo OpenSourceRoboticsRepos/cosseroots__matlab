@@ -1,29 +1,25 @@
-function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function dxds = reconstruction(s, xk, xd, p)%#codegen
 %% RECONSTRUCTION Right-hand side of the path-forward ODE
 %
-% DXDS = RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DXDS = RECONSTRUCTION(S, XK, XD, P)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate reconstruction ODE.
+%   XK                      Reconstruction kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   S                       Nx1 array of path coordinates.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   Q                       4xN array of quaternions.
-%
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -34,8 +30,11 @@ function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
 %       subpackage
@@ -74,8 +73,8 @@ function dxds = reconstruction(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, S, Q, R, XI, ETAS, XISDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% RECONSTRUCTION(S, XK, XD, P)
+narginchk(4, 4);
 
 % RECONSTRUCTION(___)
 % DXDS = RECONSTRUCTION(___)
@@ -87,8 +86,8 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-    cosseroots.ode.kinematics.g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
-  cosseroots.ode.kinematics.eta(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+    cosseroots.ode.kinematics.g(s, xk, xd, p) ; ...
+  cosseroots.ode.kinematics.eta(s, xk, xd, p) ; ...
 ];
 
 

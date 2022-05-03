@@ -1,30 +1,25 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
+function varargout = forward(rod, t, xk, xe, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, XK, XE)
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-%
-% SOL = FORWARD(___)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate forward kinematics.
+%   T                       Scalar time at which to solve forward kinematics.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -46,8 +41,11 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
 %       * Remove argument `F0`
 %   2022-04-21
@@ -98,17 +96,17 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-narginchk(8, 9);
+% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -124,21 +122,15 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot, qeddot);
-
-% Convert transformation of rod basis into quaternion and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
-
 % Initial state
 x0 = [ ...
-  Q0(:) ; ...
-  r0(:) ; ...
-  eta0(:) ; ...
-  eta0dot(:) ; ...
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
 ];
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
 
 % Span of integration
 xspan = [ 0.0 , 1.0 ];
@@ -149,38 +141,52 @@ xspan = [ 0.0 , 1.0 ];
   , xspan ...
   , x0 ...
   , odeset(options) ...
-  , rod, t, p ...
+  , xe, p_ ...
 );
 
 
 end
 
 
-function dxds = odewrapper(s, x, rod, t, p)
+function dxds = odewrapper(s, x, xe, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       19x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    19x1 array of change of states.
 
 
 
-% Quick variables
-nqe = rod.NQe;
-
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Turn array into rigid body structure
+xr = cosseroots.state.forward(x);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, etadot] = unbundle(x, 4, 3, 6, 6);
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.forward( ...
-    rod ...
-  , t, s ...
-  , Q, r, xi ...
-  , eta, xidot ...
-  , etadot, xiddot ...
-);
+dxds = cosseroots.ode.kinematics.forward(s, xr, xd, p);
 
 
 end

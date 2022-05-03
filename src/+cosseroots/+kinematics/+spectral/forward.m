@@ -1,30 +1,25 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
+function varargout = forward(rod, t, xk, xe, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% FORWARD(ROD, T, XK, XE)
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-%
-% SOL = FORWARD(___)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate forward kinematics.
+%   T                       Scalar time at which to solve forward kinematics.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
@@ -46,8 +41,11 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
 %       * Remove argument `F0`
 %   2022-04-21
@@ -82,7 +80,7 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 %   2022-02-01
 %       * Fix implementation of spectral integration method
 %       * Unify function interface with `COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD`
-%       * Set default number of nodes to 31
+%       * Set default number of nodes to 31XIDOT)
 %       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -101,17 +99,17 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-narginchk(8, 9);
+% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -125,7 +123,8 @@ output_sol = nargout <= 1;
 % Options for spectral integration
 options = mergestructs( ...
     struct( ...
-      'Nodes', 31 ...
+        'Nodes', 31 ...
+      , 'SSpan', [ 0.0 , 1.0 ] ...
     ) ...
   , options ...
 );
@@ -134,57 +133,76 @@ options = mergestructs( ...
 nn = options.Nodes;
 
 % Path coordinate that goes out
-sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+sspan = options.SSpan;
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
+
+% Initialize state of integration
+xk_ = cosseroots.state.forward( ...
+    tformunit(nn) ...
+  , twistunit() ...
+  , twistunit() ...
+);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p_.rod ...
+  , sout ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Convert transformation of rod basis into quaternion and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
+% Build state of deformation coordinates
+xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Initialize arrays
-Q = zeros(4, nn);
-r = zeros(3, nn);
-eta = zeros(6, nn);
-etadot = zeros(6, nn);
+
+
+%% Integration
+
+% Initial state for integration
+xk0 = cosseroots.state.forward( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+  , xk.etadot(:,1) ...
+);
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.kinematics.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , Q0 ...
+    @(s) cosseroots.ode.kinematics.q(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2quat(xk0.g) ...
   , options ...
 );
-Q = quatnormalized(transpose(Q));
+xk_.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.kinematics.r(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , r0 ...
+    @(s) cosseroots.ode.kinematics.r(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2trans(xk0.g) ...
   , options ...
 );
-r = transpose(r);
+xk_.g(4 + [1,2,3],:) = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-  @(s) cosseroots.ode.kinematics.eta(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , eta0 ...
+  @(s) cosseroots.ode.kinematics.eta(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk0.eta ...
   , options ...
 );
-eta = transpose(eta);
+xk_.eta = transpose(eta);
 
 % Accelerations
 [~, etadot] = odespec( ...
-  @(s) cosseroots.ode.kinematics.etadot(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , eta0dot ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk0.etadot ...
   , options ...
 );
-etadot = transpose(etadot);
+xk_.etadot = transpose(etadot);
 
 
 
@@ -206,7 +224,11 @@ if output_sol
 end
 
 % Build output state vector
-yout = flip(transpose([ Q ; r ; eta ; etadot ]), 1);
+yout = flip(transpose([ ...
+  xk_.g ; ...
+  xk_.eta ; ...
+  xk_.etadot ; ...
+]), 1);
 
 % Finalize result
 solver_output = odespec_finalize( ...

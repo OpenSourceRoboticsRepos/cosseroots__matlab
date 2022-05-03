@@ -1,27 +1,26 @@
-function dgds = g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function dgds = g(s, xk, xd, p)%#codegen
 %% G Differential equation of coordinate transformation with respect to path coordinate
+%
+% DGDS = G(S, XK, XD, P)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
+%   S                       1xN array of path coordinates.
 %
-%   T                       Scalar time at which to evaluate G ODE.
-% 
-%   S                       Nx1 array of path coordinates.
+%   XK                      Reconstruction kinematics, forward kinematics, or
+%                           backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   Q                       4xN array of cross-section quaternions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   R                       3xN array of positions.
-%
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twists.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -32,8 +31,11 @@ function dgds = g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-02-03
@@ -61,8 +63,8 @@ function dgds = g(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% G(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% G(S, XK, XD, P)
+narginchk(4, 4);
 
 % G(___)
 % DGDS = G(___)
@@ -74,9 +76,9 @@ nargoutchk(0, 1);
 
 dgds = [ ...
   ... % d Q / d s
-  cosseroots.ode.kinematics.q(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.kinematics.q(s, xk, xd, p) ; ...
   ... % d r / d s
-  cosseroots.ode.kinematics.r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot) ; ...
+  cosseroots.ode.kinematics.r(s, xk, xd, p) ; ...
 ];
 
 

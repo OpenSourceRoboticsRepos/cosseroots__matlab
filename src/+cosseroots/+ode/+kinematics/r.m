@@ -1,31 +1,28 @@
-function [A, b] = r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
+function [A, b] = r(s, xk, xd, p)%#codegen
 %% R Differential equation of positions with respect to path coordinate
 %
-% [A, B] = R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
+% DRDS = R(S, XK, XD, P)
 %
-% DRDS = R(___)
+% [A, B] = R(___)
 %
 % Inputs:
 %
-%   ROD                     Rod object.
-%
-%   T                       Scalar time at which to evaluate R ODE.
-% 
 %   S                       Nx1 array of path coordinates.
 %
-%   Q                       4xN array of quaternions.
+%   XK                      Reconstruction kinematics, forward kinematics, or
+%                           backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   R                       3xN array of positions.
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
 %
-%   XI                      6xN array of strain positions.
-%
-%   ETA                     6xN array of cross-section twist.
-%
-%   XIDOT                   6xN array of strain velocities.
-%
-%   ETADOT                  6xN array of cross-section twist velocities.
-%
-%   XIDDOT                  6xN array of strain accelerations.
+%   P                       Parameter structure with fields
+%                             rod
+%                             time
 %
 % Outputs:
 %
@@ -40,8 +37,14 @@ function [A, b] = r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-26
+%       * Simplify list of arguments and introduce state structure `X` and
+%       parameter structure `P`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-01
@@ -70,8 +73,8 @@ function [A, b] = r(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot)%#codegen
 
 %% Parse arguments
 
-% R(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-narginchk(10, 10);
+% R(S, XK, XD, P)
+narginchk(4, 4);
 
 % R(___)
 % DRDS = R(___)
@@ -83,14 +86,14 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
-L = rod.Length;
+L = p.rod.Length;
 
 % Split strains into angular and linear strains
-[~, G] = cosseroots.kinematics.splitstrain(xi);
+[~, G] = cosseroots.kinematics.splitstrain(xd.xi);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));
-b = permute(pagemult(quat2rotm(Q), permute(G, [1, 3, 2])), [1, 3, 2]);
+b = permute(pagemult(tform2rotm(xk.g), permute(G, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -99,7 +102,7 @@ b = L * b;
 % DRDS = R(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(r, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2trans(xk.g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

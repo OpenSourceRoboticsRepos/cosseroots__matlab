@@ -1,11 +1,11 @@
-function e = gravity(rod, y, varargin)
+function e = gravity(rod, xk, xe, mode, options)
 %% GRAVITY
 %
-% GRAVITY(ROD, Y)
+% GRAVITY((ROD, XK, XE)
 %
-% GRAVITY(ROD, Y, MODE)
+% GRAVITY((ROD, XK, XE, MODE)
 %
-% GRAVITY(___, Name, Value)
+% GRAVITY(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
@@ -26,8 +26,11 @@ function e = gravity(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -43,9 +46,24 @@ function e = gravity(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% GRAVITY(ROD, XK, XE)
+% GRAVITY(ROD, XK, XE, MODE)
+% GRAVITY(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% GRAVITY(___)
+% E = GRAVITY(___)
 nargoutchk(0, 1);
+
+% GRAVITY(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% GRAVITY(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 

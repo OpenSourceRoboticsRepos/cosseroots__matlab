@@ -1,27 +1,36 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, varnu0, varqe, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, VARNU0, VARQE)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, VARNU0, VARQE, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
 %   T                       Scalar time at which to evaluate reconstruction
-%                           kinematics.s
+%                           kinematics.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XVE                     Joint state variation structure with fields
+%                             q       Ex1
+%                             qdot    Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
@@ -36,15 +45,16 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, varnu0, varqe, 
 %                           integrating interval.
 %
 % See also:
-%   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD COSSEROOTS.ODE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
 %       * Initial release as adjusted copy of
 %       `cosseroots.kinematics.spectral.reconstruction`
@@ -53,17 +63,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, varnu0, varqe, 
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, VARNU0, VARQE)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, VARNU0, VARQE, OPTIONS)
-narginchk(8, 9);
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+narginchk(6, 7);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
 nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, VARNU0, VARQE)
-if nargin < 9 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
@@ -77,9 +87,6 @@ output_sol = nargout <= 1;
 % Default options
 defaultopt = struct( ...
     'Nodes', 31 ...
-  , 'StepSize', 1e-3 ...
-  , 'Beta', 1 / 6  ...
-  , 'Gamma', 1 / 2 ...
 );
 
 % Options for spectral integration
@@ -89,153 +96,138 @@ options = mergestructs(defaultopt, options);
 nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
-% Properties of Newmark-Beta scheme
-Beta = options.Beta;
-Gamma = options.Gamma;
-h = options.StepSize;
-BetaH = Beta * h;
-% Scaling factor from position increments to velocity increments
-POS2VEL = Gamma / BetaH;
-% Scaling factor from position increments to acceleration increments
-POS2ACC = 1 / ( BetaH * h );
+% Number of state variations
+nv = 6 + nqe;
 
 % Path coordinate that goes out
 sspan = [ 0.0 , 1.0 ];
-sout  = flip(chebpts2(nn - 1, sspan), 2);
+sout = flip(chebpts2(nn - 1, sspan), 2);
 
-% Quick variables of some zeros and eye matrices
-e_nqe    = eye(nqe, nqe);
-% e_3_3    = eye(3, 3);
-% z_3_3    = zeros(3, 3);
-z_3_nn   = zeros(3, nn);
-z_4_nn   = zeros(4, nn);
-z_6_1    = zeros(6, 1);
-z_6_nn   = zeros(6, nn);
-z_nqe_1  = zeros(nqe, 1);
-z_nqe_nn = zeros(nqe, nn);
-% Indices of elastic coordinates
-idxQe = 1:nqe;
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
+
+% Pre-allocate memory for some empty matrices
+z_6_nqe   = zeros(6, nqe);
+z_6_nv_nn = zeros(6, nv, nn);
+
+
+
+%% Deformation
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, []);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p_.rod ...
+  , sout ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
+
+% Build state of deformation coordinates
+% 6 x N
+xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
 
 
-%% Kinematics reconstruction
+%% Reconstruction kinematics
 
-% Reconstruct the kinematics quantities
-[~, y] = cosseroots.kinematics.spectral.reconstruction(rod, t, g0, qe, eta0, qedot, options);
-y = transpose(y);
-Q   = y(0 + [1,2,3,4],:);
-r   = y(4 + [1,2,3],:);
-eta = y(7 + [1,2,3,4,5,6],:);
+% Initialize state of integration
+xk0 = cosseroots.state.reconstruction( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+);
+
+% Initialize state of integration
+xk_ = cosseroots.state.reconstruction( ...
+    tformunit(nn) ...
+  , twistunit(nn) ...
+);
+
+% Quaternion
+[~, Q] = odespec( ...
+    @(s) cosseroots.ode.kinematics.q(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2quat(xk0.g) ...
+  , options ...
+);
+xk_.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
+
+% Positions
+[~, r] = odespec( ...
+    @(s) cosseroots.ode.kinematics.r(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2trans(xk0.g) ...
+  , options ...
+);
+xk_.g(4 + [1,2,3],:) = transpose(r);
+
+% Twists
+[~, eta] = odespec( ...
+  @(s) cosseroots.ode.kinematics.eta(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk0.eta ...
+  , options ...
+);
+xk_.eta = transpose(eta);
 
 
 
-%% Variation reconstruction
+%% Variation of deformation
 
-% Initialize arrays of solution of variation
-var_psi = zeros(6, 6 + nqe, nn);
-var_eta = zeros(6, 6 + nqe, nn);
+% Build state of variation of deformation coordinates
+BPhi = pagemult(rod.B, cosseroots.basis(rod, sout));
+vxi    = z_6_nv_nn;
+vxidot = z_6_nv_nn;
+    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
+ vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
 
-% Variation of strains
-phi = cosseroots.basis(rod, sout);
-vxi     = pagemult(rod.B, permute(sum(phi .* permute(e_nqe, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
-vxidot  = POS2VEL * vxi;
-vxiddot = POS2ACC * vxi;
+% State vector of variations of deformations
+% 18 x V x N
+xvd_ = cosseroots.state.variation.deformation(vxi, vxidot);
 
-% Initial values for tangents
-[psi0, deta0, ~] = jacobian_SO3xR32SE3(g0, eta0, 0 .* eta0dot, varnu0, POS2VEL, POS2ACC);
 
-% Loop over variation of each configuration variable
-for ipsi = drange(1:6) % [ 1 , 2 , 3 , 4 , 5 , 6 ]
-  
-  % Initialize variations
-  vpsi_i    = z_6_nn;
-  veta_i    = z_6_nn;
-  vetadot_i = z_6_nn;
-  vxi_i     = z_6_nn;
-  vxidot_i  = z_6_nn;
-  vxiddot_i = z_6_nn;
-  
-  % Configuration: base to tip
-  [~, vpsi_i] = odespec( ...
-      @(s) cosseroots.ode.variation.psi( ...
-          rod ...
-        , t, sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
-      ) ...
-    , sspan ...
-    , psi0(:,ipsi) ...
-    , options ...
-  );
-  vpsi_i = transpose(vpsi_i);
-  
-  % Twists: base to tip
-  [~, veta_i] = odespec( ...
-      @(s) cosseroots.ode.variation.eta( ...
-          rod ...
-        , t, sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
-      ) ...
-    , sspan ...
-    , deta0(:,ipsi) ...
-    , options ...
-  );
-  veta_i = transpose(veta_i);
-  
-  % Push into storage
-  var_psi(:,ipsi,:) = vpsi_i;
-  var_eta(:,ipsi,:) = veta_i;
 
-end
+%% Variation of kinematics
 
-% Variation of each elastic coordinate
-for iqe = drange(idxQe)
-  
-  % Initialize variations
-  vpsi_i    = z_6_nn;
-  veta_i    = z_6_nn;
-  vetadot_i = z_6_nn;
-  vxi_i     = vxi(:,:,iqe);
-  vxidot_i  = vxidot(:,:,iqe);
-  vxiddot_i = vxiddot(:,:,iqe);
-  
-  % Configuration: base to tip
-  [~, vpsi_i] = odespec( ...
-      @(s) cosseroots.ode.variation.psi( ...
-          rod ...
-        , t, sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
-      ) ...
-    , sspan ...
-    , z_6_1 ...
-    , options ...
-  );
-  vpsi_i = transpose(vpsi_i);
-  
-  % Twists: base to tip
-  [~, veta_i] = odespec( ...
-      @(s) cosseroots.ode.variation.eta( ...
-          rod ...
-        , t, sout ...
-        , Q, r, xi, eta, xidot, etadot, xiddot ...
-        , vpsi_i, vxi_i, veta_i, vxidot_i, vetadot_i, vxiddot_i ...
-      ) ...
-    , sspan ...
-    , z_6_1 ...
-    , options ...
-  );
-  veta_i = transpose(veta_i);
-  
-  % Push into storage
-  var_psi(:,6 + iqe,:) = vpsi_i;
-  var_eta(:,6 + iqe,:) = veta_i;
-  
-end
+% State vector of initial variations
+xvk0 = cosseroots.state.variation.reconstruction( ...
+    [ xvk.zeta   , z_6_nqe ] ...
+  , [ xvk.eta    , z_6_nqe ] ...
+);
+
+% Initialization of state of variations
+% (18 + E) x V x N
+xvk_ = cosseroots.state.variation.reconstruction( ...
+    z_6_nv_nn ...
+  , z_6_nv_nn ...
+);
+
+% Variation of position
+[~, vzeta] = odespec( ...
+    @(s) cosseroots.ode.variation.zeta( ...
+        sout ...
+      , xk_, xvk_ ...
+      , xd_, xvd_ ...
+      , p_ ...
+    ) ...
+  , sspan ...
+  , xvk0.zeta ...
+  , options ...
+);
+xvk_.zeta = reshape(permute(vzeta, [2, 1]), 6, [], nn);
+
+% Variation of twists
+[~, veta] = odespec( ...
+    @(s) cosseroots.ode.variation.eta( ...
+        sout ...
+      , xk_, xvk_ ...
+      , xd_, xvd_ ...
+      , p_ ...
+    ) ...
+  , sspan ...
+  , xvk0.eta ...
+  , options ...
+);
+xvk_.eta = reshape(permute(veta, [2, 1]), 6, [], nn);
 
 
 
@@ -246,10 +238,7 @@ if output_sol
   sol = struct();
   sol.solver = 'odespec';
   sol.extdata.odefun = { ...
-      @cosseroots.ode.kinematics.q ...
-    , @cosseroots.ode.kinematics.r ...
-    , @cosseroots.ode.kinematics.eta ...
-    , @cosseroots.ode.variation.psi ...
+      @cosseroots.ode.variation.zeta ...
     , @cosseroots.ode.variation.eta ...
   };
   sol.extdata.options = options;
@@ -258,7 +247,8 @@ if output_sol
 end
 
 % Build output state vector
-yout = flip(transpose([ Q ; r ; eta ; var_psi ; var_eta ]), 1);
+% yout = flip(transpose(reshape([ xvk_.zeta ; xvk_.eta ], [], nn)), 1);
+yout = flip(transpose(permute(reshape([ xvk_.zeta ; xvk_.eta ], [], 1, nn), [1, 3, 2])), 1);
 
 % Finalize result
 solver_output = odespec_finalize( ...

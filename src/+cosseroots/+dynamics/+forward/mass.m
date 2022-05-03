@@ -19,8 +19,11 @@ function m = mass(rod, t, y, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add passing of time to underlying kinematics/dynamics algorithms
 %   2022-03-11
@@ -41,31 +44,21 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Number of states of positions
+% Number of states of elastic coordinates
 nqe = rod.NQe;
-% Number of position states
-nx    = 4 + 3 + nqe;
-% Number of velocity states
-nxdot = 3 + 3 + nqe;
 
-% Split state into position and velocity components
-[x, xdot] = unbundle(y, nx, nxdot);
+% Split ODE state into its position and velocity components
+[g0, qe, eta0, qedot] = unbundle(y, 7, nqe, 6, nqe);
 
-% Position of reference frame and generalized strain parameters
-[Q0, r0, qe]  = unbundle(x, 4, 3, nqe);
-g0 = tform(Q0, r0);
-
-% Twist of reference frame and generalized strain rates
-[eta0, qedot] = unbundle(xdot, 6, nqe);
-
-% Split parameter vector into external forces and generalized accutation forces
-[F1, Qad] = unbundle(p, 6, -1);
+% Create state structures for kinematic and joint variables
+xk = cosseroots.state.kinematics(g0, eta0);
+xe = cosseroots.state.joint(qe, qedot);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, g0, qe, eta0, qedot, F1);
+[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
 
 % Mass matrix padded with integrator chain
-m = blkdiag(eye(nx, nx), m_);
+m = blkdiag(eye(7 + nqe), m_);
 
 
 end

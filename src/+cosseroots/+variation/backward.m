@@ -1,11 +1,11 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, incnu1, incqe, F1, options)%#codegen
+function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %% BACKWARD 
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE)
+% [S, Y] = BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, F1)
+% [S, Y] = BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, F1, OPTIONS)
+% SOL = BACKWARD(___)
 %
 % Inputs:
 %
@@ -14,23 +14,25 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, incn
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformation paramter of
-%                           configuration of distal cross section.
+%   XK                      Kinematic structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
+%   XVK                     Kinematics variation structure with fields
+%                             zeta    6x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   INCNU1                  6x1 vector of variation at distal end as
-%                           [ INCTHETA1 , INCR1 ]
-%
-%   INCQE                   Ex1 vector of variation of elastic coordinates.
+%   XVE                     Joint state variation structure with fields
+%                             q       Ex1
+%                             qdot    Ex1
+%                             qddot   Ex1
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %
@@ -59,33 +61,30 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, incn
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-22
-%       * Initial release as copy from `cosseroots.kinematics.backward`
+%       * Initial release as copy of `cosseroots.kinematics.backward` focusing
+%       only on evaluating the variation
 
 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, F1, OPTIONS)
-narginchk(10, 12);
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+narginchk(7, 8);
 
 % BACKWARD(___)
 % SOL = BACKWARD(___)
 % [T, Y] = BACKWARD(___)
 nargoutchk(0, 2);
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, [], OPTIONS)
-if nargin < 11 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, INCG1, INCQE, F1)
-if nargin < 12 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+if nargin < 8 || isempty(options)
   options = struct();
 end
 
@@ -99,10 +98,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.backward']);
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g1, qe ...
-  , eta1, qedot ...
-  , eta1dot, qeddot ...
-  , incnu1, incqe ...
+  , xk, xe ...
+  , xvk, xve ...
   , F1 ...
   , options ...
 );

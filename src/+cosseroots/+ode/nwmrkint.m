@@ -1,26 +1,21 @@
-function [t, g0, qe, eta0, qedot, eta0dot, qeddot, output] = nwmrkint(fun, tspan, g00, qe0, eta00, qedot0, eta0dot0, qeddot0, options)
+function [t, xk, xe, output] = nwmrkint(fun, tspan, xk0, xe0, options)
 %% NWMRKINT
 %
-% [T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OUTPUT] = NWMRKINT(FUN, TSPAN, G00,
-% QE0, ETA00, QEDOT0, ETA0DOT0, QEDDOT0, OPTIONS)
+% [T, XK, XE] = NWMRKINT(FUN, TSPAN, XK0, XE0)
+%
+% [T, XK, XE] = NWMRKINT(FUN, TSPAN, XK0, XE0, OPTIONS)
+%
+% [T, XK, XE, OUTPUT] = NWMRKINT(___)
 %
 % Inputs:
 %
 %   FUN                     Description of argument FUN
 % 
 %   TSPAN                   Description of argument TSPAN
-% 
-%   G00                     Description of argument G00
-% 
-%   QE0                     Description of argument QE0
-% 
-%   ETA00                   Description of argument ETA00
-% 
-%   QEDOT0                  Description of argument QEDOT0
-% 
-%   ETA0DOT0                Description of argument ETA0DOT0
-% 
-%   QEDDOT0                 Description of argument QEDDOT0
+%
+%   XK0
+%
+%   XE0
 % 
 %   OPTIONS                 Description of argument OPTIONS
 %
@@ -28,17 +23,9 @@ function [t, g0, qe, eta0, qedot, eta0dot, qeddot, output] = nwmrkint(fun, tspan
 %
 %   T                       Description of argument T
 % 
-%   G0                      Description of argument G0
-% 
-%   QE                      Description of argument QE
-% 
-%   ETA0                    Description of argument ETA0
-% 
-%   QEDOT                   Description of argument QEDOT
-% 
-%   ETA0DOT                 Description of argument ETA0DOT
-% 
-%   QEDDOT                  Description of argument QEDDOT
+%   XK
+%
+%   XE
 % 
 %   OUTPUT                  Description of argument OUTPUT
 
@@ -46,8 +33,11 @@ function [t, g0, qe, eta0, qedot, eta0dot, qeddot, output] = nwmrkint(fun, tspan
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-04
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-04
 %       * Initial release
 
@@ -55,15 +45,15 @@ function [t, g0, qe, eta0, qedot, eta0dot, qeddot, output] = nwmrkint(fun, tspan
 
 %% Parse arguments
 
-% NWMRKINT(FUN, TSPAN, G00, QE0, ETA00, QEDOT0, ETA0DOT0, QEDDOT0)
-% NWMRKINT(FUN, TSPAN, G00, QE0, ETA00, QEDOT0, ETA0DOT0, QEDDOT0, OPTIONS)
-narginchk(8, 9);
+% NWMRKINT(FUN, TSPAN, XK0, XE0)
+% NWMRKINT(FUN, TSPAN, XK0, XE0, OPTIONS)
+narginchk(4, 5);
 
-% [T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OUTPUT] = NWMRKINT(___)
-nargoutchk(7, 8);
+% [T, XK, XE, OUTPUT] = NWMRKINT(___)
+nargoutchk(3, 4);
 
-% NWMRKINT(FUN, TSPAN, G00, QE0, ETA00, QEDOT0, ETA0DOT0, QEDDOT0)
-if nargin < 9 || isempty(options)
+% NWMRKINT(FUN, TSPAN, XK0, XE0)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -72,13 +62,13 @@ end
 %% Algorithm
 
 % Convert initial state of rod into initial state of Newmark-Beta integrator
-[u0, udot0, uddot0] = cosseroots.ode.nwmrkprepare(g00, qe0, eta00, qedot0, eta0dot0, qeddot0, options);
+[u0, udot0, uddot0] = cosseroots.ode.nwmrkprepare(xk0, xe0, options);
 
 % Newmark-Beta integration
 [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, options);
 
 % And convert solution of Newmark-Beta integration into rod state
-[g0, qe, eta0, qedot, eta0dot, qeddot] = cosseroots.ode.nwmrkfinalize(u, udot, uddot, options);
+[xk, xe] = cosseroots.ode.nwmrkfinalize(u, udot, uddot, options);
 
 
 end

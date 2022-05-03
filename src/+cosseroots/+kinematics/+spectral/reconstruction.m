@@ -1,27 +1,26 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% RECONSTRUCTION(ROD, T, XK, XE)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate reconstruction
-%                           kinematics.s
+%   T                       Scalar time at which to solve reconstruction
+%                           kinematics.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
@@ -43,8 +42,11 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-04-21
 %       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
 %       subpackage
@@ -95,17 +97,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(6, 7);
+% RECONSTRUCTION(ROD, T, XK, XE)
+% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 3);
+nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -128,48 +130,65 @@ options = mergestructs( ...
 nn = options.Nodes;
 
 % Path coordinate that goes out
-sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+sspan = [ 0.0 , 1.0 ];
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
+
+% Initialize state of integration
+xk_ = cosseroots.state.reconstruction( ...
+    tformunit(nn) ...
+  , twistunit() ...
+);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, []);
+[xi, xidot] = cosseroots.kinematics.strains( ...
+    p_.rod ...
+  , sout ...
+  , xe.q, xe.qdot ...
+);
 
-% Convert transformation of rod basis into quaternion and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
+% Build state of deformation coordinates
+xd_ = cosseroots.state.deformation(xi, xidot);
 
-% Initialize arrays
-Q = zeros(4, nn);
-r = zeros(3, nn);
-eta = zeros(6, nn);
-etadot = zeros(6, nn);
+% Initial state for integration
+xk0 = cosseroots.state.reconstruction( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+);
+
+
+
+%% Integration
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.kinematics.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , Q0 ...
+    @(s) cosseroots.ode.kinematics.q(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2quat(xk0.g) ...
   , options ...
 );
-Q = quatnormalized(transpose(Q));
+xk_.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.kinematics.r(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , r0 ...
+    @(s) cosseroots.ode.kinematics.r(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2trans(xk0.g) ...
   , options ...
 );
-r = transpose(r);
+xk_.g(4 + [1,2,3],:) = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-  @(s) cosseroots.ode.kinematics.eta(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , eta0 ...
+  @(s) cosseroots.ode.kinematics.eta(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk0.eta ...
   , options ...
 );
-eta = transpose(eta);
+xk_.eta = transpose(eta);
 
 
 
@@ -190,7 +209,10 @@ if output_sol
 end
 
 % Build output state vector
-yout = flip(transpose([ Q ; r ; eta ; ]), 1);
+yout = flip(transpose([ ...
+  xk_.g ; ...
+  xk_.eta ; ...
+]), 1);
 
 % Finalize result
 solver_output = odespec_finalize( ...

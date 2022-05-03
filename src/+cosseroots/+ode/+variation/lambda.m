@@ -1,41 +1,41 @@
-function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda, vpsi, vxi, veta, vxidot, vetadot, vxiddot, vlambda)
-%% LAMBDA
+function [A, b] = lambda(s, xk, xvk, xd, xvd, p)%#codegen
+%% LAMBDA Variation of internal stresses
+%
+% DVLAMBDADS = LAMBDA(S, XK, XVK, XD, XVD, P)
+%
+% [A, B] = LAMBDA(___)
 %
 % Inputs:
 %
-%   ROD                     Description of argument ROD
-% 
-%   T                       Description of argument T
-% 
-%   S                       Description of argument S
-% 
-%   Q                       Description of argument Q
-% 
-%   R                       Description of argument R
-% 
-%   XI                      Description of argument XI
-% 
-%   ETA                     Description of argument ETA
-% 
-%   XIDOT                   Description of argument XIDOT
-% 
-%   ETADOT                  Description of argument ETADOT
-% 
-%   XIDDOT                  Description of argument XIDDOT
-% 
-%   VPSI                    Description of argument VPSI
-% 
-%   VXI                     Description of argument VXI
-% 
-%   VETA                    Description of argument VETA
-% 
-%   VXIDOT                  Description of argument VXIDOT
-% 
-%   VETADOT                 Description of argument VETADOT
-% 
-%   VXIDDOT                 Description of argument VXIDDOT
-% 
-%   VLAMBDA                 Description of argument VLAMBDA
+%   S                       1xN array of path coordinates.
+%
+%   XK                      Backward kinematics structure with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%                             lambda  6xN
+%                             qa      6xN
+%
+%   XVK                     Backward kinematics variation structure with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%                             lambda  6xVxN
+%                             qa      6xVxN
+%
+%   XD                      Deformation state structure with fields
+%                             xi      ExN
+%                             xidot   ExN
+%                             xiddot  ExN
+%
+%   XVD                     Deformation variation structure with fields
+%                             xi      ExVxN
+%                             xidot   ExVxN
+%                             xiddot  ExVxN
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    Scalar time
 %
 % Outputs:
 %
@@ -43,7 +43,7 @@ function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda
 %
 %   B                       Description of argument B
 %
-%   VR                      Description of argument VR
+%   DVLAMBDADS              Description of argument DVLAMBDADS
 
 
 
@@ -58,9 +58,11 @@ function [A, b] = lambda(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, lambda
 
 %% Parse arguments
 
-% LAMBDA(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, LAMBDA, VPSI, VXI, VETA, VXIDOT, VETADOT, VXIDDOT, VLAMBDA)
-narginchk(18, 18);
+% LAMBDA(S, XK, XVK, XD, XVD, P)
+narginchk(6, 6);
 
+% LAMBDA(___)
+% DVLAMBDADS = LAMBDA(___)
 % [A, B] = LAMBDA(___)
 nargoutchk(0, 2);
 
@@ -69,52 +71,21 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick variables
+rod = p.rod;
 L = rod.Length;
 M = rod.MassMatrix;
 
-% Variation of distributed forces
-vfb = cosseroots.forces.variation.distributed(rod, t, s, tform(Q, r), eta, vpsi, veta);
+% Distributed forces along path
+fd = cosseroots.forces.distributed(rod, p.time, s, xk.g, xk.eta);
 
-% Build matrices of linear ODE
-A = permute(ady(xi), [2, 1, 3]);
-b = M * vetadot + ...
-  + permute( ...
-      pagemult( ...
-          permute( ...
-              -ady(veta) ...
-            , [2, 1, 3] ...
-          ) ...
-        , permute( ...
-            M * eta ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
-  ) + ...
-  + permute( ...
-      pagemult( ...
-          permute( ...
-              -ady(eta) ...
-            , [2, 1, 3] ...
-          ) ...
-        , permute( ...
-            M * veta ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
-  ) + ...
-  - vfb + ...
-  + permute( ...
-      pagemult( ...
-          permute(ady(vxi), [2, 1,3 ]) ...
-        , permute( ...
-            lambda ...
-          , [1, 3, 2] ...
-        ) ...
-      ) ...
-    , [1, 3, 2] ...
-  );
+% Build matrices for linear ODE
+A = permute(ady(xd.xi), [2, 1, 3]);
+b = pagemult(M, xvk.etadot) + ...
+  - pagemult(permute(ady(xk.eta), [2, 1, 3]), pagemult(M, xvk.eta)) + ...
+  + pagemult(adaty(M * xk.eta), xvk.eta) + ...
+  - pagemult(adaty(xk.lambda), xvd.xi) + ...
+  + pagemult(adaty(fd), xvk.zeta) ;
+  
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -123,7 +94,7 @@ b = L * b;
 % DVLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(vlambda, [1, 3, 2])), [1, 3, 2]) + b;
+  A = pagemult(A, xvk.lambda) + b;
 
 end
 

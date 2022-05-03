@@ -1,17 +1,25 @@
-function e = kinetic(rod, y, varargin)
+function e = kinetic(rod, xk, xe, mode, options)
 %% KINETIC
 %
-% KINETIC(ROD, Y)
+% KINETIC(ROD, XK, XE)
 %
-% KINETIC(ROD, Y, MODE)
+% KINETIC(ROD, XK, XE, MODE)
 %
-% KINETIC(___, Name, Value)
+% KINETIC(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   MODE                    Flag how to calculate the energy using either
 %                           MATLAB's ODE function or INTEGRAL function. Possible
@@ -26,8 +34,11 @@ function e = kinetic(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -45,9 +56,24 @@ function e = kinetic(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% KINETIC(ROD, XK, XE)
+% KINETIC(ROD, XK, XE, MODE)
+% KINETIC(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% KINETIC(___)
+% E = KINETIC(___)
 nargoutchk(0, 1);
+
+% KINETIC(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% KINETIC(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
@@ -57,16 +83,14 @@ nargoutchk(0, 1);
 % cross-section of the rod i.e., we need to get the solution of ETA at every S.
 % Thus, we reconstruct the rod's state for the given configuration and then
 % calculate the kinetic energy
-nqe = rod.NQe;
-[g0, qe, eta0, qedot] = unbundle(y, 4 + 3, nqe, 6, nqe);
-sol = cosseroots.kinematics.reconstruction(rod, g0, qe, eta0, qedot);
+sol = cosseroots.kinematics.reconstruction(rod, xk, xe);
 
 % Dispatch to private method
 e = integrate_energy( ...
-    rod ...
-  , @(s, ~) ode_rhs(rod, s, sol) ...
+    @(s, ~) ode_rhs(rod, s, sol) ...
   , 0 ...
-  , varargin{:} ...
+  , mode ...
+  , options ...
 );
 
 
@@ -84,11 +108,9 @@ if isempty(sel)
   sel = diag([ 0.0 , 0.0 , 0.0 , 1.0 , 1.0 , 1.0 ]);
 end
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
 % Evaluate velocities at current path coordinate
-eta = deval(sol, s, 4 + 3 + nqe + [1,2,3,4,5,6]);
+xk = cosseroots.state.reconstruction(deval(sol, s));
+eta = xk.eta;
 
 % And change of velocities
 deds = 0.5 .* transpose(eta) * rod.MassMatrix * eta;

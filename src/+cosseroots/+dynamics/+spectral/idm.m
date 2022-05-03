@@ -1,7 +1,9 @@
-function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %% IDM Inverse dynamics model for spectral kinematics
 %
-% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% F0QA = IDM(ROD, T, XK, XE, F1)
+%
+% F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -9,36 +11,39 @@ function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   F1                      6x1 vector of distal force in body frame.
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   OPTIONS                 Options structure compatible with ODESPEC.
 %
 % Outputs:
 %
-%   F0                      6x1 vector of proximal external forces.
-%
-%   QA                      Ex1 vector of generalized internal stresses.
+%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
+%                             F0  6x1 vector of proximal external forces
+%                             QA  Ex1 vector of generalized internal stresses
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
+%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESPEC
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Remove option to return two output arguments F0 and QA
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -81,12 +86,17 @@ function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#
 
 %% Parse arguments
 
-% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(10, 10);
+% IDM(ROD, T, XK, XE, F1)
+% IDM(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
-% IDM(___)
 % F0QA = IDM(___)
 nargoutchk(0, 1);
+
+% IDM(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
 
 
 
@@ -102,111 +112,119 @@ options = mergestructs( ...
 
 % Number of nodes
 nn = options.Nodes;
+% Number of elastic coordinates
+nqe = rod.NQe;
 
 % Path coordinate that goes out
-sout = flip(chebpts2(nn - 1, [ 0.0 , 1.0 ]), 2);
+sspan_f = [ 0.0 , 1.0 ];
+sspan_b = [ 1.0 , 0.0 ];
+sout_f = flip(chebpts2(nn - 1, sspan_f), 2);
+sout_b = flip(chebpts2(nn - 1, sspan_b), 2);
 
-% Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
 
-% Convert transformation of rod basis into rotation matrix and into position
-Q0 = tform2quat(g0);
-r0 = tform2trans(g0);
-R0 = tform2rotm(g0);
+% Evaluate strains along the backwards path
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p_.rod ...
+  , sout_f ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Initialize arrays
-Q = zeros(4, nn);
-r = zeros(3, nn);
-eta = zeros(6, nn);
-etadot = zeros(6, nn);
-lambda = zeros(6, nn);
-qa = zeros(rod.NQe, nn);
-
+% Build state of deformation coordinates
+xdf_ = cosseroots.state.deformation(xi, xidot, xiddot);
+xdb_ = cosseroots.state.deformation(flip(xi, 2), flip(xidot, 2), flip(xiddot, 2));
 
 
-%% Forward
+
+%% Forward kinematics
+
+% Initialize state of integration
+xk_01 = cosseroots.state.forward( ...
+    tformunit(nn) ...
+  , twistunit() ...
+  , twistunit() ...
+);
+
+% Initial state for integration
+xk0_01 = cosseroots.state.forward( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+  , xk.etadot(:,1) ...
+);
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.kinematics.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , Q0 ...
+    @(s) cosseroots.ode.kinematics.q(sout_b, xk_01, xdf_, p_) ...
+  , sspan_f ...
+  , tform2quat(xk0_01.g) ...
   , options ...
 );
-Q = quatnormalized(transpose(Q));
+xk_01.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.kinematics.r(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , r0 ...
+    @(s) cosseroots.ode.kinematics.r(sout_b, xk_01, xdf_, p_) ...
+  , sspan_f ...
+  , tform2trans(xk0_01.g) ...
   , options ...
 );
-r = transpose(r);
+xk_01.g(4 + [1,2,3],:) = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-    @(s) cosseroots.ode.kinematics.eta(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , eta0 ...
+  @(s) cosseroots.ode.kinematics.eta(sout_b, xk_01, xdf_, p_) ...
+  , sspan_f ...
+  , xk0_01.eta ...
   , options ...
 );
-eta = transpose(eta);
+xk_01.eta = transpose(eta);
 
 % Accelerations
 [~, etadot] = odespec( ...
-    @(s) cosseroots.ode.kinematics.etadot(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 0.0 , 1.0 ] ...
-  , eta0dot ...
+  @(s) cosseroots.ode.kinematics.etadot(sout_b, xk_01, xdf_, p_) ...
+  , sspan_f ...
+  , xk0_01.etadot ...
   , options ...
 );
-etadot = transpose(etadot);
+xk_01.etadot = transpose(etadot);
 
 
 
-%% Backward
+%% Backward kinematics
 
-% Flip order of all previously calculated values as they are on the forward
-% abscissae. Flipping their columns reverses their order onto the backward
-% absicssae
-sout   = flip(sout, 2);
-Q      = flip(Q, 2);
-r      = flip(r, 2);
-xi     = flip(xi, 2);
-eta    = flip(eta, 2);
-xidot  = flip(xidot, 2);
-etadot = flip(etadot, 2);
-xiddot = flip(xiddot, 2);
+xk_10 = cosseroots.state.backward( ...
+    flip(xk_01.g, 2) ...
+  , flip(xk_01.eta, 2) ...
+  , flip(xk_01.etadot, 2) ...
+);
+
+% Initial state for backward kinematics
+xk0_10 = cosseroots.state.effort(F1(:,1), zeros(nqe, 1));
 
 % Internal stresses
 [~, lambda] = odespec( ...
-    @(s) cosseroots.ode.kinematics.lambda(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda) ...
-  , [ 1.0 , 0.0 ] ...
-  ... % @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
-  , transpose(adg(quat2tform(Q(:,end)))) * F1 ...
+    @(s) cosseroots.ode.kinematics.lambda(sout_b, xk_10, xdb_, p_) ...
+  , sspan_b ...
+  , xk0_10.f ...
   , options ...
 );
-lambda = transpose(lambda);
+xk_10.lambda = transpose(lambda);
 
 % Generalized internal strains
 [~, qa] = odespec( ...
-    @(s) cosseroots.ode.kinematics.qa(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa) ...
-  , [ 1.0 , 0.0 ] ...
-  , qa(:,end) ...
+    @(s) cosseroots.ode.kinematics.qa(sout_b, xk_10, xdb_, p_) ...
+  , sspan_b ...
+  , xk0_10.qa ...
   , options ...
 );
-qa = transpose(qa);
+xk_10.qa = transpose(qa);
 
 % Extract proximal forces and generalized strains
-F0 = lambda(:,end);
-Qa0 = qa(:,end);
-
-% F0 = -F0;
-% Qa = -Qa; % TODO: stable but incorrect
-% Qa = +Qa; % TODO: unstable but correct
 F0Qa = [ ...
-  -F0 ; ...
-  -Qa0 ; ...
+  -xk_10.lambda(:,end) ; ...
+  -xk_10.qa(:,end) ; ...
 ];
 
 

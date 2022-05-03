@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#codegen
+function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %% IDM Inverse dynamics model for integral kinematics
 %
-% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
+% F0QA = IDM(ROD, T, XK, XE, F1)
 %
-% F0QA = IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
+% F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,36 +11,39 @@ function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
+%   F1                      6x1 vector of distal force in body frame.
 %
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   OPTIONS                 Options structure compatible with ODESET
 %
 % Outputs:
 %
-%   F0                      6x1 vector of proximal external forces.
-%
-%   QA                      Ex1 vector of generalized internal stresses.
+%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
+%                             F0  6x1 vector of proximal external forces
+%                             QA  Ex1 vector of generalized internal stresses
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD
+%   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESET
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Remove option to return two output arguments F0 and QA
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -86,13 +89,18 @@ function F0Qa = idm(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, F1, options)%#
 
 %% Parse arguments
 
-% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1)
-% IDM(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F1, OPTIONS)
-narginchk(10, 10);
+% IDM(ROD, T, XK, XE, F1)
+% IDM(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
 % IDM(___)
 % F0QA = IDM(___)
 nargoutchk(0, 1);
+
+% IDM(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
 
 
 
@@ -100,23 +108,18 @@ nargoutchk(0, 1);
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.integral.forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, [], options);
+[~, yf] = cosseroots.kinematics.integral.forward(rod, t, xk, xe, options);
 y1      = transpose(yf(end,:));
-[Q1, r1, eta1, eta1dot] = unbundle(y1, 4, 3, 6, 6);
-g1 = tform(Q1, r1);
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
 % [s_0, y_0] = cosseroots.kinematics.backward(...);
-[~, yb] = cosseroots.kinematics.integral.backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options);
+[~, yb] = cosseroots.kinematics.integral.backward(rod, t, cosseroots.state.kinematics(y1), xe, F1, options);
 y0      = transpose(yb(end,:));
 
 % Evaluate root wrench and generalized internal forces
 % Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Ex1) ]
 [~, F0Qa] = unbundle(y0, 4 + 3 + 6 + 6, -1);
-% F0 = -F0;
-% Qa = -Qa; % TODO: stable but incorrect
-% Qa = +Qa; % TODO: unstable but correct
 F0Qa = -F0Qa;
 
 
