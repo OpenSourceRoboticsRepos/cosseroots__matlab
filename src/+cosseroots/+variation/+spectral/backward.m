@@ -75,8 +75,8 @@ narginchk(7, 8);
 % [T, Y] = BACKWARD(___)
 nargoutchk(0, 2);
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, VARNU0, VARQE, F1)
-if nargin < 12 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
