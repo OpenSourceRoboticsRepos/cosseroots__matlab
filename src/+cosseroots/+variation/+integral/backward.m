@@ -154,11 +154,11 @@ z_6_nqe   = zeros(6, nqe);
 
 % Initialize state of integration
 xk0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
-  F1(:,1) ; ...
-  zeros(nqe, 1) ; ...
+  xk.g(:,1) ; ...         % 7 x 1
+  xk.eta(:,1) ; ...       % 6 x 1
+  xk.etadot(:,1) ; ...    % 6 x 1
+  F1(:,1) ; ...           % 6 x 1
+  zeros(nqe, 1) ; ...     % E x 1
 ];
 
 % State vector of initial variations
@@ -186,14 +186,14 @@ sspan = [ 1.0 , 0.0 ];
   , sspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, xve, p_ ...
+  , xe, xve, p_ ....
 );
 
 
 end
 
 
-function dxds = odewrapper(s, x, xd, xvd, p)
+function dxds = odewrapper(s, x, xe, xve, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -217,25 +217,26 @@ function dxds = odewrapper(s, x, xd, xvd, p)
 
 
 
-% Number of total variations
+% Number of *
 nv  = p.nv;
 nqe = p.rod.NQe;
+ns  = numel(s);
 
 % Split ODE state into kinematics state and kinematic variations state
 xr = x(1:(25 + nqe));
 xv = reshape(x((25 + nqe + 1):end), 24 + nqe, nv);
 
-% Reconstruction kinematics state structure
+% Backward kinematics state structure
 xk = cosseroots.state.backward(xr);
 
-% Reconstruction variation state struture
+% Backward variation state struture
 xvk = cosseroots.state.variation.backward(xv);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xd.q, xd.qdot, xd.qddot ...
+  , xe.q, xe.qdot, xe.qddot ...
 );
 
 % Build state of deformation coordinates
@@ -244,18 +245,19 @@ xd = cosseroots.state.deformation(xi, xidot, xiddot);
 % Build state of variation of deformation coordinates
 % 6 x V x 1
 BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
-vxi     = zeros(6, nv);
+vxi     = zeros(6, nv, ns);
 vxidot  = vxi;
 vxiddot = vxi;
-    vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xvd.qddot);
+    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
+ vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
+vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
+
 % 12 x V x N
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
-% Call ODE for reconstruction kinematics
+% Call ODE for backward kinematics
 dxkds = cosseroots.ode.kinematics.backward(s, xk, xd, p);
-% Call ODE for reconstruction  variation
+% Call ODE for backward kinematics variation
 dxvkds = cosseroots.ode.variation.backward(s, xk, xvk, xd, xvd, p);
 
 % Build total change of state
