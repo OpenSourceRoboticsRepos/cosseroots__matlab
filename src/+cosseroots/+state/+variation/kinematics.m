@@ -79,7 +79,7 @@ nz = size(zeta, 2);
 
 % KINEMATICS(Y)
 if nargin == 1 && nx > 6
-  zeta_   = zeta(indG,:);
+  zeta_   = zeta(indZeta,:);
   eta_    = [];
   etadot_ = [];
     
