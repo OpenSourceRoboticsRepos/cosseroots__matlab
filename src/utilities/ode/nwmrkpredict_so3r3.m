@@ -33,8 +33,11 @@ function [gp, etap, etadotp] = nwmrkpredict_so3r3(g, eta, etadot, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-03
+% Date: 2022-05-03
 % Changelog:
+%   2022-05-03
+%       * Use `TFORM2ROTM` and `TFORM2TRANS` instead of `UNBUNDLE` when handling
+%       homogeneous transformation `G`
 %   2022-03-03
 %       * Use Newmark-Beta prediction for calculation of angular values rather
 %       than Newmark-Inteprolation
@@ -65,10 +68,8 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Unbundle solutions into its components
-[Q, r] = unbundle(g, 4, 3);
-
-% Rotation matrix of root cross-section
-R = quat2rotm(Q);
+R = tform2rotm(g);
+r = tform2trans(g);
 
 % Split twists into linear and angular components
 [O,    V]    = unbundle(eta, 3, 3);
