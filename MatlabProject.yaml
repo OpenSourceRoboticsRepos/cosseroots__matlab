@@ -1,0 +1,11 @@
+name: cosseroots/library
+uuid: bd09654c-604e-4ffb-8e61-4ddabae5109b
+version: 0.1.0
+description: COSSEROOTS MATLAB library
+homepage: https://cosseroots.gitlab.com/library/matlab
+license: MIT
+readme: README.md
+authors: [Philipp Tempel <philipp.tempel@ls2n.fr>, COSSEROOTS Collaborators]
+autoload: []
+startup: []
+finish: []
