@@ -22,7 +22,7 @@ function finish()
 p = mtl_projpath();
 rmpath(p{end:-1:1});
 
-setup('finish');
+% setup('finish');
 
 
 end
