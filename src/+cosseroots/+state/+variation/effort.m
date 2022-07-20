@@ -21,8 +21,10 @@ function x = effort(f, qa)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-20
 % Changelog:
+%   2022-07-20
+%       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
 
@@ -34,13 +36,14 @@ persistent indF indQ
 
 if isempty(indF)
   indF = 0 + [1,2,3,4,5,6];
-  indQ = indF + 1;
+  indQ = 6 + 1;
 end
 
 
 
 %% Parse arguments
 
+% EFFORT()
 % EFFORT(F)
 % EFFORT(F, QA)
 narginchk(1, 2);
@@ -49,20 +52,37 @@ narginchk(1, 2);
 % X = EFFORT(___)
 nargoutchk(0, 1);
 
+% EFFORT()
+if nargin < 1 || isempty(f)
+  f = zeros(6, 1);
+end
+
 % Ensure F is a column vector
 if isvector(f)
   f = f(:);
 end
 
-% EFFORT(Y)
-if nargin == 1 && nx > 6
-  x = cosseroots.state.variation.effort(f(indF,:), f(indQ:end,:));
-  return;
-end
+% Number of states
+nr = size(f, 1);
+% Number of samples
+nc = size(f, 2);
 
 % EFFORT(F)
 if nargin < 2 || isempty(qa)
-  qa = zeros(0, nf);
+  qa = zeros(0, nc);
+end
+
+% EFFORT(Y)
+if nargin == 1
+  % EFFORT(Y = [ F ; QA ])
+  if nr > 6
+    qa = f(indQ:end,:);
+  end
+  
+  % EFFORT(Y = F)
+  % EFFORT(Y = [ F ; QA ])
+  f = f(indF,:);
+  
 end
 
 

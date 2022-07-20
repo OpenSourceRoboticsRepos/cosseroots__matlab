@@ -40,8 +40,8 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       Nx(6 + E) array of Nx6 internal stress and of NxE
-%                           generalized actuation.
+%   Y                       Nx(6 + E) array of Nx6 stressess and of NxE
+%                           generalized internal strains.
 %
 %   SOL                     Solution structure that can be used with DEVAL to
 %                           evaluate the state at intermediate points on the
@@ -188,7 +188,7 @@ xk_.eta = transpose(eta);
 );
 xk_.etadot = transpose(etadot);
 
-% Accelerations
+% Stresses
 [~, lambda] = odespec( ...
   @(s) cosseroots.ode.kinematics.lambda(sout, xk_, xd_, p_) ...
   , sspan ...
@@ -197,7 +197,7 @@ xk_.etadot = transpose(etadot);
 );
 xk_.lambda = transpose(lambda);
 
-% Accelerations
+% Generalized internal strains
 [~, qa] = odespec( ...
   @(s) cosseroots.ode.kinematics.qa(sout, xk_, xd_, p_) ...
   , sspan ...
@@ -292,7 +292,7 @@ xvk_.etadot = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 %% Variation of Backward Projection
 
-% Variation of internal stresses
+% Variation of stresses
 [~, vlambda] = odespec( ...
     @(s) cosseroots.ode.variation.lambda( ...
         sout ...
@@ -306,7 +306,7 @@ xvk_.etadot = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 );
 xvk_.lambda = reshape(permute(vlambda, [2, 1]), 6, [], nn);
 
-% Variation of generalized internal forces
+% Variation of generalized internal strains
 [~, vqa] = odespec( ...
     @(s) cosseroots.ode.variation.qa( ...
         sout ...

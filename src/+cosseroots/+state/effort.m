@@ -21,8 +21,10 @@ function x = effort(f, qa)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-20
 % Changelog:
+%   2022-07-20
+%       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
 
@@ -34,7 +36,7 @@ persistent indF indQ
 
 if isempty(indF)
   indF = 0 + [1,2,3,4,5,6];
-  indQ = indF + 1;
+  indQ = 6 + 1;
 end
 
 
@@ -61,20 +63,26 @@ if isvector(f)
 end
 
 % Number of states
-nx = size(f, 1);
+nr = size(f, 1);
 % Number of samples
-nf = size(f, 2);
-
-% EFFORT(Y)
-if nargin == 1 && nx > 6
-  x = cosseroots.state.effort(f(indF,:), f(indQ:end,:));
-  
-  return;
-end
+nc = size(f, 2);
 
 % EFFORT(F)
 if nargin < 2 || isempty(qa)
-  qa = zeros(0, nf);
+  qa = zeros(0, nc);
+end
+
+% EFFORT(Y)
+if nargin == 1
+  % EFFORT(Y = [ F ; QA ])
+  if nr > 6
+    qa = f(indQ:end,:);
+  end
+  
+  % EFFORT(Y = F)
+  % EFFORT(Y = [ F ; QA ])
+  f = f(indF,:);
+  
 end
 
 

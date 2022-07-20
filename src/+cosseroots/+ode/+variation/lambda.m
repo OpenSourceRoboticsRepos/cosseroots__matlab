@@ -1,7 +1,7 @@
-function [A, b] = lambda(s, xk, xvk, xd, xvd, p)%#codegen
+function [A, b] = lambda(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
 %% LAMBDA Variation of internal stresses
 %
-% DVLAMBDADS = LAMBDA(S, XK, XVK, XD, XVD, P)
+% DVLAMBDADS = LAMBDA(S, XK, XVK, XF, XVF, XD, XVD, P)
 %
 % [A, B] = LAMBDA(___)
 %
@@ -13,14 +13,18 @@ function [A, b] = lambda(s, xk, xvk, xd, xvd, p)%#codegen
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
-%                             lambda  6xN
-%                             qa      6xN
 %
 %   XVK                     Backward kinematics variation structure with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
-%                             lambda  6xVxN
+%
+%   XF                      Efforts structure with fields
+%                             f       6xN
+%                             qa      6xN
+%
+%   XVF                     Efforts variation structure with fields
+%                             f       6xVxN
 %                             qa      6xVxN
 %
 %   XD                      Deformation state structure with fields
@@ -58,8 +62,8 @@ function [A, b] = lambda(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(S, XK, XVK, XD, XVD, P)
-narginchk(6, 6);
+% LAMBDA(S, XK, XVK, XF, XVF, XD, XVD, P)
+narginchk(8, 8);
 
 % LAMBDA(___)
 % DVLAMBDADS = LAMBDA(___)
@@ -83,9 +87,8 @@ A = permute(ady(xd.xi), [2, 1, 3]);
 b = pagemult(M, xvk.etadot) + ...
   - pagemult(permute(ady(xk.eta), [2, 1, 3]), pagemult(M, xvk.eta)) + ...
   + pagemult(adaty(M * xk.eta), xvk.eta) + ...
-  - pagemult(adaty(xk.lambda), xvd.xi) + ...
-  + pagemult(adaty(fd), xvk.zeta) ;
-  
+  - pagemult(adaty(xf.f), xvd.xi) + ...
+  + pagemult(adaty(fd), xvk.zeta .* [ 1 ; 1 ; 1 ; 0 ; 0 ; 0 ]) ;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -94,7 +97,7 @@ b = L * b;
 % DVLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, xvk.lambda) + b;
+  A = pagemult(A, xvf.f) + b;
 
 end
 

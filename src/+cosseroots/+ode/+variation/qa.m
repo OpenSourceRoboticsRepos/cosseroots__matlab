@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xvk, xd, xvd, p)%#codegen
+function [A, b] = qa(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
 %% QA
 %
-% DVQADS = QA(S, XK, XVK, XD, XVD, P)
+% DVQADS = QA(S, XK, XVK, XF, XVF, XD, XVD, P)
 %
 % [A, B] = QA(___)
 %
@@ -13,14 +13,18 @@ function [A, b] = qa(s, xk, xvk, xd, xvd, p)%#codegen
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
-%                             lambda  6xN
-%                             qa      6xN
 %
 %   XVK                     Backward kinematics variation structure with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
-%                             lambda  6xVxN
+%
+%   XF                      Efforts structure with fields
+%                             f       6xN
+%                             qa      6xN
+%
+%   XVF                     Efforts variation structure with fields
+%                             f       6xVxN
 %                             qa      6xVxN
 %
 %   XD                      Deformation state structure with fields
@@ -58,8 +62,8 @@ function [A, b] = qa(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, XK, XVK, XD, XVD, P)
-narginchk(6, 6);
+% QA(S, XK, XVK, XF, XVF, XD, XVD, P)
+narginchk(8, 8);
 
 % QA(___)
 % DVQADS = QA(___)
@@ -85,7 +89,7 @@ b = pagemult( ...
         ) ...
       , [2, 1, 3] ...
     ) ...
-  , xvk.lambda ...
+  , xvf.f ...
 );
 
 % Scaling to take ODE boundary and rod length into account
@@ -95,7 +99,7 @@ b = L * b;
 % DVQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, xvk.qa) + b;
+  A = pagemult(A, xvf.qa) + b;
 
 end
 

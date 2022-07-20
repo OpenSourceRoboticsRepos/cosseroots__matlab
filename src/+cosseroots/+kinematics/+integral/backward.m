@@ -181,7 +181,8 @@ function dxds = odewrapper(s, x, xe, p)
 
 
 % Turn array into rigid body structure
-xr = cosseroots.state.backward(x);
+xk = cosseroots.state.kinematics(x(1:19));
+xf = cosseroots.state.effort(x(20:end));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -194,7 +195,7 @@ xr = cosseroots.state.backward(x);
 xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.backward(s, xr, xd, p);
+dxds = cosseroots.ode.kinematics.backward(s, xk, xf, xd, p);
 
 
 end

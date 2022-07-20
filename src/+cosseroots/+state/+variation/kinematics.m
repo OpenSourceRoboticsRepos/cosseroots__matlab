@@ -29,8 +29,10 @@ function x = kinematics(zeta, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-20
 % Changelog:
+%   2022-07-20
+%       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
 
@@ -61,10 +63,8 @@ narginchk(0, 3);
 nargoutchk(0, 1);
 
 % KINEMATICS()
-if nargin < 1
-  zeta   = tformunit();
-  eta    = [];
-  etadot = [];
+if nargin < 1 || isempty(zeta)
+  zeta = tformunit();
 end
 
 % Ensure ZETA is a column vector
@@ -73,37 +73,40 @@ if isvector(zeta)
 end
 
 % Number of states
-nx = size(zeta, 1);
+nr = size(zeta, 1);
 % Number of samples
-nz = size(zeta, 2);
-
-% KINEMATICS(Y)
-if nargin == 1 && nx > 6
-  zeta_   = zeta(indZeta,:);
-  eta_    = [];
-  etadot_ = [];
-    
-  if nx > 12
-    etadot_ = zeta(indEtadot,:);
-  end
-    
-  if nx > 6
-    eta_ = zeta(indEta,:);
-  end
-  
-  x = cosseroots.state.variation.kinematics(zeta_, eta_, etadot_);
-  
-  return;
-end
+nc = size(zeta, 2);
 
 % KINEMATICS(ZETA)
 if nargin < 2 || isempty(eta)
-  eta = twistunit(nz);
+  eta = twistunit(nc);
 end
 
 % KINEMATICS(ZETA, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistunit(nz);
+  etadot = twistunit(nc);
+end
+
+% KINEMATICS(Y)
+% KINEMATICS(Y = [ ZETA ])
+% KINEMATICS(Y = [ ZETA ; ETA ])
+% KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
+if nargin == 1
+  % KINEMATICS(Y = [ ZETA ; ETA ])
+  if nr > 6
+    eta = zeta(indEta,:);
+  end
+  
+  % KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
+  if nr > 12
+    etadot = zeta(indEtadot,:);
+  end
+  
+  % KINEMATICS(Y = ZETA)
+  % KINEMATICS(Y = [ ZETA ; ETA])
+  % KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
+  zeta = zeta(indZeta,:);
+  
 end
 
 

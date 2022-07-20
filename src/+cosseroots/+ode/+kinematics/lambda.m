@@ -1,7 +1,7 @@
-function [A, b] = lambda(s, xk, xd, p)%#codegen
+function [A, b] = lambda(s, xk, xf, xd, p)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
-% DLAMBDADS = LAMBDA(S, XK, XD, P)
+% DLAMBDADS = LAMBDA(S, XK, XF, XD, P)
 %
 % [A, B] = LAMBDA(___)
 %
@@ -9,11 +9,13 @@ function [A, b] = lambda(s, xk, xd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Backward kinematics structure with fields
+%   XK                      kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
-%                             lambda  6xN
+%
+%   XF                      Effort structure with fields
+%                             f       6xN
 %                             qa      ExN
 %
 %   XD                      Deformation structure with fields
@@ -97,8 +99,8 @@ function [A, b] = lambda(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(S, XK, XD, P)
-narginchk(4, 4);
+% LAMBDA(S, XK, XF, XD, P)
+narginchk(5, 5);
 
 % LAMBDA(___)
 % DLAMBDADS = LAMBDA(___)
@@ -143,7 +145,7 @@ b = L * b;
 % DLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xk.lambda, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(xf.f, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

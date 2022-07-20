@@ -29,8 +29,10 @@ function x = kinematics(g, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-20
 % Changelog:
+%   2022-07-20
+%       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
 
@@ -41,8 +43,8 @@ function x = kinematics(g, eta, etadot)
 persistent indG indEta indEtadot
 
 if isempty(indG)
-  indG       = 0 + [1,2,3,4,5,6,7];
-  indEta     = 7 + [1,2,3,4,5,6];
+  indG      = 0  + [1,2,3,4,5,6,7];
+  indEta    = 7  + [1,2,3,4,5,6];
   indEtadot = 13 + [1,2,3,4,5,6];
 end
 
@@ -61,10 +63,8 @@ narginchk(0, 3);
 nargoutchk(0, 1);
 
 % KINEMATICS()
-if nargin < 1
-  g      = tformunit();
-  eta    = [];
-  etadot = [];
+if nargin < 1 || isempty(g)
+  g = tformunit();
 end
 
 % Ensure G is a column vector
@@ -73,37 +73,37 @@ if isvector(g)
 end
 
 % Number of states
-nx = size(g, 1);
+nr = size(g, 1);
 % Number of samples
-ng = size(g, 2);
-
-% KINEMATICS(Y)
-if nargin == 1 && nx > 7
-  g_      = g(indG,:);
-  eta_    = [];
-  etadot_ = [];
-    
-  if nx > 13
-    etadot_ = g(indEtadot,:);
-  end
-    
-  if nx > 7
-    eta_ = g(indEta,:);
-  end
-  
-  x = cosseroots.state.kinematics(g_, eta_, etadot_);
-  
-  return;
-end
+nc = size(g, 2);
 
 % KINEMATICS(G)
 if nargin < 2 || isempty(eta)
-  eta = twistunit(ng);
+  eta = twistunit(nc);
 end
 
 % KINEMATICS(G, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistunit(ng);
+  etadot = twistunit(nc);
+end
+
+% KINEMATICS(Y)
+if nargin == 1
+  % KINEMATICS(Y = [ G ; ETA ])
+  if nr > 7
+    eta = g(indEta,:);
+  end
+  
+  % KINEMATICS(Y = [ G ; ETA ; ETADOT ])
+  if nr > 13
+    etadot = g(indEtadot,:);
+  end
+  
+  % KINEMATICS(Y = G)
+  % KINEMATICS(Y = [ G ; ETA ])
+  % KINEMATICS(Y = [ G ; ETA ; ETADOT ])
+  g = g(indG,:);
+  
 end
 
 

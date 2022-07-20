@@ -173,7 +173,7 @@ function dxds = odewrapper(s, x, xe, p)
 
 
 % Turn array into rigid body structure
-xr = cosseroots.state.forward(x);
+xr = cosseroots.state.kinematics(x);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...

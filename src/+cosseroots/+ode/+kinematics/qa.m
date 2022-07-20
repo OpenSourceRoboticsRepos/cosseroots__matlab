@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xd, p)%#codegen
+function [A, b] = qa(s, xk, xf, xd, p)%#codegen
 %% QA Differential equation of generalized strains with respect to path coordinate
 %
-% DQADS = QA(S, XK, XD, P)
+% DQADS = QA(S, XK, XF, XD, P)
 %
 % [A, B] = QA(___)
 %
@@ -9,11 +9,13 @@ function [A, b] = qa(s, xk, xd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Backward kinematics structure with fields
+%   XK                      Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
-%                             lambda  6xN
+%
+%   XF                      Effort structure with fields
+%                             f       6xN
 %                             qa      ExN
 %
 %   XD                      Deformation state structure with fields
@@ -73,8 +75,8 @@ function [A, b] = qa(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, XK, XD, P)
-narginchk(4, 4);
+% QA(S, XK, XF, XD, P)
+narginchk(5, 5);
 
 % QA(___)
 % DQADS = QA(___)
@@ -101,7 +103,7 @@ b = permute( ...
             ) ...
           , [2, 1, 3] ...
         ) ...
-      , permute(xk.lambda, [1, 3, 2]) ...
+      , permute(xf.f, [1, 3, 2]) ...
     ) ...
   , [1, 3, 2] ...
 );
@@ -113,7 +115,7 @@ b = L * b;
 % DQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xk.qa, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(xf.qa, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

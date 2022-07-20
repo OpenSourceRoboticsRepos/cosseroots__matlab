@@ -31,8 +31,10 @@ function x = deformation(xi, xidot, xiddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-20
 % Changelog:
+%   2022-07-20
+%       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
 
@@ -51,10 +53,8 @@ narginchk(0, 3);
 nargoutchk(0, 1);
 
 % DEFORMATION()
-if nargin < 1
-  xi     = zeros(6, 1);
-  xidot  = [];
-  xiddot = [];
+if nargin < 1 || isempty(xi)
+  xi = zeros(6, 1);
 end
 
 % Ensure XI is a column vector
@@ -62,14 +62,17 @@ if isvector(xi)
   xi = xi(:);
 end
 
+% Number of samples
+nc = size(xi, 2);
+
 % DEFORMATION(XI)
 if nargin < 2 || isempty(xidot)
-  xidot = 0 .* xi;
+  xidot = zeros(6, nc);
 end
 
 % DEFORMATION(XI, XIDOT)
 if nargin < 3 || isempty(xiddot)
-  xiddot = 0 .* xi;
+  xiddot = zeros(6, nc);
 end
 
 
