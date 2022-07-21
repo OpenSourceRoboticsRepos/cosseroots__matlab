@@ -38,8 +38,11 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Respect change of order of state in backwards ODE such that it is
+%       [ LAMBDA , QA , Q , R , ETA, ETADOT ]
 %   2022-05-02
 %       * Remove option to return two output arguments F0 and QA
 %       * Update function signature to accept new COSSEROOTS.STATE structures
@@ -113,14 +116,12 @@ y1      = transpose(yf(end,:));
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
-% [s_0, y_0] = cosseroots.kinematics.backward(...);
 [~, yb] = cosseroots.kinematics.integral.backward(rod, t, cosseroots.state.kinematics(y1), xe, F1, options);
 y0      = transpose(yb(end,:));
 
 % Evaluate root wrench and generalized internal forces
-% Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Ex1) ]
-[~, F0Qa] = unbundle(y0, 4 + 3 + 6 + 6, -1);
-F0Qa = -F0Qa;
+% Y0 = [ F0(6x1) , QA(Ex1) , Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) ]
+F0Qa = -y0(1:(end - 19));
 
 
 end
