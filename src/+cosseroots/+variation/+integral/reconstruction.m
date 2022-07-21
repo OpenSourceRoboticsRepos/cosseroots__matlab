@@ -105,8 +105,8 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
 narginchk(6, 7);
 
 % RECONSTRUCTION(___)

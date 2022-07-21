@@ -1,29 +1,26 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 %% RECONSTRUCTION Calculate sensitivities of the reconstruction ODE
 %
-% RECONSTRUCTION(ROD, T, G0, QE)
+% RECONSTRUCTION(ROD, T, XK, XE)
 %
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
-%
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-%
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
 %   T                       Scalar time at which to evaluate reconstruction
-%                           kinematics.
+%                           sensitivities.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -50,8 +47,11 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Replace all kinematic and joint arguments by their respective state
+%       structures
 %   2022-04-21
 %       * Initial release as copy of `cosseroots.kinematics.reconstruction`
 %       focusing only on evaluating the sensitivities
@@ -60,30 +60,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(4, 7);
+% RECONSTRUCTION(ROD, T, XK, XE)
+% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
-% [T, Y, TE, YE, IE] = RECONSTRUCTION(___)
-nargoutchk(0, 5);
+nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, G0, QE)
-if nargin < 5 || isempty(eta0)
-  eta0 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0)
-if nargin < 6 || isempty(qedot)
-  qedot = 0 .* qe;
-end
-
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -97,8 +84,8 @@ fun = str2func(['cosseroots.sensitivity.' , rod.KinematicsSolver , '.reconstruct
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , g0, qe ...
-  , eta0, qedot ...
+  , xk ...
+  , xe ...
   , options ...
 );
 

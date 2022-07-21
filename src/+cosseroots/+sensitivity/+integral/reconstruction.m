@@ -1,9 +1,9 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
+% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
@@ -12,16 +12,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 %   ROD                     Rod object.
 %
 %   T                       Scalar time at which to evaluate reconstruction
-%                           kinematics.
+%                           sensitivities.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -43,8 +44,11 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Replace all kinematic and joint arguments by their respective state
+%       structures
 %   2022-04-21
 %       * Initial release as outsource code from
 %       `cosseroots.kinematics.reconstruction`
@@ -53,17 +57,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(6, 7);
+% RECONSTRUCTION(ROD, T, XK, XE)
+% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % RECONSTRUCTION(___)
 % SOL = RECONSTRUCTION(___)
 % [T, Y] = RECONSTRUCTION(___)
 nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -72,6 +76,9 @@ end
 %% Algorithm
 
 raise(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
+
+
+end
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as

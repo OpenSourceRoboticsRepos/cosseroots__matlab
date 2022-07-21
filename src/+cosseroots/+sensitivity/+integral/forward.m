@@ -1,9 +1,9 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
+function varargout = forward(rod, t, xk, xe, options)%#codegen
 %% FORWARD 
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% [S, Y] = FORWARD(ROD, T, XK, XE)
 %
-% [S, Y] = FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
+% [S, Y] = FORWARD(ROD, T, XK, XE)
 %
 % SOL = FORWARD(___)
 %
@@ -11,20 +11,18 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate forward kinematics.
+%   T                       Scalar time at which to evaluate forward 
+%                           sensitivities.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
@@ -46,8 +44,11 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Replace all kinematic and joint arguments by their respective state
+%       structures
 %   2022-04-21
 %       * Initial release as outsource code from `cosseroots.kinematics.forward`
 
@@ -55,17 +56,17 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, optio
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-narginchk(8, 9);
+% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % FORWARD(___)
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 9 || isempty(options)
+% FORWARD(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -74,6 +75,9 @@ end
 %% Algorithm
 
 raise(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
+
+
+end
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as
