@@ -33,8 +33,12 @@ function dxds = backward(s, xk, xf, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Change order of ODE and of ODE-state such that it is similar to the
+%       spectral backward ODE i.e., indices 1:6 are LAMBDA while indices 6:(6+E)
+%       are the QA
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -89,11 +93,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.kinematics.g(s, xk, xd, p) ; ...   % 7   x 1
-     cosseroots.ode.kinematics.eta(s, xk, xd, p) ; ...   % 6   x 1
-  cosseroots.ode.kinematics.etadot(s, xk, xd, p) ; ...   % 6   x 1
   cosseroots.ode.kinematics.lambda(s, xk, xf, xd, p) ; ...   % 6   x 1
       cosseroots.ode.kinematics.qa(s, xk, xf, xd, p) ; ...   % nqe x 1
+       cosseroots.ode.kinematics.g(s, xk, xd, p)     ; ...   % 7   x 1
+     cosseroots.ode.kinematics.eta(s, xk, xd, p)     ; ...   % 6   x 1
+  cosseroots.ode.kinematics.etadot(s, xk, xd, p)     ; ...   % 6   x 1
 ];
 
 

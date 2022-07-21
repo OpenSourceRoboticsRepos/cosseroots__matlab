@@ -44,8 +44,12 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Change order of ODE and of ODE-state such that it is similar to the
+%       spectral backward ODE i.e., indices 1:6 are LAMBDA while indices 6:(6+E)
+%       are the QA
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -130,11 +134,11 @@ defaultopt = struct( ...
 
 % Initial state
 x0 = [ ...
+  F1(:,1) ; ...
+  zeros(rod.NQe, 1) ; ...
   xk.g(:,1) ; ...
   xk.eta(:,1) ; ...
   xk.etadot(:,1) ; ...
-  F1(:,1) ; ...
-  zeros(rod.NQe, 1) ; ...
 ];
 % Parameter structure
 p_ = struct('rod', [], 'time', t);
@@ -181,8 +185,8 @@ function dxds = odewrapper(s, x, xe, p)
 
 
 % Turn array into rigid body structure
-xk = cosseroots.state.kinematics(x(1:19));
-xf = cosseroots.state.effort(x(20:end));
+xk = cosseroots.state.kinematics(x((end - 18):end));
+xf = cosseroots.state.effort(x(1:(end - 19)));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
