@@ -175,8 +175,19 @@ fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 % previous Newton-Raphson loop
 [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, inck, options);
 
-% Solve residual and Jacobian for the new estimate
-[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+
+% FSOLVEFCN(___)
+% F = FSOLVEFCN(___)
+if nargout < 2
+  % Solve residual for the new estimate
+  res = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  
+% [F, J] = FSOLVEFCN(___)
+else
+  % Solve residual and Jacobian for the new estimate
+  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  
+end
 
 
 end
