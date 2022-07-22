@@ -22,8 +22,10 @@ function varargout = rod(rod, s, xk, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Fix inline code comments referring to wrong function
 %   2022-05-02
 %       * Change function signature to accept only a kinematic state structure
 %   2022-03-20
@@ -47,20 +49,20 @@ function varargout = rod(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% CENTERLINE(ROD, S, XK, ___)
-% CENTERLINE(AX, ROD, S, XK, ___)
+% ROD(ROD, S, XK, ___)
+% ROD(AX, ROD, S, XK, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
-% CENTERLINE(ROD, S, XK)
-% CENTERLINE(ROD, S, XK, Name, Value)
+% ROD(ROD, S, XK)
+% ROD(ROD, S, XK, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
   
-% CENTERLINE(AX, ROD, S, XK)
-% CENTERLINE(AX, ROD, S, XK, Name, Value)
+% ROD(AX, ROD, S, XK)
+% ROD(AX, ROD, S, XK, Name, Value)
 else
   narginchk(4, Inf);
   
