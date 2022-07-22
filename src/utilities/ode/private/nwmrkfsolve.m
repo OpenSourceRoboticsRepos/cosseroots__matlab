@@ -113,6 +113,19 @@ function foptions = fsolve_options(options)
 
 
 
+%% Parse arguments
+
+% FSOLVE_OPTIONS(OPTIONS)
+narginchk(1, 1);
+
+% FSOLVE_OPTIONS(___)
+% OPTS = FSOLVE_OPTIONS(___)
+nargoutchk(0, 1);
+
+
+
+%% Algorithm
+
 foptions = optimoptions( ...
     'fsolve' ...
   , 'Algorithm', 'levenberg-marquardt' ...
@@ -140,6 +153,20 @@ function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, inck, options)
 %% FSOLVEFCN
 
 
+
+%% Parse arguments
+
+% FSOLVEFCN(FUN, T, UN, UDOTN, UDDOTN, INCK, OPTIONS)
+narginchk(7, 7);
+
+% FSOLVEFCN(___)
+% F = FSOLVEFCN(___)
+% [F, J] = FSOLVEFCN(___)
+nargoutchk(0, 2);
+
+
+
+%% Algrithm
 
 % Get function callbacks for prediction and correction functions
 fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
