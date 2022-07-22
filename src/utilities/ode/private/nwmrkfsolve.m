@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
+% Date: 2022-07-22
 % Changelog:
+%   2022-07-22
+%       * Fix incorrect initial value for `FSOLVE`
 %   2022-04-22
 %       * Make sure the final step obtained from `FSOLVE` is correctly scaled
 %       when calculating the corrected solution returned by `NWMRKFSOLVE`
@@ -75,7 +77,7 @@ fopts = fsolve_options(options);
 % Find the optimal step
 [incx, fval, exitflag, output, jacobian] = fsolve( ...
     @(k_step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(k_step, options), options) ...
-  , zeros(size(uddot)) ...
+  , uddot_p ...
   , fopts ...
 );
 
