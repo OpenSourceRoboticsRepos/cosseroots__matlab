@@ -21,8 +21,10 @@ function varargout = frame(p, D, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Code cleanup
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-22
@@ -36,9 +38,6 @@ function varargout = frame(p, D, varargin)
 
 
 %% Parse arguments
-% 
-% % Extract axes object from arguments
-% [ax, args, nargs] = axescheck(varargin{:});
 
 % FRAME()
 % FRAME(P)
@@ -155,6 +154,7 @@ end
 
 % Set parent of all director plots to the plot group
 set(hp, 'Parent', hg);
+
 
 
 %% Finalization

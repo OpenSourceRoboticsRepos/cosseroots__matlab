@@ -70,7 +70,7 @@ hold(ax, 'on');
 %% Prettify axis
 
 % Aspect ratio of axes
-ax.DataAspectRatio = [ 1 , 1 , 1 ];
+ax.DataAspectRatio    = [ 1 , 1 , 1 ];
 ax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
 
 % Axis title defaults
