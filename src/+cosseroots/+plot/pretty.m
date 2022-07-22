@@ -14,8 +14,10 @@ function pretty(varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-11
+% Date: 2022-07-22
 % Changelog:
+%   2022-07-22
+%       * Add changing axes' viewport if it isn't the default 3D viewport
 %   2022-04-11
 %       * Use `textinterpreters` to set all text interpreters
 %   2022-03-01
@@ -100,6 +102,11 @@ ax.ZAxis.FontSize = 12;
 
 % Set all text interpreters to be the same
 textinterpreters(ax, 'latex');
+
+% Set axis' viewport if it hasn't been set before
+if ~all(ax.View == [ -37.5 , +30.0 ])
+  ax.View = [ 142.5 , +30.0 ];
+end
 
 
 end
