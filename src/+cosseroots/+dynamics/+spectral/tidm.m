@@ -1,4 +1,4 @@
-  function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
+  function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for spectral kinematics
 %
 % [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, XVK, XVE, F1)
@@ -31,7 +31,7 @@
 %                             qdot    ExE
 %                             qddot   ExE
 %
-%   F1                      6x1 vector of distal force in body frame.
+%   F1                      6x1 vector of distal force in world frame.
 %
 %   OPTIONS                 Options structure compatible with ODESPEC.
 %
@@ -51,8 +51,10 @@
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-25
 % Changelog:
+%   2022-07-25
+%       * Change argument `F1` to be expected given in world frame
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -236,6 +238,9 @@ xk_01.etadot = transpose(etadot);
 
 %% Backward Projection
 
+% Calculate distal force F1 in body frame
+F1 = transpose(adg(quat2tform(tform2quat(xk_01.g(:,end))))) * f1(:,1);
+
 % State of backward kinematics and of backward efforts
 xk_10 = cosseroots.state.kinematics( ...
     flip(xk_01.g, 2) ...
@@ -249,7 +254,7 @@ xf_10 = cosseroots.state.effort( ...
 
 % Initial state of backward efforts
 xf_10_0 = cosseroots.state.effort( ...
-    transpose(adg(tform(tform2quat(xk_10.g(:,1)), zeros(3, 1)))) * F1(:,1) ...
+    F1 ...
   , zeros(nqe, 1) ...
 );
 
@@ -357,7 +362,7 @@ xvf_10 = cosseroots.state.variation.effort( ...
 
 % Initial state of backward projection
 xvf_10_0 = cosseroots.state.variation.effort( ...
-    cosseroots.variation.force(xvk_01.zeta(:,:,end), transpose(adg(tform(tform2quat(xk_01.g(:,end)), zeros(3, 1)))) * F1) ...
+    cosseroots.variation.force(xvk_01.zeta(:,:,end), F1) ...
   , zeros(nqe, 6 + nqe) ...
 );
 

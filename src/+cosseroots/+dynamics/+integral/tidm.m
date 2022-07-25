@@ -1,4 +1,4 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
 % TIDM(ROD, T, XK, XE, XVK, XVE, F1)
@@ -31,7 +31,7 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qdot    ExE
 %                             qddot   ExE
 %
-%   F1                      6x1 vector of distal force in body frame.
+%   F1                      6x1 vector of distal force in world frame.
 %
 %   OPTIONS                 Options structure compatible with ODESET.
 %
@@ -49,8 +49,10 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-07-25
 % Changelog:
+%   2022-07-25
+%       * Change argument `F1` to be expected given in world frame
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11

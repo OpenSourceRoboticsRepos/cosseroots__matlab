@@ -1,4 +1,4 @@
-function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
+function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
 % F0QA = IDM(ROD, T, XK, XE, F1)
@@ -21,7 +21,7 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   F1                      6x1 vector of distal force in body frame.
+%   F1                      6x1 vector of distal force in world frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -44,8 +44,10 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-25
 % Changelog:
+%   2022-07-25
+%       * Change argument `F1` to be expected given in world frame
 %   2022-05-02
 %       * Remove option to return two output arguments F0 and QA
 %       * Update function signature to accept new COSSEROOTS.STATE structures
@@ -106,7 +108,7 @@ F0Qa = fun( ...
     rod ...
   , t ...
   , xk, xe ...
-  , F1 ...
+  , f1 ...
   , options ...
 );
 

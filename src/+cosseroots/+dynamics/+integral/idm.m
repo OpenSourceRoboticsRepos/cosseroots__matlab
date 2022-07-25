@@ -1,4 +1,4 @@
-function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
+function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %% IDM Inverse dynamics model for integral kinematics
 %
 % F0QA = IDM(ROD, T, XK, XE, F1)
@@ -21,7 +21,7 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   F1                      6x1 vector of distal force in body frame.
+%   F1                      6x1 vector of distal force in world frame.
 %
 %   OPTIONS                 Options structure compatible with ODESET
 %
@@ -38,8 +38,10 @@ function F0Qa = idm(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-21
+% Date: 2022-07-25
 % Changelog:
+%   2022-07-25
+%       * Change argument `F1` to be expected given in world frame
 %   2022-07-21
 %       * Respect change of order of state in backwards ODE such that it is
 %       [ LAMBDA , QA , Q , R , ETA, ETADOT ]
@@ -113,10 +115,14 @@ end
 % solution at distal end (s = 1)
 [~, yf] = cosseroots.kinematics.integral.forward(rod, t, xk, xe, options);
 y1      = transpose(yf(end,:));
+xk_01 = cosseroots.state.kinematics(y1);
+
+% Transform force at distal end from world frame into body frame
+F1 = transpose(adg(quat2tform(tform2quat(xk_01.g(:,end))))) * f1;
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
-[~, yb] = cosseroots.kinematics.integral.backward(rod, t, cosseroots.state.kinematics(y1), xe, F1, options);
+[~, yb] = cosseroots.kinematics.integral.backward(rod, t, xk_01, xe, F1, options);
 y0      = transpose(yb(end,:));
 
 % Evaluate root wrench and generalized internal forces
