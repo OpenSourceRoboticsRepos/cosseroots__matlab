@@ -1,7 +1,7 @@
-function [A, b] = zeta(s, xk, xvk, xd, xvd, p)%#codegen
+function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 %% ZETA Variation of geometric transformation
 %
-% DVZETADS = ZETA(S, XK, XVK, XD, XVD, P)
+% DVZETADS = ZETA(S, XK, XD, XVK, XVD, P)
 %
 % [A, B] = ZETA(___)
 %
@@ -48,8 +48,12 @@ function [A, b] = zeta(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-05-02
 %       * Initial release
 

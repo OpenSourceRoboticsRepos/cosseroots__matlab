@@ -1,7 +1,7 @@
-function [A, b] = lambda(s, xk, xf, xd, p)%#codegen
+function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
-% DLAMBDADS = LAMBDA(S, XK, XF, XD, P)
+% DLAMBDADS = LAMBDA(S, XK, XD, XF, P)
 %
 % [A, B] = LAMBDA(___)
 %
@@ -14,14 +14,14 @@ function [A, b] = lambda(s, xk, xf, xd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XF                      Effort structure with fields
-%                             f       6xN
-%                             qa      ExN
-%
 %   XD                      Deformation structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
+%
+%   XF                      Effort structure with fields
+%                             f       6xN
+%                             qa      ExN
 %
 %   P                       Parameter structure with fields
 %                             rod
@@ -40,8 +40,12 @@ function [A, b] = lambda(s, xk, xf, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-26
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-04-26
 %       * Simplify list of arguments and introduce state structure `X` and
 %       parameter structure `P`

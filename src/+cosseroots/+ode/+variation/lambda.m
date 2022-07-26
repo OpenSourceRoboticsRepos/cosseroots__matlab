@@ -1,4 +1,4 @@
-function [A, b] = lambda(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
+function [A, b] = lambda(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 %% LAMBDA Variation of internal stresses
 %
 % DVLAMBDADS = LAMBDA(S, XK, XVK, XF, XVF, XD, XVD, P)
@@ -14,28 +14,28 @@ function [A, b] = lambda(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XVK                     Backward kinematics variation structure with fields
-%                             zeta    6xVxN
-%                             eta     6xVxN
-%                             etadot  6xVxN
-%
-%   XF                      Efforts structure with fields
-%                             f       6xN
-%                             qa      6xN
-%
-%   XVF                     Efforts variation structure with fields
-%                             f       6xVxN
-%                             qa      6xVxN
-%
 %   XD                      Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
 %
+%   XF                      Efforts structure with fields
+%                             f       6xN
+%                             qa      6xN
+%
+%   XVK                     Backward kinematics variation structure with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%
 %   XVD                     Deformation variation structure with fields
 %                             xi      ExVxN
 %                             xidot   ExVxN
 %                             xiddot  ExVxN
+%
+%   XVF                     Efforts variation structure with fields
+%                             f       6xVxN
+%                             qa      6xVxN
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -53,8 +53,12 @@ function [A, b] = lambda(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-04-21
 %       * Initial release
 
@@ -62,7 +66,7 @@ function [A, b] = lambda(s, xk, xvk, xf, xvf, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(S, XK, XVK, XF, XVF, XD, XVD, P)
+% LAMBDA(S, XK, XD, XF, XVK, XVD, XVF, P)
 narginchk(8, 8);
 
 % LAMBDA(___)

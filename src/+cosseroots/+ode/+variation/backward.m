@@ -1,7 +1,7 @@
-function dxvkds = backward(s, xk, xvk, xd, xvd, p)%#codegen
+function dxvkds = backward(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE of variations
 %
-% DXDS = BACKWARD(S, XK, XVK, XD, XVD, P)
+% DXDS = BACKWARD(S, XK, XD, XF, XVK, XVD, XVF, P)
 %
 % Inputs:
 %
@@ -11,25 +11,29 @@ function dxvkds = backward(s, xk, xvk, xd, xvd, p)%#codegen
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
-%                             lambda  6x1
-%                             qa      Ex1
-%
-%   XVK                     Backward kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
-%                             lambda  6x1
-%                             qa      Ex1
 %
 %   XD                      Deformation state structure with fields
 %                             xi      Ex1
 %                             xidot   Ex1
 %                             xiddot  Ex1
 %
+%   XF                      Effort state structure with fields
+%                             f       6x1
+%                             qa      Qx1
+%
+%   XVK                     Backward kinematics variation structure with fields
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
+%
 %   XVD                     Deformation variation state structure with fields
-%                             xi      Ex1
-%                             xidot   Ex1
-%                             xiddot  Ex1
+%                             xi      ExV
+%                             xidot   ExV
+%                             xiddot  ExV
+%
+%   XVF                     Effort variation state structure with fields
+%                             f       6xV
+%                             qa      QxV
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -45,8 +49,12 @@ function dxvkds = backward(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-05-02
 %       * Initial release
 
@@ -54,8 +62,8 @@ function dxvkds = backward(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, XK, XVK, XD, XVD, P)
-narginchk(6, 6)
+% BACKWARD(S, XK, XD, XF, XVK, XVD, XVF, P)
+narginchk(8, 8)
 
 % BACKWARD(___)
 % DXDS = BACKWARD(___)
@@ -67,15 +75,15 @@ nargoutchk(0, 1);
 
 dxvkds = [ ...
   ... % 6x1
-    cosseroots.ode.variation.zeta(s, xk, xvk, xd, xvd, p) ; ...
+    cosseroots.ode.variation.zeta(s, xk, xd, xvk, xvd, p) ; ...
   ... % 6x1
-     cosseroots.ode.variation.eta(s, xk, xvk, xd, xvd, p) ; ...
+     cosseroots.ode.variation.eta(s, xk, xd, xvk, xvd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.etadot(s, xk, xvk, xd, xvd, p) ; ...
+  cosseroots.ode.variation.etadot(s, xk, xd, xvk, xvd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.lambda(s, xk, xvk, xd, xvd, p) ; ...
+  cosseroots.ode.variation.lambda(s, xk, xd, xf, xvk, xvd, xvf, p) ; ...
   ... % Ex1
-      cosseroots.ode.variation.qa(s, xk, xvk, xd, xvd, p) ; ...
+      cosseroots.ode.variation.qa(s, xk, xd, xf, xvk, xvd, xvf, p) ; ...
 ];
 
 

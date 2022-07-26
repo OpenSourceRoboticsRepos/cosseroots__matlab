@@ -1,7 +1,7 @@
-function dxds = backward(s, xk, xf, xd, p)%#codegen
+function dxds = backward(s, xk, xd, xf, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD(S, XK, XF, XD, P)
+% DXDS = BACKWARD(S, XK, XD, XF, P)
 %
 % Inputs:
 %
@@ -12,14 +12,14 @@ function dxds = backward(s, xk, xf, xd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XF                      Effort structure with fields
-%                             f       6xN
-%                             qa      ExN
-%
 %   XD                      Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
+%
+%   XF                      Effort structure with fields
+%                             f       6xN
+%                             qa      ExN
 %
 %   P                       Parameter structure with fields
 %                             rod
@@ -33,8 +33,12 @@ function dxds = backward(s, xk, xf, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-21
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-07-21
 %       * Change order of ODE and of ODE-state such that it is similar to the
 %       spectral backward ODE i.e., indices 1:6 are LAMBDA while indices 6:(6+E)
@@ -80,7 +84,7 @@ function dxds = backward(s, xk, xf, xd, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, XK, XF, XD, P)
+% BACKWARD(S, XK, XD, XF, P)
 narginchk(5, 5)
 
 % BACKWARD(___)

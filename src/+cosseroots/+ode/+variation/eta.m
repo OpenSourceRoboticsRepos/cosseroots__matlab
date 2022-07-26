@@ -1,7 +1,7 @@
-function [A, b] = eta(s, xk, xvk, xd, xvd, p)%#codegen
+function [A, b] = eta(s, xk, xd, xvk, xvd, p)%#codegen
 %% ETA Variation of twists
 %
-% DVETADS = ETA(S, XK, XVK, XD, XVD, P)
+% DVETADS = ETA(S, XK, XD, XVK, XVD, P)
 %
 % [A, B] = ETA(___)
 %
@@ -15,17 +15,17 @@ function [A, b] = eta(s, xk, xvk, xd, xvd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
+%   XD                      Deformation state structure with fields
+%                             xi      ExNsize(xvk.zeta, 2) > 1
+%                             xidot   ExN
+%                             xiddot  ExN
+%
 %   XVK                     Reconstruction kinematics variation, forward
 %                           kinematics variation, or backward kinematics
 %                           variation structure with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
-%
-%   XD                      Deformation state structure with fields
-%                             xi      ExNsize(xvk.zeta, 2) > 1
-%                             xidot   ExN
-%                             xiddot  ExN
 %
 %   XVD                     Deformation variation state structure with fields
 %                             xi      ExVxN
@@ -48,8 +48,12 @@ function [A, b] = eta(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-21
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-04-21
 %       * Initial release
 
@@ -57,7 +61,7 @@ function [A, b] = eta(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% ETA(S, XK, XVK, XD, XVD, P)
+% ETA(S, XK, XD, XVK, XVD, P)
 narginchk(6, 6);
 
 % ETA(___)

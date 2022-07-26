@@ -1,7 +1,7 @@
-function dxvkds = reconstruction(s, xk, xvk, xd, xvd, p)%#codegen
+function dxvkds = reconstruction(s, xk, xd, xvk, xvd, p)%#codegen
 %% RECONSTRUCTION Right-hand side of the path-forward ODE of variations
 %
-% DXDS = RECONSTRUCTION(S, XK, XVK, XD, XVD, P)
+% DXDS = RECONSTRUCTION(S, XK, XD, XVK, XVD, P)
 %
 % Inputs:
 %
@@ -12,16 +12,16 @@ function dxvkds = reconstruction(s, xk, xvk, xd, xvd, p)%#codegen
 %                             eta     6x1
 %                             etadot  6x1
 %
+%   XD                      Deformation state structure with fields
+%                             xi      Ex1
+%                             xidot   Ex1
+%                             xiddot  Ex1
+%
 %   XVK                     Reconstruction kinematics variation structure with
 %                           fields
 %                             zeta    6x1
 %                             eta     6x1
 %                             etadot  6x1
-%
-%   XD                      Deformation state structure with fields
-%                             xi      Ex1
-%                             xidot   Ex1
-%                             xiddot  Ex1
 %
 %   XVD                     Deformation variation state structure with fields
 %                             xi      Ex1
@@ -41,8 +41,12 @@ function dxvkds = reconstruction(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-05-02
 %       * Initial release
 
@@ -50,7 +54,7 @@ function dxvkds = reconstruction(s, xk, xvk, xd, xvd, p)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(S, XK, XVK, XD, XVD, P)
+% RECONSTRUCTION(S, XK, XD, XVK, XVD, P)
 narginchk(6, 6);
 
 % RECONSTRUCTION(___)
@@ -64,9 +68,9 @@ nargoutchk(0, 1);
 % Change of variation state
 dxvkds = [ ...
   ... % 6x1
-  cosseroots.ode.variation.zeta(s, xk, xvk, xd, xvd, p) ; ...
+  cosseroots.ode.variation.zeta(s, xk, xd, xvk, xvd, p) ; ...
   ... % 6x1
-   cosseroots.ode.variation.eta(s, xk, xvk, xd, xvd, p) ; ...
+   cosseroots.ode.variation.eta(s, xk, xd, xvk, xvd, p) ; ...
 ];
 
 

@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xf, xd, p)%#codegen
+function [A, b] = qa(s, xk, xd, xf, p)%#codegen
 %% QA Differential equation of generalized strains with respect to path coordinate
 %
-% DQADS = QA(S, XK, XF, XD, P)
+% DQADS = QA(S, XK, XD, XF, P)
 %
 % [A, B] = QA(___)
 %
@@ -14,14 +14,14 @@ function [A, b] = qa(s, xk, xf, xd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XF                      Effort structure with fields
-%                             f       6xN
-%                             qa      ExN
-%
 %   XD                      Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
+%
+%   XF                      Effort structure with fields
+%                             f       6xN
+%                             qa      ExN
 %
 %   P                       Parameter structure with fields
 %                             rod
@@ -40,8 +40,12 @@ function [A, b] = qa(s, xk, xf, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
+%       to receive kinematics, deformation, and possibly effort states
+%       (respectively their variations thereof) as arguments
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
