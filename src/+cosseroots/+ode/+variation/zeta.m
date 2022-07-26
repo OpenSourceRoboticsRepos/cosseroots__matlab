@@ -61,7 +61,7 @@ function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% Parse arguments
 
-% ZETA(S, XK, XVK, XD, XVD, P)
+% ZETA(S, XK, XD, XVK, XVD, P)
 narginchk(6, 6);
 
 % ZETA(___)
