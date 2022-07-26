@@ -36,6 +36,8 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qdot    ExE
 %                             qddot   ExE
 %
+%   F1                      6x1 vector of distal force in body frame.
+%
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
