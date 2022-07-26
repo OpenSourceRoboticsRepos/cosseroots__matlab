@@ -113,8 +113,8 @@ end
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-[~, yf] = cosseroots.kinematics.integral.forward(rod, t, xk, xe, options);
-y1      = transpose(yf(end,:));
+solf = cosseroots.kinematics.integral.forward(rod, t, xk, xe, options);
+y1    = deval(solf, 1.0);
 xk_01 = cosseroots.state.kinematics(y1);
 
 % Transform force at distal end from world frame into body frame
@@ -122,12 +122,12 @@ F1 = transpose(adg(quat2tform(tform2quat(xk_01.g(:,end))))) * f1;
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
-[~, yb] = cosseroots.kinematics.integral.backward(rod, t, xk_01, xe, F1, options);
-y0      = transpose(yb(end,:));
+solb = cosseroots.kinematics.integral.backward(rod, t, xk_01, xe, F1, options);
+y0   = deval(solb, 0.0);
 
 % Evaluate root wrench and generalized internal forces
-% Y0 = [ F0(6x1) , QA(Ex1) , Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) ]
-F0Qa = -y0(1:(end - 19));
+% Y0 = [ Q0(4x1) , R0(3x1) , ETA0(6x1) , ETA0DOT(6x1) , F0(6x1) , QA(Ex1) ]
+F0Qa = -y0((19 + 1):end);
 
 
 end

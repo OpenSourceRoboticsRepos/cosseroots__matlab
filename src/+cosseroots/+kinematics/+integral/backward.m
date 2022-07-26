@@ -44,8 +44,12 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-21
+% Date: 2022-07-256
 % Changelog:
+%   2022-07-26
+%       * Revert change from 2022-07-21: ODE of backward projection is now again
+%       in the format of the published work i.e.,
+%       X = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
 %   2022-07-21
 %       * Change order of ODE and of ODE-state such that it is similar to the
 %       spectral backward ODE i.e., indices 1:6 are LAMBDA while indices 6:(6+E)
@@ -134,11 +138,11 @@ defaultopt = struct( ...
 
 % Initial state
 x0 = [ ...
-  F1(:,1) ; ...
-  zeros(rod.NQe, 1) ; ...
   xk.g(:,1) ; ...
   xk.eta(:,1) ; ...
   xk.etadot(:,1) ; ...
+  F1(:,1) ; ...
+  zeros(rod.NQe, 1) ; ...
 ];
 % Parameter structure
 p_ = struct('rod', [], 'time', t);
@@ -185,8 +189,8 @@ function dxds = odewrapper(s, x, xe, p)
 
 
 % Turn array into rigid body structure
-xk = cosseroots.state.kinematics(x((end - 18):end));
-xf = cosseroots.state.effort(x(1:(end - 19)));
+xk = cosseroots.state.kinematics(x(1:19));
+xf = cosseroots.state.effort(x((19 + 1):end));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -199,7 +203,7 @@ xf = cosseroots.state.effort(x(1:(end - 19)));
 xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.backward(s, xk, xf, xd, p);
+dxds = cosseroots.ode.kinematics.backward(s, xk, xd, xf, p);
 
 
 end

@@ -36,6 +36,10 @@ function dxds = backward(s, xk, xd, xf, p)%#codegen
 % Date: 2022-07-26
 % Changelog:
 %   2022-07-26
+%       * Revert change from 2022-07-21 as this will now be handled in the outer
+%       function calling. That is, the ODE defined here is exactly the same as
+%       in the published model i.e.,
+%       X = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states
 %       (respectively their variations thereof) as arguments
@@ -97,11 +101,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-  cosseroots.ode.kinematics.lambda(s, xk, xf, xd, p) ; ...   % 6   x 1
-      cosseroots.ode.kinematics.qa(s, xk, xf, xd, p) ; ...   % nqe x 1
        cosseroots.ode.kinematics.g(s, xk, xd, p)     ; ...   % 7   x 1
      cosseroots.ode.kinematics.eta(s, xk, xd, p)     ; ...   % 6   x 1
   cosseroots.ode.kinematics.etadot(s, xk, xd, p)     ; ...   % 6   x 1
+  cosseroots.ode.kinematics.lambda(s, xk, xd, xf, p) ; ...   % 6   x 1
+      cosseroots.ode.kinematics.qa(s, xk, xd, xf, p) ; ...   % nqe x 1
 ];
 
 

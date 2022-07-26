@@ -174,10 +174,10 @@ xb = x(1:19);
 xv = reshape(x(20:end), 18, p.nv);
 
 % Forward kinematics state structure
-xk = cosseroots.state.forward(xb);
+xk = cosseroots.state.kinematics(xb);
 
 % Forward variation state struture
-xvk = cosseroots.state.variation.forward(xv);
+xvk = cosseroots.state.variation.kinematics(xv);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -204,7 +204,7 @@ xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 % Call ODE for forward kinematics
 dxkds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
 % Call ODE for forward variation
-dxvkds = cosseroots.ode.variation.forward(s, xk, xvk, xd, xvd, p);
+dxvkds = cosseroots.ode.variation.forward(s, xk, xd, xvk, xvd, p);
 
 % Build total change of state
 dxds = [ ...

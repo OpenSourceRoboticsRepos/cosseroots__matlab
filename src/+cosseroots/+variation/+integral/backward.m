@@ -52,8 +52,12 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-25
 % Changelog:
+%   2022-07-25
+%       * Replace `STATE.BACKWARD` and `STATE.VARIATION.BACKWARD` with
+%       `STATE.KINEMATICS` and `STATE.EFFORT` respectively with
+%       `STATE.VARIATION.KINEMATICS and `STATE.VARIATION.EFFORT`
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -147,6 +151,8 @@ p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
 z_6_nqe   = zeros(6, nqe);
+z_nqe_6   = transpose(z_6_nqe);
+z_nqe_nqe = zeros(nqe, nqe);
 
 
 
@@ -163,11 +169,11 @@ xk0 = [ ...
 
 % State vector of initial variations
 xvk0 = [ ...
-  [ xvk.zeta   , z_6_nqe ] ; ...
-  [ xvk.eta    , z_6_nqe ] ; ...
-  [ xvk.etadot , z_6_nqe ] ; ...
-  [ cosseroots.variation.force(xvk.zeta, F1) , z_6_nqe ] ; ...
-  zeros(nqe, 6 + nqe) ; ...
+  [ xvk.zeta                                 , z_6_nqe   ] ; ...
+  [ xvk.eta                                  , z_6_nqe   ] ; ...
+  [ xvk.etadot                               , z_6_nqe   ] ; ...
+  [ cosseroots.variation.force(xvk.zeta, F1) , z_6_nqe   ] ; ...
+  [ z_nqe_6                                  , z_nqe_nqe ] ; ...
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
@@ -200,7 +206,7 @@ function dxds = odewrapper(s, x, xe, xve, p)
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       (25+E+(25+E)*(6+E))x1 array of states.
+%   X                       (25+E+(24+E)*(6+E))x1 array of states.
 %
 %   XE                      Joint state structure with fields
 %                             q       Ex1
@@ -222,15 +228,18 @@ nv  = p.nv;
 nqe = p.rod.NQe;
 ns  = numel(s);
 
-% Split ODE state into kinematics state and kinematic variations state
-xr = x(1:(25 + nqe));
-xv = reshape(x((25 + nqe + 1):end), 24 + nqe, nv);
+% Split state into projection and variation
+indX = 19 + 6 + nqe;
+xp = x(1:indX);
+xv = reshape(x((indX + 1):end), 18 + 6 + nqe, nv);
 
-% Backward kinematics state structure
-xk = cosseroots.state.backward(xr);
+% State structures of kinematics and efforts
+xk  = cosseroots.state.kinematics(xp(1:19));
+xf  = cosseroots.state.effort(xp((19 + 1):end));
 
-% Backward variation state struture
-xvk = cosseroots.state.variation.backward(xv);
+% State structure of variations of kinematics and of efforts
+xvk = cosseroots.state.variation.kinematics(xv(1:18,:));
+xvf = cosseroots.state.variation.effort(xv((18 + 1):end,:));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -256,9 +265,9 @@ vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
-dxkds = cosseroots.ode.kinematics.backward(s, xk, xd, p);
+dxkds = cosseroots.ode.kinematics.backward(s, xk, xd, xf, p);
 % Call ODE for backward kinematics variation
-dxvkds = cosseroots.ode.variation.backward(s, xk, xvk, xd, xvd, p);
+dxvkds = cosseroots.ode.variation.backward(s, xk, xd, xf, xvk, xvd, xvf, p);
 
 % Build total change of state
 dxds = [ ...

@@ -214,10 +214,10 @@ xr = x(1:13);
 xv = reshape(x(14:end), 12, nv);
 
 % Reconstruction kinematics state structure
-xk = cosseroots.state.reconstruction(xr);
+xk = cosseroots.state.kinematics(xr);
 
 % Reconstruction variation state struture
-xvk = cosseroots.state.variation.reconstruction(xv);
+xvk = cosseroots.state.variation.kinematics(xv);
 
 % Evaluate strains
 [xi, xidot] = cosseroots.kinematics.strains( ...
@@ -242,7 +242,7 @@ xvd = cosseroots.state.variation.deformation(vxi, vxidot);
 % Call ODE for reconstruction kinematics
 dxkds = cosseroots.ode.kinematics.reconstruction(s, xk, xd, p);
 % Call ODE for reconstruction  variation
-dxvkds = cosseroots.ode.variation.reconstruction(s, xk, xvk, xd, xvd, p);
+dxvkds = cosseroots.ode.variation.reconstruction(s, xk, xd, xvk, xvd, p);
 
 % Build total change of state
 dxds = [ ...

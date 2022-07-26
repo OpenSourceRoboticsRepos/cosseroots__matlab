@@ -119,6 +119,8 @@ p_.rod = rod;
 % Pre-allocate memory for some empty matrices
 z_6_nqe   = zeros(6, nqe);
 z_6_nv_nn = zeros(6, nv, nn);
+z_nqe_6   = transpose(z_6_nqe);
+z_nqe_nqe = zeros(nqe, nqe);
 
 
 
