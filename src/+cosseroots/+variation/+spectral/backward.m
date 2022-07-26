@@ -32,7 +32,7 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qdot    ExE
 %                             qddot   ExE
 %
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
@@ -56,6 +56,7 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 % Date: 2022-07-26
 % Changelog:
 %   2022-07-26
+%       * Fix H1 documentation
 %       * Fix incorrect narginchk
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
