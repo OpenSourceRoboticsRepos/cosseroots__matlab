@@ -1,9 +1,13 @@
-function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
-%% BACKWARD 
+function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
+%% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1) calculates the variation of the
+% backwards projection for a given distal state XK, elastic coordinates state
+% XE, the variation of kinematic quantities quantities XVK, and of elastic
+% coordinates XVE, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS) passes structure OPTIONS of
+% additional solver options to the underlying spectral integrator.
 %
 % Inputs:
 %
@@ -38,16 +42,13 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(6 + E) array of Nx6 stressess and of NxE
-%                           generalized internal strains.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY0                     (6+E)x(6+E) array of variation of solution at
+%                           S = 0.0.
 %
 % See also:
+%   ODESPEC ODESET COSSEROOTS.VARIATION.BACKWARD
+%   COSSEROOTS.VARIATION.RECONSTRUCTION
+%   COSSEROOTS.VARIATION.INTEGRAL.BACKWARD
 
 
 
@@ -56,6 +57,10 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 % Date: 2022-07-26
 % Changelog:
 %   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the variation of the backward projection through the rod. To
+%       obtain the variation at arbitrary points along the path, the user should
+%       use `VARIATION.RECONSTRUCTION` with the appropriate arguments
 %       * Fix incorrect use of deprecated state structures and replace them by
 %       `COSSEROOTS.STATE.{EFFORT,KINEMATICS}` respectively
 %       `COSSEROOTS.STATE.VARIATION.{EFFORT,KINEMATICS}`
@@ -77,17 +82,13 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 narginchk(7, 8);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% VY0 = BACKWARD(___)
+nargoutchk(0, 1);
 
 % BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
 if nargin < 8 || isempty(options)
   options = struct();
 end
-
-% SOL = BACKWARD(___)
-output_sol = nargout <= 1;
 
 
 
@@ -347,35 +348,13 @@ xvf_.qa = reshape(permute(vqa, [2, 1]), nqe, [], nn);
 
 
 
-%% Create output
+%% Make Outputs
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.variation.lambda ...
-    , @cosseroots.ode.variation.qa ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
-
-end
-
-% Build output state vector
-yout = flip(transpose(reshape([ xvf_.f ; xvf_.qa ], [], nn)), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
-
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% VY0 = BACKWARD(___)
+vy0 = [ ...
+  xvf_.f(:,:,end) ; ...
+  xvf_.qa(:,:,end) ; ...
+];
 
 
 end

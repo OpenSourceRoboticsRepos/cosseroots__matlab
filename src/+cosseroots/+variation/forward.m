@@ -1,11 +1,13 @@
-function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
-%% FORWARD 
+function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
+%% FORWARD Calculate the variation of the forward projection
 %
-% [S, Y] = FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, XVK, XVE) calculates the variation of the backwards
+% projection for a given distal state XK, elastic coordinates state XE, the
+% variation of kinematic quantities quantities XVK, and of elastic coordinates
+% XVE.
 %
-% [S, Y] = FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
-%
-% SOL = FORWARD(___)
+% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS) passes structure OPTIONS of
+% additional solver options to the underlying ODE integrator.
 %
 % Inputs:
 %
@@ -42,24 +44,25 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Kx19 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY1                     19x(6+E) array of variation of solution at S = 1.0.
 %
 % See also:
-%   COSSEROOTS.VARIATION.BACKWARD COSSEROOTS.VARIATION.RECONSTRUCTION ODESET
-%   ODE45 ODESPEC
+%   ODE45 ODESPEC ODESET COSSEROOTS.VARIATION.BACKWARD
+%   COSSEROOTS.VARIATION.RECONSTRUCTION
+%   COSSEROOTS.VARIATION.INTEGRAL.FORWARD
+%   COSSEROOTS.VARIATION.SPECTRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the variation of the forward projection through the rod. To
+%       obtain the variation at arbitrary points along the path, the user should
+%       use `VARIATION.RECONSTRUCTION` with the appropriate arguments
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -76,9 +79,8 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 narginchk(6, 7);
 
 % FORWARD(___)
-% SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 2);
+% VY1 = FORWARD(___)
+nargoutchk(0, 1);
 
 % FORWARD(ROD, T, XK, XE, XVK, XVE)
 if nargin < 7 || isempty(options)
@@ -92,7 +94,7 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.forward']);
-[varargout{1:nargout}] = fun( ...
+vy1 = fun( ...
     rod ...
   , t ...
   , xk, xe ...

@@ -1,11 +1,13 @@
-function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
-%% BACKWARD 
+function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
+%% BACKWARD Calculate the variation of the backwards projection
 %
-% [S, Y] = BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1) calculates the variation of the
+% backwards projection for a given distal state XK, elastic coordinates state
+% XE, the variation of kinematic quantities quantities XVK, and of elastic
+% coordinates XVE, as well as distal force F1 in body frame.
 %
-% [S, Y] = BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
-%
-% SOL = BACKWARD(___)
+% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS) passes structure OPTIONS of
+% additional solver options to the underlying ODE integrator.
 %
 % Inputs:
 %
@@ -45,24 +47,26 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY0                     (6+E)x(6+E) array of variation of solution at
+%                           S = 0.0.
 %
 % See also:
-%   COSSEROOTS.VARIATION.FORWARD COSSEROOTS.VARIATION.RECONSTRUCTION ODESET
-%   ODE45 ODESPEC
+%   ODE45 ODESPEC ODESET COSSEROOTS.VARIATION.FORWARD
+%   COSSEROOTS.VARIATION.RECONSTRUCTION
+%   COSSEROOTS.VARIATION.INTEGRAL.BACKWARD
+%   COSSEROOTS.VARIATION.SPECTRAL.BACKWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the variation of the backward projection through the rod. To
+%       obtain the variation at arbitrary points along the path, the user should
+%       use `VARIATION.RECONSTRUCTION` with the appropriate arguments
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -79,9 +83,8 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 narginchk(7, 8);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% VY0 = BACKWARD(___)
+nargoutchk(0, 1);
 
 % BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
 if nargin < 8 || isempty(options)
@@ -95,7 +98,7 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.backward']);
-[varargout{1:nargout}] = fun( ...
+vy0 = fun( ...
     rod ...
   , t ...
   , xk, xe ...

@@ -1,9 +1,13 @@
-function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
-%% FORWARD 
+function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
+%% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, XVK, XVE) calculates the variation of the backwards
+% projection for a given distal state XK, elastic coordinates state XE, the
+% variation of kinematic quantities quantities XVK, and of elastic coordinates
+% XVE.
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS) passes structure OPTIONS of
+% additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
 %
@@ -22,37 +26,37 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             zeta    6x6
+%                             eta     6x6
+%                             etadot  6x6
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       Ex1
-%                             qdot    Ex1
-%                             qddot   Ex1
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx19 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY1                     19x(6+E) array of variation of solution at S = 1.0.
 %
 % See also:
-%   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
+%   ODE45 ODESET COSSEROOTS.VARIATION.FORWARD
+%   COSSEROOTS.VARIATION.RECONSTRUCTION
+%   COSSEROOTS.VARIATION.SPECTRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the variation of the forward projection through the rod. To
+%       obtain the variation at arbitrary points along the path, the user should
+%       use `VARIATION.RECONSTRUCTION` with the appropriate arguments
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -68,9 +72,8 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 narginchk(6, 7);
 
 % FORWARD(___)
-% SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 2);
+% VY1 = FORWARD(___)
+nargoutchk(0, 1);
 
 % FORWARD(ROD, T, XK, XE, XVK, XVE)
 if nargin < 7 || isempty(options)
@@ -130,13 +133,20 @@ x0 = [ ...
 sspan = [ 0.0 , 1.0 ];
 
 % Integrate
-[varargout{1:nargout}] = solver( ...
+[~, yout] = solver( ...
     @odewrapper ...
   , sspan ...
   , x0 ...
   , odeset(options) ...
   , xe, xve, p_ ...
 );
+
+
+
+%% Make Outputs
+
+% Y = FORWARD(___)
+vy1 = reshape(yout(end,(19 + 1):end), 18, 6 + nqe);
 
 
 end

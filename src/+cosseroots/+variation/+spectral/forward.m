@@ -1,14 +1,13 @@
-function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
-%% FORWARD 
+function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
+%% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, XVK, XVE) calculates the variation of the backwards
+% projection for a given distal state XK, elastic coordinates state XE, the
+% variation of kinematic quantities quantities XVK, and of elastic coordinates
+% XVE.
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
-%
-% Note:
-%
-% If XK has the same column count as the nodes count, then it is assumed the
-% solution of a spectral integration of the forward kinematics.
+% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS) passes structure OPTIONS of
+% additional solver options to the underlying spectral integrator.
 %
 % Inputs:
 %
@@ -40,22 +39,24 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx19 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY1                     19x(6+E) array of variation of solution at S = 1.0.
 %
 % See also:
+%   ODESPEC ODESET COSSEROOTS.VARIATION.FORWARD
+%   COSSEROOTS.VARIATION.RECONSTRUCTION
+%   COSSEROOTS.VARIATION.INTEGRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the variation of the forward projection through the rod. To
+%       obtain the variation at arbitrary points along the path, the user should
+%       use `VARIATION.RECONSTRUCTION` with the appropriate arguments
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -72,17 +73,13 @@ function varargout = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 narginchk(6, 7);
 
 % FORWARD(___)
-% SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 2);
+% VY1 = FORWARD(___)
+nargoutchk(0, 1);
 
 % FORWARD(ROD, T, XK, XE, XVK, XVE)
 if nargin < 7 || isempty(options)
   options = struct();
 end
-
-% SOL = FORWARD(___)
-output_sol = nargout <= 1;
 
 
 
@@ -260,36 +257,14 @@ xvk_.etadot = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 
 
-%% Create output
+%% Make Outputs
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.variation.zeta ...
-    , @cosseroots.ode.variation.eta ...
-    , @cosseroots.ode.variation.etadot ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
-
-end
-
-% Build output state vector
-yout = flip(transpose(reshape([ xvk_.zeta ; xvk_.eta ; xvk_.etadot ], [], nn)), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
-
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% VY1 = FORWARD(___)
+vy1 = [ ...
+  xvk_.zeta(:,:,end) ; ...
+  xvk_.eta(:,:,end) ; ...
+  xvk_.etadot(:,:,end) ; ...
+];
 
 
 end
