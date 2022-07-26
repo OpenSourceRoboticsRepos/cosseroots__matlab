@@ -1,9 +1,16 @@
-function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
-%% BACKWARD 
+function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+%% BACKWARD Perform backward integration of forces and generalized strains
 %
-% BACKWARD(ROD, T, XK, XE, F1)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
+% XEa, and under distal load F1 in body coordinates.
 %
-% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% structure to the underlying ODExy integrator.
+%
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -28,25 +35,24 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
 %   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-256
+% Date: 2022-07-26
 % Changelog:
 %   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
 %       * Revert change from 2022-07-21: ODE of backward projection is now again
 %       in the format of the published work i.e.,
 %       X = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
@@ -115,9 +121,8 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 narginchk(5, 6);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% Y = BACKWARD(___)
+nargoutchk(0, 1);
 
 % BACKWARD(ROD, T, XK, XE, F1)
 if nargin < 6 || isempty(options)
@@ -152,13 +157,20 @@ p_.rod = rod;
 xspan = [ 1.0 , 0.0 ];
 
 % Integrate
-[varargout{1:nargout}] = solver( ...
+[~, yout] = solver( ...
     @odewrapper ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
   , xe, p_ ...
 );
+
+
+
+%% Make Outputs
+
+% Y = BACKWARD(___)
+y0 = transpose(yout(end,(19 + 1):end));
 
 
 end

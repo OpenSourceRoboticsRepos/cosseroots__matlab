@@ -1,9 +1,16 @@
-function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
-%% BACKWARD 
+function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+%% BACKWARD Perform backward integration of forces and generalized strains
 %
-% BACKWARD(ROD, T, XK, XE, F1)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
+% XEa, and under distal load F1 in body coordinates.
 %
-% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% structure to the underlying spectral integrator.
+%
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -27,24 +34,24 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
 %   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION COSSEROOTS.ODE
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-25
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
 %   2022-07-25
 %       * Fix H1 documentation
 %   2022-07-21
@@ -108,17 +115,13 @@ function varargout = backward(rod, t, xk, xe, F1, options)%#codegen
 narginchk(5, 6);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% Y = BACKWARD(___)
+nargoutchk(0, 1);
 
 % BACKWARD(ROD, T, XK, XJ, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
-
-% SOL = BACKWARD(___)
-output_sol = nargout <= 1;
 
 
 
@@ -242,38 +245,13 @@ xf_.qa = transpose(qa);
 
 
 
-%% Create output
+%% Make Outputs
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.kinematics.lambda ...
-    , @cosseroots.ode.kinematics.qa ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
-
-end
-
-% Build output state vector
-yout = flip(transpose([ ...
-  xf_.f ; ...
-  xf_.qa ; ...
-]), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
-
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% Build output vector
+y0 = [ ...
+  xf_.f(:,end) ; ...
+  xf_.qa(:,end) ; ...
+];
 
 
 end

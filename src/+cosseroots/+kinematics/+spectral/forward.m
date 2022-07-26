@@ -1,9 +1,15 @@
-function varargout = forward(rod, t, xk, xe, options)%#codegen
-%% FORWARD 
+function y1 = forward(rod, t, xk, xe, options)%#codegen
+%% FORWARD Perform forward integration of kinematic quantities
 %
-% FORWARD(ROD, T, XK, XE)
+% Y1 = FORWARD(ROD, T, XK, XE)  integrates the forward ODE on the increasing
+% interval S = [ 0.0 , 1.0 ] for proximal state XK and elastic coordinates XE.
 %
-% FORWARD(ROD, T, XK, XE, OPTIONS)
+% Y1 = FORWARD(ROD, T, XK, XE, OPTIONS) additionally passes options
+% structure to the underlying spectral integrator.
+%
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -25,24 +31,24 @@ function varargout = forward(rod, t, xk, xe, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx19 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y1                      19x1 array of rod's state at S = 1.0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
 %   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION COSSEROOTS.ODE
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-21
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
 %   2022-07-21
 %       * Bugfix using deprecated `COSSEROOTS.STATE.FORWARD` structure and
 %       replace it by `COSSEROOTS.STATE.KINEMATICS`
@@ -107,17 +113,13 @@ function varargout = forward(rod, t, xk, xe, options)%#codegen
 narginchk(4, 5);
 
 % FORWARD(___)
-% SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 2);
+% Y = FORWARD(___)
+nargoutchk(0, 1);
 
 % FORWARD(ROD, T, XK, XE)
 if nargin < 5 || isempty(options)
   options = struct();
 end
-
-% SOL = FORWARD(___)
-output_sol = nargout <= 1;
 
 
 
@@ -209,41 +211,14 @@ xk_.etadot = transpose(etadot);
 
 
 
-%% Create output
+%% Make Outputs
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.kinematics.q ...
-    , @cosseroots.ode.kinematics.r ...
-    , @cosseroots.ode.kinematics.eta ...
-    , @cosseroots.ode.kinematics.etadot ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
-
-end
-
-% Build output state vector
-yout = flip(transpose([ ...
-  xk_.g ; ...
-  xk_.eta ; ...
-  xk_.etadot ; ...
-]), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
-
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% Build output vector
+y1 = [ ...
+  xk_.g(:,end) ; ...
+  xk_.eta(:,end) ; ...
+  xk_.etadot(:,end) ; ...
+];
 
 
 end
