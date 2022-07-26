@@ -53,8 +53,10 @@ function varargout = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Fix incorrect narginchk
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -76,7 +78,7 @@ narginchk(7, 8);
 nargoutchk(0, 2);
 
 % BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
-if nargin < 7 || isempty(options)
+if nargin < 8 || isempty(options)
   options = struct();
 end
 
