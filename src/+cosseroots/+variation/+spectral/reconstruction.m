@@ -113,7 +113,7 @@ z_6_nv_nn = zeros(6, nv, nn);
 
 
 
-%% Deformation
+%% Strain and Variation of Strain
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -122,26 +122,36 @@ z_6_nv_nn = zeros(6, nv, nn);
   , xe.q, xe.qdot, xe.qddot ...
 );
 
-% Build state of deformation coordinates
+% Build state of strain coordinates
 % 6 x N
 xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
+
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p_.rod ...
+  , sout ...
+  , xe, xve ...
+);
+
+% State vector of variations of strains
+% 6 x V x N
+xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 
 
 %% Reconstruction kinematics
 
 % Initialize state of integration
-xk_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
-);
-
-% Initialize state of integration
 xk_ = cosseroots.state.kinematics( ...
     tformunit(nn) ...
   , twistunit(nn) ...
   , twistunit(nn) ...
+);
+% Initialize value of integration
+xk_0 = cosseroots.state.kinematics( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+  , xk.etadot(:,1) ...
 );
 
 % Quaternion
@@ -182,24 +192,15 @@ xk_.etadot = transpose(etadot);
 
 
 
-%% Variation of deformation
-
-% Build state of variation of deformation coordinates
-BPhi    = pagemult(rod.B, cosseroots.basis(rod, sout));
-vxi     = z_6_nv_nn;
-vxidot  = z_6_nv_nn;
-vxiddot = z_6_nv_nn;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
-
-% State vector of variations of deformations
-% 6 x V x N
-xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
-
-
-
 %% Variation of kinematics
+
+% Initialize state of integration
+% 6 x V x N
+xvk_ = cosseroots.state.variation.kinematics( ...
+    z_6_nv_nn ...
+  , z_6_nv_nn ...
+  , z_6_nv_nn ...
+);
 
 % Ensure the number of columns of the kinematic variations matches 6+E
 if size(xvk.zeta, 2) == 6
@@ -208,19 +209,11 @@ if size(xvk.zeta, 2) == 6
   xvk.etadot = [ xvk.etadot , z_6_nqe ];
 end
 
-% State vector of initial variations
+% Initial value of integration
 xvk_0 = cosseroots.state.variation.kinematics( ...
     xvk.zeta ...
   , xvk.eta ...
   , xvk.etadot ...
-);
-
-% Initialization of state of variations
-% 6 x V x N
-xvk_ = cosseroots.state.variation.kinematics( ...
-    z_6_nv_nn ...
-  , z_6_nv_nn ...
-  , z_6_nv_nn ...
 );
 
 % Variation of position
