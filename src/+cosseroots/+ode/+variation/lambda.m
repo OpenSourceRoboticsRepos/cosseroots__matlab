@@ -53,8 +53,11 @@ function [A, b] = lambda(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Update H1 documentation: specify that the number of variations equals
+%       (6+E)
 %   2022-07-26
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states
