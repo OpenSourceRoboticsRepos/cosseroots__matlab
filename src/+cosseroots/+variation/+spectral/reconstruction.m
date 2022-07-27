@@ -80,6 +80,11 @@ if nargin < 8 || isempty(options)
   options = struct();
 end
 
+% Ensure path coordinate is at least two values
+if length(s) < 2
+  error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
+end
+
 
 
 %% Algorithm
