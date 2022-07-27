@@ -22,14 +22,14 @@ function [A, b] = etadot(s, xk, xd, xvk, xvd, p)%#codegen
 %
 %   XVK                     Forward kinematics variation or backward kinematics
 %                           variation structure with fields
-%                             zeta    6xVxN
-%                             eta     6xVxN
-%                             etadot  6xVxN
+%                             zeta    6x(6+E)xN
+%                             eta     6x(6+E)xN
+%                             etadot  6x(6+E)xN
 %
 %   XVD                     Deformation variation state structure with fields
-%                             xi      ExVxN
-%                             xidot   ExVxN
-%                             xiddot  ExVxN
+%                             xi      Ex(6+E)xN
+%                             xidot   Ex(6+E)xN
+%                             xiddot  Ex(6+E)xN
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -47,8 +47,11 @@ function [A, b] = etadot(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Update H1 documentation: specify that the number of variations equals
+%       (6+E)
 %   2022-07-26
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states

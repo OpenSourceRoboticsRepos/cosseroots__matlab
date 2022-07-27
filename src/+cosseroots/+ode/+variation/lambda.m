@@ -24,18 +24,18 @@ function [A, b] = lambda(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 %                             qa      6xN
 %
 %   XVK                     Backward kinematics variation structure with fields
-%                             zeta    6xVxN
-%                             eta     6xVxN
-%                             etadot  6xVxN
+%                             zeta    6x(6+E)xN
+%                             eta     6x(6+E)xN
+%                             etadot  6x(6+E)xN
 %
 %   XVD                     Deformation variation structure with fields
-%                             xi      ExVxN
-%                             xidot   ExVxN
-%                             xiddot  ExVxN
+%                             xi      Ex(6+E)xN
+%                             xidot   Ex(6+E)xN
+%                             xiddot  Ex(6+E)xN
 %
 %   XVF                     Efforts variation structure with fields
-%                             f       6xVxN
-%                             qa      6xVxN
+%                             f       6x(6+E)xN
+%                             qa      6x(6+E)xN
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
