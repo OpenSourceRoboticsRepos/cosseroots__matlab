@@ -27,14 +27,14 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             zeta    6x(6+E)
+%                             eta     6x(6+E)
+%                             etadot  6x(6+E)
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       Ex1
-%                             qdot    Ex1
-%                             qddot   Ex1
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %

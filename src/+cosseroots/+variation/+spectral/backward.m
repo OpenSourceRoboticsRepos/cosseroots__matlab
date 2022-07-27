@@ -27,9 +27,9 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6x(6+E)
+%                             eta     6x(6+E)
+%                             etadot  6x(6+E)
 %
 %   XVE                     Joint state variation structure with fields
 %                             q       ExE
@@ -54,8 +54,12 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
+%       due to the fact that we need to have the full variation of the kinematic
+%       properties wrt both the rigid coordinates and the elastic coordinates
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the variation of the backward projection through the rod. To
@@ -239,18 +243,18 @@ xf_.qa = transpose(qa);
 
 %% Variation of Kinematics
 
-% Initial value of variation of kinematics
-xvk_0 = cosseroots.state.variation.kinematics( ...
-    [ xvk.zeta   , z_6_nqe ] ...
-  , [ xvk.eta    , z_6_nqe ] ...
-  , [ xvk.etadot , z_6_nqe ] ...
-);
-
 % State structure of variation
 xvk_ = cosseroots.state.variation.kinematics( ...
     z_6_nv_nn ...
   , z_6_nv_nn ...
   , z_6_nv_nn ...
+);
+
+% Initial value of variation of kinematics
+xvk_0 = cosseroots.state.variation.kinematics( ...
+    xvk.zeta ...
+  , xvk.eta ...
+  , xvk.etadot ...
 );
 
 % Variation of position
@@ -301,14 +305,14 @@ xvk_.etadot = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 % Initial value of variation of backward efforts
 xvf_0 = cosseroots.state.variation.effort( ...
-    [ cosseroots.variation.force(xvk.zeta, F1) , z_6_nqe   ] ...
-  , [ z_nqe_6                                  , z_nqe_nqe ] ...
+    cosseroots.variation.force(xvk.zeta, F1) ...
+  , z_nqe_nv ...
 );
 
 % State of variation of backward projection
 xvf_ = cosseroots.state.variation.effort( ...
     z_6_nv_nn ...
-  , zeros(nqe, nv, nn) ...
+  , z_nqe_nv_nn ...
 );
 
 % Variation of stresses

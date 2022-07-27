@@ -27,9 +27,9 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6x(6+E)
+%                             eta     6x(6+E)
+%                             etadot  6x(6+E)
 %
 %   XVE                     Joint state variation structure with fields
 %                             q       ExE
@@ -54,8 +54,12 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
+%       due to the fact that we need to have the full variation of the kinematic
+%       properties wrt both the rigid coordinates and the elastic coordinates
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the variation of the backward projection through the rod. To
@@ -156,9 +160,7 @@ p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
 p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
-z_6_nqe   = zeros(6, nqe);
-z_nqe_6   = transpose(z_6_nqe);
-z_nqe_nqe = zeros(nqe, nqe);
+z_nqe_nv = zeros(nqe, nv);
 
 
 
@@ -175,11 +177,11 @@ xk0 = [ ...
 
 % State vector of initial variations
 xvk0 = [ ...
-  [ xvk.zeta                                 , z_6_nqe   ] ; ...
-  [ xvk.eta                                  , z_6_nqe   ] ; ...
-  [ xvk.etadot                               , z_6_nqe   ] ; ...
-  [ cosseroots.variation.force(xvk.zeta, F1) , z_6_nqe   ] ; ...
-  [ z_nqe_6                                  , z_nqe_nqe ] ; ...
+  xvk.zeta ; ...                                  % 6x(6+E)
+  xvk.eta ; ...                                   % 6x(6+E)
+  xvk.etadot ; ...                                % 6x(6+E)
+  cosseroots.variation.force(xvk.zeta, F1) ; ...  % 6x(6+E)
+  z_nqe_nv ; ...                                  % Ex(6+E)
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
@@ -201,8 +203,16 @@ sspan = [ 1.0 , 0.0 ];
   , xe, xve, p_ ....
 );
 
-% Evaluate at last point
-vy0_ = reshape(yout(end,(19 + 6 + nqe + 1):end), [], 6 + nqe);
+
+
+%% Make Output
+
+% Get variation at last point of integration i.e., s = 0.0 and reshape into an
+% (18+6+E)x(6+E) array
+vy0_ = reshape(yout(end,(19 + nv + 1):end), [], nv);
+
+% Remove rows of the variation which correspond to [ G , ETA , ETADOT ] leaving
+% us with only [ VAR_LAMBDA , VAR_QA ] / [ ZETA , QE ]
 vy0 = vy0_((18 + 1):end,:);
 
 
@@ -237,9 +247,9 @@ function dxds = odewrapper(s, x, xe, xve, p)
 nv = p.nv;
 
 % Split state into projection and variation
-indX = 19 + 6 + nqe;
+indX = 19 + nv;
 xp = x(1:indX);
-xv = reshape(x((indX + 1):end), 18 + 6 + nqe, nv);
+xv = reshape(x((indX + 1):end), 18 + nv, nv);
 
 % State structures of kinematics and efforts
 xk  = cosseroots.state.kinematics(xp(1:19));
