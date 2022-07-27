@@ -118,14 +118,13 @@ p_ = struct('rod', [], 'time', t);
 p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
-z_6_nqe   = zeros(6, nqe);
-z_6_nv_nn = zeros(6, nv, nn);
-z_nqe_6   = transpose(z_6_nqe);
-z_nqe_nqe = zeros(nqe, nqe);
+z_6_nv_nn   = zeros(6, nv, nn);
+z_nqe_nv_nn = zeros(nqe, nv, nn);
+z_nqe_nv    = z_nqe_nv_nn(:,:,1);
 
 
 
-%% Deformation
+%% Deformation and Variation of Deformation
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -137,6 +136,17 @@ z_nqe_nqe = zeros(nqe, nqe);
 % Build state of deformation coordinates
 % 6 x N
 xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
+
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p_.rod ...
+  , sout ...
+  , xe, xve ...
+);
+
+% Build state structure of deformation variation
+% 6 x (6 + E) x N
+xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 
 
@@ -224,23 +234,6 @@ xf_.f = transpose(lambda);
   , options ...
 );
 xf_.qa = transpose(qa);
-
-
-
-%% Variation of deformation
-
-% Build state of variation of deformation coordinates
-BPhi = pagemult(rod.B, cosseroots.basis(rod, sout));
-vxi     = z_6_nv_nn;
-vxidot  = z_6_nv_nn;
-vxiddot = z_6_nv_nn;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
-
-% State vector of variations of deformations
-% 18 x V x N
-xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 
 

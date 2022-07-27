@@ -234,9 +234,7 @@ function dxds = odewrapper(s, x, xe, xve, p)
 
 
 % Number of *
-nv  = p.nv;
-nqe = p.rod.NQe;
-ns  = numel(s);
+nv = p.nv;
 
 % Split state into projection and variation
 indX = 19 + 6 + nqe;
@@ -259,19 +257,18 @@ xvf = cosseroots.state.variation.effort(xv((18 + 1):end,:));
 );
 
 % Build state of deformation coordinates
+% 6 x N
 xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Build state of variation of deformation coordinates
-% 6 x V x 1
-BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
-vxi     = zeros(6, nv, ns);
-vxidot  = vxi;
-vxiddot = vxi;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p.rod ...
+  , s ...
+  , xe, xve ...
+);
 
-% 12 x V x N
+% Build state structure of deformation variation
+% 6 x V x N
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
