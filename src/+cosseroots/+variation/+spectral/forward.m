@@ -26,14 +26,14 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             zeta    6x6
+%                             eta     6x6
+%                             etadot  6x6
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       Ex1
-%                             qdot    Ex1
-%                             qddot   Ex1
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %

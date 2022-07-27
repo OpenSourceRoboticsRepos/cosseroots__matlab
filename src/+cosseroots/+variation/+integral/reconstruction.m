@@ -1,9 +1,9 @@
-function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
+function vy = reconstruction(rod, t, xk, xe, xvk, xve, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
+% VY = RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, S)
 %
-% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+% VY = RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, S, OPTIONS)
 %
 % Inputs:
 %
@@ -23,26 +23,25 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             zeta    6x6 or 6x(6+E)
+%                             eta     6x6 or 6x(6+E)
+%                             etadot  6x6 or 6x(6+E)
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       Ex1
-%                             qdot    Ex1
-%                             qddot   Ex1
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic variations.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY                      18x(6+E)xN array of variation of each kinematics
+%                           equation for all (6+E) variation variables at N
+%                           samples along the path.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
@@ -52,8 +51,11 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -105,17 +107,16 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE)
-% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, OPTIONS)
-narginchk(6, 7);
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, S)
+% RECONSTRUCTION(ROD, T, XK, XE, XVK, XVE, S, OPTIONS)
+narginchk(7, 8);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% VY = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, S)
+if nargin < 8 || isempty(options)
   options = struct();
 end
 
@@ -151,12 +152,21 @@ z_6_nqe   = zeros(6, nqe);
 xk0 = [ ...
   xk.g(:,1) ; ...
   xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
 ];
+
+% Ensure the number of columns of the kinematic variations matches 6+E
+if size(xvk.zeta, 2) == 6
+  xvk.zeta   = [ xvk.zeta   , z_6_nqe ];
+  xvk.eta    = [ xvk.eta    , z_6_nqe ];
+  xvk.etadot = [ xvk.etadot , z_6_nqe ];
+end
 
 % State vector of initial variations
 xvk0 = [ ...
-  [ xvk.zeta   , z_6_nqe ] ; ...
-  [ xvk.eta    , z_6_nqe ] ; ...
+  xvk.zeta ; ...
+  xvk.eta ; ...
+  xvk.etadot ; ...
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
@@ -167,16 +177,33 @@ x0 = [ ...
 ];
 
 % Span of integration
-sspan = [ 0.0 , 1.0 ];
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
+
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
+else
+  sspan = [ 0.0 , 1.0 ];
+  
+end
 
 % Integrate
-[varargout{1:nargout}] = solver( ...
+sol = solver( ...
     @odewrapper ...
   , sspan ...
   , x0 ...
   , odeset(options) ...
   , xe, xve, p_ ...
 );
+
+
+
+%% Make Outputs
+
+% Evaluate states along path
+vy = reshape(deval(sol, s, (19 + 1):size(sol.y,1)), 18, 6 + nqe, numel(s));
 
 
 end
@@ -210,8 +237,8 @@ function dxds = odewrapper(s, x, xd, xvd, p)
 nv  = p.nv;
 
 % Split ODE state into kinematics state and kinematic variations state
-xr = x(1:13);
-xv = reshape(x(14:end), 12, nv);
+xr = x(1:19);
+xv = reshape(x((19 + 1):end), 18, nv);
 
 % Reconstruction kinematics state structure
 xk = cosseroots.state.kinematics(xr);
@@ -220,29 +247,31 @@ xk = cosseroots.state.kinematics(xr);
 xvk = cosseroots.state.variation.kinematics(xv);
 
 % Evaluate strains
-[xi, xidot] = cosseroots.kinematics.strains( ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xd.q, xd.qdot ...
+  , xd.q, xd.qdot, xd.qddot ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot);
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Build state of variation of deformation coordinates
 % 6 x V x 1
-BPhi   = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
-vxi    = zeros(6, nv);
-vxidot = vxi;
-   vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
-vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
+BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
+vxi     = zeros(6, nv);
+vxidot  = vxi;
+vxiddot = vxi;
+    vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
+ vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
+vxiddot(:,7:end,:) = pagemult(BPhi, xvd.qddot);
 % 12 x V x N
-xvd = cosseroots.state.variation.deformation(vxi, vxidot);
+xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for reconstruction kinematics
-dxkds = cosseroots.ode.kinematics.reconstruction(s, xk, xd, p);
+dxkds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
 % Call ODE for reconstruction  variation
-dxvkds = cosseroots.ode.variation.reconstruction(s, xk, xd, xvk, xvd, p);
+dxvkds = cosseroots.ode.variation.forward(s, xk, xd, xvk, xvd, p);
 
 % Build total change of state
 dxds = [ ...

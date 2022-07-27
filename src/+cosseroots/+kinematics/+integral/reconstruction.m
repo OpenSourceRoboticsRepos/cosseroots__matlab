@@ -130,12 +130,22 @@ p_ = struct('rod', [], 'time', t);
 p_.rod = rod;
 
 % Span of integration
-xspan = [ 0.0 , 1.0 ];
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
+
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
+else
+  sspan = [ 0.0 , 1.0 ];
+  
+end
 
 % Integrate
 sol = solver( ...
     @odewrapper ...
-  , xspan ...
+  , sspan ...
   , x0 ...
   , odeset(options) ...
   , xe, p_ ...

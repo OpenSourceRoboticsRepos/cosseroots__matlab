@@ -25,14 +25,17 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             zeta    6x6 or 6x(6+E)
+%                             eta     6x6 or 6x(6+E)
+%                             etadot  6x6 or 6x(6+E)
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       Ex1
-%                             qdot    Ex1
-%                             qddot   Ex1
+%                             q       ExE
+%                             qdot    ExE
+%                             qddot   ExE
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic variations.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -43,13 +46,9 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   VY                      18x(6+E)xN array of variation of each kinematics
+%                           equation for all (6+E) variation variables at N
+%                           samples along the path.
 %
 % See also:
 %   COSSEROOTS.VARIATION.BACKWARD COSSEROOTS.VARIATION.FORWARD ODESET ODE45
@@ -59,8 +58,11 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
