@@ -181,7 +181,7 @@ nv = p.nv;
 
 % Split ODE state into kinematics state and kinematic variations state
 xb = x(1:19);
-xv = reshape(x(20:end), 18, p.nv);
+xv = reshape(x((19 + 1):end), 18, p.nv);
 
 % Forward kinematics state structure
 xk = cosseroots.state.kinematics(xb);
@@ -208,7 +208,7 @@ vxiddot = vxidot;
     vxi(:,7:end,:) = pagemult(BPhi, xve.q);
  vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
 vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
-% 18 x V x N
+% 6 x V x N
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for forward kinematics

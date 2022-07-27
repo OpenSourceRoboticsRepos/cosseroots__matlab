@@ -137,7 +137,7 @@ vxiddot = z_6_nv_nn;
 vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
 
 % State vector of variations of deformations
-% 18 x V x N
+% 6 x V x N
 xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 
@@ -206,7 +206,7 @@ xvk0 = cosseroots.state.variation.kinematics( ...
 );
 
 % Initialization of state of variations
-% (18 + E) x V x N
+% 6 x V x N
 xvk_ = cosseroots.state.variation.kinematics( ...
     z_6_nv_nn ...
   , z_6_nv_nn ...
