@@ -1,9 +1,9 @@
-function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
+function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% RECONSTRUCTION(ROD, T, XK, XE)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S)
 %
-% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
 %
 % Inputs:
 %
@@ -20,18 +20,15 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic quantities.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y                       19xN array of reconstructed rod state.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
@@ -41,8 +38,11 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -94,17 +94,16 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
-narginchk(4, 5);
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% Y = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-if nargin < 5 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -124,6 +123,7 @@ defaultopt = struct( ...
 x0 = [ ...
   xk.g(:,1) ; ...
   xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
 ];
 % Parameter structure
 p_ = struct('rod', [], 'time', t);
@@ -133,13 +133,21 @@ p_.rod = rod;
 xspan = [ 0.0 , 1.0 ];
 
 % Integrate
-[varargout{1:nargout}] = solver( ...
+sol = solver( ...
     @odewrapper ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
   , xe, p_ ...
 );
+
+
+
+%% Make output
+
+% Y = RECONSTRUCTION(___)
+% Evaluate solution along the desired path coordinates
+y = deval(sol, s);
 
 
 end
@@ -152,7 +160,7 @@ function dxds = odewrapper(s, x, xe, p)
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       13x1 array of states.
+%   X                       19x1 array of states.
 %
 %   XE                      Joint state structure with fields
 %                             q       Ex1
@@ -165,7 +173,7 @@ function dxds = odewrapper(s, x, xe, p)
 %
 % Outputs:
 %
-%   DXDS                    13x1 array of change of states.
+%   DXDS                    19x1 array of change of states.
 
 
 
@@ -173,17 +181,17 @@ function dxds = odewrapper(s, x, xe, p)
 xk = cosseroots.state.kinematics(x);
 
 % Evaluate strains
-[xi, xidot] = cosseroots.kinematics.strains( ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot ...
+  , xe.q, xe.qdot, xe.qddot ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot);
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.reconstruction(s, xk, xd, p);
+dxds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
 
 
 end

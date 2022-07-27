@@ -1,9 +1,9 @@
-function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
-%% RECONSTRUCTION 
+function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
+%% RECONSTRUCTION Reconstruct kinematic quantities along the path
 %
-% RECONSTRUCTION(ROD, T, XK, XE)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S)
 %
-% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
 %
 % Inputs:
 %
@@ -21,18 +21,15 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic quantities.
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y                       19xN array of reconstructed rod state.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
@@ -42,8 +39,11 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -97,22 +97,18 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
-narginchk(4, 5);
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% Y = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-if nargin < 5 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+if nargin < 6 || isempty(options)
   options = struct();
 end
-
-% SOL = RECONSTRUCTION(___)
-output_sol = nargout <= 1;
 
 
 
@@ -141,22 +137,24 @@ p_.rod = rod;
 xk_ = cosseroots.state.kinematics( ...
     tformunit(nn) ...
   , twistunit(nn) ...
+  , twistunit(nn) ...
 );
 
 % Evaluate strains
-[xi, xidot] = cosseroots.kinematics.strains( ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout ...
-  , xe.q, xe.qdot ...
+  , xe.q, xe.qdot, xe.qddot ...
 );
 
 % Build state of deformation coordinates
-xd_ = cosseroots.state.deformation(xi, xidot);
+xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Initial state for integration
 xk0 = cosseroots.state.kinematics( ...
     xk.g(:,1) ...
   , xk.eta(:,1) ...
+  , xk.etadot(:,1) ...
 );
 
 
@@ -190,41 +188,48 @@ xk_.g(4 + [1,2,3],:) = transpose(r);
 );
 xk_.eta = transpose(eta);
 
+% Twists velocities
+[~, etadot] = odespec( ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk0.etadot ...
+  , options ...
+);
+xk_.etadot = transpose(etadot);
 
 
-%% Create output
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.kinematics.q ...
-    , @cosseroots.ode.kinematics.r ...
-    , @cosseroots.ode.kinematics.eta ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
+%% Make Output
 
-end
+% First, create a structure that can be understood by ODESPEC
+sol = struct();
+sol.solver = 'odespec';
+sol.extdata.odefun = { ...
+    @cosseroots.ode.kinematics.q ...
+  , @cosseroots.ode.kinematics.r ...
+  , @cosseroots.ode.kinematics.eta ...
+  , @cosseroots.ode.kinematics.etadot ...
+};
+sol.extdata.options = options;
+sol.extdata.varargin = {};
 
 % Build output state vector
 yout = flip(transpose([ ...
   xk_.g ; ...
   xk_.eta ; ...
+  xk_.etadot ; ...
 ]), 1);
 
-% Finalize result
+% Create the correct output structure for ODESPEC
 solver_output = odespec_finalize( ...
     sout ...
   , yout ...
   , sol ...
 );
 
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% Y = RECONSTRUCTION(___)
+% Evaluate solution along the desired path coordinates
+y = deval(solver_output{1}, s);
 
 
 end

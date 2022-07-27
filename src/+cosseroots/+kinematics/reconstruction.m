@@ -1,11 +1,9 @@
-function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
+function varargout = reconstruction(rod, t, xk, xe, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE)
+% Y = RECONSTRUCTION(ROD, T, XK, XES, )
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
 %
 % Inputs:
 %
@@ -49,8 +47,11 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -91,17 +92,16 @@ function varargout = reconstruction(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-% RECONSTRUCTION(ROD, T, XK, XE, OPTIONS)
-narginchk(4, 5);
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% Y = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE)
-if nargin < 5 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -115,8 +115,8 @@ fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.reconstructi
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , xk ...
-  , xe ...
+  , xk, xe ...
+  , s ...
   , options ...
 );
 
