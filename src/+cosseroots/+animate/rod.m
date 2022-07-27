@@ -64,8 +64,10 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Update call to reconstruction passing path coordinate
 %   2022-05-02
 %       * Update to new syntax using COSSEROOTS.STATE structures
 %   2022-04-07
@@ -225,12 +227,12 @@ parfor it = 1:nt
   xj = cosseroots.state.joint(qe, qedot);
   
   % Reconstruct rod shape
-  sol_r = cosseroots.kinematics.reconstruction(rod, t(it), xk, xj);
+  ys = cosseroots.kinematics.reconstruction(rod, t(it), xk, xj, s);
+  xs = cosseroots.state.kinematics(ys);
   
-  % Evaluate rod shape along path
-  ys = deval(sol_r, s);
-  Qs = ys(0 + [1,2,3,4],:);
-  rs = ys(4 + [1,2,3],:);
+  % Extract components of rotation and path
+  Qs = tform2quat(xs.g);
+  rs = tform2trans(xs.g);
   
   % And stack data into array
   yf(:,:,it) = cat( ...
