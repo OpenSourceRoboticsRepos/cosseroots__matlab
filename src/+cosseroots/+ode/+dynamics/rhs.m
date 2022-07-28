@@ -22,7 +22,8 @@ function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
-%                             F1      6x1 distal force in body frame
+%                             F0      6x1 distal force in world frame
+%                             F1      6x1 distal force in world frame
 %
 % Outputs:
 %
@@ -32,8 +33,10 @@ function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-28
 % Changelog:
+%   2022-07-28
+%       * Add support for F0 on rod's proximal ends
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -109,8 +112,8 @@ nargoutchk(0, 1);
 
 % Vector of generalized external acceleration forces
 F0Qa = [ ...
-  z6 ; ...
-  zeros(rod.NQe, 1) ; ...
+  transpose(adg(quat2tform(tform2quat(xk.g)))) * p.F0 ; ...
+  p.Qad ; ...
 ];
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
@@ -120,8 +123,8 @@ F0Qa = [ ...
 % Calculate internal dynamics of generalized coordinates
 F0Qq = [ ...
   z6 ; ...
-        rod.GeneralizedDampingMatrix * xe.qdot + ...
-    + rod.GeneralizedStiffnessMatrix * xe.q ; ...
+  rod.GeneralizedStiffnessMatrix * xe.q + ...
+  + rod.GeneralizedDampingMatrix * xe.qdot ; ...
 ];
 
 % Calculate right-hand side
