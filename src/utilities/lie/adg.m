@@ -16,15 +16,17 @@ function ad = adg(g)%#codegen
 % Outputs:
 %
 %   AD                      6x6xN array of adjoint transformation matrices
-%                             | R           , P |
+%                             | R           , 0 |
 %                             | skew(P) * R , R |
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-28
+% Date: 2022-07-28
 % Changelog:
+%   2022-07-28
+%       * Fix matrix display of AD in H1 documentation
 %   2022-04-28
 %       * Update H1 documentation providing better explanation of how the inputs
 %       and outputs (must) look like
