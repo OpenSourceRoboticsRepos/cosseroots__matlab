@@ -131,11 +131,11 @@ classdef RigidBody < cosseroots.body.Body
       addParameter(ip, 'MomentOfInertia', []);
       addParameter(ip, 'MassMatrix', []);
       
-      ip.CaseSensitive = false;
-      ip.FunctionName = 'cosseroots.body.RigidBody';
-      ip.KeepUnmatched = true;
+      ip.FunctionName    = 'cosseroots.body.RigidBody';
+      ip.CaseSensitive   = false;
+      ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
-      ip.StructExpand = true;
+      ip.StructExpand    = true;
       
     end
     

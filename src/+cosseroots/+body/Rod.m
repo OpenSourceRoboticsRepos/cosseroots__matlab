@@ -416,11 +416,11 @@ classdef Rod < cosseroots.body.ElasticBody
       addParameter(ip, 'YoungModulus', 1e9);
       addParameter(ip, 'AllowedStrain', []);
       
-      ip.CaseSensitive = false;
-      ip.FunctionName = 'cosseroots.body.Rod';
-      ip.KeepUnmatched = true;
+      ip.FunctionName    = 'cosseroots.body.Rod';
+      ip.CaseSensitive   = false;
+      ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
-      ip.StructExpand = true;
+      ip.StructExpand    = true;
       
     end
     
