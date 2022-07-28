@@ -15,14 +15,13 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 % Inputs:
 %
 %   FUN                     Function handle of the ODE to integrate. Must take
-%                           arguments (T, UP, UDOTP, UDDOTP, U, UDOT, UDDOT,
-%                           OPTIONS) where (UP, UDOTP, UDDOTP) are predicted
-%                           positions, velocities, and accelerations at next
-%                           time step T_{K + 1}, (U, UDOT, UDDOT) are positions,
-%                           velocities, and accelerations at current time step
-%                           T_{K}.
+%                           arguments (T, U, UDOT, UDDOT, INCK, OPTIONS) where
+%                           (U, UDOT, UDDOT) are positions, velocities, and
+%                           accelerations at next time step T_{K + 1}, and INCK
+%                           is the Newmark-Beta increment at the current
+%                           Newton-Raphson loop
 % 
-%   TSPAN                   1x2 vector of [T0, TF] or 1xN vector of time stamps
+%   TSPAN                   1x2 vector of [T0 , TF] or 1xN vector of time stamps
 %                           used for time integration.
 % 
 %   U0                      1xP vector of initial positions.
@@ -64,8 +63,10 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-11
+% Date: 2022-07-28
 % Changelog:
+%   2022-07-28
+%       * Update H1 documentation on the format of FUN
 %   2022-04-11
 %       * Increase temporal chunk size to 100
 %   2022-03-01
