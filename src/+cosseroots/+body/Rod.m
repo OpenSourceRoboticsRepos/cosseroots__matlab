@@ -36,7 +36,7 @@ classdef Rod < cosseroots.body.ElasticBody
     
     % Callback of distributed forces
     % F(ROD, S, G, ETA)
-    DistributedForces
+    DistributedForces (1, 1) function_handle = @cosseroots.forces.void
     
     % Indicator how the rod's kinematics should be solved
     KinematicsSolver (1, :) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
