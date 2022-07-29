@@ -60,7 +60,7 @@ classdef ( Abstract ) Body < handle ...
   
   
   
-  %% STATIC METHODS
+  %% STATIC PROTECTED METHODS
   methods ( Static, Access = protected )
     
     function [args, vargs, nargs] = parse(ip, varargin)
@@ -79,6 +79,12 @@ classdef ( Abstract ) Body < handle ...
       
     end
     
+  end
+  
+  
+  
+  %% STATIC PRIVATE METHODS
+  methods ( Static, Access = private )
     
     function ip = inputParser()
       %% INPUTPARSER
@@ -89,8 +95,8 @@ classdef ( Abstract ) Body < handle ...
       addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
       addParameter(ip, 'GravityConstant', 0.00);
       
-      ip.CaseSensitive   = true;
       ip.FunctionName    = 'cosseroots.body.Body';
+      ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
       ip.StructExpand    = true;

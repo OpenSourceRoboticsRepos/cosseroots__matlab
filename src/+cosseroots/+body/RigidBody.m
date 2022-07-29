@@ -117,7 +117,7 @@ classdef RigidBody < cosseroots.body.Body
   
   
   %% PROTECTED STATIC METHODS
-  methods ( Static, Access = protected)
+  methods ( Static, Access = private )
     
     function ip = inputParser()
       %% INPUTPARSER

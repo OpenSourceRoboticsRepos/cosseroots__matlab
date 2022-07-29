@@ -392,7 +392,7 @@ classdef Rod < cosseroots.body.ElasticBody
   
   
   %% PROTECTED STATIC METHODS
-  methods ( Static, Access = protected )
+  methods ( Static, Access = private )
     
     function ip = inputParser()
       %% INPUTPARSER
