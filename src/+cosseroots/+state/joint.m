@@ -28,8 +28,11 @@ function x = joint(q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-07-29
 % Changelog:
+%   2022-07-29
+%       * Fix behavior when no arguments are provided: Now, the joint space will
+%       be 0x1 dimensional
 %   2022-05-02
 %       * Initial release
 
@@ -49,13 +52,13 @@ nargoutchk(0, 1);
 
 % JOINT()
 if nargin < 1
-  q     = 0;
-  qdot  = [];
-  qddot = [];
+  q     = zeros(0, 1);
+  qdot  = zeros(0, 1);
+  qddot = zeros(0, 1);
 end
 
 % Ensure Q is a column vector
-if isvector(q)
+if isvector(q) && ~isempty(q)
   q = q(:);
 end
 
