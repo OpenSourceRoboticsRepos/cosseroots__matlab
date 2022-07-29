@@ -92,7 +92,7 @@ classdef ( Abstract ) Body < handle ...
       
       
       ip = inputParser();
-      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
+      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ]);
       addParameter(ip, 'GravityConstant', 0.00);
       
       ip.FunctionName    = 'cosseroots.body.Body';
