@@ -42,8 +42,10 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-01
 % Changelog:
+%   2022-08-01
+%       * Remove incorrectly used `SSPAN` option value
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the forward projection through the rod. To obtain all of the
@@ -138,7 +140,7 @@ options = mergestructs( ...
 nn = options.Nodes;
 
 % Path coordinate that goes out
-sspan = options.SSpan;
+sspan = [ 0.0 , 1.0 ];
 sout  = flip(chebpts2(nn - 1, sspan), 2);
 
 % Parameter structure
