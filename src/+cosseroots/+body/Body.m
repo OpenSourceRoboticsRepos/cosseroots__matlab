@@ -15,7 +15,7 @@ classdef ( Abstract ) Body < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    GravityDirection (3, 1) double = [ 0.0 ; 0.0 ; -1.0 ];
+    GravityDirection (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
     
     GravityConstant (1, 1) double = 9.81;
     
@@ -92,8 +92,8 @@ classdef ( Abstract ) Body < handle ...
       
       
       ip = inputParser();
-      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; -1.0 ]);
       addParameter(ip, 'GravityConstant', 0.00);
+      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ]);
       
       ip.FunctionName    = 'cosseroots.body.Body';
       ip.CaseSensitive   = false;
