@@ -165,7 +165,8 @@ classdef ( Abstract ) Body < handle ...
       
       
       
-      obj.GravityDirection = gd(:);
+      % Ensure gravity direction is normalized
+      obj.GravityDirection = gd(:) ./ norm(gd);
       
     end
     
@@ -178,7 +179,7 @@ classdef ( Abstract ) Body < handle ...
       gc = norm(g);
       
       obj.GravityDirection = g ./ gc;
-      obj.GravityConstant = gc;
+      obj.GravityConstant  = gc;
       
     end
     
