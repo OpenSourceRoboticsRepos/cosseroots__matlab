@@ -45,8 +45,10 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-01
 % Changelog:
+%   2022-08-01
+%       * Fix incorrect sign of output values of backward kinematics projection
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the forward projection through the rod. To obtain all of the
@@ -256,8 +258,8 @@ xf_.qa = transpose(qa);
 
 % Build output vector
 y0 = [ ...
-  xf_.f(:,end) ; ...
-  xf_.qa(:,end) ; ...
+  -xf_.f(:,end) ; ...
+  -xf_.qa(:,end) ; ...
 ];
 
 
