@@ -33,8 +33,10 @@ function [gp, etap, etadotp] = nwmrkpredict_so3r3(g, eta, etadot, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-03
+% Date: 2022-08-02
 % Changelog:
+%   2022-08-02
+%       * Unify code to match almost that of `NWMRKCORRECT_SO3R3`
 %   2022-05-03
 %       * Use `TFORM2ROTM` and `TFORM2TRANS` instead of `UNBUNDLE` when handling
 %       homogeneous transformation `G`
@@ -67,39 +69,45 @@ nargoutchk(3, 3);
 
 %% Algorithm
 
-% Unbundle solutions into its components
-R = tform2rotm(g);
-r = tform2trans(g);
+% Split data at time step K
+Q_p = tform2quat(g);
+r_p = tform2trans(g);
+% Current rotation matrix
+R_p = quat2rotm(Q_p);
 
 % Split twists into linear and angular components
-[O,    V]    = unbundle(eta, 3, 3);
-[Odot, Vdot] = unbundle(etadot, 3, 3);
+O_p = twist2ang(eta);
+% V_p = twist2lin(eta_p);
+Odot_p = twist2ang(etadot);
+% Vdot_p = twist2lin(etadot_p);
 
-% Prediction angular components using standard Newmark-Beta prediction, however,
-% with a zero-position for the angular position
-[T_p, O_p, Odot_p] = nwmrkpredict(zeros(3, 1), O, Odot, options);
+% With this formula and DOI:10.1002/nme.1620310103 we can do a simple correction
+% of the convected relative rotation and the associated angular velocities and
+% accelerations.
+T_p = [ 0.0 ; 0.0 ; 0.0 ];
+[T_n, O_n, Odot_n] = nwmrkpredict(T_p, O_p, Odot_p, options);
 
-% Predict next rotation matrix and the respective Quaternion
-R_p  = R * expSO3(T_p);
-Rt_p = transpose(R_p);
-Q_p  = rotm2quat(R_p);
+% Corrected rotation matrix and its associated quaternion
+R_n  = R_p * expSO3(T_n);
+Q_n  = rotm2quat(R_n);
 
-% Linear velocity and linear acceleration in world frame
-v    = R * V;
-vdot = R * ( Vdot + vec2skew(O) * V );
+% Convert body-frame velocities, accelerations into world-frame quantities
+[~, v_p, a_p] = SE32SO3xR3(g, eta, etadot);
 
-% Prediction of linear components using the default Newmark-Beta prediction
-% formula
-[r_p, v_p, vdot_p] = nwmrkpredict(r, v, vdot, options);
+% Corrected linear positions, velocities, and accelerations in world frame
+[r_n, v_n, a_n] = nwmrkpredict( ...
+    r_p ...
+  , twist2lin(v_p) ...
+  , twist2lin(a_p) ...
+  , options ...
+);
 
-% Transform world-frame velocities into body-frame velocities
-V_p    = Rt_p * v_p;
-Vdot_p = Rt_p * vdot_p - vec2skew(O_p) * V_p;
-
-% Assign outputs
-gp      = [ Q_p    ; r_p ];
-etap    = [ O_p    ; V_p    ];
-etadotp = [ Odot_p ; Vdot_p ];
+% Project coordinates from SO(3) x IR(3) into SE(3)
+[gp, etap, etadotp] = SO3xR32SE3( ...
+    tform(Q_n, r_n) ...
+  , cart2twist(O_n, v_n) ...
+  , cart2twist(Odot_n, a_n) ...
+);
 
 
 end

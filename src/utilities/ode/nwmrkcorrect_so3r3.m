@@ -34,8 +34,10 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
+% Date: 2022-08-02
 % Changelog:
+%   2022-08-02
+%       * Unify code to match almost that of `NWMRKPREDICT_SO3R3`
 %   2022-04-25
 %       * Replace explicit code by functions `TWIST2{ANG,CART,LIN}` and their
 %       inversion counterparts
@@ -83,16 +85,16 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Split data at time step K
-[Q_p, r_p] = unbundle(gp, 4, 3);
-
+Q_p = tform2quat(gp);
+r_p = tform2trans(gp);
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
-% [O_p,    V_p]    = unbundle(etap, 3, 3);
-% O_p = unbundle(etap, 3);
+
+% Split twists into linear and angular components
 O_p = twist2ang(etap);
-% [Odot_p, Vdot_p] = unbundle(etadotp, 3, 3);
-% Odot_p = unbundle(etadotp, 3);
+% V_p = twist2lin(eta_p);
 Odot_p = twist2ang(etadotp);
+% Vdot_p = twist2lin(etadot_p);
 
 % Split increment of twists into angular and linear increments
 [inct, incp] = unbundle(inck, 3, 3);
@@ -101,27 +103,31 @@ Odot_p = twist2ang(etadotp);
 % of the convected relative rotation and the associated angular velocities and
 % accelerations.
 T_p = [ 0.0 ; 0.0 ; 0.0 ];
-[T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, inct, options);
+[T_n, O_n, Odot_n] = nwmrkpredict(T_p, O_p, Odot_p, inct, options);
 
-% Correction of rotation matrix
-dR_n = expSO3(T_n);
 % Corrected rotation matrix and its associated quaternion
-R_n  = R_p * dR_n;
+R_n  = R_p * expSO3(T_n);
 Q_n  = rotm2quat(R_n);
 
 % Convert body-frame velocities, accelerations into world-frame quantities
-[g_p, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
+[~, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
 
 % Corrected linear positions, velocities, and accelerations in world frame
-[r_n, v_n, a_n] = nwmrkcorrect(tform2trans(g_p), twist2lin(v_p), twist2lin(a_p), incp, options);
+[r_n, v_n, a_n] = nwmrkpredict( ...
+    r_p ...
+  , twist2lin(v_p) ...
+  , twist2lin(a_p) ...
+  , incp ...
+  , options ...
+);
 
 % Project coordinates from SO(3) x IR(3) into SE(3)
-gn = tform(Q_n, r_n);
-[~, etan, etadotn] = SO3xR32SE3( ...
-    gn ...
+[gn, etan, etadotn] = SO3xR32SE3( ...
+    tform(Q_n, r_n) ...
   , cart2twist(O_n, v_n) ...
   , cart2twist(Odot_n, a_n) ...
 );
+
 
 end
 
