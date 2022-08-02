@@ -1,17 +1,25 @@
-function y = forward(joint, t, xk, xj)
+function y = forward(joint, t, xkp, xj)
 %% FORWARD
 %
-% Y = FORWARD(JOINT, T, XK, XJ)
+% Y = FORWARD(JOINT, T, XKP, XJ)
 %
 % Inputs:
 %
-%   JOINT                   Description of argument JOINT
+%   JOINT                   Joint object.
 % 
-%   T                       Description of argument T
-% 
-%   XK                      Description of argument XK
-% 
-%   XJ                      Description of argument XJ
+%   T                       Scalar time
+%
+%   XKP                     Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
+%                           of the joint's preceding body.
+%
+%   XJ                      Joint state structure with fields
+%                             q       Qx1
+%                             qd      Qx1
+%                             qddot   Qx1
+%                           of joint JOINT's state.
 
 
 
@@ -26,7 +34,7 @@ function y = forward(joint, t, xk, xj)
 
 %% Parse arguments
 
-% FORWARD(JOINT, T, XK, XJ)
+% FORWARD(JOINT, T, XKP, XJ)
 narginchk(4, 4);
 % FORWARD(___)
 % Y = FORWARD(___)
@@ -36,48 +44,15 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Depending on the type of joint, we have to calculate different things
-switch joint.Code
-  case 'Rx'
-    g = rotm2tform(rotx(xj.q));
-    S = delta(1, 6);
-    
-  case 'Ry'
-    g = rotm2tform(roty(xj.q));
-    S = delta(2, 6);
-    
-  case 'Rz'
-    g = rotm2tform(rotz(xj.q));
-    S = delta(3, 6);
-    
-  case 'Px'
-    g = trans2tform(xj.q * delta(1, 3));
-    S = delta(4, 6);
-    
-  case 'Py'
-    g = trans2tform(xj.q * delta(2, 3));
-    S = delta(5, 6);
-    
-  case 'Pz'
-    g = trans2tform(xj.q * delta(3, 3));
-    S = delta(6, 6);
-  
-  case 'F'
-    g = tform(xj.q([1,2,3,4]), xj([5,6,7]));
-    S = eye(6, 6);
-    
-  otherwise
-    g = tformunit();
-    S = zeros(6, 0);
-    
-end
+% Get model information of joint
+[g, S] = robotics.joint.model(joint, xj);
 
 % Twist of joint
 eta = S * xj.qdot;
 
 % Twist velocity of joint
 etadot = S * xj.qddot + ...
-        ady(xk.eta) * eta;
+        + ady(xkp.eta) * eta;
 
 % Build state vector of this transformation
 y = [ ...
