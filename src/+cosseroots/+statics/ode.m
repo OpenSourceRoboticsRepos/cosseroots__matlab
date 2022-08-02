@@ -1,37 +1,34 @@
-function qe = ode(rod, t, g0, qe0, F1, n, options, solver)%#codegen
+function qe = ode(rod, F1, qe0, xk, t, n, options, solver)%#codegen
 %% ODE 
 %
-% QE = ODE(ROD)
+% QE = ODE(ROD, F1, QE0)
 %
-% QE = ROD(ROD, T)
+% QE = ODE(ROD, F1, QE0, XK)
 %
-% QE = ODE(ROD, T, G0)
-% 
-% QE = ODE(ROD, T, G0, QE0)
+% QE = ODE(ROD, F1, QE0, XK, T)
 %
-% QE = ODE(ROD, T, G0, QE0, F1)
+% QE = ODE(ROD, F1, QE0, XK, T, N)
 %
-% QE = ODE(ROD, T, G0, QE0, F1, N)
+% QE = ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
 %
-% QE = ODE(___, OPTIONS)
-%
-% QE = ODE(___, OPTIONS, SOLVER)
+% QE = ODE(ROD, F1, QE0, XK, T, N, OPTIONS, SOLVER)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to solve statics.
+%   F1                      6x1 vector of distal force in body frame.
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   QE0                     Ex1 vector of initial values for statics solver.
 %
-%   QE0                     Ex1 vector of initial guess of elastic positions.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   F1                      6x1 vector of distal force in world frame.
+%   T                       Scalar time at which to solve the statics.
 %
-%   N                       Number of steps of increasing external force F1 from
-%                           0 (zero) to F1.
+%   N                       Number of steps in which to devide load increase.
 %
 %   OPTIONS                 ODE-options structure compatible with ODESET.
 %                           Default: struct().
@@ -51,8 +48,11 @@ function qe = ode(rod, t, g0, qe0, F1, n, options, solver)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -91,14 +91,12 @@ function qe = ode(rod, t, g0, qe0, F1, n, options, solver)%#codegen
 
 %% Parse arguments
 
-% ODE(ROD)
-% ODE(ROD, T)
-% ODE(ROD, T, G0)
-% ODE(ROD, T, G0, QE0)
-% ODE(ROD, T, G0, QE0, F1)
-% ODE(ROD, T, G0, QE0, F1, N)
-% ODE(ROD, T, G0, QE0, F1, N, OPTIONS)
-% ODE(ROD, T, G0, QE0, F1, N, OPTIONS, SOLVER)
+% ODE(ROD, F1, QE0)
+% ODE(ROD, F1, QE0, XK)
+% ODE(ROD, F1, QE0, XK, T)
+% ODE(ROD, F1, QE0, XK, T, N)
+% ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
+% ODE(ROD, F1, QE0, XK, T, N, OPTIONS, SOLVER)
 narginchk(1, 8);
 
 % ODE(___)
@@ -130,12 +128,27 @@ if nargin < 6 || isempty(n)
   n = 10;
 end
 
-% ODE(ROD, T, G0, QE0, F1, N)
+% ODE(ROD, F1, QE0)
+if nargin < 4 || isempty(xk)
+  xk = cosseroots.state.kinematics(tformunit());
+end
+
+% ODE(ROD, F1, QE0, XK)
+if nargin < 5 || isempty(t)
+  t = 0.0;
+end
+
+% ODE(ROD, F1, QE0, XK, T)
+if nargin < 6 || isempty(n)
+  n = 10;
+end
+
+% ODE(ROD, F1, QE0, XK, T, N)
 if nargin < 7 || isempty(options)
   options = struct();
 end
 
-% ODE(ROD, T, G0, QE0, F1, N, OPTIONS)
+% ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
 if nargin < 8 || isempty(solver)
   solver = @ode15s;
 end
@@ -151,17 +164,13 @@ options = odeset(struct(), options);
 y0seq = zeros(rod.NQe, n + 1);
 y0seq(:,1) = qe0;
 
-% Split proximal configuration into quaternion and position
-Q0 = tform2quat(g0);
-r0 = tform2trans(g0);
-
 % Total time of integration for each load case
 T = 5;
 % Timespan of load increase
 dt = 1.00;
 
 % Mass matrix
-options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, Q0, r0, y, []);
+options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, xk, cosseroots.state.joint(y), F1);
 
 % Integrate ODE until a static state is achieved
 for in = 0:n
@@ -169,17 +178,15 @@ for in = 0:n
   y0 = y0seq(:,in + 1);
   
   % Integrate damped statics equation
-  [~, y] = feval( ...
-      solver ...
-    , @(t_, y_) cosseroots.ode.statics.rhs( ...
+  [~, y] = solver( ...
+      @(t_, y_) cosseroots.ode.statics.rhs( ...
         rod ...
       , t ...
-      , Q0 ...
-      , r0 ...
-      , y_ ...
+      , xk ...
+      , cosseroots.state.joint(y_) ...
       , ( 0 < in ) * ( (in - 1) + lerp(0, dt, t_) ) / n .* F1 ... % scaled force
     ) ...
-    , [0, T] ...
+    , [0 , T] ...
     , y0 ...
     , options ...
   );

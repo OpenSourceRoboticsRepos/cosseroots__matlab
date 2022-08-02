@@ -1,5 +1,9 @@
-function [g0, qe, eta0, qedot, eta0dot, qeddot] = nwmrkfinalize(u, udot, uddot, options)
+function [xk, xe] = nwmrkfinalize(u, udot, uddot, options)
 %% NWMRKFINALIZE
+%
+% [XK, XE] = NWMRKFINALIZE(U, UDOT, UDDOT)
+%
+% [XK, XE] = NWMRKFINALIZE(U, UDOT, UDDOT, OPTIONS)
 %
 % Inputs:
 %
@@ -13,24 +17,19 @@ function [g0, qe, eta0, qedot, eta0dot, qeddot] = nwmrkfinalize(u, udot, uddot, 
 %
 % Outputs:
 %
-%   G0                      Description of argument G0
-% 
-%   QE                      Description of argument QE
-% 
-%   ETA0                    Description of argument ETA0
-% 
-%   QEDOT                   Description of argument QEDOT
-% 
-%   ETA0DOT                 Description of argument ETA0DOT
-% 
-%   QEDDOT                  Description of argument QEDDOT
+%   XK
+%
+%   XE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-04
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-04
 %       * Initial release
 
@@ -38,14 +37,14 @@ function [g0, qe, eta0, qedot, eta0dot, qeddot] = nwmrkfinalize(u, udot, uddot, 
 
 %% Parse arguments
 
-% [G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT] = NWMRKFINALIZE(U, UDOT, UDDOT)
-% [G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT] = NWMRKFINALIZE(U, UDOT, UDDOT, OPTIONS)
+% NWMRKFINALIZE(U, UDOT, UDDOT)
+% NWMRKFINALIZE(U, UDOT, UDDOT, OPTIONS)
 narginchk(3, 4);
 
-% [G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT] = NWMRKFINALIZE(___)
-nargoutchk(6, 6);
+% [XK, XE] = NWMRKFINALIZE(___)
+nargoutchk(2, 2);
 
-% [G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT] = NWMRKFINALIZE(U, UDOT, UDDOT)
+% NWMRKFINALIZE(U, UDOT, UDDOT)
 if nargin < 4 || isempty(options)
   options = struct();
 end
@@ -59,18 +58,19 @@ u     = transpose(u);
 udot  = transpose(udot);
 uddot = transpose(uddot);
 
-% Position solutions
-g0 = u([1,2,3,4, 5,6,7],:);
-qe = u(8:end,:);
+% Kinematic solution
+xk = cosseroots.state.kinematics( ...
+        u(1:7,:) ...
+  ,  udot(1:6,:) ...
+  , uddot(1:6,:) ...
+);
 
-% Velocity solutions
-eta0 = udot([1,2,3,4,5,6],:);
-qedot = udot(7:end,:);
-
-% Acceleration solutions
-eta0dot = uddot([1,2,3,4,5,6],:);
-qeddot = uddot(7:end,:);
-
+% Elastic coordinates solution
+xe = cosseroots.state.joint( ...
+        u(8:end,:) ...
+  ,  udot(7:end,:) ...
+  , uddot(7:end,:) ...
+);
 
 
 end

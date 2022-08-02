@@ -1,56 +1,68 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
-%% BACKWARD 
+function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+%% BACKWARD Perform backward integration of forces and generalized strains
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
+% XEa, and under distal load F1 in body coordinates.
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% structure to the underlying spectral integrator.
 %
-% SOL = BACKWARD(___)
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate backwards
-%                           kinematics.
+%   T                       Scalar time at which to solve backward kinematics.
 %
-%   G1                      7x1 homogeneous transformations of configuration of
-%                           distal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
 %   COSSEROOTS.KINEMATICS.SPECTRAL.RECONSTRUCTION COSSEROOTS.ODE
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-08-01
 % Changelog:
+%   2022-08-01
+%       * Fix incorrect sign of output values of backward kinematics projection
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
+%   2022-07-25
+%       * Fix H1 documentation
+%   2022-07-21
+%       * Bugfix using deprecated `COSSEROOTS.STATE.BACKWARD` structure and
+%       replace it by `COSSEROOTS.STATE.KINEMATICS` respectively by
+%       `COSSEROOTS.STATE.EFFORT`
+%   2022-04-21
+%       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
+%       subpackage
 %   2022-03-18
 %       * Fix calls to ODE functions missing argument `T`
 %   2022-03-14
@@ -100,22 +112,18 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 10);
+% BACKWARD(ROD, T, XK, XJ, F1)
+% BACKWARD(ROD, T, XK, XJ, F1, OPTIONS)
+narginchk(5, 6);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% Y = BACKWARD(___)
+nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XJ, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
-
-% SOL = BACKWARD(___)
-output_sol = nargout <= 1;
 
 
 
@@ -124,7 +132,8 @@ output_sol = nargout <= 1;
 % Options for spectral integration
 options = mergestructs( ...
     struct( ...
-      'Nodes', 31 ...
+        'Nodes', 31 ...
+      , 'NoChecks', true ...
     ) ...
   , options ...
 );
@@ -136,114 +145,122 @@ nn = options.Nodes;
 nqe = rod.NQe;
 
 % Path coordinate that goes out
-sout = flip(chebpts2(nn - 1, [ 1.0 , 0.0 ]), 2);
+sspan = [ 1.0 , 0.0 ];
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
+
+
+
+%% Strain
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, sout, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p_.rod ...
+  , sout ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Convert transformation of rod tip into quaternion and into position
-Q1 = tform2quat(g1);
-R1 = tform2rotm(g1);
-r1 = tform2trans(g1);
+% Build state of deformation coordinates
+xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Initialize arrays
-Q = zeros(4, nn);
-r = zeros(3, nn);
-eta = zeros(6, nn);
-etadot = zeros(6, nn);
-lambda = zeros(6, nn);
-qa = zeros(rod.NQe, nn);
+
+
+%% Kinematic quantities
+
+% Initialize state of integration
+xk_ = cosseroots.state.kinematics( ...
+    tformunit(nn) ...
+  , twistunit(nn) ...
+  , twistunit(nn) ...
+);
+% Initial value of integration
+xk_0 = cosseroots.state.kinematics( ...
+    xk.g(:,1) ...
+  , xk.eta(:,1) ...
+  , xk.etadot(:,1) ...
+);
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.q(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 1.0 , 0.0 ] ...
-  , Q1 ...
+    @(s) cosseroots.ode.kinematics.q(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2quat(xk_0.g) ...
   , options ...
 );
-Q = quatnormalized(transpose(Q));
+xk_.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.r(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 1.0 , 0.0 ] ...
-  , r1 ...
+    @(s) cosseroots.ode.kinematics.r(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , tform2trans(xk_0.g) ...
   , options ...
 );
-r = transpose(r);
+xk_.g(4 + [1,2,3],:) = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-  @(s) cosseroots.ode.eta(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 1.0 , 0.0 ] ...
-  , eta1 ...
+  @(s) cosseroots.ode.kinematics.eta(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk_0.eta ...
   , options ...
 );
-eta = transpose(eta);
+xk_.eta = transpose(eta);
 
 % Accelerations
 [~, etadot] = odespec( ...
-  @(s) cosseroots.ode.etadot(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot) ...
-  , [ 1.0 , 0.0 ] ...
-  , eta1dot ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, xk_, xd_, p_) ...
+  , sspan ...
+  , xk_0.etadot ...
   , options ...
 );
-etadot = transpose(etadot);
+xk_.etadot = transpose(etadot);
+
+
+
+%% Forces/actuation
+
+% Initialize state of integration
+xf_ = cosseroots.state.effort( ...
+    zeros(6, nn) ...
+  , zeros(nqe, nn) ...
+);
+% Initial value of integration
+xf_0 = cosseroots.state.effort( ...
+    F1(:,1) ...
+  , zeros(nqe, 1) ...
+);
 
 % Internal stresses
 [~, lambda] = odespec( ...
-  @(s) cosseroots.ode.lambda(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda) ...
-  , [ 1.0 , 0.0 ] ...
-  ... % @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
-  , adginv(quat2tform(Q1)) * F1 ...
+  @(s) cosseroots.ode.kinematics.lambda(sout, xk_, xd_, xf_, p_) ...
+  , sspan ...
+  , xf_0.f ...
   , options ...
 );
-lambda = transpose(lambda);
+xf_.f = transpose(lambda);
 
 % Generalized internal strains
 [~, qa] = odespec( ...
-  @(s) cosseroots.ode.qa(rod, t, sout, Q, r, xi, eta, xidot, etadot, xiddot, lambda, qa) ...
-  , [ 1.0 , 0.0 ] ...
-  , zeros(nqe, 1) ...
+  @(s) cosseroots.ode.kinematics.qa(sout, xk_, xd_, xf_, p_) ...
+  , sspan ...
+  , xf_0.qa ...
   , options ...
 );
-qa = transpose(qa);
+xf_.qa = transpose(qa);
 
 
 
-%% Create output
+%% Make Outputs
 
-sol = [];
-if output_sol
-  sol = struct();
-  sol.solver = 'odespec';
-  sol.extdata.odefun = { ...
-      @cosseroots.ode.q ...
-    , @cosseroots.ode.r ...
-    , @cosseroots.ode.eta ...
-    , @cosseroots.ode.etadot ...
-    , @cosseroots.ode.lambda ...
-    , @cosseroots.ode.qa ...
-  };
-  sol.extdata.options = options;
-  sol.extdata.varargin = {};
-
-end
-
-% Build output state vector
-yout = flip(transpose([ Q ; r ; eta ; etadot ; lambda ; qa ]), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
-
-% Assign outputs
-if nargout > 0
-  varargout = solver_output;
-end
+% Build output vector
+y0 = [ ...
+  -xf_.f(:,end) ; ...
+  -xf_.qa(:,end) ; ...
+];
 
 
 end

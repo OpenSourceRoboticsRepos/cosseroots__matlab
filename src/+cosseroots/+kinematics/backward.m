@@ -1,11 +1,17 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
-%% BACKWARD 
+function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+%% BACKWARD Perform backward integration of forces and generalized strains
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
+% XEa, and under distal load F1 in body coordinates.
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% structure to the underlying integrator. Depending on the rod body's
+% configuration, this is either ODESPEC or ODE45.
 %
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -14,20 +20,17 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformation paramter of
-%                           configuration of distal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -38,24 +41,26 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y0                      (25+E)x1 array of rod's state at S = 0.0;
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
-%   ODE45 ODESPEC
+%   ODE45 ODESPEC COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaners
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -93,24 +98,16 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(8, 10);
+% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% Y0 = BACKWARD(___)
+nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, [], OPTIONS)
-if nargin < 8 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -121,12 +118,11 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.backward']);
-[varargout{1:nargout}] = fun( ...
+y0 = fun( ...
     rod ...
   , t ...
-  , g1, qe ...
-  , eta1, qedot ...
-  , eta1dot, qeddot ...
+  , xk ...
+  , xe ...
   , F1 ...
   , options ...
 );

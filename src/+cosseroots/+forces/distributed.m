@@ -27,14 +27,17 @@ function f = distributed(rod, t, s, g, eta)%#codegen
 % Outputs:
 %
 %   FE                      6x1 vector of distributed forces at path coordinate
-%                           S.
+%                           S expressed in body coordinates.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Rewrite function to a quicker implementation by element-wise zeroing
+%       distributed forces outside their valid range
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -80,17 +83,9 @@ end
 
 %% Algorithm
 
-% Indices of S in-bound and out-of-bound
-indP =   s <= 0.0;
-indD = 1.0 <= s;
-indI = ~( indP | indD );
-
-% External forces are tip forces combined with distributed forces
-f = [ ...
-    zeros(6, sum(indP)) ...
-  , feval(rod.DistributedForces, rod, t, s(indI), g(:,indI), eta(:,indI)) ...
-  , zeros(6, sum(indD)) ...
-];
+% Distributed forces are zero on s = { 0 , 1 }, otherwise the distributed forces
+% as defined on the rod
+f = feval(rod.DistributedForces, rod, t, s, g, eta) .* ( 0.0 < s & s < 1.0 );
 
 
 end

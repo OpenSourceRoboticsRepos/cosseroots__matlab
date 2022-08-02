@@ -1,25 +1,37 @@
 function adi = adginv(g)%#codegen
-%% ADGINV Calculate inverse adjoint transformation matrix
+%% ADGINV Calculate adjoint matrix of the inverse of a homogeneous transformation
 %
-% ADI = ADGINV(G) calculates inverse adjoint transformation matrix ADI from
-% homogeneous transformation matrix G.
+% ADI = ADGINV(G) calculates the adjoint transfromation matrix of the inverse of
+% a homogeneous transformation. That is, ADGINV(G) == ADG(INV(G)).
 %
 % Inputs:
 %
 %   G                       4x4xN homogeneous transformation matrices or 7xN
-%                           array of homogeneous transformations.
+%                           array of homogeneous transformations. Either
+%                             | R , P |
+%                             | 0 , 1 |
+%                           or
+%                             [ Q ; P ]
 %
 % Outputs:
 %
 %   AD                      6x6xN array of inverse adjoint transformation
 %                           matrices.
+%                             | R^T         , -R^t * skew(P) |
+%                             | 0           ,  R^t           |
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-07-28
 % Changelog:
+%   2022-07-28
+%       * Update H1 documentation providing better explanation of what the
+%       function does
+%   2022-04-28
+%       * Update H1 documentation providing better explanation of how the inputs
+%       and outputs (must) look like
 %   2022-03-18
 %       * Replace deprecated `TFORM2MAT` by `TFORM2TMAT`
 %   2022-03-17

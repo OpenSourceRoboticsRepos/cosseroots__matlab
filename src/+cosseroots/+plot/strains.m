@@ -1,7 +1,7 @@
-function varargout = strains(rod, s, qe, varargin)
+function varargout = strains(rod, s, xe, varargin)
 %% STRAINS Plot rod strains
 %
-% STRAINS(ROD, S, QE) plots strains recovered from strain coordinates QE over
+% STRAINS(ROD, S, XE) plots strains recovered from strain coordinates XE over
 % path coordinate S.
 %
 % STRAINS(AX, ___) plots into the given axis object
@@ -12,14 +12,19 @@ function varargout = strains(rod, s, qe, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   QE                      ExN vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       ExS
+%                             qd      ExS
+%                             qddot   ExS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-11
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept only a joint state structure
 %   2022-04-11
 %       * Use `textinterpreters` to set all text interpreters
 %       * Ensure label/legend interpreter is set before typesetting LaTeX
@@ -46,7 +51,7 @@ function varargout = strains(rod, s, qe, varargin)
 narginchk(1, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, qe, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, xe, varargin{:});
 
 % STRAINS(ROD, S, QE)
 % STRAINS(ROD, S, QE, Name, Value)
@@ -74,7 +79,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-qe = args{2};
+xe = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -98,7 +103,7 @@ hold(ax, 'on');
 %% Plot
 
 % Calculate strains
-xi = cosseroots.kinematics.strains(rod, s, qe);
+xi = cosseroots.kinematics.strains(rod, s, xe.q);
 
 % Indices for markers of plots
 idxM = fix(linspace(1, numel(s), 11));
@@ -198,7 +203,7 @@ ax.Legend.String = { ...
 };
 
 % Set all text interpreters to be the same
-textinterpreters(ax, 'latex');
+% textinterpreters(ax, 'latex');
 
 
 

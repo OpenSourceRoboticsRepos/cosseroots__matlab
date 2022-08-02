@@ -1,11 +1,16 @@
-function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, options)%#codegen
-%% BACKWARD 
+function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+%% BACKWARD Perform backward integration of forces and generalized strains
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
+% XEa, and under distal load F1 in body coordinates.
 %
-% [S, Y] = BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
+% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% structure to the underlying ODExy integrator.
 %
-% SOL = BACKWARD(___)
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -14,43 +19,55 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   G1                      7x1 homogeneous transformations of configuration of
-%                           distal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA1                    6x1 vector of distal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA1DOT                 6x1 vector of distal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F1                      Force on rod at S = 1 in local frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx(25+E) array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
 %   COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-08-01
 % Changelog:
+%   2022-08-01
+%       * Fix incorrect sign of output values of backward kinematics projection
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
+%       * Revert change from 2022-07-21: ODE of backward projection is now again
+%       in the format of the published work i.e.,
+%       X = [ Q , R , ETA , ETADOT , LAMBDA , QA ]
+%   2022-07-21
+%       * Change order of ODE and of ODE-state such that it is similar to the
+%       spectral backward ODE i.e., indices 1:6 are LAMBDA while indices 6:(6+E)
+%       are the QA
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-21
+%       * Remove option `Sensitivity` since this is now in package
+%       `cosseroots.sensitivity`
 %   2022-03-15
 %       * Update to respect new location of sensitivity ODE
 %   2022-03-14
@@ -101,17 +118,16 @@ function varargout = backward(rod, t, g1, qe, eta1, qedot, eta1dot, qeddot, F1, 
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-% BACKWARD(ROD, T, G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1, OPTIONS)
-narginchk(9, 10);
+% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+narginchk(5, 6);
 
 % BACKWARD(___)
-% SOL = BACKWARD(___)
-% [T, Y] = BACKWARD(___)
-nargoutchk(0, 2);
+% Y = BACKWARD(___)
+nargoutchk(0, 1);
 
-% BACKWARD(ROD, T G1, QE, ETA1, QEDOT, ETA1DOT, QEDDOT, F1)
-if nargin < 10 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, F1)
+if nargin < 6 || isempty(options)
   options = struct();
 end
 
@@ -123,189 +139,89 @@ end
 defaultopt = struct( ...
     'AbsTol', 1e-6 ...
   , 'RelTol', 1e-6 ...
+  , 'Solver', @ode45 ...
 );
-[options, sensitvity] = odearguments(defaultopt, options);
-
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot, qeddot);
-
-% Quick variables
-nqe = rod.NQe;
-
-% Convert transformation of rod tip into quaternion and into position
-Q1 = tform2quat(g1(:,1));
-R1 = tform2rotm(g1(:,1));
-r1 = tform2trans(g1(:,1));
-
-% Transform distal force in global frame into body frame
-% @TODO Change F1 to be a callback of form F1(T, G1, ETA1)
-F10 = transpose(adg(quat2tform(Q1))) * F1(:,1);
+[options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Initial state
 x0 = [ ...
-  Q1(:,1) ; ...           % 4   x 1 
-  r1(:,1) ; ...           % 3   x 1
-  eta1(:,1) ; ...         % 6   x 1
-  eta1dot(:,1) ; ...      % 6   x 1
-  F10 ; ...               % 6   x 1
-  zeros(nqe, 1) ; ...     % nqe x 1
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
+  F1(:,1) ; ...
+  zeros(rod.NQe, 1) ; ...
 ];
+
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
 
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
 
-% Setup ODE function for sensitivity ODE
-if sensitvity
-  % Obtain initial values of ODE from given initial values
-  [jy0, jp] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1);
-  
-  % Push initial state of sensitivities into state vector
-  x0 = [ x0 , jy0 , jp ];
-  x0 = x0(:);
-  
-  odefun = @cosseroots.ode.sensitivity.backward;
-
-% Setup ODE function for non-sensitivity ODE
-else
-  odefun = @cosseroots.ode.backward;
-  
-end
-
 % Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
+[~, yout] = solver( ...
+    @odewrapper ...
   , xspan ...
   , x0 ...
   , odeset(options) ...
+  , xe, p_ ...
 );
 
 
+
+%% Make Outputs
+
+% Y = BACKWARD(___)
+y0 = -transpose(yout(end,(19 + 1):end));
+
+
 end
 
 
-function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
+function dxds = odewrapper(s, x, xe, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       (25+E)x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    (25+E)x1 array of change of states.
 
 
 
-% Quick variables
-nqe = rod.NQe;
-
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Turn array into rigid body structure
+xk = cosseroots.state.kinematics(x(1:19));
+xf = cosseroots.state.effort(x((19 + 1):end));
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Get configuration and Jacobian matrices from state vector
-ny = 25 + nqe;
-np = 3 * nqe;
-[Q, r, eta, etadot, l, qa, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, 6, 6, nqe, [ny, ny], [ny, np]);
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Dispatch to ODE function including sensitivity matrices
-if sensitivity
-  % Split padded solution Jacobian into its sub-Jacobians
-  [jQ, jr, jeta, jeteadot, jl, jqa] = splitjy0(dy_dy0);
-  
-  % Split padded parameter Jacobian into its sub-Jacobians
-  [jqe, jqedot, jqeddot] = splitjp(dy_dp, nqe);
-  
-  % SENSITIVITY.BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =          odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa, jQ, jr, jqe, jeta, jqedot, jeteadot, jqeddot, jl, jqa);
-  
-% Dispatch to ODE function without sensitivity
-else
-  %    BACKWARD(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, L, QA)
-  dxds = odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, l, qa);
-  
-end
+% Call ODE
+dxds = cosseroots.ode.kinematics.backward(s, xk, xd, xf, p);
 
 
 end
-
-
-function [jy0, jp0] = initial_jacobians(rod, t, g1, eta1, eta1dot, F1)
-%% INITIAL_JACOBIANS
-
-
-
-% Quick variables
-nqe = rod.NQe;
-
-% Initial Jacobians given
-if size(g1, 2) > 1
-  g1_ = g1(:,1);
-  g1(:,1) = [];
-  eta1(:,1) = [];
-  eta1dot(:,1) = [];
-  jf1 = zeros(6, 19 + 3 * nqe);
-
-  % Calculate initial value of Jacobian of F_LAMBDA
-  % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(tform2quat(g1_));
-  % Adjoint transformation of these rotation matrices
-  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
-  % And multiply each derivative with the distal force
-%   j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  % Derivative of Lambda with respect to only the distal force
-%   j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1_), 0)));
-%   jf1(:,[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  
-  drqd = quat2rotmjac(tform2quat(g1_));
-  dQdy0 = tform2quat(g1);
-  dR1dy0 = drqd .* permute(dQdy0, [3, 4, 1, 2]);
-  
-  for iy0 = 1:size(g1, 2)
-    for iq = 1:4
-      nr = 1;
-      jr = drqd(:,:,iq) * dQdy0(iq,iy0);
-      gjr = cat(1, cat(2, jr, zeros(3, 1, nr)), cat(2, zeros(1, 3, nr), ones(1, 1, nr)));
-      gjr = blkdiag(jr, 1);
-      jf1(:,iy0) = jf1(:,iy0) + transpose(adg(gjr)) * F1;
-    end
-  end
-  
-%   % Build initial Jacobian from sub-Jacobians
-%   j0 = [ ...
-%     g1(:,1:19)      , zeros(7, 6)   , zeros(7, nqe) , g1(:,20:end)        ; ...
-%     eta1(:,1:19)    , zeros(6, 6)   , zeros(6, nqe) , eta1(:,20:end)      ; ...
-%     eta1dot(:,1:19) , zeros(6, 6)   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-%     zeros(6, 19)    , eye(6, 6)     , zeros(6, nqe) , zeros(6, 3 * nqe)   ; ...
-%     zeros(nqe, 19)  , zeros(nqe, 6) , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
-%   ];
-  
-  % Build initial Jacobian from sub-Jacobians
-  j0 = [ ...
-    g1(:,1:19)      , zeros(7, 6)                                   , zeros(7, nqe) , g1(:,20:end)        ; ...
-    eta1(:,1:19)    , zeros(6, 6)                                   , zeros(6, nqe) , eta1(:,20:end)      ; ...
-    eta1dot(:,1:19) , zeros(6, 6)                                   , zeros(6, nqe) , eta1dot(:,20:end)   ; ...
-    jf1(:,1:19)     , transpose(adg(blkdiag(tform2rotm(g1_), 1)))   , zeros(6, nqe) , jf1(:,20:end)       ; ...
-    zeros(nqe, 19)  , zeros(nqe, 6)                                 , eye(nqe, nqe) , zeros(nqe, 3 * nqe) ; ...
-  ];
-
-% No initial Jacobians given, so we will guess them
-else
-  j0 = [ eye(25 + nqe, 25 + nqe) , zeros(25 + nqe , 3 * nqe) ];
-
-  % Calculate initial value of Jacobian of F_LAMBDA
-  % Derivative of rotation matrix WRT quaternions
-  jr = quat2rotmjac(tform2quat(g1));
-  % Adjoint transformation of these rotation matrices
-  gjr = cat(1, cat(2, jr, zeros(3, 1, 4)), cat(2, zeros(1, 3, 4), ones(1, 1, 4)));
-  % And multiply each derivative with the distal force
-  j0(19 + [1,2,3,4,5,6],[1,2,3,4]) = permute(pagemult(permute(adg(gjr), [2, 1, 3]), F1), [1, 3, 2]);
-  % Derivative of Lambda with respect to only the distal force
-  j0(19 + [1,2,3,4,5,6],19 + [1,2,3,4,5,6]) = transpose(adg(blkdiag(tform2rotm(g1), 1)));
-  
-end
-
-% Split into Jacobian WRT initial state and wrt parameters
-jy0 = j0(:,1:(25+nqe));
-jp0 = j0(:,(25+nqe+1):end);
-
-
-end
-
 
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as

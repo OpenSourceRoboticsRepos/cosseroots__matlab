@@ -1,9 +1,9 @@
-function varargout = directors(rod, s, y, varargin)
+function varargout = directors(rod, s, xk, varargin)
 %% DIRECTORS
 %
-% DIRECTORS(ROD, S, Y)
+% DIRECTORS(ROD, S, XK)
 %
-% DIRECTORS(ROD, S, Y, Name, Value, ...)
+% DIRECTORS(ROD, S, XK, Name, Value, ...)
 %
 % DIRECTORS(AX, ___)
 %
@@ -13,7 +13,10 @@ function varargout = directors(rod, s, y, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       13xN array or 19xN array of rod's state.
+%   XK                      Kinematic state structure with fields
+%                             g       7xS
+%                             eta     6xS
+%                             etadot  6xS
 
 
 
@@ -49,7 +52,7 @@ function varargout = directors(rod, s, y, varargin)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
 % DIRECTORS(ROD, S, Y)
 % DIRECTORS(ROD, S, Y, Name, Value)
@@ -77,7 +80,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-y = args{2};
+xk = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -101,14 +104,19 @@ hold(ax, 'on');
 
 %% Plot
 
+% Count path coordinates
+ns = size(xk.g, 2);
+
 % Extract geometric properties from state
-Q = quatnormalized(y(0 + [1,2,3,4],:));
-r = y(4 + [1,2,3],:);
-R = quat2rotm(Q);
+R = tform2rotm(xk.g);
+r = tform2trans(xk.g);
 
 % Number of directors
-nd = min(pop(kwargs, 'NDirectors', 7), size(R, 3));
-idxD = fix(linspace(1, size(R, 3), nd));
+nd = pop(kwargs, 'NDirectors', []);
+if isempty(nd)
+  nd = 7;
+end
+idxD = fix(linspace(1, ns, nd));
 
 % Group all directors into here
 hg = hggroup('Parent', ax, 'Tag', 'Directors');

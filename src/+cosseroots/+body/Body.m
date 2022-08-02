@@ -15,7 +15,7 @@ classdef ( Abstract ) Body < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    GravityDirection (3, 1) double = [ 0.0 ; 0.0 ; -1.0 ];
+    GravityDirection (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
     
     GravityConstant (1, 1) double = 9.81;
     
@@ -60,7 +60,7 @@ classdef ( Abstract ) Body < handle ...
   
   
   
-  %% STATIC METHODS
+  %% STATIC PROTECTED METHODS
   methods ( Static, Access = protected )
     
     function [args, vargs, nargs] = parse(ip, varargin)
@@ -79,6 +79,12 @@ classdef ( Abstract ) Body < handle ...
       
     end
     
+  end
+  
+  
+  
+  %% STATIC PRIVATE METHODS
+  methods ( Static, Access = private )
     
     function ip = inputParser()
       %% INPUTPARSER
@@ -86,11 +92,11 @@ classdef ( Abstract ) Body < handle ...
       
       
       ip = inputParser();
-      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ]);
       addParameter(ip, 'GravityConstant', 0.00);
+      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ]);
       
-      ip.CaseSensitive   = true;
       ip.FunctionName    = 'cosseroots.body.Body';
+      ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
       ip.StructExpand    = true;
@@ -159,7 +165,8 @@ classdef ( Abstract ) Body < handle ...
       
       
       
-      obj.GravityDirection = gd(:);
+      % Ensure gravity direction is normalized
+      obj.GravityDirection = gd(:) ./ norm(gd);
       
     end
     
@@ -172,7 +179,7 @@ classdef ( Abstract ) Body < handle ...
       gc = norm(g);
       
       obj.GravityDirection = g ./ gc;
-      obj.GravityConstant = gc;
+      obj.GravityConstant  = gc;
       
     end
     

@@ -1,4 +1,4 @@
-function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, qeddot)
+function [xi, xidot, xiddot] = strains(rod, s, qe, qedot, qeddot)
 %% STRAINS 
 %
 % XI = STRAINS(ROD, S, QE)
@@ -7,12 +7,6 @@ function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, 
 %
 % [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, QE, QEDOT, QEDDOT)
 % 
-% [XI, XIDOT, XIDDOT, JXI] = STRAINS(___)
-% 
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT] = STRAINS(___)
-% 
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT, JXIDDOT] = STRAINS(___)
-%
 % Inputs:
 %
 %   ROD                     Rod object.
@@ -32,19 +26,15 @@ function [xi, xidot, xiddot, jxi, jxidot, jxiddot] = strains(rod, s, qe, qedot, 
 %   XIDOT                   6xNxK array of strain velocities.
 %
 %   XIDDOT                  6xNxK array of strain accelerations.
-%
-%   JXI                     6xExNxK array of Jacobian of strains.
-%
-%   JXIDOT                  6xExNxK array of Jacobian of strains velocities.
-%
-%   JXIDDOT                 6xExNxK array of Jacobian of strains accelerations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Remove outputs of strain Jacobians (@todo move into tits own function)
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
 %   2022-03-01
@@ -94,10 +84,7 @@ narginchk(3, 5);
 % XI = STRAINS(___)
 % [XI, XIDOT] = STRAINS(___)
 % [XI, XIDOT, XIDDOT] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT, JXIDDOT] = STRAINS(___)
-nargoutchk(0, 6);
+nargoutchk(0, 3);
 
 % Number of elastic coordinates needed to set default values for QEDOT and
 % QEDDOT
@@ -119,17 +106,11 @@ end
 
 % Count length of path coordinate
 ns = numel(s);
-% Number of different states
-nq = size(qe, 2);
 
 % Initialize variablres
 z6_ns = zeros(6, ns);
-z6_nqe_ns = zeros(6, nqe, ns);
 xidot   = z6_ns;
 xiddot  = z6_ns;
-jxi     = z6_nqe_ns;
-jxidot  = z6_nqe_ns;
-jxiddot = z6_nqe_ns;
 
 % Evaluate basis function along path coordinates
 phi = cosseroots.basis(rod, s);
@@ -149,29 +130,13 @@ xi = pagemult(B, permute(sum(phi .* permute(qe, [3, 1, 4, 2]), 2), [1, 3, 4, 2])
 % Strain rates
 if ~isempty(qedot)
   xidot = pagemult(B, permute(sum(phi .* permute(qedot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
+  
 end
 
 % Strain accelerations
 if ~isempty(qeddot)
   xiddot = pagemult(B, permute(sum(phi .* permute(qeddot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
-end
-
-% [XI, XIDOT, XIDDOT, JXI] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT, JXIDDOT] = STRAINS(___)
-if nargout > 3
-  jxi = repmat(pagemult(B, phi), 1, 1, nq, ns);
-end
-
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT] = STRAINS(___)
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT, JXIDDOT] = STRAINS(___)
-if nargout > 4
-  jxidot = jxi;
-end
-
-% [XI, XIDOT, XIDDOT, JXI, JXIDOT, JXIDDOT] = STRAINS(___)
-if nargout > 5
-  jxiddot = jxi;
+  
 end
 
 

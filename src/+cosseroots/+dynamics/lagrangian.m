@@ -1,9 +1,7 @@
-function [FcQc, FvQv, M] = lagrangian(rod, t, g0, qe, eta0, qedot, F1)
+function [FcQc, FvQv, M] = lagrangian(rod, t, xk, xe, F1)%#codegen
 %% LAGRANGIAN Calculate components of the Lagrangian moel of a rod
 %
-% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
-%
-% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT, F1)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, XK, XE, F1)
 %
 % FCQC = LAGRANGIAN(____) only returns the configuration dependent generalized
 % forces.
@@ -17,16 +15,17 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, g0, qe, eta0, qedot, F1)
 %
 %   T                       Scalar time at which to calculate Lagrangian.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   F1                      6x1 vector of distal force in world frame.
+%   F1                      6x1 vector of distal force in body frame.
 %
 % Outputs:
 %
@@ -43,8 +42,11 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, g0, qe, eta0, qedot, F1)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -70,17 +72,13 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, g0, qe, eta0, qedot, F1)
 %       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
 %   2021-10-22
 %       * Initial release
-% Todo:
-%   * Find correct name for this function as it is not the Inverse Newton-Euler
-%   algorithm
 
 
 
 %% Parse arguments
 
-% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
-% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT, F1)
-narginchk(6, 7);
+% LAGRANGIAN(ROD, T, XK, XE, F1)
+narginchk(5, 5);
 
 % LAGRANGIAN(___)
 % FCQC = LAGRANGIAN(___)
@@ -88,21 +86,12 @@ narginchk(6, 7);
 % [FCQC, FVQV, M] = LAGRANGIAN(___)
 nargoutchk(0, 3);
 
-% LAGRANGIAN(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
 
 
 %% Algorithm
 
 % Number of generalized coordinates
-n = rod.NQe;
-
-% Vectors of zeros of size of generalized coordinates and reference frame twists
-zero_qe   = 0 .* qe;
-zero_eta  = 0 .* eta0;
+nqe = rod.NQe;
 
 % FCQC = LAGRANGIAN(____)
 % [FCQC, FVQV] = LAGRANGIAN(____)
@@ -111,12 +100,8 @@ zero_eta  = 0 .* eta0;
 FcQc = cosseroots.dynamics.idm( ...
     rod ...
   , t ...             # T
-  , g0 ...            # G0
-  , qe ...            # QE
-  , zero_eta ...      # ETA0
-  , zero_qe ...       # QEDOT
-  , zero_eta ...      # ETA0DOT
-  , zero_qe ...       # QEDDOT
+  , cosseroots.state.kinematics(xk.g) ...
+  , cosseroots.state.joint(xe.q) ...
   , F1 ...            # F1
 );
 
@@ -127,12 +112,8 @@ if nargout > 1
   FvQv = cosseroots.dynamics.idm( ...
       rod ...
     , t ...             % T
-    , g0 ...            # G0
-    , qe ...            # QE
-    , eta0 ...          # ETA0
-    , qedot ...         # QEDOT
-    , zero_eta ...      # ETA0DOT
-    , zero_qe ...       # QEDDOT
+    , cosseroots.state.kinematics(xk.g, xk.eta) ...
+    , cosseroots.state.joint(xe.q, xe.qdot) ...
     , F1 ...            # F1
   ) - FcQc;
   
@@ -141,46 +122,33 @@ end
 % [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Columns of mass matrix of reference frame
 if nargout > 2
-  M0Me0 = zeros(6 + n, 6);
-  Di = eye(6, 6);
-  
-  for di = [1,2,3,4,5,6]
-    M0Me0(:,di) = cosseroots.dynamics.idm( ...
+  M = zeros(6 + nqe, 6 + nqe);
+  Dqr = eye(6, 6);
+  for iqr = [1,2,3,4,5,6]
+    M(:,iqr) = cosseroots.dynamics.idm( ...
         rod ...
       , t ...             # T
-      , g0 ...            # G0
-      , qe ...            # QE
-      , zero_eta ...      # ETA0
-      , zero_qe ...       # QEDOT
-      , Di(:,di) ...      # ETA0DOT
-      , zero_qe ...       # QEDDOT
+      , cosseroots.state.kinematics(xk.g, [], Dqr(:,iqr)) ...
+      , cosseroots.state.joint(xe.q) ...
       , F1 ...            # F1
     ) - FcQc;
 
   end
 
   % Columns of mass matrix of generalized strain coordinates
-  M0eMee = zeros(6 + n, n);
-  Da = eye(n, n);
-  dax = 1:n;
-  for da = dax
-    M0eMee(:,da) = cosseroots.dynamics.idm( ...
+  Dqe = eye(nqe, nqe);
+  dax = 1:nqe;
+  for iqe = dax
+    M(:,6 + iqe) = cosseroots.dynamics.idm( ...
         rod ...
       , t ...             # T
-      , g0 ...            # G0
-      , qe ...            # QE
-      , zero_eta ...      # ETA0
-      , zero_qe ...       # QEDOT
-      , zero_eta ...      # ETA0DOT
-      , Da(:,da) ...      # QEDDOT
+      , cosseroots.state.kinematics(xk.g) ...
+      , cosseroots.state.joint(xe.q, [], Dqe(:,iqe)) ...
       , F1 ...            # F1
     ) - FcQc;
-
+  
   end
-
-  % Stack sub-mass matrices along rows
-  M = [ M0Me0 , M0eMee ];
-
+  
 end
 
 

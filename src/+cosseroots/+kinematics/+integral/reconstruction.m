@@ -1,39 +1,34 @@
-function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codegen
+function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate reconstruction
-%                           kinematics.
+%   T                       Scalar time at which to solve reconstruction
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic quantities.
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y                       19xN array of reconstructed rod state.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
@@ -43,8 +38,17 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Change behavior of function to reconstruct all kinematic quantities
+%       along the path coordinate.
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-21
+%       * Remove option `Sensitivity` since this is now in package
+%       `cosseroots.sensitivity`
 %   2022-03-15
 %       * Update to respect new location of sensitivity ODE
 %   2022-03-14
@@ -90,18 +94,22 @@ function varargout = reconstruction(rod, t, g0, qe, eta0, qedot, options)%#codeg
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, OPTIONS)
-narginchk(6, 7);
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+narginchk(5, 6);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% Y = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, XK, XE, S)
+if nargin < 6 || isempty(options)
   options = struct();
+end
+
+% Ensure path coordinate is at least two values
+if length(s) < 2
+  error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
 end
 
 
@@ -112,98 +120,93 @@ end
 defaultopt = struct( ...
     'AbsTol', 1e-6 ...
   , 'RelTol', 1e-6 ...
+  , 'Solver', @ode45 ...
 );
-[options, sensitvity] = odearguments(defaultopt, options);
-
-% Parameter state
-p = bundle(rod.MassMatrix, qe, qedot);
-
-% Convert transformation of rod basis into rotation matrix and into position
-Q0 = tform2quat(g0);
-R0 = tform2rotm(g0);
-r0 = tform2trans(g0);
+[options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Initial state
 x0 = [ ...
-  Q0(:) ; ...
-  r0(:) ; ...
-  eta0(:) ; ...
+  xk.g(:,1) ; ...
+  xk.eta(:,1) ; ...
+  xk.etadot(:,1) ; ...
 ];
+% Parameter structure
+p_ = struct('rod', [], 'time', t);
+p_.rod = rod;
 
 % Span of integration
-xspan = [ 0.0 , 1.0 ];
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
 
-% Setup ODE function for sensitivity ODE
-if sensitvity
-  % Push initial state of sensitivities into state vector
-  x0 = [ x0 , eye(13, 13) , zeros(13, 2 * rod.NQe)];
-  x0 = x0(:);
-  
-  odefun = @cosseroots.ode.sensitivity.reconstruction;
-
-% Setup ODE function for non-sensitivity ODE
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
 else
-  odefun = @cosseroots.ode.reconstruction;
+  sspan = [ 0.0 , 1.0 ];
   
 end
 
 % Integrate
-[varargout{1:nargout}] = ode45( ...
-    @(s, x) odewrapper(odefun, rod, t, s, x, p, sensitvity) ...
-  , xspan ...
+sol = solver( ...
+    @odewrapper ...
+  , sspan ...
   , x0 ...
   , odeset(options) ...
+  , xe, p_ ...
 );
 
 
+
+%% Make output
+
+% Y = RECONSTRUCTION(___)
+% Evaluate solution along the desired path coordinates
+y = deval(sol, s);
+
+
 end
 
 
-function dxds = odewrapper(odefun, rod, t, s, x, p, sensitivity)
+function dxds = odewrapper(s, x, xe, p)
 %% ODEWRAPPER
+%
+% Inputs:
+%
+%   S                       Scalar path coordinate.
+%
+%   X                       19x1 array of states.
+%
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
+%
+%   P                       Parameter structure with fields
+%                             rod     Rod object
+%                             time    1x1
+%
+% Outputs:
+%
+%   DXDS                    19x1 array of change of states.
 
 
 
-% Persistent variables that don't change for multiple calls to this function
-persistent etadot
-
-% "Fake" twist accelerations for reconstruction
-if isempty(etadot)
-  etadot  = zeros(6, 1);
-end
-
-% Quick variables
-nqe = rod.NQe;
-
-% Get elastic coordinates
-[~, qe, qedot, qeddot] = unbundle(p, [6, 6], nqe, nqe, nqe);
+% Turn array into rigid body structure
+xk = cosseroots.state.kinematics(x);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains(rod, s, qe, qedot, qeddot);
+[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+    p.rod ...
+  , s ...
+  , xe.q, xe.qdot, xe.qddot ...
+);
 
-% Get configuration and Jacobian matrix (as vector) from state vector
-[Q, r, eta, dy_dy0, dy_dp] = unbundle(x, 4, 3, 6, [13, 13], [13, 2 * nqe]);
+% Build state of deformation coordinates
+xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Populate non-existing accelerations
-jqeddot = zeros(19, nqe);
-
-% Dispatch to ODE function including sensitivity matrices
-if sensitivity
-  % Split padded solution Jacobian into its sub-Jacobians
-  [jQ, jr, jeta, jetadot] = splitjy0(blkdiag(dy_dy0, zeros(6, 6)));
-  
-  % Split padded parameter Jacobian into its sub-Jacobians
-  [jqe, jqedot] = splitjp([ dy_dp ; zeros(6, 2 * nqe)], nqe);
-  
-  % SENSITIVITY.RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT, JQ, JR, JQE, JETA, JQEDOT, JETADOT, JQEDDOT)
-  dxds =                odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot, jQ, jr, jqe, jeta, jqedot, jetadot, jqeddot);
-  
-% Dispatch to ODE function without sensitivity
-else
-  %     RECONSTRUCTION(ROD, T, S, Q, R, XI, ETA, XIDOT, ETADOT, XIDDOT)
-  dxds =        odefun(rod, t, s, Q, r, xi, eta, xidot, etadot, xiddot);
-  
-end
+% Call ODE
+dxds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
 
 
 end

@@ -64,8 +64,12 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-07-27
 % Changelog:
+%   2022-07-27
+%       * Update call to reconstruction passing path coordinate
+%   2022-05-02
+%       * Update to new syntax using COSSEROOTS.STATE structures
 %   2022-04-07
 %       * Add title to axes displaying elapsed time and total time
 %   2022-03-14
@@ -192,18 +196,13 @@ if size(y, 1) == 2 * nqe
   % If g0 is only given for one time instance, we will repeat it over all frame
   % counts
   if size(g0, 3) == 1
-    g0 = repmat(g0, 1, 1, nt);
+    g0 = repmat(g0, 1, nt);
   end
-  
-  % Convert homogeneous transformation matrices into quaternion and translation
-  Q0 = tform2quat(g0);
-  r0 = tform2trans(g0);
   
   % Build extended state vector with the given data
   y = cat( ...
       1 ...
-    , Q0 ...
-    , r0 ...
+    , g0 ...
     , y( 0 + (1:nqe),:) ...
     , zeros(6, nt) ...
     , y(nqe + (1:nqe),:) ...
@@ -221,17 +220,19 @@ parfor it = 1:nt
   yt = y(:,it);
   
   % Split state vector into its components
-  [Q0, r0, qe, eta0, qedot] = unbundle(yt, 4, 3, nqe, 6, nqe);
-  % State to homogeneous transformation matrix parameters
-  g0 = tform(quatnormalized(Q0), r0);
+  [g0, qe, eta0, qedot] = unbundle(yt, 7, nqe, 6, nqe);
+  
+  % Build state vector
+  xk = cosseroots.state.kinematics(g0, eta0);
+  xj = cosseroots.state.joint(qe, qedot);
   
   % Reconstruct rod shape
-  sol_r = cosseroots.kinematics.reconstruction(rod, t(it), g0, qe, eta0, qedot);
+  ys = cosseroots.kinematics.reconstruction(rod, t(it), xk, xj, s);
+  xs = cosseroots.state.kinematics(ys);
   
-  % Evaluate rod shape along path
-  ys = deval(sol_r, s);
-  Qs = ys(0 + [1,2,3,4],:);
-  rs = ys(4 + [1,2,3],:);
+  % Extract components of rotation and path
+  Qs = tform2quat(xs.g);
+  rs = tform2trans(xs.g);
   
   % And stack data into array
   yf(:,:,it) = cat( ...

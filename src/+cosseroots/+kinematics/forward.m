@@ -1,11 +1,16 @@
-function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, options)%#codegen
-%% FORWARD 
+function y1 = forward(rod, t, xk, xe, options)%#codegen
+%% FORWARD Perform forward integration of kinematic quantities
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
+% Y1 = FORWARD(ROD, T, XK, XE)  integrates the forward ODE on the increasing
+% interval S = [ 0.0 , 1.0 ] for proximal state XK and elastic coordinates XE.
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
+% Y1 = FORWARD(ROD, T, XK, XE, OPTIONS) additionally passes options
+% structure to the underlying integrator. Depending on the rod body's
+% configuration, this is either ODESPEC or ODE45.
 %
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
+% To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
+% positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
+% appropriate inputs to reconstruct these quantities.
 %
 % Inputs:
 %
@@ -13,20 +18,15 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   G0                      7x1 homogeneous transformation paramter of
-%                           configuration of proximal cross section.
+%   XK                      Kinematic state structure with fields
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
-%
-%   F0                      Force on rod at S = 0 in local frame.
+%   XE                      Joint state structure with fields
+%                             q       Ex1
+%                             qd      Ex1
+%                             qddot   Ex1
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `INTEGRAL` solver,
@@ -37,24 +37,30 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Kx19 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y1                      19x1 array of rod's state at S = 1.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
-%   ODE45 ODESPEC
+%   ODE45 ODESPEC COSSEROOTS.KINEMATICS.RECONSTRUCTION
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-14
+% Date: 2022-07-26
 % Changelog:
+%   2022-07-26
+%       * Change behavior of function: Now only returns one output which is the
+%       result of the forward projection through the rod. To obtain all of the
+%       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
+%       should use `KINEMATICS.RECONSTRUCTION` from now on.
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
+%   2022-04-22
+%       * Remove argument `F0` to simplify interface
+%       * Fix incorrect nargoutchk. Function supports only up to 2 outputs, not
+%       3
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
@@ -94,24 +100,16 @@ function varargout = forward(rod, t, g0, qe, eta0, qedot, eta0dot, qeddot, ~, op
 
 %% Parse arguments
 
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0, OPTIONS)
-narginchk(8, 10);
+% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, XK, XE, OPTIONS)
+narginchk(4, 5);
 
 % FORWARD(___)
-% SOL = FORWARD(___)
-% [T, Y] = FORWARD(___)
-nargoutchk(0, 3);
+% Y = FORWARD(___)
+nargoutchk(0, 1);
 
-% FORWARD(ROD, T, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [])
-% FORWARD(ROD, T, GO, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, [], ...)
-if nargin < 9
-  F0 = [];
-end
-
-% FORWARD(ROD, T, G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, F0)
-if nargin < 10 || isempty(options)
+% FORWARD(ROD, T, XK, XE)
+if nargin < 5 || isempty(options)
   options = struct();
 end
 
@@ -122,13 +120,11 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']);
-[varargout{1:nargout}] = fun( ...
+y1 = fun( ...
     rod ...
   , t ...
-  , g0, qe ...
-  , eta0, qedot ...
-  , eta0dot, qeddot ...
-  , [] ...
+  , xk ...
+  , xe ...
   , options ...
 );
 

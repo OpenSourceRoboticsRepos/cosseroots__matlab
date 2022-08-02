@@ -1,9 +1,7 @@
-function e = integrate_energy(rod, odefcn, y0, mode, varargin)
+function e = integrate_energy(odefcn, y0, mode, options)
 %% INTEGRATE_ENERGY
 %
 % Inputs:
-%
-%   ROD                 Rod object.
 %
 %   ODEFCN              ODE-function to integrate using either `ODE45` or
 %                       `integral`.
@@ -15,7 +13,7 @@ function e = integrate_energy(rod, odefcn, y0, mode, varargin)
 %                       'ode' or 'integral'.
 %                       Default: 'ode'
 %
-%   VARARGIN            Additional options passed to integrator.
+%   OPTIONS             Options structure for integration method.
 %
 % Outputs:
 %
@@ -38,26 +36,23 @@ function e = integrate_energy(rod, odefcn, y0, mode, varargin)
 
 %% Parse arguments
 
-% INTEGRATE_ENERGY(ROD, ODEFCN)
-% INTEGRATE_ENERGY(ROD, ODEFCN, Y0)
-% INTEGRATE_ENERGY(ROD, ODEFCN, Y0, MODE)
-% INTEGRATE_ENERGY(ROD, ODEFCN, Y0, MODE, Name, Value)
-narginchk(2, Inf);
+% INTEGRATE_ENERGY(ODEFCN, Y0)
+% INTEGRATE_ENERGY(ODEFCN, Y0, MODE)
+% INTEGRATE_ENERGY(ODEFCN, Y0, MODE, OPTIONS)
+narginchk(2, 4);
 
 % INTEGRATE_ENERGY(___)
 % E = INTEGRATE_ENERGY(___)
 nargoutchk(0, 1);
 
-% INTEGRATE_ENERGY(ROD, ODEFCN)
-% INTEGRATE_ENERGY(ROD, ODEFCN, [], ...)
-if nargin < 3 || isempty(y0)
-  y0 = 0;
+% INTEGRATE_ENERGY(ODEFCN, Y0, MODE)
+if nargin < 3 || isempty(mode)
+  mode = 'ode';
 end
 
-% INTEGRATE_ENERGY(ROD, ODEFCN, Y0)
-% INTEGRATE_ENERGY(ROD, ODEFCN, Y0, [], ...)
-if nargin < 4 || isempty(mode)
-  mode = 'ode';
+% INTEGRATE_ENERGY(ODEFCN, Y0, MODE, OPTIONS)
+if nargin < 4 || isempty(options)
+  options = struct();
 end
 
 
@@ -69,18 +64,21 @@ switch lower(mode)
     % Calculate generalized damping formulating it as an ODE-problem
     [~, e] = ode45( ...
         odefcn ...
-      , [0, 1] ...
+      , [0 , 1] ...
       , y0 ...
-      , odeset(varargin{:}) ...
+      , odeset(options) ...
     );
     e = permute(e(end,:), [2, 1]);
   
   otherwise
+    % Turn structure of options into a cell array
+    options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
+    
     % Calculate generalized damping using the standard `INTEGRAL` form
     e = integral( ...
           odefcn ...
         , 0, 1 ...
-        , varargin{:} ...
+        , options{:} ...
         , 'ArrayValued', true ...
       );
   

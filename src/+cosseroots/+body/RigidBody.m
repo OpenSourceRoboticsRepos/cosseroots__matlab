@@ -22,13 +22,24 @@ classdef RigidBody < cosseroots.body.Body
     Geometry geometry.SpatialGeometry
     
     % Scalar mass
-    Mass
+    Mass (1, 1) double = 1
     
     % 6x6 spatial mass matrix
-    MassMatrix
+    MassMatrix (6, 6) double = [ ...
+      1.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ; ...
+      0.0 , 1.0 , 0.0 , 0.0 , 0.0 , 0.0 ; ...
+      0.0 , 0.0 , 1.0 , 0.0 , 0.0 , 0.0 ; ...
+      0.0 , 0.0 , 0.0 , 1.0 , 0.0 , 0.0 ; ...
+      0.0 , 0.0 , 0.0 , 0.0 , 1.0 , 0.0 ; ...
+      0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 1.0 ; ...
+    ];
     
     % 3x3 moment of inertia
-    MomentOfInertia
+    MomentOfInertia (3, 3) double = [ ...
+      1.0 , 0.0 , 0.0 ; ...
+      0.0 , 1.0 , 0.0 ; ...
+      0.0 , 0.0 , 1.0 ; ...
+    ];
     
   end
   
@@ -106,7 +117,7 @@ classdef RigidBody < cosseroots.body.Body
   
   
   %% PROTECTED STATIC METHODS
-  methods ( Static, Access = protected)
+  methods ( Static, Access = private )
     
     function ip = inputParser()
       %% INPUTPARSER
@@ -120,11 +131,11 @@ classdef RigidBody < cosseroots.body.Body
       addParameter(ip, 'MomentOfInertia', []);
       addParameter(ip, 'MassMatrix', []);
       
-      ip.CaseSensitive = false;
-      ip.FunctionName = 'cosseroots.body.RigidBody';
-      ip.KeepUnmatched = true;
+      ip.FunctionName    = 'cosseroots.body.RigidBody';
+      ip.CaseSensitive   = false;
+      ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
-      ip.StructExpand = true;
+      ip.StructExpand    = true;
       
     end
     

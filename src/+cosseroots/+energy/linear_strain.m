@@ -1,11 +1,11 @@
-function e = linear_strain(rod, y, varargin)
+function e = linear_strain(rod, xk, xe, mode, options)
 %% LINEAR_STRAIN
 %
-% LINEAR_STRAIN(ROD, Y)
+% LINEAR_STRAIN(ROD, XK, XE)
 %
-% LINEAR_STRAIN(ROD, Y, MODE)
+% LINEAR_STRAIN(ROD, XK, XE, MODE)
 %
-% LINEAR_STRAIN(___, Name, Value)
+% LINEAR_STRAIN(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
@@ -26,8 +26,11 @@ function e = linear_strain(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -45,9 +48,24 @@ function e = linear_strain(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% LINEAR_STRAIN(ROD, XK, XE)
+% LINEAR_STRAIN(ROD, XK, XE, MODE)
+% LINEAR_STRAIN(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% LINEAR_STRAIN(___)
+% E = LINEAR_STRAIN(___)
 nargoutchk(0, 1);
+
+% LINEAR_STRAIN(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% LINEAR_STRAIN(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
@@ -55,10 +73,10 @@ nargoutchk(0, 1);
 
 % Dispatch to private method
 e = integrate_energy( ...
-    rod ...
-  , @(s, ~) ode_rhs(rod, s, y) ...
+    @(s, ~) ode_rhs(rod, s, xk, xe) ...
   , 0 ...
-  , varargin{:} ...
+  , mode ...
+  , options ...
 );
 
 
@@ -66,7 +84,7 @@ e = integrate_energy( ...
 end
 
 
-function deds = ode_rhs(rod, s, y)
+function deds = ode_rhs(rod, s, xk, xe)
 %% ODE_RHS
 
 
@@ -76,17 +94,11 @@ if isempty(sel)
   sel = diag([ 0.0 , 0.0 , 0.0 , 1.0 , 1.0 , 1.0 ]);
 end
 
-% Number of generalized coordinates to extract QE, QEDOT, QEDDOT from X
-nqe = rod.NQe;
-
-% Split ODE parameters into separate variables
-[~, qe, ~, qedot] = unbundle(y, 3 + 4, nqe, 6, nqe);
-
 % Calculate strains
-e = cosseroots.kinematics.strains(rod, s, qe, qedot);
+xi = cosseroots.kinematics.strains(rod, s, xe.q);
 
 % And change of strains
-deds = 0.5 .* sel * transpose(e) * rod.ReducedHookeanMatrix * e;
+deds = 0.5 .* sel * transpose(xi) * rod.ReducedHookeanMatrix * xi;
 
 
 end

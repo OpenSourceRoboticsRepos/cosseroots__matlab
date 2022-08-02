@@ -1,11 +1,11 @@
-function e = potential(rod, y, varargin)
+function e = potential(rod, xk, xe, mode, options)
 %% POTENTIAL
 %
-% POTENTIAL(ROD, Y)
+% POTENTIAL(ROD, XK, XE)
 %
-% POTENTIAL(ROD, Y, MODE)
+% POTENTIAL(ROD, XK, XE, MODE)
 %
-% POTENTIAL(___, Name, Value)
+% POTENTIAL(ROD, XK, XE, MODE, OPTIONS)
 %
 % Inputs:
 %
@@ -26,8 +26,11 @@ function e = potential(rod, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Change function signature to accept a kinematic state structure and a
+%       joint state structure
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-01-26
@@ -43,17 +46,31 @@ function e = potential(rod, y, varargin)
 
 %% Parse arguments
 
-narginchk(2, Inf);
+% POTENTIAL(ROD, XK, XE)
+% POTENTIAL(ROD, XK, XE, MODE)
+% POTENTIAL(ROD, XK, XE, MODE, OPTIONS)
+narginchk(3, 5);
 
+% POTENTIAL(___)
+% E = POTENTIAL(___)
 nargoutchk(0, 1);
+
+% POTENTIAL(ROD, XK, XE)
+if nargin < 4 || isempty(mode)
+  mode = [];
+end
+
+% POTENTIAL(ROD, XK, XE, MODE)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
 %% Algorithm
 
-e = cosseroots.energy.internal(rod, y, varargin{:}) + ...
-    + cosseroots.energy.gravity(rod, y, varargin{:});
-
+e = cosseroots.energy.internal(rod, xk, xe, mode, options) + ...
+    + cosseroots.energy.gravity(rod, xk, xe, mode, options);
 
 
 end

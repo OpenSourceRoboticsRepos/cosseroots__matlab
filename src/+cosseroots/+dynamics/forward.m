@@ -1,7 +1,7 @@
-function varargout = forward(rod, tspan, g00, qe0, eta00, qedot0, F1, options, solver)%#codegen
+function varargout = forward(rod, tspan, xk0, xe0, F0, F1, options, solver)%#codegen
 %% FORWARD Perform forward dynamics simulation of a rod
 %
-% [T, Y] = FORWARD(ROD, TSPAN G00, QE0, ETA00, QEDOT0, F1) returns the solution
+% [T, Y] = FORWARD(ROD, TSPAN, XK0, XE0, F1) returns the solution
 % of forward dynamics of a single rod.
 %
 % FORWARD(___, OPTIONS) passes additional options to the underlying ODE call.
@@ -28,8 +28,13 @@ function varargout = forward(rod, tspan, g00, qe0, eta00, qedot0, F1, options, s
 % 
 %   QEDOT0                  Ex1 array of initial generalized strain velocities.
 % 
+%   F0                      6x1 constant vector or function handle F0 = @(t) ...
+%                           providing the external proximal tip force F0 in
+%                           world coordinates.
+% 
 %   F1                      6x1 constant vector or function handle F1 = @(t) ...
-%                           providing the external distal tip force F1.
+%                           providing the external proximal tip force F1 in
+%                           world coordinates.
 % 
 %   OPTIONS                 Options structure.
 %                           Default: struct().
@@ -48,8 +53,13 @@ function varargout = forward(rod, tspan, g00, qe0, eta00, qedot0, F1, options, s
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-07-28
 % Changelog:
+%   2022-07-28
+%       * Add support for F0
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-11
 %       * Initial release
 
@@ -57,22 +67,22 @@ function varargout = forward(rod, tspan, g00, qe0, eta00, qedot0, F1, options, s
 
 %% Parse arguments
 
-% FORWARD(ROD, TSPAN, G00, QE0, ETA00, QEDOT0, F1)
-% FORWARD(ROD, TSPAN, G00, QE0, ETA00, QEDOT0, F1, OPTIONS)
-% FORWARD(ROD, TSPAN, G00, QE0, ETA00, QEDOT0, F1, OPTIONS, SOLVER)
-narginchk(7, 9);
+% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1)
+% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS)
+% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS, SOLVER)
+narginchk(6, 8)
 
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, TSPAN, G00, QE0, ETA00, QEDOT0, F1)
-if nargin < 8 || isempty(options)
+% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1)
+if nargin < 7 || isempty(options)
   options = struct();
 end
 
-% FORWARD(ROD, TSPAN, G00, QE0, ETA00, QEDOT0, F1, OPTIONS)
-if nargin < 9 || isempty(solver)
+% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS)
+if nargin < 8 || isempty(solver)
   solver = @ode15s;
 end
 
@@ -85,27 +95,52 @@ options = parse_options(options);
 
 % Initial state of simulation
 y0 = [ ...
-  tform2quat(g00) ; ...
-  tform2trans(g00) ; ...
-  qe0 ; ...
-  eta00 ; ...
-  qedot0 ; ...
+  xk0.g(:,1) ; ...      % 7 x 1
+  xe0.q(:,1) ; ...      % E x 1
+  xk0.eta(:,1) ; ...    % 6 x 1
+  xe0.qdot(:,1) ; ...   % E x 1
 ];
 
-% Parameter vector
-p = bundle(F1, zeros(rod.NQe, 1));
+% Ensure proximal and distal force are function callbacks
+F0 = parse_fun(F0);
+F1 = parse_fun(F1);
+Qad = parse_fun(@(t) zeros(rod.NQe, 1));
 
 % Add mass matrix to ODE options
-options.Mass = @(t, y) cosseroots.dynamics.forward.mass(rod, t, y, p);
+options.Mass = @(t, y) cosseroots.dynamics.forward.mass(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t)));
 
 % And solve
 [varargout{1:nargout}] = feval( ...
     solver ...
-  , @(t, y) cosseroots.dynamics.forward.rhs(rod, t, y, p) ...
+  , @(t, y) cosseroots.dynamics.forward.rhs(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t))) ...
   , tspan ...
   , y0 ...
   , odeset(options) ...
 );
+
+
+end
+
+
+function fun = parse_fun(func)
+%% PARSE_FUN
+
+
+
+switch isfunction(func)
+  % Text string
+  case 1
+    fun = @(t) feval(func, t);
+  
+  % Function handle
+  case 2
+    fun = func;
+
+  % Everything else
+  otherwise
+    fun = @(t) func;
+    
+end
 
 
 end

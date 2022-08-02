@@ -18,8 +18,8 @@ function startup()
 
 %% Fire up this project
 
-% Startup dependencies
-setup('startup');
+% % Startup dependencies
+% setup('startup');
 
 % Add project's directories to MATLAB's search path
 p = mtl_projpath();

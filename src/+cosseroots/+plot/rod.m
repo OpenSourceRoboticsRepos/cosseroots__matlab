@@ -1,9 +1,9 @@
-function varargout = rod(rod, s, y, varargin)
+function varargout = rod(rod, s, xk, varargin)
 %% ROD Plot a rod object for a given state
 %
-% ROD(R, S, Y)
+% ROD(R, S, XK)
 %
-% ROD(R, S, Y, Name, Value, ...)
+% ROD(R, S, XK, Name, Value, ...)
 %
 % ROD(AX, ___)
 %
@@ -13,14 +13,21 @@ function varargout = rod(rod, s, y, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   Y                       13xN array or 19xN array of rod's state.
+%   XK                      Kinematic state structure with fields
+%                             g       7xS
+%                             eta     6xS
+%                             etadot  6xS
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-20
+% Date: 2022-07-21
 % Changelog:
+%   2022-07-21
+%       * Fix inline code comments referring to wrong function
+%   2022-05-02
+%       * Change function signature to accept only a kinematic state structure
 %   2022-03-20
 %       * Remove plotting of a world marker. This is somethign that should be
 %       done in the parent script/function and not in this function
@@ -42,20 +49,20 @@ function varargout = rod(rod, s, y, varargin)
 
 %% Parse arguments
 
-% CENTERLINE(ROD, S, Y, ___)
-% CENTERLINE(AX, ROD, S, Y, ___)
+% ROD(ROD, S, XK, ___)
+% ROD(AX, ROD, S, XK, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, y, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
-% CENTERLINE(ROD, S, Y)
-% CENTERLINE(ROD, S, Y, Name, Value)
+% ROD(ROD, S, XK)
+% ROD(ROD, S, XK, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
   
-% CENTERLINE(AX, ROD, S, Y)
-% CENTERLINE(AX, ROD, S, Y, Name, Value)
+% ROD(AX, ROD, S, XK)
+% ROD(AX, ROD, S, XK, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -75,7 +82,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-y = args{2};
+xk = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -108,10 +115,10 @@ dargs = pop(kwargs, 'Directors', {});
 hg = hggroup('Parent', ax, 'Tag', gt);
 
 % Centerline
-hc = cosseroots.plot.centerline(ax, rod, s, y, kwargs.Args{:}, cargs{:});
+hc = cosseroots.plot.centerline(ax, rod, s, xk, kwargs.Args{:}, cargs{:});
 
 % Directors
-hd = cosseroots.plot.directors(ax, rod, s, y, kwargs.Args{:}, dargs{:});
+hd = cosseroots.plot.directors(ax, rod, s, xk, kwargs.Args{:}, dargs{:});
 
 % Set parent of both subplots to be the group
 set([hc, hd], 'Parent', hg);

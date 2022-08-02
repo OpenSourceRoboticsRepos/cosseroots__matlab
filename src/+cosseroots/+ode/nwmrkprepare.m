@@ -1,23 +1,14 @@
-function [u0, udot0, uddot0] = nwmrkprepare(g0, qe, eta0, qedot, eta0dot, qeddot, options)%#codegen
+function [u0, udot0, uddot0] = nwmrkprepare(xk, xe, options)%#codegen
 %% NWMRKPREPARE Calculate the initial state for Newmark-Beta integration
 %
-% [U0, UDOT0, UDDOT0] = NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-% initializes initial values of Newmark-Beta integration scheme.
+% [U0, UDOT0, UDDOT0] = NWMRKPREPARE(XK, XE, OPTIONS) initializes initial values
+% of Newmark-Beta integration scheme.
 %
 % Inputs:
 %
-%   G0                      7x1 homogeneous transformations of configuration of
-%                           proximal cross section.
+%   XK
 %
-%   QE                      Ex1 vector of elastic positions.
-%
-%   ETA0                    6x1 vector of proximal twists.
-%
-%   QEDOT                   Ex1 vector of elastic velocities.
-%
-%   ETA0DOT                 6x1 vector of proximal twist velocities.
-%
-%   QEDDOT                  Ex1 vector of elastic accelerations.
+%   XE
 % 
 %   OPTIONS                 Options structure of parametrization of Newmark-Beta
 %                         	integrator.
@@ -37,8 +28,11 @@ function [u0, udot0, uddot0] = nwmrkprepare(g0, qe, eta0, qedot, eta0dot, qeddot
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-05-02
 % Changelog:
+%   2022-05-02
+%       * Update function signature to accept new COSSEROOTS.STATE structures
+%       make function interface cleaner
 %   2022-03-11
 %       * Update H1 documentation
 %       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
@@ -50,13 +44,9 @@ function [u0, udot0, uddot0] = nwmrkprepare(g0, qe, eta0, qedot, eta0dot, qeddot
 
 %% Parse arguments
 
-% NWMRKPREPARE(G0, QE)
-% NWMRKPREPARE(G0, QE, ETA0)
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT)
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT)
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT, OPTIONS)
-narginchk(2, 7);
+% NWMRKPREPARE(XK, XE)
+% NWMRKPREPARE(XK, XE, OPTIONS)
+narginchk(2, 3);
 
 % NWMRKPREPARE(___)
 % U0 = NWMRKPREPARE(___)
@@ -64,28 +54,8 @@ narginchk(2, 7);
 % [U0, UDOT0, UDDOT0] = NWMRKPREPARE(___)
 nargoutchk(0, 3);
 
-% NWMRKPREPARE(G0, QE)
-if nargin < 3 || isempty(eta0)
-  eta0 = zeros(6, 1);
-end
-
-% NWMRKPREPARE(G0, QE, ETA0)
-if nargin < 4 || isempty(qedot)
-  qedot = 0 .* qe;
-end
-
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT)
-if nargin < 5 || isempty(eta0dot)
-  eta0dot = zeros(6, 1);
-end
-
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT)
-if nargin < 6 || isempty(qeddot)
-  qeddot = 0 .* qe;
-end
-
-% NWMRKPREPARE(G0, QE, ETA0, QEDOT, ETA0DOT, QEDDOT)
-if nargin < 7 || isempty(options)
+% NWMRKPREPARE(XK, XE)
+if nargin < 3 || isempty(options)
   options = struct();
 end
 
@@ -93,29 +63,23 @@ end
 
 %% Algorithm
 
-% Extract quaternion and position from homogeneous transformation matrix
-Q0 = tform2quat(g0);
-r0 = tform2trans(g0);
-
 % Initial positions
 u0 = [ ...
-  Q0 ; ... 
-  r0 ; ...
-  qe ; ...
+  xk.g(:,1) ; ...
+  xe.q(:,1) ; ...
 ];
 
 % Initial velocities
 udot0 = [ ...
-  eta0 ; ...
-  qedot ; ...
+  xk.eta(:,1) ; ...
+  xe.qdot(:,1) ; ...
 ];
 
 % Initial accelerations
 uddot0 = [ ...
-  eta0dot ; ...
-  qeddot ; ...
+  xk.etadot(:,1) ; ...
+  xe.qddot(:,1) ; ...
 ];
-
 
 
 end

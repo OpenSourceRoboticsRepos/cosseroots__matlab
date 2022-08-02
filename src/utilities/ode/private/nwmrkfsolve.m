@@ -30,8 +30,13 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-07-22
 % Changelog:
+%   2022-07-22
+%       * Fix incorrect initial value for `FSOLVE`
+%   2022-04-22
+%       * Make sure the final step obtained from `FSOLVE` is correctly scaled
+%       when calculating the corrected solution returned by `NWMRKFSOLVE`
 %   2022-04-07
 %       * Use function `NWMRKINCSCALE` to scale increment depending on the
 %       integrator's operation mode
@@ -70,15 +75,18 @@ fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 fopts = fsolve_options(options);
 
 % Find the optimal step
-[step_x, fval, exitflag, output, jacobian] = fsolve( ...
-    @(step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(step, options), options) ...
-  , zeros(size(uddot)) ...
+[incx, fval, exitflag, output, jacobian] = fsolve( ...
+    @(k_step) fsolvefcn(fun, t, u_p, udot_p, uddot_p, nwmrkincscale(k_step, options), options) ...
+  , uddot_p ...
   , fopts ...
 );
 
+% Final step size must be scaled depending on acceleration or position mode
+incx = nwmrkincscale(incx, options);
+
 % Calculate corrected solutions i.e., take into account the step of the
 % previous Newton-Raphson loop
-[u_n, udot_n, uddot_n] = fcn_correct(u_p, udot_p, uddot_p, step_x, options);
+[u_n, udot_n, uddot_n] = fcn_correct(u_p, udot_p, uddot_p, incx, options);
 
 % Output structure
 output = struct( ...
@@ -93,7 +101,7 @@ output = struct( ...
   ... % Jacobian at end / final residual
   , 'jacobian', jacobian ...
   ... % Final step size
-  , 'stepsize', step_x ...
+  , 'stepsize', incx ...
 );
 
 
@@ -104,6 +112,19 @@ function foptions = fsolve_options(options)
 %% FSOLVE_OPTIONS
 
 
+
+%% Parse arguments
+
+% FSOLVE_OPTIONS(OPTIONS)
+narginchk(1, 1);
+
+% FSOLVE_OPTIONS(___)
+% OPTS = FSOLVE_OPTIONS(___)
+nargoutchk(0, 1);
+
+
+
+%% Algorithm
 
 foptions = optimoptions( ...
     'fsolve' ...
@@ -133,6 +154,20 @@ function [res, jac] = fsolvefcn(fun, t, u_n, udot_n, uddot_n, inck, options)
 
 
 
+%% Parse arguments
+
+% FSOLVEFCN(FUN, T, UN, UDOTN, UDDOTN, INCK, OPTIONS)
+narginchk(7, 7);
+
+% FSOLVEFCN(___)
+% F = FSOLVEFCN(___)
+% [F, J] = FSOLVEFCN(___)
+nargoutchk(0, 2);
+
+
+
+%% Algrithm
+
 % Get function callbacks for prediction and correction functions
 fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 
@@ -140,8 +175,19 @@ fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 % previous Newton-Raphson loop
 [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, inck, options);
 
-% Solve residual and Jacobian for the new estimate
-[res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+
+% FSOLVEFCN(___)
+% F = FSOLVEFCN(___)
+if nargout < 2
+  % Solve residual for the new estimate
+  res = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  
+% [F, J] = FSOLVEFCN(___)
+else
+  % Solve residual and Jacobian for the new estimate
+  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  
+end
 
 
 end
