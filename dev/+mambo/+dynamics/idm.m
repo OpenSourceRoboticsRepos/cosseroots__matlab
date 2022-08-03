@@ -62,12 +62,6 @@ xk2 = cosseroots.state.kinematics();
 xk3 = cosseroots.state.kinematics();
 xk4 = cosseroots.state.kinematics();
 
-% Forces on each body
-xf1 = cosseroots.state.effort();
-xf2 = cosseroots.state.effort();
-xf3 = cosseroots.state.effort();
-xf4 = cosseroots.state.effort();
-
 
 
 %% Forward Projection
