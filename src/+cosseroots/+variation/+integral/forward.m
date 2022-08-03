@@ -26,20 +26,20 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
 %
-%   VY1                     19x(6+E) array of variation of solution at S = 1.0.
+%   VY1                     19xV array of variation of solution at S = 1.0.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.VARIATION.FORWARD
@@ -50,8 +50,10 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the variation of the forward projection through the rod. To
@@ -95,7 +97,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = 6 + nqe;
+nv  = size(xvk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
@@ -117,9 +119,9 @@ xk0 = [ ...
 
 % State vector of initial variations
 xvk0 = [ ...
-  [ xvk.zeta   , z_6_nqe ] ; ...
-  [ xvk.eta    , z_6_nqe ] ; ...
-  [ xvk.etadot , z_6_nqe ] ; ...
+  xvk.zeta ; ...
+  xvk.eta ; ...
+  xvk.etadot ; ...
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
@@ -146,7 +148,7 @@ sspan = [ 0.0 , 1.0 ];
 %% Make Outputs
 
 % Y = FORWARD(___)
-vy1 = reshape(yout(end,(19 + 1):end), 18, 6 + nqe);
+vy1 = reshape(yout(end,(19 + 1):end), 18, nv);
 
 
 end
@@ -165,6 +167,11 @@ function dxds = odewrapper(s, x, xe, xve, p)
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+%
+%   XVE                     Joint state variation structure with fields
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -199,15 +206,14 @@ xvk = cosseroots.state.variation.kinematics(xv);
 % Build state of deformation coordinates
 xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Build state of variation of deformation coordinates
-% 6 x V x 1
-BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
-vxi     = zeros(6, nv);
-vxidot  = vxi;
-vxiddot = vxidot;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p.rod ...
+  , s ...
+  , xe, xve ...
+);
+
+% Build state structure of deformation variation
 % 6 x V x N
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 

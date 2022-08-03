@@ -22,14 +22,14 @@
 %                             qddot   Ex1
 %
 %   XVK                     Kinematic variation state structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
@@ -51,8 +51,10 @@
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-25
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-25
 %       * Change argument `F1` to be expected given in world frame
 %   2022-05-02
@@ -120,7 +122,7 @@ nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of state variations
-nv = 6 + nqe;
+nv = size(xvk.zeta, 2);
 
 % Path coordinates for forward and backward integration
 sspan_01 = [ 0.0 , 1.0 ];
@@ -133,7 +135,6 @@ p_ = struct('rod', [], 'time', t);
 p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
-z_6_nqe   = zeros(6, nqe);
 z_6_nv_nn = zeros(6, nv, nn);
 
 
@@ -152,14 +153,12 @@ z_6_nv_nn = zeros(6, nv, nn);
 xd_01 = cosseroots.state.deformation(xi, xidot, xiddot);
 xd_10 = cosseroots.state.deformation(flip(xi, 2), flip(xidot, 2), flip(xiddot, 2));
 
-% Build state of variation of deformation coordinates
-BPhi = pagemult(rod.B, cosseroots.basis(rod, sout_01));
-vxi     = z_6_nv_nn;
-vxidot  = z_6_nv_nn;
-vxiddot = z_6_nv_nn;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p_.rod ...
+  , sout_01 ...
+  , xe, xve ...
+);
 
 % State vector of variations of deformations
 % 6 x V x N
@@ -299,9 +298,9 @@ xvk_01 = cosseroots.state.variation.kinematics( ...
 
 % State vector of initial variations
 xvk_01_0 = cosseroots.state.variation.kinematics( ...
-    [ xvk.zeta(:,:,1)   , z_6_nqe ] ...
-  , [ xvk.eta(:,:,1)    , z_6_nqe ] ...
-  , [ xvk.etadot(:,:,1) , z_6_nqe ] ...
+    xvk.zeta(:,:,1) ...
+  , xvk.eta(:,:,1) ...
+  , xvk.etadot(:,:,1) ...
 );
 
 % Variation of position
@@ -357,14 +356,14 @@ xvk_10 = cosseroots.state.variation.kinematics( ...
   , flip(xvk_01.etadot, 3) ...
 );
 xvf_10 = cosseroots.state.variation.effort( ...
-    zeros(6,   6 + nqe, nn) ...
-  , zeros(nqe, 6 + nqe, nn) ...
+    zeros(6,   nv, nn) ...
+  , zeros(nqe, nv, nn) ...
 );
 
 % Initial state of backward projection
 xvf_10_0 = cosseroots.state.variation.effort( ...
     cosseroots.variation.force(xvk_01.zeta(:,:,end), F1) ...
-  , zeros(nqe, 6 + nqe) ...
+  , zeros(nqe, nv) ...
 );
 
 % Variation of stresses

@@ -54,8 +54,10 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
 %       due to the fact that we need to have the full variation of the kinematic
@@ -150,7 +152,7 @@ xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 );
 
 % Build state structure of deformation variation
-% 6 x (6 + E) x N
+% 6 x V x N
 xvd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 

@@ -27,14 +27,14 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x(6+E)
-%                             eta     6x(6+E)
-%                             etadot  6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   F1                      Force on rod at S = 1 in local frame.
 %
@@ -47,7 +47,7 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)x(6+E) array of variation of solution at
+%   VY0                     (6+E)xV array of variation of solution at
 %                           S = 0.0.
 %
 % See also:
@@ -60,8 +60,10 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the variation of the backward projection through the rod. To

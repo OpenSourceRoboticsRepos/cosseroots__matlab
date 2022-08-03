@@ -25,14 +25,14 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6 or 6x(6+E)
-%                             eta     6x6 or 6x(6+E)
-%                             etadot  6x6 or 6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 % 
 %   S                       1xN array of path coordinates at which to
 %                           reconstruct the kinematic variations.
@@ -46,9 +46,9 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 %
 % Outputs:
 %
-%   VY                      18x(6+E)xN array of variation of each kinematics
-%                           equation for all (6+E) variation variables at N
-%                           samples along the path.
+%   VY                      18xVxN array of variation of each kinematics
+%                           equation for all V variation variables at N samples
+%                           along the path.
 %
 % See also:
 %   COSSEROOTS.VARIATION.BACKWARD COSSEROOTS.VARIATION.FORWARD ODESET ODE45
@@ -58,8 +58,10 @@ function varargout = reconstruction(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Change behavior of function to reconstruct all kinematic quantities
 %       along the path coordinate.

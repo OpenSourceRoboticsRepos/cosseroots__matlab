@@ -27,14 +27,14 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x(6+E)
-%                             eta     6x(6+E)
-%                             etadot  6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   F1                      6x1 vector of distal force in body frame.
 %
@@ -42,7 +42,7 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)x(6+E) array of variation of solution at
+%   VY0                     (6+E)xV array of variation of solution at
 %                           S = 0.0.
 %
 % See also:
@@ -54,8 +54,10 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
 %       due to the fact that we need to have the full variation of the kinematic
@@ -153,7 +155,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = 6 + nqe;
+nv  = size(xvk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
@@ -177,11 +179,11 @@ xk0 = [ ...
 
 % State vector of initial variations
 xvk0 = [ ...
-  xvk.zeta ; ...                                  % 6x(6+E)
-  xvk.eta ; ...                                   % 6x(6+E)
-  xvk.etadot ; ...                                % 6x(6+E)
-  cosseroots.variation.force(xvk.zeta, F1) ; ...  % 6x(6+E)
-  z_nqe_nv ; ...                                  % Ex(6+E)
+  xvk.zeta ; ...                                  % 6xV
+  xvk.eta ; ...                                   % 6xV
+  xvk.etadot ; ...                                % 6xV
+  cosseroots.variation.force(xvk.zeta, F1) ; ...  % 6xV
+  z_nqe_nv ; ...                                  % ExV
 ];
 
 % Initial state composed of initial state of kinematics and initial state of

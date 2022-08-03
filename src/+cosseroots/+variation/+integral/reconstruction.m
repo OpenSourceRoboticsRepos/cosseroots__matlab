@@ -23,14 +23,14 @@ function vy = reconstruction(rod, t, xk, xe, xvk, xve, s, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6 or 6x(6+E)
-%                             eta     6x6 or 6x(6+E)
-%                             etadot  6x6 or 6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 % 
 %   S                       1xN array of path coordinates at which to
 %                           reconstruct the kinematic variations.
@@ -39,8 +39,8 @@ function vy = reconstruction(rod, t, xk, xe, xvk, xve, s, options)%#codegen
 %
 % Outputs:
 %
-%   VY                      18x(6+E)xN array of variation of each kinematics
-%                           equation for all (6+E) variation variables at N
+%   VY                      18xVxN array of variation of each kinematics
+%                           equation for all V variation variables at N
 %                           samples along the path.
 %
 % See also:
@@ -51,8 +51,10 @@ function vy = reconstruction(rod, t, xk, xe, xvk, xve, s, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Change behavior of function to reconstruct all kinematic quantities
 %       along the path coordinate.
@@ -140,7 +142,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = 6 + nqe;
+nv  = size(xvk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
@@ -159,13 +161,6 @@ xk0 = [ ...
   xk.eta(:,1) ; ...
   xk.etadot(:,1) ; ...
 ];
-
-% Ensure the number of columns of the kinematic variations matches 6+E
-if size(xvk.zeta, 2) == 6
-  xvk.zeta   = [ xvk.zeta   , z_6_nqe ];
-  xvk.eta    = [ xvk.eta    , z_6_nqe ];
-  xvk.etadot = [ xvk.etadot , z_6_nqe ];
-end
 
 % State vector of initial variations
 xvk0 = [ ...
@@ -208,13 +203,13 @@ sol = solver( ...
 %% Make Outputs
 
 % Evaluate states along path
-vy = reshape(deval(sol, s, (19 + 1):size(sol.y,1)), 18, 6 + nqe, numel(s));
+vy = reshape(deval(sol, s, (19 + 1):size(sol.y,1)), 18, nv, numel(s));
 
 
 end
 
 
-function dxds = odewrapper(s, x, xd, xvd, p)
+function dxds = odewrapper(s, x, xe, xve, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -227,6 +222,11 @@ function dxds = odewrapper(s, x, xd, xvd, p)
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+%
+%   XVE                     Joint state variation structure with fields
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -255,22 +255,21 @@ xvk = cosseroots.state.variation.kinematics(xv);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xd.q, xd.qdot, xd.qddot ...
+  , xe.q, xe.qdot, xe.qddot ...
 );
 
 % Build state of deformation coordinates
 xd = cosseroots.state.deformation(xi, xidot, xiddot);
 
-% Build state of variation of deformation coordinates
-% 6 x V x 1
-BPhi    = pagemult(p.rod.B, cosseroots.basis(p.rod, s));
-vxi     = zeros(6, nv);
-vxidot  = vxi;
-vxiddot = vxi;
-    vxi(:,7:end,:) = pagemult(BPhi, xvd.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xvd.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xvd.qddot);
-% 12 x V x N
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    p.rod ...
+  , s ...
+  , xe, xve ...
+);
+
+% Build state structure of deformation variation
+% 6 x V x N
 xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for reconstruction kinematics
