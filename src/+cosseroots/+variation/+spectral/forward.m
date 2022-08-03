@@ -26,20 +26,20 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   VY1                     19x(6+E) array of variation of solution at S = 1.0.
+%   VY1                     19xV array of variation of solution at S = 1.0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.VARIATION.FORWARD
@@ -50,8 +50,12 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Change number of columns of XVK and XVE. These now have to match and
+%       they represent the number of variations that have been performed,
+%       independent of where they come from
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the variation of the forward projection through the rod. To
@@ -98,8 +102,8 @@ options = mergestructs( ...
 nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
-% Number of state variations
-nv = 6 + nqe;
+% Number of variations we deal with
+nv = size(xvk.zeta, 2);
 
 % Path coordinate that goes out
 sspan = [ 0.0 , 1.0 ];
@@ -205,9 +209,9 @@ xvk_ = cosseroots.state.variation.kinematics( ...
 );
 % Initial value of integration
 xvk_0 = cosseroots.state.variation.kinematics( ...
-    [ xvk.zeta   , z_6_nqe ] ...
-  , [ xvk.eta    , z_6_nqe ] ...
-  , [ xvk.etadot , z_6_nqe ] ...
+    xvk.zeta ...
+  , xvk.eta ...
+  , xvk.etadot ...
 );
 
 % Variation of position

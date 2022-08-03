@@ -27,14 +27,14 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qddot   Ex1
 %
 %   XVK                     Kinematics variation structure with fields
-%                             zeta    6x(6+E)
-%                             eta     6x(6+E)
-%                             etadot  6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   F1                      6x1 vector of distal force in body frame.
 %
@@ -42,7 +42,7 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)x(6+E) array of variation of solution at
+%   VY0                     (6+E)xV array of variation of solution at
 %                           S = 0.0.
 %
 % See also:
@@ -112,7 +112,7 @@ nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of states variation
-nv = 6 + nqe;
+nv = size(xvk.zeta, 2);
 
 % Path coordinate that goes out
 sspan = [ 1.0 , 0.0 ];
