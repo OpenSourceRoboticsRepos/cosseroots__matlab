@@ -17,18 +17,18 @@ function [vxi, vxidot, vxiddot] = strain(rod, s, xe, xve)
 %                             qddot   Ex1
 %
 %   XVE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 % Outputs:
 %
-%   VXI                     6x(6+E) array of variation of generalized strains.
+%   VXI                     6xV array of variation of generalized strains.
 % 
-%   VXIDOT                  6x(6+E) array of variation of generalized strain
+%   VXIDOT                  6xV array of variation of generalized strain
 %                           velocities.
 % 
-%   VXIDDOT                 6x(6+E) array of variation of generalized strain
+%   VXIDDOT                 6xV array of variation of generalized strain
 %                           accelerations.ss
 
 
@@ -60,12 +60,9 @@ nargoutchk(0, 3);
 % Build state of variation of deformation coordinates
 % 6 x V x 1
 BPhi    = pagemult(rod.B, cosseroots.basis(rod, s));
-vxi     = zeros(6, 6 + rod.NQe, numel(s));
-vxidot  = vxi;
-vxiddot = vxi;
-    vxi(:,7:end,:) = pagemult(BPhi, xve.q);
- vxidot(:,7:end,:) = pagemult(BPhi, xve.qdot);
-vxiddot(:,7:end,:) = pagemult(BPhi, xve.qddot);
+    vxi = pagemult(BPhi, xve.q);
+ vxidot = pagemult(BPhi, xve.qdot);
+vxiddot = pagemult(BPhi, xve.qddot);
 
 
 end
