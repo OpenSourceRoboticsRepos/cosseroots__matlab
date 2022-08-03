@@ -57,6 +57,7 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 % Date: 2022-08-03
 % Changelog:
 %   2022-08-03
+%       * Fix sign of return value
 %       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
@@ -352,8 +353,8 @@ xvf_.qa = reshape(permute(vqa, [2, 1]), nqe, [], nn);
 
 % VY0 = BACKWARD(___)
 vy0 = [ ...
-  xvf_.f(:,:,end) ; ...
-  xvf_.qa(:,:,end) ; ...
+  -xvf_.f(:,:,end) ; ...
+  -xvf_.qa(:,:,end) ; ...
 ];
 
 
