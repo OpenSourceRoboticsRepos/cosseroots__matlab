@@ -21,8 +21,10 @@ function x = effort(f, qa)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-20
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Remove conversion of vectors to column vectors
 %   2022-07-20
 %       * Speed and robustness improvements
 %   2022-05-02
@@ -55,11 +57,6 @@ nargoutchk(0, 1);
 % EFFORT()
 if nargin < 1 || isempty(f)
   f = zeros(6, 1);
-end
-
-% Ensure F is a column vector
-if isvector(f)
-  f = f(:);
 end
 
 % Number of states

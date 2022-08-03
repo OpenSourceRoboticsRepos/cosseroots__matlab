@@ -29,8 +29,11 @@ function x = kinematics(zeta, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-20
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Remove conversion of vectors to column vectors
+%       * Fix incorrect default value of ZETA if no arguments are given
 %   2022-07-20
 %       * Speed and robustness improvements
 %   2022-05-02
@@ -64,12 +67,7 @@ nargoutchk(0, 1);
 
 % KINEMATICS()
 if nargin < 1 || isempty(zeta)
-  zeta = tformunit();
-end
-
-% Ensure ZETA is a column vector
-if isvector(zeta)
-  zeta = zeta(:);
+  zeta = zeros(6, 6);
 end
 
 % Number of states

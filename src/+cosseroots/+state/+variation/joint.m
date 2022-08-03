@@ -28,8 +28,10 @@ function x = joint(q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Remove conversion of vectors to column vectors
 %   2022-05-02
 %       * Initial release
 
@@ -52,11 +54,6 @@ if nargin < 1
   q     = 0;
   qdot  = [];
   qddot = [];
-end
-
-% Ensure Q is a column vector
-if isvector(q)
-  q = q(:);
 end
 
 % JOINT(Q)
