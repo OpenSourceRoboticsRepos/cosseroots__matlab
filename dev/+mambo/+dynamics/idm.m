@@ -21,7 +21,8 @@ function F0 = idm(sys, t, xk, xj, F4, options)
 %                             qd      Qx1
 %                             qddot   Qx1
 % 
-%   F4                      6x1 vector of distal forces on body 4 (right drone).
+%   F4                      6x1 vector of distal forces in world frame on body 4
+%                           (right drone).
 %
 %   OPTIONS                 Options structure to parametrize some lower-level
 %                           algorithms.
@@ -141,6 +142,7 @@ xk4.g      = tmat2tform(tform2tmat(xk3.g) * tform2tmat(xj4.g));
 xk4.eta    = adginv(xj4.g) *                               xk3.eta  + xj4.eta;
 xk4.etadot = adginv(xj4.g) * ( xk3.etadot + ady(xj4.eta) * xk3.eta) + xj4.etadot;
 xf4        = cosseroots.state.effort(robotics.dynamics.idm(sys.body(4), xk4));
+% Apply external force to body 4
 xf4.f      = xf4.f - transpose(adg(quat2tform(tform2quat(xk4.g)))) * F4;
 
 
