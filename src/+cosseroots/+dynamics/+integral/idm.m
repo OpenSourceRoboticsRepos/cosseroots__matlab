@@ -38,8 +38,10 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Fix sign of return value
 %   2022-07-26
 %       * Update to changed behavior of `FORWARD` and `BACKWARD` kinematics
 %       integrators
@@ -128,7 +130,7 @@ y0 = cosseroots.kinematics.integral.backward(rod, t, xk_01, xe, F1, options);
 
 % Evaluate root wrench and generalized internal forces
 % Y0 = [ F0(6x1) , QA(Ex1) ]
-F0Qa = -y0;
+F0Qa = y0;
 
 
 end
