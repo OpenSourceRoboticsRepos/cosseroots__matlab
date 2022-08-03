@@ -34,8 +34,10 @@ function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, optio
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-02
+% Date: 2022-08-03
 % Changelog:
+%   2022-08-03
+%       * Fix incorrect call to NWMRKPREDICT instead of NWMRKCORRECT
 %   2022-08-02
 %       * Unify code to match almost that of `NWMRKPREDICT_SO3R3`
 %   2022-04-25
@@ -103,7 +105,7 @@ Odot_p = twist2ang(etadotp);
 % of the convected relative rotation and the associated angular velocities and
 % accelerations.
 T_p = [ 0.0 ; 0.0 ; 0.0 ];
-[T_n, O_n, Odot_n] = nwmrkpredict(T_p, O_p, Odot_p, inct, options);
+[T_n, O_n, Odot_n] = nwmrkcorrect(T_p, O_p, Odot_p, inct, options);
 
 % Corrected rotation matrix and its associated quaternion
 R_n  = R_p * expSO3(T_n);
@@ -113,7 +115,7 @@ Q_n  = rotm2quat(R_n);
 [~, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
 
 % Corrected linear positions, velocities, and accelerations in world frame
-[r_n, v_n, a_n] = nwmrkpredict( ...
+[r_n, v_n, a_n] = nwmrkcorrect( ...
     r_p ...
   , twist2lin(v_p) ...
   , twist2lin(a_p) ...
