@@ -57,6 +57,7 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 % Date: 2022-08-03
 % Changelog:
 %   2022-08-03
+%       * Fix incorrect sign of return value
 %       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Fix to dimensions of XVK now being 6x(6+E) for all variables. This is
@@ -215,7 +216,7 @@ vy0_ = reshape(yout(end,(19 + nv + 1):end), [], nv);
 
 % Remove rows of the variation which correspond to [ G , ETA , ETADOT ] leaving
 % us with only [ VAR_LAMBDA , VAR_QA ] / [ ZETA , QE ]
-vy0 = vy0_((18 + 1):end,:);
+vy0 = -vy0_((18 + 1):end,:);
 
 
 end
