@@ -1,12 +1,12 @@
-function vy0 = backward(rod, t, xk, xe, vxk, vxe, F1, options)%#codegen
+function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1) calculates the variation of the
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE) calculates the variation of the
 % backwards projection for a given distal state XK, elastic coordinates state
-% XE, the variation of kinematic quantities quantities XVK, and of elastic
-% coordinates XVE, as well as distal force F1 in body frame.
+% XE, the variation of kinematic quantities quantities VXK, and of elastic
+% coordinates VXE, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS) passes structure OPTIONS of
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS) passes structure OPTIONS of
 % additional solver options to the underlying ODE integrator.
 %
 % Inputs:
@@ -26,17 +26,17 @@ function vy0 = backward(rod, t, xk, xe, vxk, vxe, F1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVK                     Kinematics variation structure with fields
+%   F1                      Force on rod at S = 1 in local frame.
+%
+%   VXK                     Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
-%
-%   F1                      Force on rod at S = 1 in local frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -60,8 +60,11 @@ function vy0 = backward(rod, t, xk, xe, vxk, vxe, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Move argument F1 after state structures and before variations to keep
+%       alike variables together
 %   2022-08-03
 %       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-26
@@ -80,15 +83,15 @@ function vy0 = backward(rod, t, xk, xe, vxk, vxe, F1, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE)
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
 narginchk(7, 8);
 
 % BACKWARD(___)
 % VY0 = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE)
 if nargin < 8 || isempty(options)
   options = struct();
 end
@@ -103,9 +106,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.backward']);
 vy0 = fun( ...
     rod ...
   , t ...
-  , xk, xe ...
+  , xk, xe, F1 ...
   , vxk, vxe ...
-  , F1 ...
   , options ...
 );
 

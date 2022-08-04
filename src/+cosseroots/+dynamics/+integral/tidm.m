@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE)
 %
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
 %
 % Inputs:
 %
@@ -21,25 +21,27 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematic variation state structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
-%
-%   VXE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
-%
 %   F1                      6x1 vector of distal force in world frame.
 %
-%   OPTIONS                 Options structure compatible with ODESET.
+%   VXK                     Kinematic variation state structure with fields
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
+%
+%   VXE                     Joint state variation structure with fields
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
+%
+%   OPTIONS                 Options structure compatible with ODExy.
 %
 % Outputs:
 %
-%   F0                      6x1 vector of proximal external forces.
+%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
+%                             F0  6x1 vector of proximal cross section stresses
+%                             QA  Ex1 vector of generalized internal strains
 %
-%   QA                      Ex1 vector of generalized internal stresses.
+%   VF0QA                   (6+E)xV array of second variation of F0QA.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.IDM
@@ -52,6 +54,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Move argument F1 after state structures and before variations to keep
+%       alike variables together
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-25
 %       * Change argument `F1` to be expected given in world frame
@@ -80,14 +84,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
 narginchk(7, 8);
 
 % [F0QA, VF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
 if nargin < 8 || isempty(options)
   options = struct();
 end

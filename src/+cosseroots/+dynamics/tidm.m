@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, VXK, VXE, F1)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
 %
 % Inputs:
 %
@@ -21,6 +21,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
+%   F1                      6x1 vector of distal force in world frame.
+%
 %   VXK                     Kinematic variation state structure with fields
 %                             zeta    6x6
 %                             eta     6x6
@@ -30,8 +32,6 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 %                             q       ExE
 %                             qdot    ExE
 %                             qddot   ExE
-%
-%   F1                      6x1 vector of distal force in world frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -60,6 +60,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Move argument F1 after state structures and before variations to keep
+%       alike variables together
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-25
 %       * Change argument `F1` to be expected given in world frame
@@ -84,14 +86,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
 narginchk(7, 8);
 
 % [F0QA, JACF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
 if nargin < 8 || isempty(options)
   options = struct();
 end
@@ -106,9 +108,8 @@ fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.tidm']);
 [F0Qa, vF0Qa] = fun( ...
     rod ...
   , t ...
-  , xk, xe ...
+  , xk, xe, f1 ...
   , vxk, vxe ...
-  , f1 ...
   , options ...
 );
 
