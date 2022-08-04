@@ -18,9 +18,9 @@ function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 %   VXK                     Reconstruction kinematics variation, forward
 %                           kinematics variation, or backward kinematics
 %                           variation structure with fields
-%                             zeta    6x(6+E)xN
-%                             eta     6x(6+E)xN
-%                             etadot  6x(6+E)xN
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
 %
 %   XD                      Deformation state structure with fields
 %                             xi      ExN
@@ -28,9 +28,9 @@ function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 %                             xiddot  ExN
 %
 %   VXD                     Deformation variation state structure with fields
-%                             xi      Ex(6+E)xN
-%                             xidot   Ex(6+E)xN
-%                             xiddot  Ex(6+E)xN
+%                             xi      ExVxN
+%                             xidot   ExVxN
+%                             xiddot  ExVxN
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object

@@ -213,7 +213,7 @@ sspan = [ 1.0 , 0.0 ];
 %% Make Output
 
 % Get variation at last point of integration i.e., s = 0.0 and reshape into an
-% (18+6+E)x(6+E) array
+% (18+6+E)xV array
 vy0_ = reshape(yout(end,(19 + nv + 1):end), [], nv);
 
 % Remove rows of the variation which correspond to [ G , ETA , ETADOT ] leaving
@@ -231,7 +231,7 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       (25+E+(24+E)*(6+E))x1 array of states.
+%   X                       (25+E+(18+V))*Vx1 array of states.
 %
 %   XE                      Joint state structure with fields
 %                             q       Ex1

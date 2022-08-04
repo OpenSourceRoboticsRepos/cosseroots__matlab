@@ -41,7 +41,7 @@
 %                             F0  6x1 vector of proximal cross section stresses
 %                             QA  Ex1 vector of generalized internal strains
 %
-%   VF0QA                   (6+E)x(6+E) array of second variation of F0QA.
+%   VF0QA                   (6+E)xV array of second variation of F0QA.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.SPECTRAL.IDM COSSEROOTS.DYNAMICS.IDM
@@ -54,6 +54,7 @@
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Fix H1 documentation
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-08-03
 %       * Update H1 to match new definition of variation XVK and XVE

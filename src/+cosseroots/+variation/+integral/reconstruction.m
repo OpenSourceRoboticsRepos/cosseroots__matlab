@@ -215,7 +215,7 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       (13+12*(6+E))x1 array of states.
+%   X                       (13+12*V)x1 array of states.
 %
 %   XE                      Joint state structure with fields
 %                             q       Ex1

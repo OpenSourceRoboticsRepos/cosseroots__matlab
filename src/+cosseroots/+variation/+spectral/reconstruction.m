@@ -23,14 +23,14 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 %                             qddot   Ex1
 %
 %   VXK                     Kinematics variation structure with fields
-%                             zeta    6x6 or 6x(6+E)
-%                             eta     6x6 or 6x(6+E)
-%                             etadot  6x6 or 6x(6+E)
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   VXE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 % 
 %   S                       1xN array of path coordinates at which to
 %                           reconstruct the kinematic variations.
@@ -39,9 +39,9 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 %
 % Outputs:
 %
-%   VY                      18x(6+E)xN array of variation of each kinematics
-%                           equation for all (6+E) variation variables at N
-%                           samples along the path.
+%   VY                      18xVxN array of variation of each kinematics
+%                           equation for all V variation variables at N samples
+%                           along the path.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
@@ -54,6 +54,7 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Fix H1 documentation (number of variation variables)
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
 %       * Change behavior of function to reconstruct all kinematic quantities
