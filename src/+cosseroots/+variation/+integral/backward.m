@@ -189,11 +189,11 @@ xk_0 = [ ...
 
 % State vector of initial variations
 vxk_0 = [ ...
-  vxk.zeta ; ...                                  % 6xV
-  vxk.eta ; ...                                   % 6xV
-  vxk.etadot ; ...                                % 6xV
-  cosseroots.variation.force(vxk.zeta, F1) ; ...  % 6xV
-  z_nqe_nv ; ...                                  % ExV
+  vxk.zeta ; ...    % 6xV
+  vxk.eta ; ...     % 6xV
+  vxk.etadot ; ...  % 6xV
+  vF1 ; ...         % 6xV
+  z_nqe_nv ; ...    % ExV
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
