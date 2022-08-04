@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
+function [A, b] = qa(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 %% QA
 %
-% DVQADS = QA(S, XK, XD, XF, XVK, XVD, XVF, P)
+% DVQADS = QA(S, XK, XD, XF, VXK, VXD, VXF, P)
 %
 % [A, B] = QA(___)
 %
@@ -23,17 +23,17 @@ function [A, b] = qa(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 %                             f       6xN
 %                             qa      6xN
 %
-%   XVK                     Backward kinematics variation structure with fields
+%   VXK                     Backward kinematics variation structure with fields
 %                             zeta    6x(6+E)xN
 %                             eta     6x(6+E)xN
 %                             etadot  6x(6+E)xN
 %
-%   XVD                     Deformation variation structure with fields
+%   VXD                     Deformation variation structure with fields
 %                             xi      Ex(6+E)xN
 %                             xidot   Ex(6+E)xN
 %                             xiddot  Ex(6+E)xN
 %
-%   XVF                     Efforts variation structure with fields
+%   VXF                     Efforts variation structure with fields
 %                             f       6x(6+E)xN
 %                             qa      6x(6+E)xN
 %
@@ -53,8 +53,10 @@ function [A, b] = qa(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
 %       * Update H1 documentation: specify that the number of variations equals
 %       (6+E)
@@ -69,7 +71,7 @@ function [A, b] = qa(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, XK, XD, XF, XVK, XVD, XVF, P)
+% QA(S, XK, XD, XF, VXK, VXD, VXF, P)
 narginchk(8, 8);
 
 % QA(___)
@@ -96,7 +98,7 @@ b = pagemult( ...
         ) ...
       , [2, 1, 3] ...
     ) ...
-  , xvf.f ...
+  , vxf.f ...
 );
 
 % Scaling to take ODE boundary and rod length into account
@@ -106,7 +108,7 @@ b = L * b;
 % DVQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, xvf.qa) + b;
+  A = pagemult(A, vxf.qa) + b;
 
 end
 

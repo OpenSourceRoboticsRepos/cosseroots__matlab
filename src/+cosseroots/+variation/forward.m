@@ -1,12 +1,12 @@
-function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
+function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE) calculates the variation of the backwards
+% FORWARD(ROD, T, XK, XE, VXK, VXE) calculates the variation of the backwards
 % projection for a given distal state XK, elastic coordinates state XE, the
-% variation of kinematic quantities quantities XVK, and of elastic coordinates
-% XVE.
+% variation of kinematic quantities quantities VXK, and of elastic coordinates
+% VXE.
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS) passes structure OPTIONS of
+% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS) passes structure OPTIONS of
 % additional solver options to the underlying ODE integrator.
 %
 % Inputs:
@@ -25,12 +25,12 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVK                     Kinematics variation structure with fields
+%   VXK                     Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -56,8 +56,10 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-08-03
 %       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-26
@@ -76,15 +78,15 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+% FORWARD(ROD, T, XK, XE, VXK, VXE)
+% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS)
 narginchk(6, 7);
 
 % FORWARD(___)
 % VY1 = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, VXK, VXE)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -100,7 +102,7 @@ vy1 = fun( ...
     rod ...
   , t ...
   , xk, xe ...
-  , xvk, xve ...
+  , vxk, vxe ...
   , options ...
 );
 

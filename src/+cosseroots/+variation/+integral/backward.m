@@ -1,12 +1,12 @@
-function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
+function vy0 = backward(rod, t, xk, xe, vxk, vxe, F1, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1) calculates the variation of the
+% BACKWARD(ROD, T, XK, XE, VXK, VXE, F1) calculates the variation of the
 % backwards projection for a given distal state XK, elastic coordinates state
-% XE, the variation of kinematic quantities quantities XVK, and of elastic
-% coordinates XVE, as well as distal force F1 in body frame.
+% XE, the variation of kinematic quantities quantities VXK, and of elastic
+% coordinates VXE, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS) passes structure OPTIONS of
+% BACKWARD(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS) passes structure OPTIONS of
 % additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
@@ -26,12 +26,12 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVK                     Kinematics variation structure with fields
+%   VXK                     Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -54,8 +54,10 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-08-03
 %       * Fix incorrect sign of return value
 %       * Update H1 to match new definition of variation XVK and XVE
@@ -128,15 +130,15 @@ function vy0 = backward(rod, t, xk, xe, xvk, xve, F1, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+% BACKWARD(ROD, T, XK, XE, VXK, VXE, F1)
+% BACKWARD(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
 narginchk(7, 8);
 
 % BACKWARD(___)
 % VY0 = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, XK, XE, XVK, XVE, F1)
+% BACKWARD(ROD, T, XK, XE, VXK, VXE, F1)
 if nargin < 8 || isempty(options)
   options = struct();
 end
@@ -156,7 +158,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = size(xvk.zeta, 2);
+nv  = size(vxk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
@@ -170,7 +172,7 @@ z_nqe_nv = zeros(nqe, nv);
 %% Integration
 
 % Initialize state of integration
-xk0 = [ ...
+xk_0 = [ ...
   xk.g(:,1) ; ...         % 7 x 1
   xk.eta(:,1) ; ...       % 6 x 1
   xk.etadot(:,1) ; ...    % 6 x 1
@@ -179,19 +181,19 @@ xk0 = [ ...
 ];
 
 % State vector of initial variations
-xvk0 = [ ...
-  xvk.zeta ; ...                                  % 6xV
-  xvk.eta ; ...                                   % 6xV
-  xvk.etadot ; ...                                % 6xV
-  cosseroots.variation.force(xvk.zeta, F1) ; ...  % 6xV
+vxk_0 = [ ...
+  vxk.zeta ; ...                                  % 6xV
+  vxk.eta ; ...                                   % 6xV
+  vxk.etadot ; ...                                % 6xV
+  cosseroots.variation.force(vxk.zeta, F1) ; ...  % 6xV
   z_nqe_nv ; ...                                  % ExV
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
-x0 = [ ...
-  xk0(:) ; ...
-  xvk0(:) ; ...
+x_0 = [ ...
+   xk_0(:) ; ...
+  vxk_0(:) ; ...
 ];
 
 % Span of integration
@@ -201,9 +203,9 @@ sspan = [ 1.0 , 0.0 ];
 [~, yout] = solver( ...
     @odewrapper ...
   , sspan ...
-  , x0 ...
+  , x_0 ...
   , odeset(options) ...
-  , xe, xve, p_ ....
+  , xe, vxe, p_ ....
 );
 
 
@@ -222,7 +224,7 @@ vy0 = -vy0_((18 + 1):end,:);
 end
 
 
-function dxds = odewrapper(s, x, xe, xve, p)
+function dxds = odewrapper(s, x, xe, vxe, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -235,6 +237,11 @@ function dxds = odewrapper(s, x, xe, xve, p)
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+%
+%   VXE                     Joint state variation structure with fields
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -251,16 +258,16 @@ nv = p.nv;
 
 % Split state into projection and variation
 indX = 19 + nv;
-xp = x(1:indX);
-xv = reshape(x((indX + 1):end), 18 + nv, nv);
+ xp = x(1:indX);
+vxp = reshape(x((indX + 1):end), 18 + nv, nv);
 
 % State structures of kinematics and efforts
-xk  = cosseroots.state.kinematics(xp(1:19));
-xf  = cosseroots.state.effort(xp((19 + 1):end));
+xk = cosseroots.state.kinematics(xp(1:19));
+xf = cosseroots.state.effort(xp((19 + 1):end));
 
 % State structure of variations of kinematics and of efforts
-xvk = cosseroots.state.variation.kinematics(xv(1:18,:));
-xvf = cosseroots.state.variation.effort(xv((18 + 1):end,:));
+vxk = cosseroots.state.variation.kinematics(vxp(1:18,:));
+vxf = cosseroots.state.variation.effort(vxp((18 + 1):end,:));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -277,22 +284,22 @@ xd = cosseroots.state.deformation(xi, xidot, xiddot);
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p.rod ...
   , s ...
-  , xe, xve ...
+  , xe, vxe ...
 );
 
 % Build state structure of deformation variation
 % 6 x V x N
-xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vxd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
 dxkds = cosseroots.ode.kinematics.backward(s, xk, xd, xf, p);
 % Call ODE for backward kinematics variation
-dxvkds = cosseroots.ode.variation.backward(s, xk, xd, xf, xvk, xvd, xvf, p);
+dvxkds = cosseroots.ode.variation.backward(s, xk, xd, xf, vxk, vxd, vxf, p);
 
 % Build total change of state
 dxds = [ ...
   dxkds(:) ; ...
-  dxvkds(:) ; ...
+  dvxkds(:) ; ...
 ];
 
 

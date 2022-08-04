@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, vxk, vxe, f1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
-% TIDM(ROD, T, XK, XE, XVK, XVE, F1)
+% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
 %
-% TIDM(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+% TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -21,12 +21,12 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVK                     Kinematic variation state structure with fields
+%   VXK                     Kinematic variation state structure with fields
 %                             zeta    6x6
 %                             eta     6x6
 %                             etadot  6x6
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExE
 %                             qdot    ExE
 %                             qddot   ExE
@@ -49,8 +49,10 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-25
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-25
 %       * Change argument `F1` to be expected given in world frame
 %   2022-03-14
@@ -78,14 +80,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, xvk, xve, f1, options)%#codegen
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, XVK, XVE, F1)
-% TIDM(ROD, T, XK, XE, XVK, XVE, F1, OPTIONS)
+% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
+% TIDM(ROD, T, XK, XE, VXK, VXE, F1, OPTIONS)
 narginchk(7, 8);
 
 % [F0QA, VF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, XVK, XVE, F1)
+% TIDM(ROD, T, XK, XE, VXK, VXE, F1)
 if nargin < 8 || isempty(options)
   options = struct();
 end

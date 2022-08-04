@@ -1,7 +1,7 @@
-function dxvkds = backward(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
+function dvxkds = backward(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE of variations
 %
-% DXDS = BACKWARD(S, XK, XD, XF, XVK, XVD, XVF, P)
+% DVXDS = BACKWARD(S, XK, XD, XF, VXK, VXD, VXF, P)
 %
 % Inputs:
 %
@@ -21,17 +21,17 @@ function dxvkds = backward(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 %                             f       6x1
 %                             qa      Qx1
 %
-%   XVK                     Backward kinematics variation structure with fields
+%   VXK                     Backward kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVD                     Deformation variation state structure with fields
+%   VXD                     Deformation variation state structure with fields
 %                             xi      ExV
 %                             xidot   ExV
 %                             xiddot  ExV
 %
-%   XVF                     Effort variation state structure with fields
+%   VXF                     Effort variation state structure with fields
 %                             f       6xV
 %                             qa      QxV
 %
@@ -49,8 +49,10 @@ function dxvkds = backward(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-26
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states
@@ -62,7 +64,7 @@ function dxvkds = backward(s, xk, xd, xf, xvk, xvd, xvf, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, XK, XD, XF, XVK, XVD, XVF, P)
+% BACKWARD(S, XK, XD, XF, VXK, VXD, VXF, P)
 narginchk(8, 8)
 
 % BACKWARD(___)
@@ -73,17 +75,17 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-dxvkds = [ ...
+dvxkds = [ ...
   ... % 6x1
-    cosseroots.ode.variation.zeta(s, xk, xd, xvk, xvd, p) ; ...
+    cosseroots.ode.variation.zeta(s, xk, xd, vxk, vxd, p) ; ...
   ... % 6x1
-     cosseroots.ode.variation.eta(s, xk, xd, xvk, xvd, p) ; ...
+     cosseroots.ode.variation.eta(s, xk, xd, vxk, vxd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.etadot(s, xk, xd, xvk, xvd, p) ; ...
+  cosseroots.ode.variation.etadot(s, xk, xd, vxk, vxd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.lambda(s, xk, xd, xf, xvk, xvd, xvf, p) ; ...
+  cosseroots.ode.variation.lambda(s, xk, xd, xf, vxk, vxd, vxf, p) ; ...
   ... % Ex1
-      cosseroots.ode.variation.qa(s, xk, xd, xf, xvk, xvd, xvf, p) ; ...
+      cosseroots.ode.variation.qa(s, xk, xd, xf, vxk, vxd, vxf, p) ; ...
 ];
 
 

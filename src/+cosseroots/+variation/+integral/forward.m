@@ -1,12 +1,12 @@
-function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
+function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE) calculates the variation of the backwards
+% FORWARD(ROD, T, XK, XE, VXK, VXE) calculates the variation of the backwards
 % projection for a given distal state XK, elastic coordinates state XE, the
-% variation of kinematic quantities quantities XVK, and of elastic coordinates
-% XVE.
+% variation of kinematic quantities quantities VXK, and of elastic coordinates
+% VXE.
 %
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS) passes structure OPTIONS of
+% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS) passes structure OPTIONS of
 % additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
@@ -25,12 +25,12 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVK                     Kinematics variation structure with fields
+%   VXK                     Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -50,8 +50,10 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-08-03
 %       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-26
@@ -69,15 +71,15 @@ function vy1 = forward(rod, t, xk, xe, xvk, xve, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
-% FORWARD(ROD, T, XK, XE, XVK, XVE, OPTIONS)
+% FORWARD(ROD, T, XK, XE, VXK, VXE)
+% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS)
 narginchk(6, 7);
 
 % FORWARD(___)
 % VY1 = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE, XVK, XVE)
+% FORWARD(ROD, T, XK, XE, VXK, VXE)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -97,38 +99,35 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = size(xvk.zeta, 2);
+nv  = size(vxk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
 p_.rod = rod;
-
-% Pre-allocate memory for some empty matrices
-z_6_nqe   = zeros(6, nqe);
 
 
 
 %% Integration
 
 % Initialize state of integration
-xk0 = [ ...
+xk_0 = [ ...
   xk.g(:,1) ; ...
   xk.eta(:,1) ; ...
   xk.etadot(:,1) ; ...
 ];
 
 % State vector of initial variations
-xvk0 = [ ...
-  xvk.zeta ; ...
-  xvk.eta ; ...
-  xvk.etadot ; ...
+vxk_0 = [ ...
+  vxk.zeta ; ...
+  vxk.eta ; ...
+  vxk.etadot ; ...
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
 x0 = [ ...
-  xk0(:) ; ...
-  xvk0(:) ; ...
+   xk_0(:) ; ...
+  vxk_0(:) ; ...
 ];
 
 % Span of integration
@@ -140,7 +139,7 @@ sspan = [ 0.0 , 1.0 ];
   , sspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, xve, p_ ...
+  , xe, vxe, p_ ...
 );
 
 
@@ -154,7 +153,7 @@ vy1 = reshape(yout(end,(19 + 1):end), 18, nv);
 end
 
 
-function dxds = odewrapper(s, x, xe, xve, p)
+function dxds = odewrapper(s, x, xe, vxe, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -168,7 +167,7 @@ function dxds = odewrapper(s, x, xe, xve, p)
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -183,18 +182,11 @@ function dxds = odewrapper(s, x, xe, xve, p)
 
 
 
-% Number of total variations
-nv = p.nv;
-
-% Split ODE state into kinematics state and kinematic variations state
-xb = x(1:19);
-xv = reshape(x((19 + 1):end), 18, p.nv);
-
 % Forward kinematics state structure
-xk = cosseroots.state.kinematics(xb);
+xk = cosseroots.state.kinematics(x(1:19));
 
 % Forward variation state struture
-xvk = cosseroots.state.variation.kinematics(xv);
+vxk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -210,22 +202,22 @@ xd = cosseroots.state.deformation(xi, xidot, xiddot);
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p.rod ...
   , s ...
-  , xe, xve ...
+  , xe, vxe ...
 );
 
 % Build state structure of deformation variation
 % 6 x V x N
-xvd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vxd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for forward kinematics
 dxkds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
 % Call ODE for forward variation
-dxvkds = cosseroots.ode.variation.forward(s, xk, xd, xvk, xvd, p);
+dvxkds = cosseroots.ode.variation.forward(s, xk, xd, vxk, vxd, p);
 
 % Build total change of state
 dxds = [ ...
   dxkds(:) ; ...
-  dxvkds(:) ; ...
+  dvxkds(:) ; ...
 ];
 
 

@@ -1,7 +1,7 @@
-function dxvkds = forward(s, xk, xd, xvk, xvd, p)%#codegen
+function dvxkds = forward(s, xk, xd, vxk, vxd, p)%#codegen
 %% FORWARD Right-hand side of the path-forward ODE of variations
 %
-% DXDS = FORWARD(S, XK, XD, XVK, XVD, P)
+% DVXDS = FORWARD(S, XK, XD, VXK, VXD, P)
 %
 % Inputs:
 %
@@ -17,12 +17,12 @@ function dxvkds = forward(s, xk, xd, xvk, xvd, p)%#codegen
 %                             xidot   Ex1
 %                             xiddot  Ex1
 %
-%   XVK                     Forward kinematics variation structure with fields
+%   VXK                     Forward kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   XVD                     Deformation variation state structure with fields
+%   VXD                     Deformation variation state structure with fields
 %                             xi      ExV
 %                             xidot   ExV
 %                             xiddot  ExV
@@ -40,8 +40,10 @@ function dxvkds = forward(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-26
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states
@@ -53,7 +55,7 @@ function dxvkds = forward(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% Parse arguments
 
-% FORWARD(S, XK, XD, XVK, XVD, P)
+% FORWARD(S, XK, XD, VXK, VXD, P)
 narginchk(6, 6);
 
 % FORWARD(___)
@@ -65,13 +67,13 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Change of variation state
-dxvkds = [ ...
+dvxkds = [ ...
   ... % 6x1
-     cosseroots.ode.variation.zeta(s, xk, xd, xvk, xvd, p) ; ...
+     cosseroots.ode.variation.zeta(s, xk, xd, vxk, vxd, p) ; ...
   ... % 6x1
-      cosseroots.ode.variation.eta(s, xk, xd, xvk, xvd, p) ; ...
+      cosseroots.ode.variation.eta(s, xk, xd, vxk, vxd, p) ; ...
   ... % 6x1
-   cosseroots.ode.variation.etadot(s, xk, xd, xvk, xvd, p) ; ...
+   cosseroots.ode.variation.etadot(s, xk, xd, vxk, vxd, p) ; ...
 ];
 
 

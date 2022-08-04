@@ -1,7 +1,7 @@
-function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
+function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 %% ZETA Variation of geometric transformation
 %
-% DVZETADS = ZETA(S, XK, XD, XVK, XVD, P)
+% DVZETADS = ZETA(S, XK, XD, VXK, VXD, P)
 %
 % [A, B] = ZETA(___)
 %
@@ -15,7 +15,7 @@ function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XVK                     Reconstruction kinematics variation, forward
+%   VXK                     Reconstruction kinematics variation, forward
 %                           kinematics variation, or backward kinematics
 %                           variation structure with fields
 %                             zeta    6x(6+E)xN
@@ -27,7 +27,7 @@ function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 %                             xidot   ExN
 %                             xiddot  ExN
 %
-%   XVD                     Deformation variation state structure with fields
+%   VXD                     Deformation variation state structure with fields
 %                             xi      Ex(6+E)xN
 %                             xidot   Ex(6+E)xN
 %                             xiddot  Ex(6+E)xN
@@ -48,8 +48,10 @@ function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
 %       * Update H1 documentation: specify that the number of variations equals
 %       (6+E)
@@ -64,7 +66,7 @@ function [A, b] = zeta(s, xk, xd, xvk, xvd, p)%#codegen
 
 %% Parse arguments
 
-% ZETA(S, XK, XD, XVK, XVD, P)
+% ZETA(S, XK, XD, VXK, VXD, P)
 narginchk(6, 6);
 
 % ZETA(___)
@@ -81,7 +83,7 @@ L = p.rod.Length;
 
 % Build matrices for linear ODE
 A = -ady(xd.xi);
-b = xvd.xi;
+b = vxd.xi;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -90,7 +92,7 @@ b = L * b;
 % DVZETADS = ZETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, xvk.zeta) + b;
+  A = pagemult(A, vxk.zeta) + b;
 
 end
 

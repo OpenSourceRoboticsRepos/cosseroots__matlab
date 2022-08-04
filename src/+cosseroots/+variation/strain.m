@@ -1,8 +1,8 @@
-function [vxi, vxidot, vxiddot] = strain(rod, s, xe, xve)
+function [vxi, vxidot, vxiddot] = strain(rod, s, xe, vxe)
 %% STRAIN Calculate the variation of strains
 %
-% STRAIN(ROD, S, XE, XVE) evaluate the variation of strain XI given the rod ROD,
-% elastic coordinates structure XE, and variation of elastic coordinates XVE.
+% STRAIN(ROD, S, XE, VXE) evaluate the variation of strain XI given the rod ROD,
+% elastic coordinates structure XE, and variation of elastic coordinates VXE.
 % 
 % Inputs:
 %
@@ -16,7 +16,7 @@ function [vxi, vxidot, vxiddot] = strain(rod, s, xe, xve)
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   XVE                     Joint state variation structure with fields
+%   VXE                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -35,8 +35,10 @@ function [vxi, vxidot, vxiddot] = strain(rod, s, xe, xve)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
 %       * Initial release
 
@@ -44,7 +46,7 @@ function [vxi, vxidot, vxiddot] = strain(rod, s, xe, xve)
 
 %% Parse arguments
 
-% STRAIN(ROD, S, XE, XVE)
+% STRAIN(ROD, S, XE, VXE)
 narginchk(4, 4)
 
 % STRAIN(___)
@@ -60,9 +62,9 @@ nargoutchk(0, 3);
 % Build state of variation of deformation coordinates
 % 6 x V x 1
 BPhi    = pagemult(rod.B, cosseroots.basis(rod, s));
-    vxi = pagemult(BPhi, xve.q);
- vxidot = pagemult(BPhi, xve.qdot);
-vxiddot = pagemult(BPhi, xve.qddot);
+    vxi = pagemult(BPhi, vxe.q);
+ vxidot = pagemult(BPhi, vxe.qdot);
+vxiddot = pagemult(BPhi, vxe.qddot);
 
 
 end
