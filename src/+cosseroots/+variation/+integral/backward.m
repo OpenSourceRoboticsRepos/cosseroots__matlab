@@ -1,13 +1,13 @@
-function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, options)%#codegen
+function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, vF1, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE) calculates the variation of the
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, VF1) calculates the variation of the
 % backwards projection for a given distal state XK, elastic coordinates state
 % XE, the variation of kinematic quantities quantities VXK, and of elastic
 % coordinates VXE, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS) passes structure OPTIONS of
-% additional solver options to the underlying ODExy integrator.
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS) passes structure OPTIONS
+% of additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
 %
@@ -38,6 +38,9 @@ function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, options)%#codegen
 %                             qdot    ExV
 %                             qddot   ExV
 %
+%   VF1                     6xV vector of variation of distal force in world
+%                           frame.
+%
 %   OPTIONS                 Options structure compatible with `ODEXY`.
 %
 % Outputs:
@@ -57,6 +60,8 @@ function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, options)%#codegen
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Add argument VF1 representing the absolute variation of the distal
+%       force in distal body coordinates
 %       * Move argument F1 after state structures and before variations to keep
 %       alike variables together
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
@@ -132,16 +137,16 @@ function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE)
-% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
-narginchk(7, 8);
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+narginchk(8, 9);
 
 % BACKWARD(___)
 % VY0 = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE)
-if nargin < 8 || isempty(options)
+% BACKWARD(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+if nargin < 9 || isempty(options)
   options = struct();
 end
 

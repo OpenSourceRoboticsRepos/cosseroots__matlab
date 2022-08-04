@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
+% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -24,14 +24,17 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 %   F1                      6x1 vector of distal force in world frame.
 %
 %   VXK                     Kinematic variation state structure with fields
-%                             zeta    6x6
-%                             eta     6x6
-%                             etadot  6x6
+%                             zeta    6xV
+%                             eta     6xV
+%                             etadot  6xV
 %
 %   VXE                     Joint state variation structure with fields
-%                             q       ExE
-%                             qdot    ExE
-%                             qddot   ExE
+%                             q       ExV
+%                             qdot    ExV
+%                             qddot   ExV
+%
+%   VF1                     6xV vector of variation of distal force in world
+%                           frame.
 %
 %   OPTIONS                 Options structure for the underlying kinematics
 %                           solver algorithm. In case of an `ODE` solver, the
@@ -46,8 +49,7 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 %                             F0  6x1 vector of proximal external forces
 %                             QA  Ex1 vector of generalized internal stresses
 %
-%   VF0QA                   Variation of F0QA with respect to configuration G0
-%                           and elastic cordinates Q
+%   VF0QA                   (6+E)xV array of second variations of F0QA.
 % 
 %
 % See also:
@@ -60,6 +62,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 % Date: 2022-08-04
 % Changelog:
 %   2022-08-04
+%       * Add argument VF1 representing the absolute variation of the distal
+%       force in world coordinates
 %       * Move argument F1 after state structures and before variations to keep
 %       alike variables together
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
@@ -86,15 +90,15 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, options)%#codegen
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, OPTIONS)
-narginchk(7, 8);
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+narginchk(8, 9);
 
 % [F0QA, JACF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE)
-if nargin < 8 || isempty(options)
+% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+if nargin < 9 || isempty(options)
   options = struct();
 end
 
@@ -109,7 +113,7 @@ fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.tidm']);
     rod ...
   , t ...
   , xk, xe, f1 ...
-  , vxk, vxe ...
+  , vxk, vxe, vf1 ...
   , options ...
 );
 
