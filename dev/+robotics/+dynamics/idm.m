@@ -1,13 +1,15 @@
-function F = idm(body, xk)
+function F = idm(bdy, t, x)
 %% IDM Inverse dynamics model of a rigid body
 %
-% F = IDM(BODY, XK)
+% F = IDM(BDY, t, X)
 %
 % Inputs:
 %
-%   BODY                    Rigid body object.
+%   BDY                     Rigid body object.
 %
-%   XK                      Kinematic state structure with fields
+%   T                       Scalar time.
+%
+%   X                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -20,8 +22,11 @@ function F = idm(body, xk)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-01
+% Date: 2022-08-04
 % Changelog:
+%   2022-08-04
+%       * Add argument `T`
+%       * Use `ROBOTICS.FORCE.EXTERNAL` to calculate external force
 %   2022-08-01
 %       * Initial release
 
@@ -29,8 +34,8 @@ function F = idm(body, xk)
 
 %% Parse arguments
 
-% IDM(BODY, XK)
-narginchk(2, 2);
+% IDM(BDY, T, X)
+narginchk(3, 3);
 
 % IDM(___)
 % F = IDM(___)
@@ -41,13 +46,16 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Quick access to some often used variables
-eta = xk.eta;
-M   = body.MassMatrix;
+eta = x.eta;
+M   = bdy.MassMatrix;
+
+% External forces on body
+Fext = value(bdy.ExternalForce, bdy, t, x);
 
 % Total force acting on the system
-F = M * xk.etadot + ...
-  - transpose(ady(eta)) * M * eta + ...
-  - transpose(adg(quat2tform(tform2quat(xk.g)))) * ( M * gravity(body) );
+F = M * x.etadot + ...
+  - permute(ady(eta), [2, 1, 3]) * M * eta + ...
+  - Fext;
 
 
 end

@@ -1,27 +1,27 @@
-classdef Cylindrical < robotics.joint.Joint
-  %% CYLINDRICAL
+classdef RevoluteZ < robotics.joint.link.Revolute
+  %% REVOLUTEZ
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Cylindrical(varargin)
-      %% CYLINDRICAL
+    function obj = RevoluteZ(varargin)
+      %% REVOLUTEZ
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.Cylindrical.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.RevoluteZ.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.NQ = 2;
+      vargs.Code = 'Rz';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Joint(vargs);
+      obj@robotics.joint.link.Revolute(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef Cylindrical < robotics.joint.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.Cylindrical';
+      ip.FunctionName    = 'robotics.joint.link.RevoluteZ';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

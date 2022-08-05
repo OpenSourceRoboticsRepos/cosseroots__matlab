@@ -1,27 +1,28 @@
-classdef PrismaticZ < robotics.joint.Prismatic
-  %% PRISMATICZ
+classdef Spherical < robotics.joint.link.Joint
+  %% SPHERICAL
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = PrismaticZ(varargin)
-      %% PRISMATICZ
+    function obj = Spherical(varargin)
+      %% SPHERICAL
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.PrismaticZ.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.Spherical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Rz';
+      vargs.Code = 'S';
+      vargs.NQ = 4;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Prismatic(vargs);
+      obj@robotics.joint.link.Joint(vargs);
       
     end
     
@@ -39,7 +40,7 @@ classdef PrismaticZ < robotics.joint.Prismatic
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.PrismaticZ';
+      ip.FunctionName    = 'robotics.joint.link.Spherical';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

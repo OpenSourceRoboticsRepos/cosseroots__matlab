@@ -1,27 +1,28 @@
-classdef PrismaticY < robotics.joint.Prismatic
-  %% PRISMATICY
+classdef Fixed < robotics.joint.link.Joint
+  %% FIXED
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = PrismaticY(varargin)
-      %% PRISMATICY
+    function obj = Fixed(varargin)
+      %% FIXED
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.PrismaticY.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.Fixed.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Ry';
+      vargs.Code = 'X';
+      vargs.NQ   = 0;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Prismatic(vargs);
+      obj@robotics.joint.link.Joint(vargs);
       
     end
     
@@ -39,7 +40,7 @@ classdef PrismaticY < robotics.joint.Prismatic
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.PrismaticY';
+      ip.FunctionName    = 'robotics.joint.link.Fixed';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

@@ -1,4 +1,4 @@
-classdef Revolute < robotics.joint.Joint
+classdef Revolute < robotics.joint.link.Joint
   %% REVOLUTE
   
   
@@ -12,8 +12,8 @@ classdef Revolute < robotics.joint.Joint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.Revolute.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.Revolute.inputParser() ...
         , varargin{:} ...
       );
       
@@ -21,7 +21,7 @@ classdef Revolute < robotics.joint.Joint
       vargs.NQ = 1;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Joint(vargs);
+      obj@robotics.joint.link.Joint(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef Revolute < robotics.joint.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.Revolute';
+      ip.FunctionName    = 'robotics.joint.link.Revolute';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

@@ -1,27 +1,27 @@
-classdef RevoluteX < robotics.joint.Revolute
-  %% REVOLUTEX
+classdef CylindricalX < robotics.joint.link.Cylindrical
+  %% CYLINDRICALX
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = RevoluteX(varargin)
-      %% REVOLUTEX
+    function obj = CylindricalX(varargin)
+      %% CYLINDRICALX
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.RevoluteX.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.CylindricalX.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Rx';
+      vargs.Code = 'Cx';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Revolute(vargs);
+      obj@robotics.joint.link.Cylindrical(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef RevoluteX < robotics.joint.Revolute
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.RevoluteX';
+      ip.FunctionName    = 'robotics.joint.link.CylindricalX';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

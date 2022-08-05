@@ -1,27 +1,27 @@
-classdef CylindricalY < robotics.joint.Cylindrical
-  %% CYLINDRICALY
+classdef PrismaticZ < robotics.joint.link.Prismatic
+  %% PRISMATICZ
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = CylindricalY(varargin)
-      %% CYLINDRICALY
+    function obj = PrismaticZ(varargin)
+      %% PRISMATICZ
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.CylindricalY.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.PrismaticZ.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Cy';
+      vargs.Code = 'Rz';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Cylindrical(vargs);
+      obj@robotics.joint.link.Prismatic(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef CylindricalY < robotics.joint.Cylindrical
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.CylindricalY';
+      ip.FunctionName    = 'robotics.joint.link.PrismaticZ';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

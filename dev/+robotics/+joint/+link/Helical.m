@@ -1,27 +1,39 @@
-classdef CylindricalZ < robotics.joint.Cylindrical
-  %% REVOLUTEZ
+classdef Helical < robotics.joint.link.Joint
+  %% HELICAL
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = immutable )
+    
+    Pitch (1, 1) double = 1.0;
+    
+  end
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = CylindricalZ(varargin)
-      %% REVOLUTEZ
+    function obj = Helical(varargin)
+      %% HELICAL
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.CylindricalZ.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.Helical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Cz';
+      vargs.NQ = 1;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Cylindrical(vargs);
+      obj@robotics.joint.link.Joint(vargs);
+      
+      % Set object properties
+      obj.Pitch = args.Pitch;
       
     end
     
@@ -39,7 +51,9 @@ classdef CylindricalZ < robotics.joint.Cylindrical
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.CylindricalZ';
+      addParameter(ip, 'Pitch', 1.0);
+      
+      ip.FunctionName    = 'robotics.joint.link.Helical';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

@@ -1,28 +1,27 @@
-classdef Free < robotics.joint.Joint
-  %% FREE
+classdef PrismaticX < robotics.joint.link.Prismatic
+  %% PRISMATICX
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Free(varargin)
-      %% FREE
+    function obj = PrismaticX(varargin)
+      %% PRISMATICX
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.Free.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.PrismaticX.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'F';
-      vargs.NQ   = 4 + 3;
+      vargs.Code = 'Rx';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Joint(vargs);
+      obj@robotics.joint.link.Prismatic(vargs);
       
     end
     
@@ -40,7 +39,7 @@ classdef Free < robotics.joint.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.Free';
+      ip.FunctionName    = 'robotics.joint.link.PrismaticX';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

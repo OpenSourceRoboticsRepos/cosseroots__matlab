@@ -1,27 +1,28 @@
-classdef HelicalY < robotics.joint.Helical
-  %% HELICALY
+classdef Free < robotics.joint.link.Joint
+  %% FREE
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = HelicalY(varargin)
-      %% HELICALY
+    function obj = Free(varargin)
+      %% FREE
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.Joint.parse( ...
-          robotics.joint.HelicalY.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
+          robotics.joint.link.Free.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Hy';
+      vargs.Code = 'F';
+      vargs.NQ   = 4 + 3;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.Helical(vargs);
+      obj@robotics.joint.link.Joint(vargs);
       
     end
     
@@ -39,7 +40,7 @@ classdef HelicalY < robotics.joint.Helical
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.HelicalY';
+      ip.FunctionName    = 'robotics.joint.link.Free';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
