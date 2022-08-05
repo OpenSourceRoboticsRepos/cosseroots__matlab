@@ -1,28 +1,27 @@
-classdef Spherical < robotics.joint.link.Joint
-  %% SPHERICAL
+classdef HelicalY < robotics.joint.rigid.Helical
+  %% HELICALY
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Spherical(varargin)
-      %% SPHERICAL
+    function obj = HelicalY(varargin)
+      %% HELICALY
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.Spherical.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.HelicalY.parse( ...
+          robotics.joint.rigid.HelicalY.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'S';
-      vargs.NQ = 4;
+      vargs.Code = 'Hy';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Joint(vargs);
+      obj@robotics.joint.rigid.Helical(vargs);
       
     end
     
@@ -40,7 +39,7 @@ classdef Spherical < robotics.joint.link.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.Spherical';
+      ip.FunctionName    = 'robotics.joint.rigid.HelicalY';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

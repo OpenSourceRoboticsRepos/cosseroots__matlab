@@ -1,27 +1,27 @@
-classdef HelicalX < robotics.joint.link.Helical
-  %% HELICALX
+classdef CylindricalZ < robotics.joint.rigid.Cylindrical
+  %% REVOLUTEZ
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = HelicalX(varargin)
-      %% HELICALX
+    function obj = CylindricalZ(varargin)
+      %% REVOLUTEZ
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.HelicalX.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.CylindricalZ.parse( ...
+          robotics.joint.rigid.CylindricalZ.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Hx';
+      vargs.Code = 'Cz';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Helical(vargs);
+      obj@robotics.joint.rigid.Cylindrical(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef HelicalX < robotics.joint.link.Helical
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.HelicalX';
+      ip.FunctionName    = 'robotics.joint.rigid.CylindricalZ';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

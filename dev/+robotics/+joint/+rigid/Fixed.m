@@ -1,4 +1,4 @@
-classdef Fixed < robotics.joint.link.Joint
+classdef Fixed < robotics.joint.rigid.RigidJoint
   %% FIXED
   
   
@@ -12,8 +12,8 @@ classdef Fixed < robotics.joint.link.Joint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.Fixed.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.Fixed.parse( ...
+          robotics.joint.rigid.Fixed.inputParser() ...
         , varargin{:} ...
       );
       
@@ -22,7 +22,7 @@ classdef Fixed < robotics.joint.link.Joint
       vargs.NQ   = 0;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Joint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(vargs);
       
     end
     
@@ -40,7 +40,7 @@ classdef Fixed < robotics.joint.link.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.Fixed';
+      ip.FunctionName    = 'robotics.joint.rigid.Fixed';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

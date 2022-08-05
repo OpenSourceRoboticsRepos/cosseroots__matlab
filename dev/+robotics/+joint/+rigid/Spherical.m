@@ -1,27 +1,28 @@
-classdef CylindricalZ < robotics.joint.link.Cylindrical
-  %% REVOLUTEZ
+classdef Spherical < robotics.joint.rigid.RigidJoint
+  %% SPHERICAL
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = CylindricalZ(varargin)
-      %% REVOLUTEZ
+    function obj = Spherical(varargin)
+      %% SPHERICAL
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.CylindricalZ.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.Spherical.parse( ...
+          robotics.joint.rigid.Spherical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Cz';
+      vargs.Code = 'S';
+      vargs.NQ = 4;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Cylindrical(vargs);
+      obj@robotics.joint.rigid.RigidJoint(vargs);
       
     end
     
@@ -39,7 +40,7 @@ classdef CylindricalZ < robotics.joint.link.Cylindrical
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.CylindricalZ';
+      ip.FunctionName    = 'robotics.joint.rigid.Spherical';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

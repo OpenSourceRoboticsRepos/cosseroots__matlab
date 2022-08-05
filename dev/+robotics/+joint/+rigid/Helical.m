@@ -1,28 +1,39 @@
-classdef Free < robotics.joint.link.Joint
-  %% FREE
+classdef Helical < robotics.joint.rigid.RigidJoint
+  %% HELICAL
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = immutable )
+    
+    Pitch (1, 1) double = 1.0;
+    
+  end
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Free(varargin)
-      %% FREE
+    function obj = Helical(varargin)
+      %% HELICAL
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.Free.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.Helical.parse( ...
+          robotics.joint.rigid.Helical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'F';
-      vargs.NQ   = 4 + 3;
+      vargs.NQ = 1;
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Joint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(vargs);
+      
+      % Set object properties
+      obj.Pitch = args.Pitch;
       
     end
     
@@ -40,7 +51,9 @@ classdef Free < robotics.joint.link.Joint
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.Free';
+      addParameter(ip, 'Pitch', 1.0);
+      
+      ip.FunctionName    = 'robotics.joint.rigid.Helical';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

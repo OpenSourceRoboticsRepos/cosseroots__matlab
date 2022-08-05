@@ -1,27 +1,27 @@
-classdef RevoluteX < robotics.joint.link.Revolute
-  %% REVOLUTEX
+classdef PrismaticX < robotics.joint.rigid.Prismatic
+  %% PRISMATICX
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = RevoluteX(varargin)
-      %% REVOLUTEX
+    function obj = PrismaticX(varargin)
+      %% PRISMATICX
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.RevoluteX.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.Prismatic.parse( ...
+          robotics.joint.rigid.PrismaticX.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Rx';
+      vargs.Code = 'Px';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Revolute(vargs);
+      obj@robotics.joint.rigid.Prismatic(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef RevoluteX < robotics.joint.link.Revolute
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.RevoluteX';
+      ip.FunctionName    = 'robotics.joint.rigid.PrismaticX';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

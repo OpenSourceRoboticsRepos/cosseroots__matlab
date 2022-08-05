@@ -1,17 +1,16 @@
-classdef Joint < handle ...
-    & matlab.mixin.Heterogeneous ...
+classdef Joint < robotics.body.Body
   %% JOINT
   
   
   
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
     
-    % Code of this joint
-    Code char
+    % Number of generalized coordinates
+    NQ (1, 1) double = 0
     
-    % Number of degrees of freedom of joint
-    NQ (1, 1) double
+    % Code of joint
+    Code (1, :) char = 'Joint'
     
   end
   
@@ -25,18 +24,36 @@ classdef Joint < handle ...
       
       
       
-      % Call parent constructor
-      obj@handle();
-      
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.Joint.inputParser() ...
-        , varargin{:} ...
+      args = robotics.joint.Joint.parse( ...
+          robotics.joint.Joint.inputParser() ...
+        , varargin{:} ....
       );
       
-      % Assign properties of this class
+      % Call parents' constructors
+      obj@robotics.body.Body();
+      
+      % Assign object properties
       obj.Code = args.Code;
       obj.NQ   = args.NQ;
+      
+    end
+    
+  end
+  
+  
+  
+  %% CONVERSION
+  methods
+    
+    function s = struct(obj)
+      %% STRUCT
+      
+      
+      
+      s = struct();
+      s.Code = obj.Code;
+      s.NQ   = obj.NQ;
       
     end
     
@@ -67,7 +84,7 @@ classdef Joint < handle ...
   
   
   
-  %% STATIC PRIVATE METHODS
+  %% PROTECTED STATIC METHODS
   methods ( Static, Access = private )
     
     function ip = inputParser()
@@ -76,10 +93,11 @@ classdef Joint < handle ...
       
       
       ip = inputParser();
-      addParameter(ip, 'Code', 'joint');
-      addParameter(ip, 'NQ', []);
       
-      ip.FunctionName    = 'robotics.joint.link.Joint';
+      addParameter(ip, 'NQ', 0);
+      addParameter(ip, 'Code', 'Joint');
+      
+      ip.FunctionName    = 'robotics.joint.Joint';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;

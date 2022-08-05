@@ -1,27 +1,27 @@
-classdef RevoluteY < robotics.joint.link.Revolute
-  %% REVOLUTEY
+classdef RevoluteZ < robotics.joint.rigid.Revolute
+  %% REVOLUTEZ
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = RevoluteY(varargin)
-      %% REVOLUTEY
+    function obj = RevoluteZ(varargin)
+      %% REVOLUTEZ
       
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.link.Joint.parse( ...
-          robotics.joint.link.RevoluteY.inputParser() ...
+      [args, vargs, nargs] = robotics.joint.rigid.RevoluteZ.parse( ...
+          robotics.joint.rigid.RevoluteZ.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Ry';
+      vargs.Code = 'Rz';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.link.Revolute(vargs);
+      obj@robotics.joint.rigid.Revolute(vargs);
       
     end
     
@@ -39,7 +39,7 @@ classdef RevoluteY < robotics.joint.link.Revolute
       
       ip = inputParser();
       
-      ip.FunctionName    = 'robotics.joint.link.RevoluteY';
+      ip.FunctionName    = 'robotics.joint.rigid.RevoluteZ';
       ip.CaseSensitive   = false;
       ip.KeepUnmatched   = true;
       ip.PartialMatching = true;
