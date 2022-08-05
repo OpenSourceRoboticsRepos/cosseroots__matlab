@@ -57,6 +57,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 % Date: 2022-08-05
 % Changelog:
 %   2022-08-05
+%       * Remove use of `COSSEROOTS.VARIATION.FORCE` and replace it with
+%       explicit line of code
 %       * Better code organization
 %   2022-08-04
 %       * Add argument VF1 representing the absolute variation of the distal
@@ -363,10 +365,7 @@ vxk_01.etadot = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame
-vF1 = cosseroots.variation.force( ...
-        ang2twist( twist2ang( vxk_01.zeta(:,:,end) ) ) ...
-      , F1 ...
-    ) + ...
+vF1 = -pagemult(adaty(F1), ang2twist( twist2ang( vxk_01.zeta(:,:,end) ) )) + ...
     ... % Transformation of variation into local frame
     + transpose(adg(quat2tform(tform2quat(xk_01.g(:,end))))) * vf1;
 
