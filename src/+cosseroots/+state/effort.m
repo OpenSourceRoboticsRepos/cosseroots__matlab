@@ -76,7 +76,7 @@ end
 if nargin == 1
   % EFFORT(Y = [ F ; QA ])
   if nr > 6
-    qa = f(indQ:end,:);
+    qa = f(indQ:nr,:);
   end
   
   % EFFORT(Y = F)
