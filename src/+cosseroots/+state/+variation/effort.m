@@ -21,8 +21,10 @@ function x = effort(f, qa)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Use `HSLICE` to preserve correct dimensionality of arrays
 %   2022-08-03
 %       * Remove conversion of vectors to column vectors
 %   2022-07-20
@@ -73,12 +75,12 @@ end
 if nargin == 1
   % EFFORT(Y = [ F ; QA ])
   if nr > 6
-    qa = f(indQ:end,:);
+    qa = hslice(f, 1, indQ:nr);
   end
   
   % EFFORT(Y = F)
   % EFFORT(Y = [ F ; QA ])
-  f = f(indF,:);
+  f = hslice(f, 1, indF);
   
 end
 

@@ -29,8 +29,10 @@ function x = kinematics(zeta, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Use `HSLICE` to preserve correct dimensionality of arrays
 %   2022-08-03
 %       * Remove conversion of vectors to column vectors
 %       * Fix incorrect default value of ZETA if no arguments are given
@@ -92,18 +94,18 @@ end
 if nargin == 1
   % KINEMATICS(Y = [ ZETA ; ETA ])
   if nr > 6
-    eta = zeta(indEta,:);
+    eta = hslice(zeta, 1, indEta);
   end
   
   % KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
   if nr > 12
-    etadot = zeta(indEtadot,:);
+    etadot = hslice(zeta, 1, indEtadot);
   end
   
   % KINEMATICS(Y = ZETA)
   % KINEMATICS(Y = [ ZETA ; ETA])
   % KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
-  zeta = zeta(indZeta,:);
+  zeta = hslice(zeta, 1, indZeta);
   
 end
 
