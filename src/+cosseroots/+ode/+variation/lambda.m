@@ -88,16 +88,13 @@ rod = p.rod;
 L = rod.Length;
 M = rod.MassMatrix;
 
-% Distributed forces along path
-fd = cosseroots.forces.distributed(rod, p.time, s, xk.g, xk.eta);
-
 % Build matrices for linear ODE
 A = permute(ady(xd.xi), [2, 1, 3]);
 b = pagemult(M, vxk.etadot) + ...
   - pagemult(permute(ady(xk.eta), [2, 1, 3]), pagemult(M, vxk.eta)) + ...
   + pagemult(adaty(M * xk.eta), vxk.eta) + ...
   - pagemult(adaty(xf.f), vxd.xi) + ...
-  + pagemult(adaty(fd), vxk.zeta .* [ 1 ; 1 ; 1 ; 0 ; 0 ; 0 ]) ;
+  - variation(rod.DistributedForces, rod, s, p.time, xk, vxk);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;

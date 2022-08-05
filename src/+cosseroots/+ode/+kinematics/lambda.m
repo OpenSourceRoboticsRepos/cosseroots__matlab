@@ -40,8 +40,11 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Update to use new `COSSEROOTS.FORCE.DISTRIBUTED` package in
+%       calculating the external distributed forces
 %   2022-07-26
 %       * Unify order of arguments of all `KINEMATICS` and `VARIATION` functions
 %       to receive kinematics, deformation, and possibly effort states
@@ -122,7 +125,7 @@ M = rod.MassMatrix;
 eta = xk.eta;
 
 % Distributed forces along rod in body frame
-fd = cosseroots.forces.distributed(rod, p.time, s, xk.g, eta);
+fd = value(rod.DistributedForces, rod, s, p.time, xk);
 
 % Build matrices for linear ODE
 A = permute(ady(xd.xi), [2, 1, 3]);

@@ -36,7 +36,7 @@ classdef Rod < cosseroots.body.ElasticBody
     
     % Callback of distributed forces
     % F(ROD, S, G, ETA)
-    DistributedForces (1, 1) function_handle = @cosseroots.forces.void
+    DistributedForces (1, 1) cosseroots.force.distributed.DistributedForce = cosseroots.force.distributed.Void()
     
     % Indicator how the rod's kinematics should be solved
     KinematicsSolver (1, :) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
@@ -344,7 +344,7 @@ classdef Rod < cosseroots.body.ElasticBody
       so = struct();
       so.Geometry                   = struct(obj.Geometry);
       so.Density                    = obj.Density;
-      so.DistributedForces          = func2str(obj.DistributedForces);
+      so.DistributedForces          = class(obj.DistributedForces);
       so.KinematicsSolver           = obj.KinematicsSolver;
       so.Length                     = obj.Length;
       so.ShearModulus               = obj.ShearModulus;
@@ -404,7 +404,7 @@ classdef Rod < cosseroots.body.ElasticBody
       addParameter(ip, 'Geometry', geometry.Ellipse.circle(0.10));
       addParameter(ip, 'CrossSectionArea', []);
       addParameter(ip, 'Density', 1000);
-      addParameter(ip, 'DistributedForces', @cosseroots.forces.void);
+      addParameter(ip, 'DistributedForces', cosseroots.force.distributed.Void());
       addParameter(ip, 'HookeanMatrix', []);
       addParameter(ip, 'Length', 1);
       addParameter(ip, 'KinematicsSolver', 'spectral');
