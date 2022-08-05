@@ -15,8 +15,11 @@ function o = twist2ang(eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Use `HSLICE` in order to preserve array dimensionality
+%       * Comment code
 %   2022-04-25
 %       * Initial release
 
@@ -34,13 +37,16 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
+% Persistently store indices
 persistent ind
 
+% Populate indices
 if isempty(ind)
-  ind = [1,2,3];
+  ind = [ 1 , 2 , 3 ];
 end
 
-o = eta(ind,:);
+% Extract
+o = hslice(eta, 1, ind);
 
 
 end

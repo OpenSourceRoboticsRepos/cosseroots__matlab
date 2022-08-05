@@ -15,8 +15,10 @@ function p = tform2trans(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Use `HSLICE` in order to preserve array dimensionality
 %   2022-03-11
 %       * Initial release
 
@@ -35,8 +37,16 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Just extract
-p = g([5,6,7],:);
+% Persistently store indices
+persistent ind
+
+% Populate indices
+if isempty(ind)
+  ind = [ 5 , 6 , 7 ];
+end
+
+% Extract
+p = hslice(g, 1, ind);
 
 
 end
