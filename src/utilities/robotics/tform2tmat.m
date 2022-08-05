@@ -15,8 +15,10 @@ function m = tform2tmat(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Code formatting
 %   2022-03-11
 %       * Initial release
 
@@ -47,9 +49,9 @@ p = tform2trans(g);
 
 % Build matrix
 m = zeros(4, 4, nn);
-m(4,4,:) = ones(1, 1, nn);
+m(4,4,:)             = ones(1, 1, nn);
 m([1,2,3],[1,2,3],:) = R;
-m([1,2,3],4,:) = permute(p, [1, 3, 2]);
+m([1,2,3],4,:)       = permute(p, [1, 3, 2]);
 
 
 end
