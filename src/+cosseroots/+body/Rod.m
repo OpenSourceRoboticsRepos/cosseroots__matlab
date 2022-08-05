@@ -29,7 +29,7 @@ classdef Rod < cosseroots.body.ElasticBody
     
     % Object representing the shape of the cross-section. Mostly just used in
     % visualization
-    Geometry geometry.PlanarGeometry
+    Geometry (1, 1) geometry.PlanarGeometry
     
     % Rod density [ kg / m3 ]
     Density (1, 1) double = 1
