@@ -31,8 +31,11 @@ function x = deformation(xi, xidot, xiddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%       * Change default value of XIDOT and XIDDOT if not given. They now will
+%       match the size of XI
 %   2022-08-03
 %       * Remove conversion of vectors to column vectors
 %   2022-07-20
@@ -59,17 +62,14 @@ if nargin < 1 || isempty(xi)
   xi = zeros(6, 1);
 end
 
-% Number of samples
-nc = size(xi, 2);
-
 % DEFORMATION(XI)
 if nargin < 2 || isempty(xidot)
-  xidot = zeros(6, nc);
+  xidot = 0 .* xi;
 end
 
 % DEFORMATION(XI, XIDOT)
 if nargin < 3 || isempty(xiddot)
-  xiddot = zeros(6, nc);
+  xiddot = 0 .* xi;
 end
 
 
