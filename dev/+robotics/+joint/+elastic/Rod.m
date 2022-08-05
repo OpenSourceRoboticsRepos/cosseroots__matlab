@@ -143,13 +143,16 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, vargs, nargs] = robotics.joint.elastic.Rod.parse( ...
+      [args, pargs, nargs] = robotics.joint.elastic.Rod.parse( ...
           robotics.joint.elastic.Rod.inputParser() ...
         , varargin{:} ....
       );
       
+      % Set additional properties of the parents' constructors
+      pargs.Code = 'Rod';
+      
       % Call parent constructor with the structure of unmatched arguments
-      obj@robotics.joint.elastic.ElasticJoint(vargs);
+      obj@robotics.joint.elastic.ElasticJoint(pargs);
       
       % Set strain model and convert into logical vector form
       obj.StrainModel = args.StrainModel;
