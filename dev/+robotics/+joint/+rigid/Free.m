@@ -12,17 +12,20 @@ classdef Free < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Free.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Free.parse( ...
           robotics.joint.rigid.Free.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'F';
-      vargs.NQ   = 4 + 3;
+      pargs.Code   = 'F';
+      pargs.NQ     = 4 + 3;
+      pargs.NQdot  = 3 + 3;
+      pargs.NQddot = 3 + 3;
+      pargs.Q0     = cosseroots.state.joint(tformunit(), twistunit(), twistunit());
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

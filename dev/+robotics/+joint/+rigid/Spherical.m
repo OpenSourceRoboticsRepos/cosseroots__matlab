@@ -12,17 +12,20 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Spherical.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Spherical.parse( ...
           robotics.joint.rigid.Spherical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'S';
-      vargs.NQ = 4;
+      pargs.Code   = 'S';
+      pargs.NQ     = 4 + 0;
+      pargs.NQdot  = 3 + 0;
+      pargs.NQddot = 3 + 0;
+      pargs.Q0     = cosseroots.state.joint(tformunit(), twistunit(), twistunit());
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

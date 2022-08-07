@@ -199,7 +199,14 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Number of strains
       obj.NS = sum(obj.AllowedStrain);
       % Number of generalized coordinates
-      obj.NQ = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
+      obj.NQ     = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
+      obj.NQdot  = obj.NQ;
+      obj.NQddot = obj.NQdot;
+      obj.Q0 = cosseroots.state.joint( ...
+          zeros(obj.NQ, 1) ...
+        , zeros(obj.NQdot, 1) ...
+        , zeros(obj.NQddot, 1) ...
+      );
       
       % Full spatial damping matrix
       obj.DampingMatrix = diag(zeros(6, 1));

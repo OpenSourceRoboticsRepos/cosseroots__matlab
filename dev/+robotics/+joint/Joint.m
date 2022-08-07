@@ -6,8 +6,17 @@ classdef Joint < robotics.body.Body
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
-    % Number of generalized coordinates
+    % Number of generalized position coordinates
     NQ (1, 1) double = 0
+    
+    % Number of generalized velocities coordinates
+    NQdot (1, 1) double = 0
+    
+    % Number of generalized acceleration coordinates
+    NQddot (1, 1) double = 0
+    
+    % Initial state of joint
+    Q0 (1, 1) struct = cosseroots.state.joint()
     
     % Code of joint
     Code (1, :) char = 'Joint'
@@ -33,9 +42,20 @@ classdef Joint < robotics.body.Body
       % Call parents' constructors
       obj@robotics.body.Body();
       
+      % Set defaults
+      if isempty(args.NQdot)
+        args.NQdot = args.NQ;
+      end
+      if isempty(args.NQddot)
+        args.NQddot = args.NQdot;
+      end
+      
       % Assign object properties
-      obj.Code = args.Code;
-      obj.NQ   = args.NQ;
+      obj.Code   = args.Code;
+      obj.NQ     = args.NQ;
+      obj.NQdot  = args.NQdot;
+      obj.NQddot = args.NQddot;
+      obj.Q0     = args.Q0;
       
     end
     
@@ -94,8 +114,11 @@ classdef Joint < robotics.body.Body
       
       ip = inputParser();
       
-      addParameter(ip, 'NQ', 0);
       addParameter(ip, 'Code', 'Joint');
+      addParameter(ip, 'NQ', 0);
+      addParameter(ip, 'NQdot', []);
+      addParameter(ip, 'NQddot', []);
+      addParameter(ip, 'Q0', cosseroots.state.joint());
       
       ip.FunctionName    = 'robotics.joint.Joint';
       ip.CaseSensitive   = false;

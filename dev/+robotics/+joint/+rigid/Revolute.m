@@ -12,16 +12,17 @@ classdef Revolute < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Revolute.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Revolute.parse( ...
           robotics.joint.rigid.Revolute.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.NQ = 1;
+      pargs.NQ = 1;
+      pargs.Q0 = cosseroots.state.joint(zeros(1, 1));
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

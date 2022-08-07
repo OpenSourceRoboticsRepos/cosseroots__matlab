@@ -21,16 +21,17 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Helical.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Helical.parse( ...
           robotics.joint.rigid.Helical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.NQ = 1;
+      pargs.NQ = 1;
+      pargs.Q0 = cosseroots.state.joint(zeros(1, 1));
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
       % Set object properties
       obj.Pitch = args.Pitch;

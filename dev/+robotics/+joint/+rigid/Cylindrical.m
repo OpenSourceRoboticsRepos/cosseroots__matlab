@@ -12,16 +12,17 @@ classdef Cylindrical < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Cylindrical.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Cylindrical.parse( ...
           robotics.joint.rigid.Cylindrical.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.NQ = 2;
+      pargs.NQ = 2;
+      pargs.Q0 = cosseroots.state.joint(zeros(2, 1));
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

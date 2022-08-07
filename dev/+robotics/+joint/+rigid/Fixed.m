@@ -12,17 +12,18 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Fixed.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Fixed.parse( ...
           robotics.joint.rigid.Fixed.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'X';
-      vargs.NQ   = 0;
+      pargs.Code = 'X';
+      pargs.NQ   = 0;
+      pargs.Q0   = cosseroots.state.joint(zeros(0, 1));
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

@@ -12,16 +12,17 @@ classdef Prismatic < robotics.joint.rigid.RigidJoint
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.Prismatic.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.Prismatic.parse( ...
           robotics.joint.rigid.Prismatic.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.NQ = 1;
+      pargs.NQ = 1;
+      pargs.Q0 = cosseroots.state.joint(zeros(1, 1));
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(vargs);
+      obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     
