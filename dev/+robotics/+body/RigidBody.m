@@ -68,10 +68,10 @@ classdef RigidBody < robotics.body.Body
       
       % Fill in missing values
       if isempty(args.MomentOfInertia)
-        args.MomentOfInertia = obj.Mass * obj.Geometry.InertiaTensor;
+        args.MomentOfInertia = args.Mass * args.Geometry.InertiaTensor;
       end
       if isempty(args.MassMatrix)
-        args.MassMatrix = blkdiag(obj.MomentOfInertia, obj.Mass * eye(3, 3));
+        args.MassMatrix = blkdiag(args.MomentOfInertia, args.Mass * eye(3, 3));
       end
       
       % Assign values
