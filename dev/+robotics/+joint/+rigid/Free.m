@@ -22,7 +22,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
       pargs.NQ     = 4 + 3;
       pargs.NQdot  = 3 + 3;
       pargs.NQddot = 3 + 3;
-      pargs.Q0     = cosseroots.state.joint(tformunit(), twistunit(), twistunit());
+      pargs.Q0     = robotics.state.joint(tformunit(), twistunit(), twistunit());
       
       % Call parent constructor with left-over arguments
       obj@robotics.joint.rigid.RigidJoint(pargs);

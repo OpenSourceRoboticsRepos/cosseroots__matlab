@@ -16,7 +16,7 @@ classdef Joint < robotics.body.Body
     NQddot (1, 1) double = 0
     
     % Initial state of joint
-    Q0 (1, 1) struct = cosseroots.state.joint()
+    Q0 (1, 1) struct = robotics.state.joint()
     
     % Code of joint
     Code (1, :) char = 'Joint'
@@ -118,7 +118,7 @@ classdef Joint < robotics.body.Body
       addParameter(ip, 'NQ', 0);
       addParameter(ip, 'NQdot', []);
       addParameter(ip, 'NQddot', []);
-      addParameter(ip, 'Q0', cosseroots.state.joint());
+      addParameter(ip, 'Q0', robotics.state.joint());
       
       ip.FunctionName    = 'robotics.joint.Joint';
       ip.CaseSensitive   = false;

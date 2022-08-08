@@ -20,7 +20,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
       % Set properties for parent
       pargs.Code = 'X';
       pargs.NQ   = 0;
-      pargs.Q0   = cosseroots.state.joint(zeros(0, 1));
+      pargs.Q0   = robotics.state.joint(zeros(0, 1));
       
       % Call parent constructor with left-over arguments
       obj@robotics.joint.rigid.RigidJoint(pargs);

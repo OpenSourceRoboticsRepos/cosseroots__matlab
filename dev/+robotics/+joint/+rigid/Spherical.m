@@ -22,7 +22,7 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
       pargs.NQ     = 4 + 0;
       pargs.NQdot  = 3 + 0;
       pargs.NQddot = 3 + 0;
-      pargs.Q0     = cosseroots.state.joint(tformunit(), twistunit(), twistunit());
+      pargs.Q0     = robotics.state.joint(tformunit(), twistunit(), twistunit());
       
       % Call parent constructor with left-over arguments
       obj@robotics.joint.rigid.RigidJoint(pargs);
