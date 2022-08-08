@@ -1,4 +1,4 @@
-function ypj = forward(joint, t, xp, qj)
+function ypj = forward(joint, t, xp, qj, options)
 %% FORWARD Calculate the forward kinematic transformation of a Joint
 %
 % XPJ = FORWARD(JOINT, T, XP, QJ) calculates the kinematic forward
@@ -22,6 +22,9 @@ function ypj = forward(joint, t, xp, qj)
 %                             qdot    Qx1
 %                             qddot   Qx1
 %                           of joint JOINT's state.
+%
+%   OPTIONS                 Options structure to parametrize some lower-level
+%                           algorithms.
 %
 % Outputs:
 %
@@ -47,10 +50,17 @@ function ypj = forward(joint, t, xp, qj)
 %% Parse arguments
 
 % FORWARD(JOINT, T, XP, QJ)
-narginchk(4, 4);
+% FORWARD(JOINT, T, XP, QJ, OPTIONS)
+narginchk(4, 5);
+
 % FORWARD(___)
 % YPJ = FORWARD(___)
 nargoutchk(0, 3);
+
+% FORWARD(JOINT, T, XP, QJ)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 

@@ -1,7 +1,9 @@
-function vF0Qa = backward(joint, t, xc, qj, Fj, vxc, vqj, vFj)
+function vF0Qa = backward(joint, t, x, q, F, vx, vq, vF, options)
 %% BACKWARD
 %
-% VF0QA = BACKWARD(JOINT, T, XC, QJ, FJ, VXC, VQJ, VFJ)
+% VF0QA = BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
+%
+% VF0QA = BACKWARD(___, OPTIONS)
 %
 % Inputs:
 %
@@ -9,32 +11,35 @@ function vF0Qa = backward(joint, t, xc, qj, Fj, vxc, vqj, vFj)
 % 
 %   T                       Scalar time
 %
-%   XC                      Kinematic state structure with fields
+%   X                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %                           of the joint's attached body.
 %
-%   QJ                      Joint state structure of joint JOINT with fields
+%   Q                       Joint state structure of joint JOINT with fields
 %                             q       Qx1
 %                             qd      Qx1
 %                             qddot   Qx1
 %
-%   FJ                      6x1 vector of forces on joint's succeeding body.
+%   F                       6x1 vector of forces on joint's succeeding body.
 %
-%   VXC                     Kinematic variation state structure of body with
+%   VX                      Kinematic variation state structure of body with
 %                           fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VQJ                     Kinematic variation state structure of joint with
+%   VQ                      Kinematic variation state structure of joint with
 %                           fields
 %                             q       QxV
 %                             qdot    QxV
 %                             qddot   QxV
 %
-%   VFJ                     6xV array of variation of forces on joint.
+%   VF                      6xV array of variation of forces on joint.
+%
+%   OPTIONS                 Options structure to parametrize some lower-level
+%                           algorithms.
 
 
 
@@ -49,28 +54,35 @@ function vF0Qa = backward(joint, t, xc, qj, Fj, vxc, vqj, vFj)
 
 %% Parse arguments
 
-% BACKWARD(JOINT, T, XC, QJ, FJ, VXC, VQJ, VFJ)
-narginchk(8, 8);
+% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
+% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF, OPTIONS)
+narginchk(8, 9);
+
 % BACKWARD(___)
 % VF0QA = BACKWARD(___)
 nargoutchk(0, 1);
+
+% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
+if nargin < 9 || isempty(options)
+  options = struct();
+end
 
 
 
 %% Algorithm 
 
 % Get model information of joint
-[g, S] = robotics.joint.model(joint, qj);
+[g, S] = robotics.joint.model(joint, q);
 
 % Variation of geometric transformation
-vzeta = S * vqj.q;
+vzeta = S * vq.q;
 
 % Variation of force transmitted by joint
-vF0 = transpose(adginv(g)) * vFj + ...
-    - adaty(transpose(adginv(g)) * Fj) * vzeta;
+vF0 = transpose(adginv(g)) * vF + ...
+    - adaty(transpose(adginv(g)) * F) * vzeta;
 
 % Variation of internal actuation of joint
-vQa = transpose(S) * vFj;
+vQa = transpose(S) * vF;
 
 
 

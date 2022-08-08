@@ -1,4 +1,4 @@
-function F0Qa = backward(joint, t, xj, qj, Fj)
+function F0Qa = backward(joint, t, xj, qj, Fj, options)
 %% BACKWARD Evaluate the kinematic backward transformation of a rigid joint
 %
 % F0QA = BACKWARD(JOINT, T, XC, QJ, FJ) calculates the kinematic backward
@@ -38,8 +38,10 @@ function F0Qa = backward(joint, t, xj, qj, Fj)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-01
+% Date: 2022-08-08
 % Changelog:
+%   2022-08-08
+%       * Add input argument `OPTIONS`
 %   2022-08-01
 %       * Initial release
 
@@ -48,10 +50,17 @@ function F0Qa = backward(joint, t, xj, qj, Fj)
 %% Parse arguments
 
 % BACKWARD(JOINT, T, XJ, QJ, FJ)
-narginchk(5, 5);
+% BACKWARD(JOINT, T, XJ, QJ, FJ, OPTIONS)
+narginchk(5, 6);
+
 % BACKWARD(___)
 % F0QA = BACKWARD(___)
 nargoutchk(0, 1);
+
+% BACKWARD(JOINT, T XJ, QJ, FJ)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
 
 
 
