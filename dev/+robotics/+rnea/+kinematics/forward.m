@@ -1,4 +1,4 @@
-function xc = forward(xp, xj)
+function xc = forward(x, j)
 %% FORWARD Forward kinematics of the RNEA to calculate child kinematic states
 %
 % XC = FORWARD(XP, XJ) calculates the kinematic state XC of the body attached to
@@ -45,15 +45,15 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Position / transformation
-g       = tmat2tform(tform2tmat(xp.g) * tform2tmat(xj.g));
+g       = tmat2tform(tform2tmat(x.g) * tform2tmat(j.g));
 
 % Twists
-eta     = adginv(xj.g) * xp.eta + ...
-        + xj.eta;
+eta     = adginv(j.g) * x.eta + ...
+        + j.eta;
 
 % Twist velocities
-etadot  = adginv(xj.g) * (  xp.etadot + ady(xj.eta) * xp.eta) + ...
-        + xj.etadot;
+etadot  = adginv(j.g) * x.etadot + ady(eta) * j.eta + ...
+        + j.etadot;
 
 
 
