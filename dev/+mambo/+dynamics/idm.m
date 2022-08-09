@@ -1,28 +1,24 @@
-function F0Qa = idm(sys, t, x, q, f4, options)
+function F0Qa = idm(mdl, t, q, fext, options)
 %% IDM Inverse dynamics model of the whole system
 %
-% IDM(SYS, T, X, Q, F4)
+% IDM(MDL, T, Q, FEXT)
 %
-% IDM(SYS, T, X, Q, F4, OPTIONS)
+% IDM(MDL, T, Q, FEXT, OPTIONS)
 %
 % Inputs:
 %
-%   SYS                     System object.
+%   MDL                     System object.
 % 
 %   T                       Scalar time at which to evaluate the IDM.
 %
-%   X                       Kinematic state structure with fields
-%                             g       7x1
-%                             eta     6x1
-%                             etadot  6x1
-%
 %   Q                       Joint state structure with fields
 %                             q       Qx1
-%                             qd      Qx1
+%                             qdot    Qx1
 %                             qddot   Qx1
 % 
-%   F4                      6x1 vector of distal forces in world frame on body 4
-%                           (right drone).
+%   FEXT                    1x4 structure array of efforts with fields
+%                             f       6x1
+%                             qa      QJx1
 %
 %   OPTIONS                 Options structure to parametrize some lower-level
 %                           algorithms.
@@ -45,180 +41,27 @@ function F0Qa = idm(sys, t, x, q, f4, options)
 
 %% Parse arguments
 
-% IDM(SYS, T, X, Q, F4)
-% IDM(SYS, T, X, Q, F4, OPTIONS)
-narginchk(5, 6);
+% IDM(MDL, T, Q, FEXT)
+% IDM(MDL, T, Q, FEXT, OPTIONS)
+narginchk(4, 5);
 
 % F0 = IDM(___)
 nargoutchk(0, 1);
 
-
-
-%% Setup
-
-% World state
-x_0 = cosseroots.state.kinematics( ...
-    tformunit() ...
-  , twistunit() ...
-  , twistunit() ...
-);
-
-% External forces on bodies
-f1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-f2 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-f3 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
+% IDM(MDL, T, Q, FEXT)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
 
 
 
-%% Forward Projection
+%% Algorithm
 
-% Joint 1: world to drone left
-j_1 = cosseroots.state.kinematics( ...
-  robotics.joint.kinematics.forward( ...
-      sys.Joint(1) ...
-    , t ...
-    , x_0, q(1) ...
-  ) ...
-);
+% Forward projection
+x   =   mambo.kinematics.forward(mdl, t, q, options);
 
-% Body 1: drone left
-x_1 = cosseroots.state.kinematics(robotics.rnea.kinematics.forward(x_0, j_1));
-
-
-% Joint 2: left drone to virtual body left (fixed/revolute)
-j_2 = cosseroots.state.kinematics( ...
-  robotics.joint.kinematics.forward( ...
-      sys.Joint(2) ...
-    , t ...
-    , x_1, q(2) ...
-  ) ...
-);
-
-% Body 2: virtual body left
-x_2 = cosseroots.state.kinematics(robotics.rnea.kinematics.forward(x_1, j_2));
-
-
-% Joint 3: virtual body left to virtual body right (rod)
-j_3 = cosseroots.state.kinematics( ...
-  cosseroots.kinematics.forward( ...
-      sys.Joint(3) ...
-    , t ...
-    , x_2, q(3) ...
-  ) ...
-);
-
-% Body 3: virtual body right
-x_3 = cosseroots.state.kinematics(robotics.rnea.kinematics.forward(x_2, j_3));
-
-
-% Joint 4: virtual body right to drone right (fixed/revolute)
-j_4 = cosseroots.state.kinematics( ...
-  robotics.joint.kinematics.forward( ...
-      sys.Joint(4) ...
-    , t ...
-    , x_3, q(4) ...
-  ) ...
-);
-
-% Body 4: drone right
-x_4 = cosseroots.state.kinematics(robotics.rnea.kinematics.forward(x_3, j_4));
-
-
-
-%% Forces on Joints
-
-% Body 1: drone left
-F1 = transpose(adg(quat2tform(tform2quat(x_1.g)))) * f1;
-F_1 = cosseroots.state.effort( ...
-  -robotics.dynamics.idm(sys.Body(1), t, x_1) + ...
-  + F1 ...
-);
-% Body 2: virtual body left
-F2 = transpose(adg(quat2tform(tform2quat(x_2.g)))) * f2;
-F_2 = cosseroots.state.effort( ...
-  -robotics.dynamics.idm(sys.Body(2), t, x_2) + ...
-  + F2 ...
-);
-% Body 3: virtual body right
-F3 = transpose(adg(quat2tform(tform2quat(x_3.g)))) * f3;
-F_3 = cosseroots.state.effort( ...
-  -robotics.dynamics.idm(sys.Body(3), t, x_3) + ...
-  + F3 ...
-);
-% Body 4: drone right
-F4 = transpose(adg(quat2tform(tform2quat(x_4.g)))) * f4;
-F_4 = cosseroots.state.effort( ...
-  -robotics.dynamics.idm(sys.Body(4), t, x_4) + ...
-  + F4 ...
-);
-
-
-
-%% Backward Projection
-
-% Apply force of joint 4's child bodies
-F_4.f = F_4.f;
-
-% Joint 4: virtual body right to drone right (fixed/revolute)
-f_4_3 = cosseroots.state.effort( ...
-  robotics.joint.kinematics.backward( ...
-    sys.Joint(4) ...
-    , t ...
-    , x_4, q(4), F_4.f ...
-  ) ...
-);
-
-
-% Apply force of joint 3's child bodies
-F_3.f = F_3.f + f_4_3.f;
-
-% Joint 3: virtual body left to virtual body right (rod)
-f_3_2 = cosseroots.state.effort( ...
-  cosseroots.kinematics.backward( ...
-      sys.Joint(3) ...
-    , t ...
-    , x_3, q(3), -F_3.f ...
-  ) ...
-);
-
-
-% Apply force of joint 2's child bodies
-F_2.f = F_2.f + f_3_2.f;
-
-% Joint 2: drone left to virtual body left (fixed/revolute)
-f_2_1 = cosseroots.state.effort( ...
-  robotics.joint.kinematics.backward( ...
-    sys.Joint(2) ...
-    , t ...
-    , x_2, q(2), F_2.f ...
-  ) ...
-);
-
-
-% Apply force of joint 1's child bodies
-F_1.f = F_1.f + f_2_1.f;
-
-% Joint 1: free joint, project forces through
-f_1_0 = cosseroots.state.effort( ...
-  robotics.joint.kinematics.backward( ...
-    sys.Joint(1) ...
-    , t ...
-    , x_1, q(1), F_1.f ...
-  ) ...
-);
-
-
-
-%% Make Output
-
-% F0Qa = IDM(___)
-% Stack of all joint actuation forces
-F0Qa = [ ...
-  -f_1_0.qa ; ...
-  -f_2_1.qa ; ...
-  -f_3_2.qa ; ...
-  -f_4_3.qa ; ...
-];
+% Backward projection
+F0Qa = mambo.kinematics.backward(mdl, t, x, q, fext, options);
 
 
 end
