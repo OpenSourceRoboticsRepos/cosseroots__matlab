@@ -49,11 +49,11 @@ g       = tmat2tform(tform2tmat(x.g) * tform2tmat(j.g));
 
 % Twists
 eta     = adginv(j.g) * x.eta + ...
-        + j.eta;
+          + j.eta;
 
 % Twist velocities
 etadot  = adginv(j.g) * x.etadot + ady(eta) * j.eta + ...
-        + j.etadot;
+          + j.etadot;
 
 
 
