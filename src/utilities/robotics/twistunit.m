@@ -48,6 +48,8 @@ end
 
 %% Algorithm
 
+warning('You used `TWISTUNIT`. Are you sure you did not intent do use `TWISTZERO`?');
+
 w = ones(6, n);
 
 
