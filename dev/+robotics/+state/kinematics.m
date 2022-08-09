@@ -77,12 +77,12 @@ nc = size(g, 2);
 
 % KINEMATICS(G)
 if nargin < 2 || isempty(eta)
-  eta = twistunit(nc);
+  eta = twistzero(nc);
 end
 
 % KINEMATICS(G, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistunit(nc);
+  etadot = twistzero(nc);
 end
 
 % KINEMATICS(Y)
