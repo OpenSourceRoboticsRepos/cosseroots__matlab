@@ -29,8 +29,10 @@ function x = kinematics(g, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-20
+% Date: 2022-08-09
 % Changelog:
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-07-20
 %       * Speed and robustness improvements
 %   2022-05-02
@@ -79,12 +81,12 @@ nc = size(g, 2);
 
 % KINEMATICS(G)
 if nargin < 2 || isempty(eta)
-  eta = twistunit(nc);
+  eta = twistzero(nc);
 end
 
 % KINEMATICS(G, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistunit(nc);
+  etadot = twistzero(nc);
 end
 
 % KINEMATICS(Y)

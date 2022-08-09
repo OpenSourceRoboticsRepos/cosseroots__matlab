@@ -1,20 +1,29 @@
 function w = twistunit(n)%#codegen
-%% TWISTUNIT
+%% TWISTUNIT Create a unit twist i.e., a twist of all ones
+%
+% W = TWISTUNIT() creates a 6D unit twist i.e., a 6x1 vector of all ones.
+%
+% W = TWISTUNITS(N) creates a N 6x1 unit twist vectors i.e., a 6xN unit twist
+% array.
 %
 % Inputs:
 % 
-%   N                       Description of argument N
+%   N                       Number of twists to create.
 %
 % Outputs:
 %
-%   W                       Description of argument W
+%   W                       6xN array of unit twists.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-26
+% Date: 2022-08-09
 % Changelog:
+%   2022-08-09
+%       * Update H1
+%       * Change definition of "unit twist" now following the math definition
+%       i.e., a unit twist is a twist of all ones
 %   2022-04-26
 %       * Initial release
 
@@ -39,7 +48,7 @@ end
 
 %% Algorithm
 
-w = zeros(6, n);
+w = ones(6, n);
 
 
 end

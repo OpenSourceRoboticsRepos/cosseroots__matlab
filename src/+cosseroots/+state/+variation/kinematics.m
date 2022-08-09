@@ -29,8 +29,10 @@ function x = kinematics(zeta, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-05
+% Date: 2022-08-09
 % Changelog:
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-08-05
 %       * Use `HSLICE` to preserve correct dimensionality of arrays
 %   2022-08-03
@@ -79,12 +81,12 @@ nc = size(zeta, 2);
 
 % KINEMATICS(ZETA)
 if nargin < 2 || isempty(eta)
-  eta = twistunit(nc);
+  eta = twistzero(nc);
 end
 
 % KINEMATICS(ZETA, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistunit(nc);
+  etadot = twistzero(nc);
 end
 
 % KINEMATICS(Y)

@@ -57,8 +57,10 @@ function vy0 = backward(rod, t, xk, xe, F1, vxk, vxe, vF1, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-08-09
 % Changelog:
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-08-04
 %       * Add argument VF1 representing the absolute variation of the distal
 %       force in distal body coordinates
@@ -172,8 +174,8 @@ vxd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 % State structure
 xk_ = cosseroots.state.kinematics( ...
     tformunit(nn) ...
-  , twistunit(nn) ...
-  , twistunit(nn) ...
+  , twistzero(nn) ...
+  , twistzero(nn) ...
 );
 
 % Initial value of integration
