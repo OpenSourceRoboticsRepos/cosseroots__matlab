@@ -1,0 +1,146 @@
+function [vx, vj] = forward(mdl, t, q, vq, options)
+%% FORWARD Variation of forward projection of a Locomotor
+%
+% VX = FORWARD(MDL, T, Q, VQ)
+%
+% VX = FORWARD(___, OPTIONS) allows passing additional options to underlying
+% algorithms.
+%
+% [VX, VJ] = FORWARD(___) also returns the variation of each joint's kinematic
+% transformation.
+%
+% Inputs:
+%
+%   SYS                     Description of argument SYS
+% 
+%   T                       Description of argument T
+% 
+%   Q                       Description of argument Q
+% 
+%   FEXT                    Description of argument FEXT
+% 
+%   VQ                      Description of argument VQ
+%
+%   OPTIONS                 Description of argument OPTIONS
+%
+% Outputs:
+%
+%   VX                      Description of argument VX
+%
+%   VJ                      Description of argument VJ
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-08-08
+% Changelog:
+%   2022-08-08
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% FORWARD(MDL, T, Q, VQ)
+% FORWARD(MDL, T, Q, VQ, OPTIONS)
+narginchk(4, 5);
+
+% FORWARD(___)
+% VX = FORWARD(___)
+% [VX, VJ] = FORWARD(___)
+nargoutchk(0, 2);
+
+% FORWARD(MDL, T, Q, VQ)
+if nargin < 5 || isempty(options)
+  options = struct();
+end
+
+
+
+%% Setup
+
+% Number of joints/bodies
+nj = mdl.NJoints;
+
+% Variation of each body
+vx = repmat(robotics.state.variation.kinematics(), 1, nj);
+vj = repmat(robotics.state.variation.kinematics(), 1, nj);
+
+% World object
+ xw = mdl.World;
+vxw = robotics.state.variation.kinematics(zeros(6, mdl.NV));
+ x0 = robotics.state.kinematics();
+vx0 = robotics.state.variation.kinematics(zeros(6, mdl.NV));
+
+
+
+%% Algorithm
+
+% Forward projection
+[x, j] = mambo.kinematics.forward(mdl, t, q, options);
+
+% Forward recursion
+for ij = 1:1:nj
+  % Joint object
+  j_ = mdl.Joint(ij);
+  
+  % Joint tree configuration
+  jt = mdl.Tree(ij);
+  
+  % Parent body's index
+  p = jt.Parent;
+  
+  % Parent is another body
+  if p ~= 0
+     xp =  x(p);
+    vxp = vx(p);
+  
+  % Parent is world
+  else
+     xp =  xw;
+    vxp = vxw;
+  
+  end
+  
+  % Elastic joint transformation
+  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
+    vj(ij) = robotics.state.variation.kinematics( ...
+      cosseroots.variation.forward( ...
+          mdl.Joint(ij) ...
+        , t ...
+        ,  x0,  q(ij) ...
+        , vx0, vq(ij) ...
+      ) ...
+    );
+    
+  % Rigid joint transformation
+  else
+    vj(ij) = robotics.state.variation.kinematics( ...
+      robotics.joint.variation.forward( ...
+          mdl.Joint(ij) ...
+        , t ...
+        ,  xp,  q(ij) ...
+        , vxp, vq(ij) ...
+      ) ...
+    );
+    
+  end
+  
+  % Child body transformation
+  vx(ij) = robotics.state.variation.kinematics( ...
+    robotics.rnea.variation.forward( ...
+         xp,  j(ij) ...
+      , vxp, vj(ij) ...
+    ) ...
+  );
+
+end
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
