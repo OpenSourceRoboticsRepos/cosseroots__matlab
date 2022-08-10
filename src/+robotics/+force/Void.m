@@ -54,7 +54,7 @@ classdef Void < robotics.force.Force
     function vF = variation(obj, bdy, t, x, vx)
       %% VARIATION
       %
-      % VF = VALUE(OBJ, BODY, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, T, X, VX)
       %
       % Inputs:
       %
