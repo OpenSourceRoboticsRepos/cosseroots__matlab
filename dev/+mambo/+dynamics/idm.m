@@ -1,5 +1,5 @@
 function F0Qa = idm(mdl, t, q, fext, options)
-%% IDM Inverse dynamics model of the whole system
+%% IDM Inverse dynamics model of a full SMMS
 %
 % IDM(MDL, T, Q, FEXT)
 %

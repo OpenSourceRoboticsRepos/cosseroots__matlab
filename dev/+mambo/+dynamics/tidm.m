@@ -1,5 +1,5 @@
 function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)
-%% TIDM Tangent of inverse dynamics model of the whole system
+%% TIDM Tangent of inverse dynamics model of a full SMMS
 %
 % [F0QA, VF0QA] = TIDM(MDL, T, Q, FEXT, VQ)
 %
