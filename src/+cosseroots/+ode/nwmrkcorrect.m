@@ -65,10 +65,10 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Split solutions into rigid and elastic solutions
-[un_r,     un_e]     = unbundle(up, 7, -1);
-[udotn_r,  udotn_e]  = unbundle(udotp, 6, -1);
+[un_r,     un_e]     = unbundle(up    , 7, -1);
+[udotn_r,  udotn_e]  = unbundle(udotp , 6, -1);
 [uddotn_r, uddotn_e] = unbundle(uddotp, 6, -1);
-[incu_r,   incu_e]   = unbundle(inck, 6, -1);
+[incu_r,   incu_e]   = unbundle(inck  , 6, -1);
 
 % Correct rigid solutions using SO3
 [un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(un_r, udotn_r, uddotn_r, incu_r, options);
@@ -76,8 +76,8 @@ nargoutchk(3, 3);
 [un_e, udotn_e, uddotn_e] = nwmrkcorrect(un_e, udotn_e, uddotn_e, incu_e, options);
 
 % Re-combine solutions4
-un     = [ un_r ;     un_e ];
-udotn  = [ udotn_r ;  udotn_e ];
+un     = [ un_r     ; un_e     ];
+udotn  = [ udotn_r  ; udotn_e  ];
 uddotn = [ uddotn_r ; uddotn_e ];
 
 
