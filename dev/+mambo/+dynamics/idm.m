@@ -58,7 +58,7 @@ end
 %% Algorithm
 
 % Forward projection
-x   =   mambo.kinematics.forward(mdl, t, q, options);
+x    = mambo.kinematics.forward(mdl, t, q, options);
 
 % Backward projection
 F0Qa = mambo.kinematics.backward(mdl, t, x, q, fext, options);
