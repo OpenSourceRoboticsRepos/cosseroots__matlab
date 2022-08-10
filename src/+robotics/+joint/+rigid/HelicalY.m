@@ -12,16 +12,16 @@ classdef HelicalY < robotics.joint.rigid.Helical
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.HelicalY.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.HelicalY.parse( ...
           robotics.joint.rigid.HelicalY.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Hy';
+      pargs.Code = 'Hy';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.Helical(vargs);
+      obj@robotics.joint.rigid.Helical(pargs);
       
     end
     

@@ -84,7 +84,7 @@ classdef Joint < robotics.body.Body
   %% STATIC PROTECTED METHODS
   methods ( Static, Access = protected )
     
-    function [args, vargs, nargs] = parse(ip, varargin)
+    function [args, pargs, nargs] = parse(ip, varargin)
       %% PARSE
       
       
@@ -95,7 +95,7 @@ classdef Joint < robotics.body.Body
       parse(ip, varargin{:});
       
       args  = ip.Results;
-      vargs = ip.Unmatched;
+      pargs = ip.Unmatched;
       nargs = numel(fieldnames(args));
       
     end

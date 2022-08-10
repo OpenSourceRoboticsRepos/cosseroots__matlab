@@ -12,16 +12,16 @@ classdef RevoluteY < robotics.joint.rigid.Revolute
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.RevoluteY.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.RevoluteY.parse( ...
           robotics.joint.rigid.RevoluteY.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Ry';
+      pargs.Code = 'Ry';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.Revolute(vargs);
+      obj@robotics.joint.rigid.Revolute(pargs);
       
     end
     

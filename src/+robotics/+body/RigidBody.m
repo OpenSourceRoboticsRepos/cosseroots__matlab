@@ -59,12 +59,12 @@ classdef RigidBody < robotics.body.Body
       % OBJ = RIGIDBODY(___)
       nargoutchk(0, 1);
       
-      [args, vargs, nargs] = robotics.body.RigidBody.parse( ...
+      [args, pargs, nargs] = robotics.body.RigidBody.parse( ...
           robotics.body.RigidBody.inputParser() ...
         , varargin{:} ....
       );
       
-      obj@robotics.body.Body(vargs);
+      obj@robotics.body.Body(pargs);
       
       % Fill in missing values
       if isempty(args.MomentOfInertia)

@@ -12,16 +12,16 @@ classdef PrismaticZ < robotics.joint.rigid.Prismatic
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.PrismaticZ.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.PrismaticZ.parse( ...
           robotics.joint.rigid.PrismaticZ.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Pz';
+      pargs.Code = 'Pz';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.Prismatic(vargs);
+      obj@robotics.joint.rigid.Prismatic(pargs);
       
     end
     

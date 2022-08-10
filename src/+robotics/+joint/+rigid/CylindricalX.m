@@ -12,16 +12,16 @@ classdef CylindricalX < robotics.joint.rigid.Cylindrical
       
       
       % Parse arguments
-      [args, vargs, nargs] = robotics.joint.rigid.CylindricalX.parse( ...
+      [args, pargs, nargs] = robotics.joint.rigid.CylindricalX.parse( ...
           robotics.joint.rigid.CylindricalX.inputParser() ...
         , varargin{:} ...
       );
       
       % Set properties for parent
-      vargs.Code = 'Cx';
+      pargs.Code = 'Cx';
       
       % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.Cylindrical(vargs);
+      obj@robotics.joint.rigid.Cylindrical(pargs);
       
     end
     

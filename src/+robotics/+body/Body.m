@@ -47,7 +47,7 @@ classdef ( Abstract ) Body < handle ...
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, vargs, nargs] = robotics.body.Body.parse( ...
+      [args, pargs, nargs] = robotics.body.Body.parse( ...
           robotics.body.Body.inputParser() ...
         , varargin{:} ....
       );
@@ -68,7 +68,7 @@ classdef ( Abstract ) Body < handle ...
   %% STATIC PROTECTED METHODS
   methods ( Static, Access = protected )
     
-    function [args, vargs, nargs] = parse(ip, varargin)
+    function [args, pargs, nargs] = parse(ip, varargin)
       %% PARSE
       
       
@@ -79,7 +79,7 @@ classdef ( Abstract ) Body < handle ...
       parse(ip, varargin{:});
       
       args  = ip.Results;
-      vargs = ip.Unmatched;
+      pargs = ip.Unmatched;
       nargs = numel(fieldnames(args));
       
     end
