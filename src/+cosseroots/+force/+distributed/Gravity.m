@@ -71,7 +71,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
     function vF = variation(obj, bdy, s, t, x, vx)
       %% VARIATION
       %
-      % VF = VALUE(OBJ, BODY, S, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, S, T, X, VX)
       %
       %   OBJ               Force object.
       %

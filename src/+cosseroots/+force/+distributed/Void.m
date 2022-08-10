@@ -25,7 +25,7 @@ classdef Void < cosseroots.force.distributed.DistributedForce
     function F = value(obj, bdy, s, t, x)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, S, T, X)
+      % F = VARIATION(OBJ, BODY, S, T, X)
       %
       % Inputs:
       %
