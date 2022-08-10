@@ -27,8 +27,10 @@ function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-08
+% Date: 2022-08-10
 % Changelog:
+%   2022-08-10
+%       * Pass `OPTIONS` structure down to joint kinematics functions
 %   2022-08-08
 %       * Initial release
 
@@ -89,7 +91,7 @@ for ij = 1:1:nj
     , vx(ij) ...
   );
   
-  F(ij)  = robotics.state.effort(Fij - Fext);
+   F(ij) = robotics.state.effort(Fij - Fext);
   vF(ij) = robotics.state.variation.effort(vFij - vFext);
   
 end
@@ -116,6 +118,7 @@ for ij = nj:-1:1
         , t ...
         ,  x(ij),  q(ij),  -F(ij).f ...
         , vx(ij), vq(ij), -vF(ij).f ...
+        , options ...
       ) ...
     );
   
@@ -127,6 +130,7 @@ for ij = nj:-1:1
         , t ...
         ,  x(ij),  q(ij),  F(ij).f ...
         , vx(ij), vq(ij), vF(ij).f ...
+        , options ...
       ) ...
     );
   

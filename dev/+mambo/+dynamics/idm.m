@@ -34,6 +34,7 @@ function F0Qa = idm(mdl, t, q, fext, options)
 % Date: 2022-08-10
 % Changelog:
 %   2022-08-10
+%       * Pass `OPTIONS` structure down to joint kinematics functions
 %       * Change `FEXT` to be a simple 6xB array instead of a struct array
 %   2022-08-01
 %       * Initial release
