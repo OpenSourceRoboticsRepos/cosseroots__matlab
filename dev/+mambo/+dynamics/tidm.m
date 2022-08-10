@@ -16,8 +16,8 @@ function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)
 %                             qdot    Qx1
 %                             qddot   Qx1
 % 
-%   FEXT                    6xB vector of distal forces in world frame on all
-%                           bodies.
+%   FEXT                    6xB array of external forces acting on the system's
+%                           B bodies in world coordinates.
 %
 %   Q                       Joint state structure with fields
 %                             q       QxV
@@ -41,8 +41,10 @@ function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-10
 % Changelog:
+%   2022-08-10
+%       * Change `FEXT` to be a simple 6xB array instead of a struct array
 %   2022-08-03
 %       * Initial release
 
@@ -179,7 +181,7 @@ for ij = 1:1:nj
               tform2quat(x(ij).g) ...
           ) ...
       ) ...
-    ) * fext(ij).f;
+    ) * fext(:,ij);
   vFext = robotics.force.variation(ang2twist(twist2ang(vx(ij).zeta)), Fext);
   
   % Force on joint
@@ -252,7 +254,7 @@ for ij = nj:-1:1
   % RNEA Backward kinematics
   % If body has a parent, apply force to parent's body
   if p ~= 0
-     F(p).f = robotics.rnea.kinematics.backward(F(p).f, Fjp(ij).f);
+     F(p).f = robotics.rnea.kinematics.backward(F(p).f,  Fjp(ij).f);
     vF(p).f = robotics.rnea.variation.backward(vF(p).f, vFjp(ij).f);
     
   end

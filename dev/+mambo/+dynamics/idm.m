@@ -16,9 +16,8 @@ function F0Qa = idm(mdl, t, q, fext, options)
 %                             qdot    Qx1
 %                             qddot   Qx1
 % 
-%   FEXT                    1x4 structure array of efforts with fields
-%                             f       6x1
-%                             qa      QJx1
+%   FEXT                    6xB array of external forces acting on the system's
+%                           B bodies in world coordinates.
 %
 %   OPTIONS                 Options structure to parametrize some lower-level
 %                           algorithms.
@@ -32,8 +31,10 @@ function F0Qa = idm(mdl, t, q, fext, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-01
+% Date: 2022-08-10
 % Changelog:
+%   2022-08-10
+%       * Change `FEXT` to be a simple 6xB array instead of a struct array
 %   2022-08-01
 %       * Initial release
 
@@ -55,7 +56,7 @@ end
 
 
 
-%% Algorithm
+%% Setup
 
 % Number of joints/bodies
 nj = mdl.NJoints;
@@ -136,7 +137,7 @@ for ij = 1:1:nj
               tform2quat(x(ij).g) ...
           ) ...
       ) ...
-    ) * fext(ij).f;
+    ) * fext(:,ij);
   % Forces on joint I from the "free-body" forces
   Fij = robotics.dynamics.idm( ...
       mdl.Body(ij) ...
