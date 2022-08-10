@@ -124,9 +124,10 @@ for ij = nj:-1:1
   
   end
   
+  % RNEA Backward kinematics
   % If body has a parent, apply force to parent's body
   if p ~= 0
-    F(p).f = F(p).f + Fjp(ij).f;
+    F(p).f = robotics.rnea.kinematics.backward(F(p).f, Fjp(ij).f);
     
   end
   
@@ -137,8 +138,7 @@ end
 %% Make Output
 
 % Stack all internal joint actuations
-F0Qa = -cat(1, Fjp.qa);
-
+F0Qa = cat(1, Fjp.qa);
 
 
 end
