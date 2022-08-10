@@ -30,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-08-10
 % Changelog:
+%   2022-08-10
+%       * Change post-processing of iterations counter. Now, it will return the
+%       correct number of iterations and not one too many
 %   2022-04-07
 %       * Use function `NWMRKINCSCALE` to scale increment depending on the
 %       integrator's operation mode
@@ -117,7 +120,7 @@ output = struct( ...
   ... % Function value at end / final residual
   , 'fval', fval ...
   ... % Number of iterations
-  , 'iterations', iteration ...
+  , 'iterations', iteration - 1 ...
   ... % Jacobian at end / final residual
   , 'jacobian', jacobian ...
   ... % Final step size
