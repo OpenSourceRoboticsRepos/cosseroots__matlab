@@ -60,9 +60,6 @@ nv = mdl.NV;
 
 % Forces on joints
 F = repmat(robotics.state.effort(), 1, nj);
-% External forces on bodies
-% Fext = repmat(robotics.state.effort(), 1, nj);
-Fext = nan(6, nj);
 
 % Variation of joint transmitted and, X, Q, F, VX, VQ internal forces
 vF   = repmat(robotics.state.variation.effort(), 1, nj);
@@ -75,13 +72,14 @@ vFjp = repmat(robotics.state.variation.effort(), 1, nj);
 % Calculate only body forces on joints
 for ij = 1:1:nj
   % External force on body in body frame
-  Fext(:,ij) = transpose( ...
+  Fext = transpose( ...
       adg( ...
           quat2tform( ...
               tform2quat(x(ij).g) ...
           ) ...
       ) ...
     ) * fext(ij).f;
+  vFext = robotics.force.variation(ang2twist(twist2ang(vx(ij).zeta)), Fext);
   
   % Force on joint
   [Fij, vFij] = robotics.dynamics.tidm( ...
@@ -91,29 +89,10 @@ for ij = 1:1:nj
     , vx(ij) ...
   );
   
-  F(ij) = robotics.state.effort(Fij);
-  vF(ij) = robotics.state.variation.effort( ...
-      vFij + ...
-      - robotics.force.variation(ang2twist(twist2ang(vx(ij).zeta)), Fext(ij)) ...
-  );
+  F(ij)  = robotics.state.effort(Fij - Fext);
+  vF(ij) = robotics.state.variation.effort(vFij - vFext);
   
 end
-
-
-
-%% Variation of forces on Joints
-
-% % Body 1: virtual body left
-% [~, vxF1] = robotics.dynamics.tidm(mdl.Body(1), t, x(1), vx(1));
-% vxF1 = vxF1 + ...
-%       - cosseroots.variation.force(ang2twist(twist2ang(vx(1).zeta)), transpose(adg(quat2tform(tform2quat(x(1).g)))) * fext(1).f);
-% vF(1) = robotics.state.variation.effort(vxF1);
-% 
-% % Body 2: virtual body right
-% [~, vxF2] = robotics.dynamics.tidm(mdl.Body(2), t, x(2), vx(2));
-% vxF2 = vxF2 + ...
-%       - cosseroots.variation.force(ang2twist(twist2ang(vx(2).zeta)), transpose(adg(quat2tform(tform2quat(x(2).g)))) * fext(2).f);
-% vF(2) = robotics.state.variation.effort(vxF2);
 
 
 
