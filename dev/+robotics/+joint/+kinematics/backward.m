@@ -1,9 +1,9 @@
-function F0Qa = backward(joint, t, xj, qj, Fj, options)
+function F0Qa = backward(joint, t, x, q, F, options)
 %% BACKWARD Evaluate the kinematic backward transformation of a rigid joint
 %
-% F0QA = BACKWARD(JOINT, T, XC, QJ, FJ) calculates the kinematic backward
-% transformation F0QA = [ F0 ; QA ] of joint JOINT given its joint state QJ and
-% its child body's state XC. The forces FJ acting on the joint are transformed
+% F0QA = BACKWARD(JOINT, T, X, Q, F) calculates the kinematic backward
+% transformation F0QA = [ F0 ; QA ] of joint JOINT given its joint state Q and
+% its child body's state X. The forces F acting on the joint are transformed
 % into the parent body's coordinate system yielding F0, as well as the internal
 % actuation QA;
 %
@@ -13,19 +13,19 @@ function F0Qa = backward(joint, t, xj, qj, Fj, options)
 % 
 %   T                       Scalar time
 %
-%   XJ                      Kinematic state structure with fields
+%   X                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %                           of the joint's succeeding body.
 %
-%   QJ                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Qx1
 %                             qdot    Qx1
 %                             qddot   Qx1
 %                           of joint JOINT's state.
 %
-%   FJ                      6x1 vector of forces on joint's succeeding body.
+%   F                       6x1 vector of forces on joint's succeeding body.
 %
 % Outputs:
 %
@@ -38,8 +38,10 @@ function F0Qa = backward(joint, t, xj, qj, Fj, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-08
+% Date: 2022-08-10
 % Changelog:
+%   2022-08-10
+%       * Change input argument names
 %   2022-08-08
 %       * Add input argument `OPTIONS`
 %   2022-08-01
@@ -49,8 +51,8 @@ function F0Qa = backward(joint, t, xj, qj, Fj, options)
 
 %% Parse arguments
 
-% BACKWARD(JOINT, T, XJ, QJ, FJ)
-% BACKWARD(JOINT, T, XJ, QJ, FJ, OPTIONS)
+% BACKWARD(JOINT, T, X, Q, F)
+% BACKWARD(JOINT, T, X, Q, F, OPTIONS)
 narginchk(5, 6);
 
 % BACKWARD(___)
@@ -67,7 +69,7 @@ end
 %% Algorithm
 
 % Get model information of joint
-[g, S] = robotics.joint.model(joint, qj);
+[g, S] = robotics.joint.model(joint, q);
 
 
 
@@ -75,9 +77,9 @@ end
 
 F0Qa = [ ...
   ... % Force transmitted by joint
-  transpose(adginv(g)) * Fj ; ...
+  transpose(adginv(g)) * F ; ...
   ... % Internal actuation of joint
-  transpose(S) * Fj ; ...
+  transpose(S) * F ; ...
 ];
 
 
