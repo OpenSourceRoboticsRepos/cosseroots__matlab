@@ -62,18 +62,20 @@ end
 
 %% Setup
 
-% Number of joints/bodies
+% Number of ...
 nj = mdl.NJoints;
+nv = mdl.NV;
+
+% World object
+ xw = mdl.World.X0;
+vxw = mdl.World.vX0;
+% Unit states
+ x0 = robotics.state.kinematics();
+vx0 = robotics.state.variation.kinematics(zeros(6, nv));
 
 % Variation of each body
 vx = repmat(robotics.state.variation.kinematics(), 1, nj);
 vj = repmat(robotics.state.variation.kinematics(), 1, nj);
-
-% World object
- xw = mdl.World;
-vxw = robotics.state.variation.kinematics(zeros(6, mdl.NV));
- x0 = robotics.state.kinematics();
-vx0 = robotics.state.variation.kinematics(zeros(6, mdl.NV));
 
 
 

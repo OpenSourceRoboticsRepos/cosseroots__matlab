@@ -62,13 +62,13 @@ end
 % Number of joints/bodies
 nj = mdl.NJoints;
 
+% World configuration
+xw = mdl.World.X0;
+x0 = robotics.state.kinematics();
+
 % Structure array of joint kinematics states and body kinematics states
 j = repmat(robotics.state.kinematics(), 1, nj);
 x = repmat(robotics.state.kinematics(), 1, nj);
-
-% World configuration
-xw = mdl.World;
-x0 = robotics.state.kinematics();
 
 
 

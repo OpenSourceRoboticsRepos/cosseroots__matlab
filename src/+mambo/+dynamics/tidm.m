@@ -69,13 +69,17 @@ end
 
 %% Setup
 
-% Number of things
+% Number of ...
 nj = mdl.NJoints;
 nv = mdl.NV;
 
 % World configuration
- xw = mdl.World;
-vxw = robotics.state.variation.kinematics(zeros(6, nv));
+ xw = mdl.World.X0;
+vxw = mdl.World.vX0;
+ F0 = zeros(6, 1);
+vF0 = zeros(6, nv);
+
+% Unit state
  x0 = robotics.state.kinematics();
 vx0 = robotics.state.variation.kinematics(zeros(6, nv));
 
@@ -266,6 +270,11 @@ for ij = nj:-1:1
      F(p).f = robotics.rnea.kinematics.backward(F(p).f,  Fjp(ij).f);
     vF(p).f = robotics.rnea.variation.backward(vF(p).f, vFjp(ij).f);
     
+  % Else, apply transmitted force to world
+  else
+     F0 =  F0 +  Fjp(ij).f;
+    vF0 = vF0 + vFjp(ij).f;
+    
   end
   
 end
@@ -275,11 +284,22 @@ end
 %% Make Output
 
 % [F0QA, VF0QA] = BACKWARD(___)
-% Stack all internal joint actuations
-F0Qa  = cat(1, Fjp.qa);
 
-% Stack of all variations of joint actuation forces
-vF0Qa = cat(1, vFjp.qa);
+% Floating base
+if mdl.FloatingBase
+  % Stack all internal joint actuations
+   F0Qa = cat(1,  Fjp.qa);
+  % Stack of all variations of joint actuation forces
+  vF0Qa = cat(1, vFjp.qa);
+
+% Fixed base
+else
+  % Stack all internal joint actuations
+   F0Qa = cat(1,  F0,  Fjp.qa);
+  % Stack of all variations of joint actuation forces
+  vF0Qa = cat(1, vF0, vFjp.qa);
+  
+end
 
 
 end

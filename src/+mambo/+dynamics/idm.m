@@ -62,6 +62,13 @@ end
 % Number of joints/bodies
 nj = mdl.NJoints;
 
+% World configuration
+xw = mdl.World.X0;
+F0 = zeros(6, 1);
+
+% Unit state
+x0 = robotics.state.kinematics();
+
 % Structure array of joint kinematic transformations
 j   = repmat(robotics.state.kinematics(), 1, nj);
 % Structure array of body kinematic transformations
@@ -70,10 +77,6 @@ x   = repmat(robotics.state.kinematics(), 1, nj);
 F   = repmat(robotics.state.effort(), 1, nj);
 % Efforts from joints onto their parents and joint internal efforts
 Fjp = repmat(robotics.state.effort(), 1, nj);
-
-% World configuration
-xw = mdl.World;
-x0 = robotics.state.kinematics();
 
 
 
@@ -192,6 +195,10 @@ for ij = nj:-1:1
   if p ~= 0
     F(p).f = robotics.rnea.kinematics.backward(F(p).f, Fjp(ij).f);
     
+  % Else, apply transmitted force to world
+  else
+    F0 = F0 + Fjp(ij).f;
+    
   end
   
 end
@@ -200,8 +207,15 @@ end
 
 %% Make Output
 
-% Stack all internal joint actuations
-F0Qa = cat(1, Fjp.qa);
+% Floating base: stack all internal joint actuations
+if mdl.FloatingBase
+  F0Qa = cat(1, Fjp.qa);
+
+% Fixed base: stack base forces and joint actuation forces
+else
+  F0Qa = cat(1, F0, Fjp.qa);
+  
+end
 
 
 end
