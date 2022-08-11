@@ -14,12 +14,16 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 %
 % Inputs:
 %
-%   FUN                     Function handle of the ODE to integrate. Must take
-%                           arguments (T, U, UDOT, UDDOT, INCK, OPTIONS) where
-%                           (U, UDOT, UDDOT) are positions, velocities, and
-%                           accelerations at next time step T_{K + 1}, and INCK
-%                           is the Newmark-Beta increment at the current
-%                           Newton-Raphson loop
+%   FUN                     Function handle of the ODE to integrate. Its
+%                           declaration must either be
+%                             FUN(T, U, UDOT, UDDOT)
+%                             FUN(T, U, UDOT, UDDOT, INCK)
+%                           depending on the use case where
+%                             T       current time T_{K},
+%                             U       corrected positions at T_{K+1},
+%                             UDOT    next corrected velocities at T_{K+1},
+%                             UDDOT   next corrected accelerations at T_{K+1},
+%                             INCK    current Newton-Loop increment.
 % 
 %   TSPAN                   1x2 vector of [T0 , TF] or 1xN vector of time stamps
 %                           used for time integration.
@@ -46,25 +50,29 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 %
 %   OUTPUT                  Structure with additional solver output information
 %                           with fields:
-%                           exitflag:   flag providing information about the
-%                                       underlying Newton-Raphson loop.
-%                           fval:       value of dynamics equilibrium at last
-%                                       Newton-step.
-%                           iterations: number of iterations needed to obtain a
-%                                       dynamics-equilibrium satisfying
-%                                       acceleration UDDOT.
-%                           stepsize:   final step size of the last iteration of
-%                                       each time-step loop.
+%                             exitflag      flag providing information about the
+%                                           convergence of the underlying
+%                                           root-finding algorithm
+%                             fval          value of dynamics equilibrium at
+%                                           last Newton-step.
+%                             iterations    number of iterations needed to
+%                                           obtain a dynamics-equilibrium
+%                                           satisfying ODE function FUN.
+%                             stepsize      final step size of the last
+%                                           iteration of each time-step loop.
 %
 % See also:
-%   NWMRKSET NWMRKDEFAULTS
+%   NWMRKSET NWMRKDEFAULTS NWMRKSTEP
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-28
+% Date: 2022-08-11
 % Changelog:
+%   2022-08-11
+%       * Add support for ODE functions not requiring the Newmark-Beta increment
+%       but simply using FUN(T, U, UDOT, UDDOT) as definition
 %   2022-07-28
 %       * Update H1 documentation on the format of FUN
 %   2022-04-11
@@ -138,11 +146,14 @@ output_out = repmat(output, 1, chunk);
 % Output counter
 nout = 2;
 
+% Prepare function callback to take the right number of inputs
+funfcn = prepare_odefun(fun);
+
 % Loop over all time values
 for it = 1:nt
   % Perform a Newmark-Beta step
   [u_out(:,it+1), udot_out(:,it+1), uddot_out(:,it+1), output_out(it)] = nwmrkstep( ...
-      fun ...
+      funfcn ...
     , tspan(it) ...
     , u_out(:,it) ...
     , udot_out(:,it) ...
@@ -170,6 +181,65 @@ udot   = permute(udot_out(:,1:it), [2, 1]);
 uddot  = permute(uddot_out(:,1:it), [2, 1]);
 t      = permute(tspan, [2, 1]);
 output = output_out(1:it);
+
+
+end
+
+
+function funfcn = prepare_odefun(fun)
+%% PREPARE_ODEFUN Prepare ODE function to take the right amount of inputs
+%
+% FUNFCN = PREPARE_ODEFUN(FUN)
+%
+% Inputs:
+%
+%   FUN                     Function handle for Newmark-Beta integrator of
+%                           different input counts.
+%
+% Outputs:
+%
+%   FUNFCN                  NWMRKINT-compatible function handle of form
+%                             F(T, U, UDOT, UDDOT, INCK)
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-08-11
+% Changelog:
+%   2022-08-11
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% PREPARE_ODEFUN(FUN)
+narginchk(1, 1);
+
+% PREPARE_ODEFUN(___)
+% FUNFCN = PREPARE_ODEFUN(___)
+nargoutchk(0, 1);
+
+
+
+%% Prepare function callback
+
+switch nargin(fun)
+  % FUN(T, U, UDOT, UDDOT)
+  case 4
+    % Wrap another function around it
+    funfcn = @(t, u, udot, uddot, ~) fun(t, u, udot, uddot);
+    
+  % FUN(T, U, UDOT, UDDOT, INCK)
+  case 5
+    % Just copy the function callback
+    funfcn = fun;
+    
+  otherwise
+    throwAsCaller(MException('COSSEROOTS:NWMRKINT:IncorrectNargin', 'Incorrect number of input arguments to ODE-function. Expected 4 or 5, but received %d.', nargin(fun)));
+    
+end
 
 
 end

@@ -4,7 +4,7 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 % Inputs:
 %
 %   FUN                     Function handle to calculate the dynamics residual
-%                           as a function F(T, U, UDOT, UDDOT, STEP, OPTIONS).
+%                           as a function F(T, U, UDOT, UDDOT, INCK).
 % 
 %   T                       Description of argument T
 % 
@@ -96,7 +96,7 @@ while ~converged
   [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, inck, options);
   
   % Solve residual and Jacobian for the new estimate
-  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
   % Calculate step of residual
   inck = nwmrkincscale(- jacobian \ fval, options);

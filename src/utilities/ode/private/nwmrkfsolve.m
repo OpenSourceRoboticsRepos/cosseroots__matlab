@@ -180,12 +180,12 @@ fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 % F = FSOLVEFCN(___)
 if nargout < 2
   % Solve residual for the new estimate
-  res = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  res = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
 % [F, J] = FSOLVEFCN(___)
 else
   % Solve residual and Jacobian for the new estimate
-  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck, options);
+  [res, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
 end
 
