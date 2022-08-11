@@ -1,4 +1,4 @@
-function [res, jac] = nwmrkresidual(mdl, t, q, vq, options)
+function [res, jac] = nwmrkresidual(mdl, t, u, udot, uddot, incu, options)
 %% NWMRKRESIDUAL Calculate the Newmark-Beta residual for a given system
 %
 % Inputs:
@@ -40,8 +40,8 @@ function [res, jac] = nwmrkresidual(mdl, t, q, vq, options)
 
 %% Parse arguments
 
-% NWMRKRESIDUAL(MDL, T, Q, VQ, OPTIONS)
-narginchk(5, 5);
+% NWMRKRESIDUAL(MDL, T, U, UDOT, UDDOT, INCU, OPTIONS)
+narginchk(7, 7);
 
 % NWMRKRESIDUAL(___)
 % RES = NWMRKRESIDUAL(___)
@@ -51,6 +51,15 @@ nargoutchk(0, 2);
 
 
 %% Algorithm
+
+% Joint state
+q = mambo.model.u2q(mdl, t, u, udot, uddot);
+
+% Forward iteration to get body kinematics to calculate joint variations
+xb = mambo.kinematics.forward(mdl, t, q, options);
+
+% Variation of joints
+vq = mambo.model.vu2vq(mdl, t, xb, incu, options);
 
 % No additional external forces
 fext = zeros(6, mdl.NBodies);
