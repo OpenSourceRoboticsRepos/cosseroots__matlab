@@ -29,8 +29,11 @@ function x = kinematics(zeta, eta, etadot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-08
+% Date: 2022-08-11
 % Changelog:
+%   2022-08-11
+%       * Change default value if no input arguments are given. Now, `ZETA`
+%       defaults to `zeros(6, 0)`
 %   2022-08-08
 %       * Initial release
 
@@ -62,22 +65,20 @@ nargoutchk(0, 1);
 
 % KINEMATICS()
 if nargin < 1 || isempty(zeta)
-  zeta = zeros(6, 6);
+  zeta = zeros(6, 0);
 end
 
 % Number of states
 nr = size(zeta, 1);
-% Number of samples
-nc = size(zeta, 2);
 
 % KINEMATICS(ZETA)
 if nargin < 2 || isempty(eta)
-  eta = twistzero(nc);
+  eta = 0 .* zeta;
 end
 
 % KINEMATICS(ZETA, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistzero(nc);
+  etadot = 0 .* eta;
 end
 
 % KINEMATICS(Y)
@@ -96,7 +97,7 @@ if nargin == 1
   end
   
   % KINEMATICS(Y = ZETA)
-  % KINEMATICS(Y = [ ZETA ; ETA])
+  % KINEMATICS(Y = [ ZETA ; ETA ])
   % KINEMATICS(Y = [ ZETA ; ETA ; ETADOT ])
   zeta = hslice(zeta, 1, indZeta);
   
