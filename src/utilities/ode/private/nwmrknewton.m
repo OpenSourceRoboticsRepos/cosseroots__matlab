@@ -33,6 +33,7 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 % Date: 2022-08-11
 % Changelog:
 %   2022-08-11
+%       * Make output `OUTPUT` optional
 %       * Move `IS_CONVERGED` into own private function `NWMRKCONVERGED`
 %   2022-08-10
 %       * Change post-processing of iterations counter. Now, it will return the
@@ -68,8 +69,9 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 % NWMRKNEWTON(FUN, T, U, UDOT, UDDOT, OPTIONS)
 narginchk(6, 6);
 
+% [U_N, UDOT_N, UDDOT_N] = NWMRKNEWTON(___)
 % [U_N, UDOT_N, UDDOT_N, OUTPUT] = NWMRKNEWTON(___)
-nargoutchk(4, 4);
+nargoutchk(3, 4);
 
 
 
