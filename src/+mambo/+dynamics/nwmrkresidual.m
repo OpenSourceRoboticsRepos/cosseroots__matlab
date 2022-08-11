@@ -75,6 +75,13 @@ else
   
 end
 
+% Remove rows representing the base acceleration in case of a fixed based model
+if mdl.FixedBase
+  res(1:6) = [];
+  jac(1:6,:) = [];
+  
+end
+
 
 end
 
