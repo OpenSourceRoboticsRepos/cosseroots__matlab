@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-10
+% Date: 2022-08-11
 % Changelog:
+%   2022-08-11
+%       * Move `IS_CONVERGED` into own private function `NWMRKCONVERGED`
 %   2022-08-10
 %       * Change post-processing of iterations counter. Now, it will return the
 %       correct number of iterations and not one too many
@@ -99,10 +101,10 @@ while ~converged
   [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
   % Calculate step of residual
-  inck = nwmrkincscale(- jacobian \ fval, options);
+  inck = nwmrkincscale( -jacobian \ fval, options);
   
   % Check if converged
-  [converged, exitflag] = is_converged(iteration, fval, inck, jacobian, options);
+  [converged, exitflag] = nwmrkconverged(iteration, fval, inck, jacobian, options);
   
   % Newton shift candidate to current value
   u_n     = u_nk;
@@ -126,32 +128,6 @@ output = struct( ...
   ... % Final step size
   , 'stepsize', inck ...
 );
-
-
-end
-
-
-function [tf, flag] = is_converged(kiter, res, step, jac, options)
-%% IS_CONVERGED
-
-
-
-tf = false;
-flag = [];
-
-if norm(res, Inf) <= options.FunctionTolerance
-  tf = true;
-  flag = 1;
-  
-elseif norm(step, Inf) <= options.StepTolerance
-  tf = true;
-  flag = 2;
-  
-elseif kiter >= options.MaxIterations
-  tf = true;
-  flag = 3;
-  
-end
 
 
 end
