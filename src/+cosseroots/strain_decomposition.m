@@ -21,8 +21,10 @@ function [B, Bbar] = strain_decomposition(xia)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
+% Date: 2022-08-11
 % Changelog:
+%   2022-08-11
+%       * Change from B/Bbar being logical to them being doubles
 %   2022-03-15
 %       * Source code formatting
 %   2022-03-01
@@ -57,7 +59,7 @@ n_a = sum(idx);
 n_c = 6 - n_a;
 
 % Full selection matrix
-E = logical(eye(6, 6));
+E = eye(6, 6);
 
 % Build selection matrix of allowed strains
 B = E(:,idx);
