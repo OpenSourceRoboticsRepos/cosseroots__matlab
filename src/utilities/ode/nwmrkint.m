@@ -68,8 +68,10 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-11
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Add tic/toc support for each time step
 %   2022-08-11
 %       * Add support for ODE functions not requiring the Newmark-Beta increment
 %       but simply using FUN(T, U, UDOT, UDDOT) as definition
@@ -140,6 +142,7 @@ output = struct( ...
   , 'iterations', [] ...
   , 'jacobian',   [] ...
   , 'stepsize',   [] ...
+  , 'telapsed',   [] ...
 );
 output_out = repmat(output, 1, chunk);
 

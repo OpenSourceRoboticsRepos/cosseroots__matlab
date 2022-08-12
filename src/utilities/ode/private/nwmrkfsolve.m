@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-22
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Add tic/toc support for each time step
 %   2022-07-22
 %       * Fix incorrect initial value for `FSOLVE`
 %   2022-04-22
@@ -74,6 +76,9 @@ fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 % fopts = optimoptions(optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt'), fopts{:});
 fopts = fsolve_options(options);
 
+% Start timer
+tstart = tic();
+
 % Find the optimal step
 [incx, fval, exitflag, output, jacobian] = fsolve( ...
     @(k_step) fsolvefcn( ...
@@ -86,6 +91,9 @@ fopts = fsolve_options(options);
   , uddot_p ...
   , fopts ...
 );
+
+% Stop timer
+telt = toc(tstart);
 
 % Final step size must be scaled depending on acceleration or position mode
 incx = nwmrkincscale(incx, options);
@@ -108,6 +116,8 @@ output = struct( ...
   , 'jacobian', jacobian ...
   ... % Final step size
   , 'stepsize', incx ...
+  ... % Elapsed time
+  , 'telapsed', telt ...
 );
 
 

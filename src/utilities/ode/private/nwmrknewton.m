@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-11
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Add tic/toc support for each time step
 %   2022-08-11
 %       * Make output `OUTPUT` optional
 %       * Move `IS_CONVERGED` into own private function `NWMRKCONVERGED`
@@ -90,6 +92,9 @@ iteration = 0;
 % First step is zero
 inck = 0 .* uddot_n;
 
+% Start a timer
+tstart = tic();
+
 % As long as Newton-Raphson has not converged
 while ~converged
   % Increase loop counter
@@ -115,6 +120,9 @@ while ~converged
   
 end
 
+% Stop timer
+telt = toc(tstart);
+
 % Output structure
 output = struct( ...
   ... % Additional outputs from algorithm
@@ -129,6 +137,8 @@ output = struct( ...
   , 'jacobian', jacobian ...
   ... % Final step size
   , 'stepsize', inck ...
+  ... % Elapsed time
+  , 'telapsed', telt ...
 );
 
 
