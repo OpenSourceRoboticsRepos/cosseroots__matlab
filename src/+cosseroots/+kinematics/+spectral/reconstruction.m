@@ -39,8 +39,12 @@ function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-09
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Fix incorrect setting of integration boundaries. Now, the values are
+%       fixed at [ 0.0 , 1.0 ] for a forward reconstruction i.e., if `S` is
+%       increasing, otherwise fixed to [ 1.0 , 0.0 ] if `S` is decreasing
 %   20220-08-09
 %       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-07-27
@@ -133,8 +137,18 @@ options = mergestructs( ...
 % Number of nodes
 nn = options.Nodes;
 
-% Path coordinate that goes out
-sspan = s([ 1 , end ]);
+% Span of integration
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
+
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
+else
+  sspan = [ 0.0 , 1.0 ];
+  
+end
 sout  = flip(chebpts2(nn - 1, sspan), 2);
 
 % Parameter structure

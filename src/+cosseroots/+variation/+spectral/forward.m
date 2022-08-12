@@ -50,8 +50,12 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-09
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Fix incorrect setting of integration boundaries. Now, the values are
+%       fixed at [ 0.0 , 1.0 ] for a forward reconstruction i.e., if `S` is
+%       increasing, otherwise fixed to [ 1.0 , 0.0 ] if `S` is decreasing
 %   20220-08-09
 %       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-08-04
@@ -111,7 +115,7 @@ nv = size(vxk.zeta, 2);
 
 % Path coordinate that goes out
 sspan = [ 0.0 , 1.0 ];
-sout = flip(chebpts2(nn - 1, sspan), 2);
+sout  = flip(chebpts2(nn - 1, sspan), 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t);
