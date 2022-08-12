@@ -172,8 +172,12 @@ xspan = [ 1.0 , 0.0 ];
 
 %% Make Outputs
 
-% Y = BACKWARD(___)
+% Y0 = BACKWARD(___)
 y0 = -transpose(yout(end,(19 + 1):end));
+% Add internal actuation to result
+y0(7:end) = y0(7:end) + ...
+                      + rod.GeneralizedDampingMatrix   * xe.qdot + ...
+                      + rod.GeneralizedStiffnessMatrix * xe.q;
 
 
 end
