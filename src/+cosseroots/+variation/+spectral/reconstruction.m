@@ -301,7 +301,7 @@ solver_output = odespec_finalize( ...
 
 % VY = RECONSTRUCTION(___)
 % Evaluate solution along the desired path coordinates
-vy = reshape(deval(solver_output{1}, s), 18, 6 + nqe, numel(s));
+vy = reshape(deval(solver_output{1}, s), 18, nv, numel(s));
 
 
 end
