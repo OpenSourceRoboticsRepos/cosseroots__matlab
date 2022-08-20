@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-12
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%       * Replace `NWMRKGET` with `OPTSGET`
 %   2022-08-12
 %       * Add tic/toc support for each time step
 %   2022-07-22
@@ -65,14 +67,14 @@ nargoutchk(4, 4);
 %% Algorithm
 
 % Get function callbacks for prediction and correction functions
-fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
-fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
+fcn_correct = optsget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+fcn_predict = optsget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 
 % Predict solutions at next time step
 [u_p, udot_p, uddot_p] = fcn_predict(u, udot, uddot, options);
 
 % Get user-defined options
-% fopts = nwmrkget(options, 'FSolveOptions', {}, 'fast');
+% fopts = optsget(options, 'FSolveOptions', {}, 'fast');
 % fopts = optimoptions(optimoptions('fsolve', 'Algorithm', 'levenberg-marquardt'), fopts{:});
 fopts = fsolve_options(options);
 
@@ -150,7 +152,7 @@ foptions = optimoptions( ...
 % Store user options here
 useroptions = cell(1, 0);
 for p = transpose(properties(foptions))
-  v = nwmrkget(options, p{1}, [], 'fast');
+  v = optsget(options, p{1}, [], 'fast');
   if ~isempty(v)
     useroptions = [ useroptions , p{1}, v ];
   end
@@ -185,7 +187,7 @@ nargoutchk(0, 2);
 %% Algrithm
 
 % Get function callbacks for prediction and correction functions
-fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+fcn_correct = optsget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
 
 % Calculate corrected solutions i.e., take into account the step of the
 % previous Newton-Raphson loop

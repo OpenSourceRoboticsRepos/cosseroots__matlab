@@ -30,8 +30,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-12
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%       * Replace `NWMRKGET` by `OPTSGET`
 %   2022-08-12
 %       * Add tic/toc support for each time step
 %   2022-08-11
@@ -80,8 +82,8 @@ nargoutchk(3, 4);
 %% Algorithm
 
 % Get function callbacks for prediction and correction functions
-fcn_correct = nwmrkget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
-fcn_predict = nwmrkget(options, 'PredictFcn', @nwmrkpredict, 'fast');
+fcn_correct = optsget(options, 'CorrectFcn', @nwmrkcorrect, 'fast');
+fcn_predict = optsget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 
 % Variables of Newton-Raphson solver
 converged = false;

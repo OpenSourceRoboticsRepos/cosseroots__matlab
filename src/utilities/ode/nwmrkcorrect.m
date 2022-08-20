@@ -37,8 +37,10 @@ function [un, udotn, uddotn] = nwmrkcorrect(up, udotp, uddotp, inck, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%     * Replace `ODEGET` by `OPTSGET`
 %   2022-04-07
 %     * Rename argument `INCN` to `INCK` indicating the increment at the `K`-th
 %     step
@@ -67,9 +69,9 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta',     1 / 6,    'fast');
-g = odeget(options, 'Gamma',    1 / 2,    'fast');
-h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
+b = optsget(options, 'Beta',     1 / 6,    'fast');
+g = optsget(options, 'Gamma',    1 / 2,    'fast');
+h = optsget(options, 'StepSize', 5 * 1e-3, 'fast');
 
 % Corrected solutions: positions, velocities, and accelerations
 un     = up     + b * h * h * inck;

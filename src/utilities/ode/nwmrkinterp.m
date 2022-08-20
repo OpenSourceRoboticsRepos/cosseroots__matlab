@@ -30,8 +30,10 @@ function [un, udotn] = nwmrkinterp(u, udot, uddot, uddotn, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-02
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%       * Replace `ODEGET` by `OPTSGET`
 %   2022-03-02
 %       * Code formatting
 %   2022-03-01
@@ -58,9 +60,9 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Extract parametrization of Newmark-Beta scheme from options structure
-b = odeget(options, 'Beta',     1 / 6,    'fast');
-g = odeget(options, 'Gamma',    1 / 2,    'fast');
-h = odeget(options, 'StepSize', 5 * 1e-3, 'fast');
+b = optsget(options, 'Beta'    , 1 / 6   , 'fast');
+g = optsget(options, 'Gamma'   , 1 / 2   , 'fast');
+h = optsget(options, 'StepSize', 5 * 1e-3, 'fast');
 h2 = h * h;
 
 % Interpolated positions

@@ -68,8 +68,11 @@ function [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, o
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-12
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%       * Replace `NWMRKSET` by `OPTSSET`
+%       * Replace `ODEGET` by `OPTSGET`
 %   2022-08-12
 %       * Add tic/toc support for each time step
 %   2022-08-11
@@ -110,10 +113,10 @@ end
 %% Algorithm
 
 % Update options structure with sane defaults
-options = nwmrkset(nwmrkdefaults(), options);
+options = optsset(nwmrkdefaults(), options);
 
 % Make sure tspan is of the correct form
-tspan = parsetspan(tspan, odeget(options, 'StepSize', 1e-3, 'fast'));
+tspan = parsetspan(tspan, optsget(options, 'StepSize', 1e-3, 'fast'));
 nt = numel(tspan);
 
 % Counting variables

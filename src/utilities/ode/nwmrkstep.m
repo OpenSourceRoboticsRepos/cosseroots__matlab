@@ -43,8 +43,10 @@ function [u_n, udot_n, uddot_n, output] = nwmrkstep(fun, t, u, udot, uddot, opti
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-07
+% Date: 2022-08-20
 % Changelog:
+%   2022-08-20
+%       * Replace `NWMRKGET` by `OPTSGET`
 %   2022-03-07
 %       * Initial release as wraper function around `NWMRKNEWTON` and
 %       `NWMRKFSOLVE`
@@ -72,7 +74,7 @@ if isempty(defaultSolver)
 end
 
 % Solve dynamcis-equilibrium using FSOLVE?
-if isequal(lower(char(nwmrkget(options, 'Method', defaultSolver, 'fast'))), 'fsolve')
+if isequal(lower(char(optsget(options, 'Method', defaultSolver, 'fast'))), 'fsolve')
   [u_n, udot_n, uddot_n, output] = nwmrkfsolve(fun, t, u, udot, uddot, options);
   
 % Solve dynamcis-equilibrium using simple Newton-Raphson method?
