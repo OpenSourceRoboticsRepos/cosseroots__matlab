@@ -84,10 +84,10 @@ vF0 = zeros(6, nv);
 vx0 = robotics.state.variation.kinematics(zeros(6, nv));
 
 % Structure array of joint kinematic transformations and their variations
-j  = repmat(robotics.state.kinematics(), 1, nj);
+ j = repmat(robotics.state.kinematics(), 1, nj);
 vj = repmat(robotics.state.variation.kinematics(), 1, nj);
 % Structure array of body kinematic transformations and their variations
-x  = repmat(robotics.state.kinematics(), 1, nj);
+ x = repmat(robotics.state.kinematics(), 1, nj);
 vx = repmat(robotics.state.variation.kinematics(), 1, nj);
 
 % Forces on joints
