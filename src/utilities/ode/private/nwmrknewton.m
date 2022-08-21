@@ -30,8 +30,11 @@ function [u_n, udot_n, uddot_n, output] = nwmrknewton(fun, t, u, udot, uddot, op
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-20
+% Date: 2022-08-21
 % Changelog:
+%   2022-08-21
+%       * Change initial value of iteration counter to not require
+%       post-processing and to foster correct handling of loop termination
 %   2022-08-20
 %       * Replace `NWMRKGET` by `OPTSGET`
 %   2022-08-12
@@ -87,7 +90,7 @@ fcn_predict = optsget(options, 'PredictFcn', @nwmrkpredict, 'fast');
 
 % Variables of Newton-Raphson solver
 converged = false;
-iteration = 0;
+iteration = -1;
 
 % Predict solutions at next time step
 [u_n, udot_n, uddot_n] = fcn_predict(u, udot, uddot, options);
@@ -107,13 +110,13 @@ while ~converged
   [u_nk, udot_nk, uddot_nk] = fcn_correct(u_n, udot_n, uddot_n, inck, options);
   
   % Solve residual and Jacobian for the new estimate
-  [fval, jacobian] = fun(t, u_nk, udot_nk, uddot_nk, inck);
+  [fval, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
   % Calculate step of residual
-  inck = nwmrkincscale( -jacobian \ fval, options);
+  inck = nwmrkincscale( -jac \ fval, options);
   
   % Check if converged
-  [converged, exitflag] = nwmrkconverged(iteration, fval, inck, jacobian, options);
+  [converged, exitflag] = nwmrkconverged(iteration, fval, inck, jac, options);
   
   % Newton shift candidate to current value
   u_n     = u_nk;
@@ -134,9 +137,9 @@ output = struct( ...
   ... % Function value at end / final residual
   , 'fval', fval ...
   ... % Number of iterations
-  , 'iterations', iteration - 1 ...
+  , 'iterations', iteration ...
   ... % Jacobian at end / final residual
-  , 'jacobian', jacobian ...
+  , 'jacobian', jac ...
   ... % Final step size
   , 'stepsize', inck ...
   ... % Elapsed time
