@@ -193,16 +193,17 @@ for ij = 1:1:nj
     ) * fext(:,ij);
   vFext = robotics.force.variation(ang2twist(twist2ang(vx(ij).zeta)), Fext);
   
-  % Force on joint
-  [Fij, vFij] = robotics.dynamics.tidm( ...
+  % "Free-body" forces
+  [Fb, vFb] = robotics.dynamics.tidm( ...
       mdl.Body(ij) ...
     , t ...
     , x(ij) ...
     , vx(ij) ...
   );
   
-   F(ij) = robotics.state.effort(Fij - Fext);
-  vF(ij) = robotics.state.variation.effort(vFij - vFext);
+  % Forces on joint from body forces and variation thereof
+   F(ij) = robotics.state.effort(Fb - Fext);
+  vF(ij) = robotics.state.variation.effort(vFb - vFext);
 
 end
 
