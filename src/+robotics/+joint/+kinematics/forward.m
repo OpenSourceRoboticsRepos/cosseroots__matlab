@@ -12,15 +12,15 @@ function ypj = forward(joint, t, xp, qj, options)
 %   T                       Scalar time
 %
 %   XP                      Kinematic state structure with fields
-%                             g       7x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %                           of the joint's preceding body.
 %
 %   QJ                      Joint state structure with fields
-%                             q       Qx1
-%                             qdot    Qx1
-%                             qddot   Qx1
+%                             q       QxN
+%                             qdot    QxN
+%                             qddot   QxN
 %                           of joint JOINT's state.
 %
 %   OPTIONS                 Options structure to parametrize some lower-level
@@ -29,9 +29,9 @@ function ypj = forward(joint, t, xp, qj, options)
 % Outputs:
 %
 %   XPJ                     Kinematic state structure with fields
-%                             g       7x1
-%                             eta     6x1
-%                             etadot  6x1
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 %                           of the joint's transformation with respect to the
 %                           parent body's coordinate system given in coordinates
 %                           of the joint's associated body.
@@ -40,8 +40,10 @@ function ypj = forward(joint, t, xp, qj, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-29
+% Date: 2022-08-22
 % Changelog:
+%   2022-08-22
+%       * Add support for arrays of states i.e., values over time
 %   2022-07-29
 %       * Initial release
 
