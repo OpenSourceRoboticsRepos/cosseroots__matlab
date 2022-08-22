@@ -201,20 +201,13 @@ parfor it = 1:nt
   q_ = cosseroots.state.joint(q.q(:,it), q.qdot(:,it));
   
   % Reconstruct rod shape
-  ys = cosseroots.kinematics.reconstruction(rod, t(it), xk, xj, s);
-  xs = cosseroots.state.kinematics(ys);
-  
-  % Extract components of rotation and path
-  Qs = tform2quat(xs.g);
-  rs = tform2trans(xs.g);
-  
-  % And stack data into array
-  yf(:,:,it) = cat( ...
-      1 ...
-    , Qs ...
-    , rs ...
+  xs = cosseroots.state.kinematics( ...
+    cosseroots.kinematics.reconstruction(rod, t(it), x_, q_, s) ...
   );
   
+  % And stack data into array
+  yf(:,:,it) = xs.g;
+
 end
 
 % Build user data of timer object
