@@ -72,6 +72,7 @@ function varargout = rod(rod, t, x, q, varargin)
 % Date: 2022-08-22
 % Changelog:
 %   2022-08-22
+%       * Reduce counter of path coordinates to 53
 %       * Change function signature to accept `X, Q` instead of `Y` as input
 %       arguments.
 %   2022-07-27
@@ -175,7 +176,7 @@ nt = numel(t);
 %% Prepare data
 
 % Path abscissae
-ns = pop(args, 'NPath', 101);
+ns = pop(args, 'NPath', 53);
 s = linspace(0, 1, ns);
 
 % Indices of directors
