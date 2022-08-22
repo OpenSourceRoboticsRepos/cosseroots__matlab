@@ -1,4 +1,4 @@
-function varargout = rod(rod, t, y, varargin)
+function varargout = rod(rod, t, x, q, varargin)
 %% ROD Animate the time-evolution of a rod
 %
 % Use this function to animate the time-evolution of either a clamped-free or a
@@ -9,11 +9,11 @@ function varargout = rod(rod, t, y, varargin)
 % noticeable delay between calling this function and seeing the animation. But
 % this is intended.
 %
-% ROD(ROD, T, Y) animates the time-evolution of state Y over time T for a given
-% rod object ROD.
+% ROD(ROD, T, X, Q) animates the time-evolution of rod ROD over time T with
+% proximal state X and elastic coordinates Q.
 %
-% ROD(ROD, T, Y, Name, Value, ...) allows passing additional Name/Value pairs to
-% the animation.
+% ROD(ROD, T, X, Q, Name, Value, ...) allows passing additional Name/Value pairs
+% to the animation.
 %
 % ROD(HF, ___) animates the rod into figure HF instead of a new figure.
 %
@@ -23,15 +23,20 @@ function varargout = rod(rod, t, y, varargin)
 %
 %   T                       1xN array of time values.
 %
-%   Y                       KxN array of rod state vectors.
+%   X                       Kinematic state with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
+%
+%   Q                       Elastic joint state with fields
+%                             q       ExN
+%                             qdot    ExN
+%                             qddot   ExN
 %
 % Optional Name/Value pairs
 %
 %   FPS                     Frames per second of animation.
 %                           Default: 25.
-%
-%   G0                      7x1 homogeneous transformations needed when
-%                           animating a clamped-free rod.
 %
 %   NDirectors              Number of directors to draw along the rod centerline.
 %                           Default: 5.
@@ -64,8 +69,11 @@ function varargout = rod(rod, t, y, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-22
 % Changelog:
+%   2022-08-22
+%       * Change function signature to accept `X, Q` instead of `Y` as input
+%       arguments.
 %   2022-07-27
 %       * Update call to reconstruction passing path coordinate
 %   2022-05-02
@@ -112,20 +120,21 @@ function varargout = rod(rod, t, y, varargin)
 
 %% Parse arguments
 
-% ROD(ROD, T, Y)
-% ROD(ROD, T, Y, Name, Value)
-narginchk(3, Inf);
+% ROD(ROD, T, X, Q)
+% ROD(ROD, T, X, Q, Name, Value)
+narginchk(4, Inf);
 
 % ROD(___)
 % HT = ROD(___)
 nargoutchk(0, 1);
 
 % Extract a figure object from the variable list of arguments
-[hf, args, nargs] = figcheck(rod, t, y, varargin{:});
+[hf, args, nargs] = figcheck(rod, t, x, q, varargin{:});
 rod = args{1};
-t = args{2};
-y = args{3};
-args([1,2,3]) = [];
+t   = args{2};
+x   = args{3};
+q   = args{4};
+args([1,2,3,4]) = [];
 
 % Prepare a figure if none is given
 if isempty(hf)
@@ -153,15 +162,17 @@ tt = fps2t(fps, t(1), t(end));
 
 % Reduce time and state vector to only the values matching the timer's times
 t = t(indt);
-y = y(:,indt);
+x.g      = x.g(:,indt);
+x.eta    = x.eta(:,indt);
+x.etadot = x.etadot(:,indt);
+q.q     = q.q(:,indt);
+q.qdot  = q.qdot(:,indt);
+q.qddot = q.qddot(:,indt);
 nt = numel(t);
 
 
 
 %% Prepare data
-
-% Number of generalized strain coordinates of rod
-nqe = rod.NQe;
 
 % Path abscissae
 ns = pop(args, 'NPath', 101);
@@ -178,53 +189,15 @@ idxTP(idxTP < 0) = ns + idxTP(idxTP < 0) + 1;
 % And a nice counter of trace points
 ntp = numel(idxTP);
 
-% Position of proximal end; only needed for manipulator-like rods
-g0 = pop(args, 'G0', []);
-
-% If the state is a manipulator-like rod, we will pad the fixed proximal
-% position, orientation, and twist in
-if size(y, 1) == 2 * nqe
-  % Check the user provided 'G0' as an argument
-  if isempty(g0)
-    throw(MException( ...
-      'COSSEROOTS:ANIMATE:ROD:MissingG0' ...
-      , [ 'Missing `g0` for animation of a manipulator-like rod. Please pass ' ...
-          , 'name/value-pair ''G0'' to the function call.' ] ...
-      ));
-  end
-  
-  % If g0 is only given for one time instance, we will repeat it over all frame
-  % counts
-  if size(g0, 3) == 1
-    g0 = repmat(g0, 1, nt);
-  end
-  
-  % Build extended state vector with the given data
-  y = cat( ...
-      1 ...
-    , g0 ...
-    , y( 0 + (1:nqe),:) ...
-    , zeros(6, nt) ...
-    , y(nqe + (1:nqe),:) ...
-  );
-
-end
-
 % Array of evaluated rod orientations and rod centerline positions over time
 % Coordinate x Space x Time
 yf = nan(4 + 3, ns, nt);
 
 % Prepare all data
 parfor it = 1:nt
-  % Get current state
-  yt = y(:,it);
-  
-  % Split state vector into its components
-  [g0, qe, eta0, qedot] = unbundle(yt, 7, nqe, 6, nqe);
-  
   % Build state vector
-  xk = cosseroots.state.kinematics(g0, eta0);
-  xj = cosseroots.state.joint(qe, qedot);
+  x_ = cosseroots.state.kinematics(x.g(:,it), x.eta(:,it));
+  q_ = cosseroots.state.joint(q.q(:,it), q.qdot(:,it));
   
   % Reconstruct rod shape
   ys = cosseroots.kinematics.reconstruction(rod, t(it), xk, xj, s);
