@@ -5,20 +5,23 @@ function [k, g] = splitstrain(xi)%#codegen
 %
 % Inputs:
 %
-%   XI                      6xN array of strains to split.
+%   XI                      6xS array of strains to split.
 %
 % Outputs:
 %
-%   K                       3xN array of angular strains.
+%   K                       3xS array of angular strains.
 % 
-%   G                       3xN array of linear strains.
+%   G                       3xS array of linear strains.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-08-22
 % Changelog:
+%   2022-08-22
+%       * Replace persistent variables with using `HSLICE` for proper higher
+%       dimensional splitting
 %   2022-03-01
 %       * Update H1 documentation
 %   2022-02-14
@@ -34,19 +37,12 @@ narginchk(1, 1);
 % [K, G] = SPLITSTRAIN(XI)
 nargoutchk(2, 2);
 
-persistent xi2k xi2g
-
-if isempty(xi2k)
-  xi2k = [ eye(3, 3) , zeros(3, 3) ];
-  xi2g = [ zeros(3, 3) , eye(3, 3) ];
-end
-
 
 
 %% Algorithm
 
-k = xi2k * xi;
-g = xi2g * xi;
+k = hslice(xi, 1, [1,2,3]);
+g = hslice(xi, 1, [4,5,6]);
 
 
 
