@@ -110,6 +110,10 @@ end
 dstyles = pop(kwargs, 'Directors', {});
 gtag = pop(kwargs, 'Tag', 'Frame');
 
+% Scale directors to a nicer size (they don't have to be 1m long)
+scaleD = pop(kwargs, 'Scale', 0.40);
+D = scaleD * D;
+
 
 
 %% Plot
