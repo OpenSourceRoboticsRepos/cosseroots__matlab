@@ -112,10 +112,7 @@ R = tform2rotm(xk.g);
 r = tform2trans(xk.g);
 
 % Number of directors
-nd = pop(kwargs, 'NDirectors', []);
-if isempty(nd)
-  nd = 7;
-end
+nd   = pop(kwargs, 'NDirectors', 7);
 idxD = fix(linspace(1, ns, nd));
 
 % Group all directors into here
