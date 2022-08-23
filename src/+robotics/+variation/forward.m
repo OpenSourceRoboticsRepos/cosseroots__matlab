@@ -95,7 +95,7 @@ vj = repmat(robotics.state.variation.kinematics(), 1, nj);
 %% Algorithm
 
 % Forward projection
-[x, j] = mambo.kinematics.forward(mdl, t, q, options);
+[x, j] = robotics.kinematics.forward(mdl, t, q, options);
 
 % Forward recursion
 for ij = 1:1:nj
