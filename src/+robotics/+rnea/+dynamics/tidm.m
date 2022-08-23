@@ -29,8 +29,10 @@ function [F, vF] = tidm(body, t, x, vx)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-08-23
 % Changelog:
+%   2022-08-23
+%       * Move function into `RNEA.DYNAMICS` package
 %   2022-08-04
 %       * Add argument `T`
 %       * Use `ROBOTICS.FORCE.EXTERNAL` to calculate external force
