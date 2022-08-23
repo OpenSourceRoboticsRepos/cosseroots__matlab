@@ -32,10 +32,10 @@ classdef PID < robotics.controller.Controller
   properties ( SetAccess = protected )
     
     % Error tracker
-    Error (:,3) double = zeros(0, 3)
+    Error (:,3) double
     
     % Previous output
-    PreviousOutput (:,1) double = zeros(0, 1)
+    PreviousOutput (:,1) double
     
   end
   
@@ -82,57 +82,48 @@ classdef PID < robotics.controller.Controller
   
   
   %% CONTROLLER METHODS
-  methods
+  methods ( Access = protected )
     
-    function setup(obj)
-      %% SETUP
+    function setupImpl(obj, e, options)
+      %% SETUPIMPL
       
       
       
-      setup@robotics.controller.Controller(obj);
+      obj.Error           = zeros(numel(e), 3);
+      obj.PreviousOutput  = zeros(numel(e), 1);
       
     end
     
     
-    function reset(obj)
-      %% RESET
+    function resetImpl(obj)
+      %% RESETIMPL
       
       
       
-      reset@robotics.controller.Controller(obj);
-      
-      obj.Error          = zeros(0, 3);
-      obj.PreviousOutput = zeros(0, 1);
+      obj.Error          = 0 .* obj.Error;
+      obj.PreviousOutput = 0 .* obj.PreviousOutput;
       
     end
     
     
-    function v = step(obj, e, options)
-      %% STEP
+    function v = stepImpl(obj, e, options)
+      %% STEPIMPL
       %
-      % STEP(OBJ, E, EDOT)
+      % STEPIMPL(OBJ, E)
       %
       % Inputs:
       %
       %   OBJ           Controller object
       %
       %   E             Control error between actual and desired values.
-      %
-      %   EDOT          Derivative of control error.
       
       
-      
-      % Ensure size of error history is of the correct size
-      if size(obj.Error, 1) == 0
-        obj.Error          = zeros(numel(e), 3);
-        obj.PreviousOutput = zeros(numel(e), 1);
-      end
       
       % Quicker access to object variables
       Kp_ = obj.Kp;
       Ki_ = obj.Ki;
       Kd_ = obj.Kd;
-      Ts = options.StepSize;
+      Ts  = options.StepSize;
       
       % Shift errors
       obj.Error = [ e , obj.Error(:,[1,2]) ];

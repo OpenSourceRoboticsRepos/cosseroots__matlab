@@ -41,49 +41,6 @@ classdef VisualServoing < robotics.controller.system.SystemController
   %% CONTROLLER METHODS
   methods
     
-    function setup(obj)
-      %% SETUP
-      
-      
-      
-      setup@robotics.controller.system.SystemController(obj);
-      
-    end
-    
-    
-    function reset(obj)
-      %% RESET
-      
-      
-      
-      reset@robotics.controller.system.SystemController(obj);
-      
-    end
-    
-    
-    function step(obj, mdl, t, q, options)
-      %% STEP Perform a single control step calculation
-      %
-      % FEXT = STEP(OBJ, MDL, T, Q) calculates external forces FEXT on all
-      % bodies as per the controller's control law
-      %
-      % Inputs:
-      %
-      %   OBJ               Controller object.
-      %
-      %   MDL               System model object.
-      %
-      %   T                 Current time
-      %
-      %   Q                 Model state with fields
-      %                       q       Px1
-      %                       qdot    Vx1
-      %                       qddot   Ax1
-      
-      
-      
-    end
-    
   end
   
   

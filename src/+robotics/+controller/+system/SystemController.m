@@ -39,40 +39,4 @@ classdef SystemController < robotics.controller.Controller
     
   end
   
-  
-  
-  %% CONCRETE METHODS
-  methods
-    
-    function setup(obj)
-      %% SETUP
-      
-      
-      
-      setup@robotics.controller.Controller(obj);
-      
-    end
-    
-    
-    function reset(obj)
-      %% RESET
-      
-      
-      
-      reset@robotics.controller.Controller(obj);
-      
-    end
-    
-    
-    function step(obj, mdl, t, q, options)
-      %% STEP
-      
-      
-      
-      step@robotics.controller.Controller(obj);
-      
-    end
-    
-  end
-  
 end

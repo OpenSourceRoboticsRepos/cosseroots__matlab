@@ -1,5 +1,4 @@
-classdef BodyController < robotics.controller.Controller ...
-    & matlab.mixin.Heterogeneous
+classdef BodyController < robotics.controller.Controller
   %% BODYCONTROLLER Control any property of a body
   
   
@@ -50,58 +49,6 @@ classdef BodyController < robotics.controller.Controller ...
       ip.FunctionName = 'robotics.controller.body.BodyController';
       
       addParameter(ip, 'SetPoint', []);
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC SEALED PROTECTED METHODS
-  methods ( Static, Sealed, Access = protected )
-    
-    function dobj = getDefaultScalarElement()
-      %% GETDEFAULTSCALARELEMENT
-      
-      
-      
-      dobj = robotics.controller.body.BodyController();
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONTROLLER METHODS
-  methods
-    
-    function setup(obj)
-      %% SETUP
-      
-      
-      
-      setup@robotics.controller.Controller(obj);
-      
-    end
-    
-    
-    function reset(obj)
-      %% RESET
-      
-      
-      
-      reset@robotics.controller.Controller(obj);
-      
-    end
-    
-    
-    function varargout = step(obj, varargin)
-      %% STEP
-      
-      
-      
-      step@robotics.controller.Controller(obj, varargin{:});
       
     end
     

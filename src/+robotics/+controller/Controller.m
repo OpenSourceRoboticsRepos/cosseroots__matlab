@@ -1,4 +1,4 @@
-classdef Controller < handle ...
+classdef Controller < robotics.System ...
     & matlab.mixin.ClassInputParser
   %% CONTROLLER
   
@@ -17,8 +17,8 @@ classdef Controller < handle ...
         , varargin{:} ...
       );
       
-      obj@handle();
       obj@matlab.mixin.ClassInputParser();
+      obj@robotics.System(pargs);
       
     end
     
@@ -37,6 +37,8 @@ classdef Controller < handle ...
       ip = inputParser@matlab.mixin.ClassInputParser();
       ip.FunctionName = 'robotics.controller.Controller';
       
+      addParameter(ip, 'StepSize', -1);
+      
     end
     
   end
@@ -44,17 +46,17 @@ classdef Controller < handle ...
   
   
   %% ABSTRACT METHODS
-  methods
+  methods ( Access = protected )
     
-    function setup(obj)
+    function setupImpl(obj)
       %% Set-up the controller
     end
     
-    function reset(obj)
+    function resetImpl(obj)
       %% RESET Reset the controller
     end
     
-    function varargout = step(obj, varargin)
+    function varargout = stepImpl(obj, varargin)
       %% STEP Time step the controller
     end
     

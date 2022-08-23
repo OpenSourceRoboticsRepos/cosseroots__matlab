@@ -1,5 +1,4 @@
-classdef AngularVelocityController < robotics.controller.body.BodyController ...
-    & robotics.controller.generic.PID
+classdef AngularVelocityController < robotics.controller.body.BodyController
   %% ANGULARVELOCITYCONTROLLER Control angular velocity of a rigid body
   
   
@@ -25,7 +24,7 @@ classdef AngularVelocityController < robotics.controller.body.BodyController ...
       end
       
       obj@robotics.controller.body.BodyController(pargs);
-      obj@robotics.controller.generic.PID(pargs);
+      obj.PID = robotics.controller.generic.PID(pargs);
       
     end
     
@@ -34,41 +33,36 @@ classdef AngularVelocityController < robotics.controller.body.BodyController ...
   
   
   %% CONTROLLER METHODS
-  methods
+  methods ( Access = protected )
     
-    function setup(obj)
-      %% SETUP
+    function setupImpl(obj, bdy, t, x, options)
+      %% SETUPIMPL
       
       
       
-      setup@robotics.controller.body.BodyController(obj);
-      setup@robotics.controller.generic.PID(obj);
+      setup(obj.PID, zeros(3, 1), options);
       
     end
     
     
-    function reset(obj)
-      %% RESET
+    function resetImpl(obj)
+      %% RESETIMPL
       
       
       
-      reset@robotics.controller.body.BodyController(obj);
-      reset@robotics.controller.generic.PID(obj);
+      reset(obj.PID);
       
     end
     
     
-    function v = step(obj, bdy, t, x, options)
-      %% STEP
+    function v = stepImpl(obj, bdy, t, x, options)
+      %% STEPIMPL
       
       
-      
-      % Calculate error
-      e = obj.SetPoint - x.eta([1,2,3]);
       
       % And perform calculation of control command through PID controller
       v = [ ...
-        step@robotics.controller.generic.PID(obj, e, options) ; ...
+        step(obj.PID, obj.SetPoint - x.eta([1,2,3]), options) ; ...
         zeros(3, 1) ; ...
       ];
       
