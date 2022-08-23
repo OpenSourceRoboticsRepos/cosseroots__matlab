@@ -1,37 +1,49 @@
 function [x, j] = forward(mdl, t, q, options)
-%% FORWARD Forward kinematics projection of a Locomotor
+%% FORWARD Forward kinematics projection of a kinematic tree.
 % 
 % X = FORWARD(MDL, T, Q) returns the bodies' absolute kinematics states X at
 % time T given the joint states Q.
+%
+% X = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
+% algorithms.
 % 
 % [X, J] = FOWARD(___) also returns each joint's kinematic transformation state
 % in J.
 %
-% FORWARD(___, OPTIONS) passes additional options to underlying algorithms.
-%
 % Inputs:
 %
-%   SYS                     Description of argument SYS
+%   MDL                     Model object of kinematic tree.
 % 
-%   T                       Description of argument T
+%   T                       1xN array of time values.
 % 
-%   Q                       Description of argument Q
+%   Q                       Structure array of joint states with fields
+%                             q       QxN
+%                             qdot    QxN
+%                             qddot   QxN
 %
-%   OPTIONS                 Options structure to parametrize some lower-level
-%                           algorithms.
+%   OPTIONS                 Options structure to parametrize lower-level
+%                           kinematics algorithms.
 %
 % Outputs:
 %
-%   X                       Description of argument X
+%   X                       Structure array of body kinematics with fields
+%                             g       6xN
+%                             eta     6xN
+%                             etadot  6xN
 %
-%   J                       Description of argument J
+%   J                       Structure array of joint kinematics with fields
+%                             g       6xN
+%                             eta     6xN
+%                             etadot  6xN
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-10
+% Date: 2022-08-23
 % Changelog:
+%   2022-08-23
+%       * Update H1 documentation
 %   2022-08-10
 %       * Pass `OPTIONS` structure down to joint kinematics functions
 %   2022-08-08

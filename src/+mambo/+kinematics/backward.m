@@ -1,37 +1,53 @@
 function [F0Qa, F] = backward(mdl, t, x, q, fext, options)
-%% BACKWARD Backward kinematics projection of a Locomotor
+%% BACKWARD Backward kinematics projection of a kinematic tree
 % 
 % F0QA = BACKWARD(MDL, T, X, Q, FEXT) returns the systems actuation forces and
 % moments F0QA = [ F0 ; QA ] X at time T given the bodies' kinematic states X
 % and joint states Q, as well as external forces FEXT.
+%
+% F0QA = BACKWARD(___, OPTIONS) passes additional options to underlying
+% kinematics algorithms.
 %
 % [F0QA, F] = BACKWARD(___) also returns the forces and efforts F inside each
 % joint.
 %
 % Inputs:
 %
-%   SYS                     Description of argument SYS
+%   MDL                     Model object of kinematic tree.
 % 
-%   T                       Description of argument T
+%   T                       1xN array of time values.
 % 
-%   X                       Description of argument X
+%   X                       Structure array of body kinematics with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 % 
-%   Q                       Description of argument Q
+%   Q                       Structure array of joint states with fields
+%                             q       QxN
+%                             qdot    QxN
+%                             qddot   QxN
 % 
-%   FEXT                    Description of argument FEXT
+%   FEXT                    6xB array of external forces on each body.
+%
+%   OPTIONS                 Options structure to parametrize lower-level
+%                           kinematics algorithms.
 %
 % Outputs:
 %
-%   F0QA                    Description of argument F0QA
+%   F0QA                    Qx1 array of internal joint forces QA of every joint
+%                           if MDL is fixed-based, otherwise a (6+Q)x1 array of
+%                           internal joint forces QA and of root forces F0.
 %
-%   F                       Description of argument F
+%   F                       Structure array of effort states of each joint.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-10
+% Date: 2022-08-23
 % Changelog:
+%   2022-08-23
+%       * Update H1 documentation
 %   2022-08-10
 %       * Pass `OPTIONS` structure down to joint kinematics functions
 %   2022-08-08
