@@ -1,9 +1,9 @@
 function [vx, vj] = forward(mdl, t, q, vq, options)
-%% FORWARD Variation of forward projection of a Locomotor
+%% FORWARD Variation of forward projection of a kinematic tree
 %
 % VX = FORWARD(MDL, T, Q, VQ)
 %
-% VX = FORWARD(___, OPTIONS) allows passing additional options to underlying
+% VX = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 %
 % [VX, VJ] = FORWARD(___) also returns the variation of each joint's kinematic
@@ -11,23 +11,36 @@ function [vx, vj] = forward(mdl, t, q, vq, options)
 %
 % Inputs:
 %
-%   SYS                     Description of argument SYS
+%   MDL                     Model object of kinematic tree.
 % 
-%   T                       Description of argument T
+%   T                       1xN array of time values.
 % 
-%   Q                       Description of argument Q
-% 
-%   FEXT                    Description of argument FEXT
-% 
-%   VQ                      Description of argument VQ
+%   Q                       Structure array of joint states with fields
+%                             q       QxN
+%                             qdot    QxN
+%                             qddot   QxN
 %
-%   OPTIONS                 Description of argument OPTIONS
+%   VQ                      Structure array of joint variations with fields
+%                             q       QxVxN
+%                             qdot    QxVxN
+%                             qddot   QxVxN
+%
+%   OPTIONS                 Options structure to parametrize lower-level
+%                           kinematics algorithms.
 %
 % Outputs:
 %
-%   VX                      Description of argument VX
+%   VX                      Structure array of kinematic variations of bodies
+%                           with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
 %
-%   VJ                      Description of argument VJ
+%   VJ                      Structure array of kinematics variations of joints
+%                           with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
 
 
 

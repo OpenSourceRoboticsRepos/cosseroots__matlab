@@ -1,23 +1,44 @@
 function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
-%% BACKWARD Variation of backward projection of a Locomotor
+%% BACKWARD Variation of backward projection of a kinematic tree
+%
+% VF0QA = BACKWARD(MDL, T, X, Q, FEXT, VX, VQ) calculates the variation of the
+% root forces F0 and internal actuation QA for a given model, its current
+% kinematic and joint states X and Q, respectively, under the variations of
+% kinematics VX and variation of joints VQ.
+%
+% VF0QA = BACKWARD(___, OPTIONS) passes additional options to underlying
+% kinematics algorithms.
 %
 % Inputs:
 %
-%   SYS                     Description of argument SYS
+%   MDL                     Model object of kinematic tree.
 % 
-%   T                       Description of argument T
+%   T                       1xN array of time values.
 % 
-%   X                       Description of argument X
+%   X                       Structure array of body kinematics with fields
+%                             g       7xN
+%                             eta     6xN
+%                             etadot  6xN
 % 
-%   Q                       Description of argument Q
+%   Q                       Structure array of joint states with fields
+%                             q       QxN
+%                             qdot    QxN
+%                             qddot   QxN
 % 
-%   FEXT                    Description of argument FEXT
-% 
-%   VX                      Description of argument VX
-% 
-%   VQ                      Description of argument VQ
-% 
-%   OPTIONS                 Description of argument OPTIONS
+%   FEXT                    6xB array of external forces on each body.
+%
+%   VX                      Structure array of kinematic variations with fields
+%                             zeta    6xVxN
+%                             eta     6xVxN
+%                             etadot  6xVxN
+%
+%   VQ                      Structure array of joint variations with fields
+%                             q       QxVxN
+%                             qdot    QxVxN
+%                             qddot   QxVxN
+%
+%   OPTIONS                 Options structure to parametrize lower-level
+%                           kinematics algorithms.
 %
 % Outputs:
 %
