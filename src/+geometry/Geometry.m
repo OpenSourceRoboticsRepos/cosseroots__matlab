@@ -1,5 +1,4 @@
 classdef Geometry < handle ...
-    & matlab.mixin.Identifiable ...
     & matlab.mixin.Drawable
   %% GEOMETRY
   
@@ -24,7 +23,6 @@ classdef Geometry < handle ...
       
       
       obj@handle();
-      obj@matlab.mixin.Identifiable();
       obj@matlab.mixin.Drawable();
       
     end
