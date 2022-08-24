@@ -1,4 +1,4 @@
-classdef Cuboid < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.SpatialGeometry
   %% CUBOID
   %
   % CUBOID(WIDTH, DEPTH, HEIGHT)
@@ -83,6 +83,57 @@ classdef Cuboid < geometry.SpatialGeometry
       hh = h * h;
       
       it = 1 / 12 * diag([ ww + dd , dd + hh , ww + hh ]);
+      
+    end
+    
+    
+    function hp = drawImpl(obj, ax, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % DRAWIMPL(OBJ, AX)
+      % DRAWIMPL(OBJ, AX, [], ___)
+      if nargin < 3 || isempty(p)
+        p = zeros(3, 1);
+      end
+      
+      % DRAWIMPL(OBJ, AX, P)
+      % DRAWIMPL(OBJ, AX, P, [], ___)
+      if nargin < 4 || isempty(R)
+        R = eye(3, 3);
+      end
+      
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
+      
+      % Faces of patch
+      f = [ ...
+        [1, 2, 3, 4] ; ...
+        [1, 2, 6, 5] ; ...
+        [2, 3, 7, 6] ; ...
+        [3, 4, 8, 7] ; ...
+        [4, 1, 5, 8] ; ...
+        [5, 6, 7, 8] ;...
+      ];
+      
+      % Adjust coordinates: scale, rotate, shift
+      XYZ = p + ...
+        + R * ( obj.Scale .* cat( ...
+            1 ...
+          , obj.Width  * [ -1 , +1 , +1 , -1 , -1 , +1 , +1 , -1 ] ...
+          , obj.Depth  * [ +1 , +1 , -1 , -1 , +1 , +1 , -1 , -1 ] ...
+          , obj.Height * [ +1 , +1 , +1 , +1 , -1 , -1 , -1 , -1 ] ...
+        ) ./ 2 ...
+      );
+      
+      % Plot surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', transpose(XYZ) ...
+        , args.Args{:} ...
+      );
       
     end
     
