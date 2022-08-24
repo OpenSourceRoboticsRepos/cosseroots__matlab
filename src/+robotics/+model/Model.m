@@ -1,6 +1,6 @@
 %#ok<*MCSUP>
 classdef Model < handle ...
-    & matlab.mixin.Copyable
+    & matlab.mixin.SetGet
   %% MODEL
   
   
@@ -105,7 +105,7 @@ classdef Model < handle ...
       
       % Call parent constructors
       obj@handle();
-      obj@matlab.mixin.Copyable();
+      obj@matlab.mixin.SetGet();
       
       % Set most important properties
       obj.FloatingBase_ = args.FloatingBase;

@@ -17,20 +17,4 @@ classdef ( Abstract ) ElasticBody < cosseroots.body.Body
     
   end
   
-  
-  
-  %% OVERRIDEN PROTECTED METHODS
-  methods ( Access = protected )
-    
-    function cobj = copyElement(obj)
-      %% COPYELEMENT
-      
-      
-      
-      cobj = copyElement@matlab.mixin.Copyable(obj);
-      
-    end
-    
-  end
-  
 end

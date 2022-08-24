@@ -453,20 +453,4 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     
   end
   
-  
-  
-  %% OVERRIDEN PROTECTED METHODS
-  methods ( Access = protected )
-    
-    function cobj = copyElement(obj)
-      %% COPYELEMENT
-      
-      
-      
-      cobj = copyElement@robotics.joint.elastic.ElasticJoint(obj);
-      
-    end
-    
-  end
-  
 end

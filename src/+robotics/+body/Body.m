@@ -1,5 +1,4 @@
 classdef ( Abstract ) Body < handle ...
-    & matlab.mixin.Copyable ...
     & matlab.mixin.Heterogeneous
   %% BODY
   %
@@ -53,7 +52,6 @@ classdef ( Abstract ) Body < handle ...
       );
       
       obj@handle();
-      obj@matlab.mixin.Copyable();
       obj@matlab.mixin.Heterogeneous();
       
       obj.GravityConstant  = args.GravityConstant;
@@ -185,22 +183,6 @@ classdef ( Abstract ) Body < handle ...
       
       obj.GravityConstant  = gc;
       obj.GravityDirection = g ./ gc;
-      
-    end
-    
-  end
-  
-  
-  
-  %% OVERRIDEN PROTECTED METHODS
-  methods ( Access = protected )
-    
-    function cobj = copyElement(obj)
-      %% COPYELEMENT
-      
-      
-      
-      cobj = copyElement@matlab.mixin.Copyable(obj);
       
     end
     
