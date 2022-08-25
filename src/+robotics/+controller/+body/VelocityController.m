@@ -1,28 +1,6 @@
-classdef VelocityController < robotics.controller.body.BodyController
-  %% VELOCITYCONTROLLER Control velocity of a rigid body
+classdef VelocityController < robotics.controller.body.BodyController ...
+    & robotics.controller.generic.PID
   
-  
-  
-  %% PUBLIC PROPERTIES
-  properties
-    
-    
-    
-  end
-  
-  
-  
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    % PID controller
-    PID (1, 1)
-    
-  end
-  
-  
-  
-  %% CONSTRUCTOR METHODS
   methods
     
     function obj = VelocityController(varargin)
@@ -30,14 +8,16 @@ classdef VelocityController < robotics.controller.body.BodyController
       
       
       
-      narginchk(0, Inf);
-      nargoutchk(0, 1);
+      obj@robotics.controller.body.BodyController();
+      obj@robotics.controller.generic.PID();
       
       % Set defaults
       set( ...
           obj ...
-        , 'PID'     , robotics.controller.generic.PID() ...
         , 'SetPoint', zeros(6, 1) ...
+        , 'Kp'      , 1.0 ...
+        , 'Ti'      , 0.0 ...
+        , 'Td'      , 0.0 ...
       );
       
       % Set user-defined properties
@@ -59,7 +39,7 @@ classdef VelocityController < robotics.controller.body.BodyController
       
       
       
-      setup(obj.PID, zeros(3, 1), options);
+      setupImpl@robotics.controller.generic.PID(obj, obj.SetPoint, options);
       
     end
     
@@ -69,7 +49,7 @@ classdef VelocityController < robotics.controller.body.BodyController
       
       
       
-      reset(obj.PID);
+      resetImpl@robotics.controller.generic.PID(obj);
       
     end
     
@@ -80,7 +60,7 @@ classdef VelocityController < robotics.controller.body.BodyController
       
       
       % And perform calculation of control command through PID controller
-      v = step(obj.PID, obj.SetPoint - x.eta, options);
+      v = stepImpl@robotics.controller.generic.PID(obj, obj.SetPoint - x.eta, options);
       
     end
     

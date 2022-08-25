@@ -27,23 +27,4 @@ classdef Controller < robotics.System
     
   end
   
-  
-  
-  %% ABSTRACT METHODS
-  methods ( Access = protected )
-    
-    function setupImpl(obj)
-      %% Set-up the controller
-    end
-    
-    function resetImpl(obj)
-      %% RESET Reset the controller
-    end
-    
-    function varargout = stepImpl(obj, varargin)
-      %% STEP Time step the controller
-    end
-    
-  end
-  
 end
