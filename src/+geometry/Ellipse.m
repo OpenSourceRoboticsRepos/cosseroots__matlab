@@ -50,8 +50,8 @@ classdef Ellipse < geometry.PlanarGeometry
       
       
       
-      w = obj.Width;
-      d = obj.Depth;
+      w = obj.Radius(1);
+      d = obj.Radius(2);
       
       moi = 1 / 2 * ( d * d + w * w );
       
