@@ -8,7 +8,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry
   %% PUBLIC PROPERTIES
   properties ( SetAccess = immutable )
     
-    Radius (1,3) double = [ 1.0 , 1.0 , 1.0 ];
+    Radius (1, 3) double
     
   end
   

@@ -8,11 +8,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
   %% PUBLIC PROPERTIES
   properties ( SetAccess = immutable )
     
-    Width (1,1) double = 1
+    Width (1,1) double
     
-    Depth (1,1) double = 1
+    Depth (1,1) double
     
-    Height (1,1) double = 1
+    Height (1,1) double
     
   end
   
@@ -41,22 +41,27 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
   %% STATIC CONSTRUCTORS
   methods ( Static )
     
-    function obj = cube(s)
+    function obj = unit()
+      %% UNIT
+      
+      
+      
+      obj = geometry.Cuboid(1, 1, 1);
+      
+    end
+    
+    
+    function obj = cube()
       %% CUBE
       
       
-      % CUBE()
+      
       % CUBE(S)
-      narginchk(0, 1);
+      narginchk(1, 1);
       
       % CUBE(___)
       % OBJ = CUBE(___)
       nargoutchk(0, 1);
-      
-      % CUBE()
-      if nargin < 1 || isempty(s)
-        s = 1.0;
-      end
       
       obj = geometry.Cuboid(s, s, s);
       
@@ -114,7 +119,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
         [2, 3, 7, 6] ; ...
         [3, 4, 8, 7] ; ...
         [4, 1, 5, 8] ; ...
-        [5, 6, 7, 8] ;...
+        [5, 6, 7, 8] ; ...
       ];
       
       % Adjust coordinates: scale, rotate, shift
@@ -132,6 +137,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
           ax ...
         , 'Faces', f ...
         , 'Vertices', transpose(XYZ) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
       

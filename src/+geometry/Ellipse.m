@@ -1,4 +1,4 @@
-classdef Ellipse < geometry.PlanarGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.PlanarGeometry
   %% ELLIPSE
   %
   % ELLIPSE(RADIUS)
@@ -8,7 +8,7 @@ classdef Ellipse < geometry.PlanarGeometry
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = immutable )
     
-    Radius (1, 2) double = [ 1.0 , 1.0 ];
+    Radius (1, 2) double
     
   end
   
@@ -16,9 +16,9 @@ classdef Ellipse < geometry.PlanarGeometry
   %% DEPENDENT READ-ONLY PROPERTIES
   properties ( Dependent , SetAccess = protected )
     
-    MajorRadius
+    MajorRadius (1, 1) double
     
-    MinorRadius
+    MinorRadius (1, 1) double
     
   end
   
@@ -208,6 +208,65 @@ classdef Ellipse < geometry.PlanarGeometry
       r2 = r(2);
       
       pmi = pi / 2 * r1 * r2 * ( r1 * r1 + r2 * r2 );
+      
+    end
+    
+    
+    function hp = drawImpl(obj, ax, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % DRAWIMPL(OBJ, AX)
+      % DRAWIMPL(OBJ, AX, [], ___)
+      if nargin < 3 || isempty(p)
+        p = zeros(2, 1);
+      end
+      
+      % DRAWIMPL(OBJ, AX, P)
+      % DRAWIMPL(OBJ, AX, P, [], ___)
+      if nargin < 4 || isempty(R)
+        R = eye(2, 2);
+      end
+      
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
+      
+      % Get number of faces to draw
+      n = pop(args, 'NFaces', 13);
+      
+      % Angle of rotation
+      phi = linspace(0, 2 * pi, n + 1);
+      
+      % Create unit sphere
+      X = cos(phi);
+      Y = sin(phi);
+      
+      % Adjust coordinates: scale, rotate, shift
+      XY = p + ...
+          + R * ( ...
+            obj.Scale .* cat( ...
+                1 ...
+              , obj.Radius(1) * X ...
+              , obj.Radius(2) * Y ...
+            ) ...
+          );
+      
+      % Plot surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', 1:n ...
+        , 'Vertices', transpose(XY) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
+      );
+      
+%       hp = plot( ...
+%           ax ...
+%         , XY(1,:), XY(2,:) ...
+%         , args.Args{:} ...
+%       );
       
     end
     

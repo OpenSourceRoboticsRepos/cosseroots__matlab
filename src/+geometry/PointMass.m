@@ -1,4 +1,4 @@
-classdef PointMass < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < geometry.SpatialGeometry
   %% POINTMASS
   
   

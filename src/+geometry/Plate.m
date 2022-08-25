@@ -1,4 +1,4 @@
-classdef Plate < geometry.PlanarGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.PlanarGeometry
   %% PLATE
   %
   % PLATE(WIDTH, HEIGHT)
@@ -8,9 +8,9 @@ classdef Plate < geometry.PlanarGeometry
   %% PUBLIC PROPERTIES
   properties
     
-    Width (1,1) double = 1.0
+    Width (1,1) double
     
-    Height (1,1) double = 1.0
+    Height (1,1) double
     
   end
   
@@ -161,6 +161,53 @@ classdef Plate < geometry.PlanarGeometry
       ww = w * w;
       
       pmi = 1 / 12 * wh * ( ww + hh );
+      
+    end
+    
+    
+    function hp = drawImpl(obj, ax, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % DRAWIMPL(OBJ, AX)
+      % DRAWIMPL(OBJ, AX, [], ___)
+      if nargin < 3 || isempty(p)
+        p = zeros(2, 1);
+      end
+      
+      % DRAWIMPL(OBJ, AX, P)
+      % DRAWIMPL(OBJ, AX, P, [], ___)
+      if nargin < 4 || isempty(R)
+        R = eye(2, 2);
+      end
+      
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
+      
+      % Faces of patch
+      f = [ ...
+        [1, 2, 3, 4] ; ...
+      ];
+      
+      % Adjust coordinates: scale, rotate, shift
+      XYZ = p + ...
+        + R * ( obj.Scale .* cat( ...
+            1 ...
+          , obj.Width  * [ -1 , +1 , +1 , -1 ] ...
+          , obj.Height * [ +1 , +1 , -1 , -1 ] ...
+        ) ./ 2 ...
+      );
+      
+      % Plot surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', transpose(XYZ) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
+      );
       
     end
     
