@@ -17,14 +17,14 @@ classdef Ellipsoid < geometry.SpatialGeometry
   %% CONSTRUCTOR
   methods
     
-    function obj = Ellipsoid(radius)
+    function obj = Ellipsoid(major, minor1, minor2)
       %% ELLIPSOID
       
       
       
       obj@geometry.SpatialGeometry();
       
-      obj.Radius = radius;
+      obj.Radius = [ major , minor1 , minor2 ];
       
     end
     
@@ -63,7 +63,7 @@ classdef Ellipsoid < geometry.SpatialGeometry
         radius = 1.0;
       end
       
-      obj = geometry.Ellipsoid([ radius , radius , radius ]);
+      obj = geometry.Ellipsoid(radius, radius, radius);
       
     end
     
