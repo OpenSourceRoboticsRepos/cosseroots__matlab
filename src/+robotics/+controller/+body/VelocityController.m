@@ -3,11 +3,20 @@ classdef VelocityController < robotics.controller.body.BodyController
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    
+    
+  end
+  
+  
+  
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
     
     % PID controller
-    PID (1, 1) robotics.controller.generic.PID = robotics.controller.generic.PID()
+    PID (1, 1)
     
   end
   
@@ -24,17 +33,17 @@ classdef VelocityController < robotics.controller.body.BodyController
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, pargs, nargs] = robotics.controller.body.VelocityController.parse( ...
-          'robotics.controller.body.VelocityController' ...
-        , varargin{:} ...
+      % Set defaults
+      set( ...
+          obj ...
+        , 'PID'     , robotics.controller.generic.PID() ...
+        , 'SetPoint', zeros(6, 1) ...
       );
       
-      if ~isfield(pargs, 'SetPoint') || isempty(pargs.SetPoint)
-        pargs.SetPoint = zeros(6, 1);
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
       end
-      
-      obj@robotics.controller.body.BodyController(pargs);
-      obj.PID = robotics.controller.generic.PID(pargs);
       
     end
     
@@ -72,23 +81,6 @@ classdef VelocityController < robotics.controller.body.BodyController
       
       % And perform calculation of control command through PID controller
       v = step(obj.PID, obj.SetPoint - x.eta, options);
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.controller.body.VelocityController';
       
     end
     

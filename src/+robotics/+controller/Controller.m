@@ -1,5 +1,4 @@
-classdef Controller < robotics.System ...
-    & matlab.mixin.ClassInputParser
+classdef Controller < robotics.System
   %% CONTROLLER
   
   
@@ -12,32 +11,17 @@ classdef Controller < robotics.System ...
       
       
       
-      [args, pargs, nargs] = robotics.controller.Controller.parse( ...
-          'robotics.controller.Controller' ...
-        , varargin{:} ...
-      );
+      obj@robotics.System();
       
-      obj@matlab.mixin.ClassInputParser();
-      obj@robotics.System(pargs);
+%       % Set defaults
+%       set( ...
+%           obj ...
+%       );
       
-    end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.controller.Controller';
-      
-      addParameter(ip, 'StepSize', -1);
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     

@@ -28,8 +28,10 @@ function x = joint(q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-08
+% Date: 2022-08-25
 % Changelog:
+%   2022-08-25
+%       * Change calculation of default value of `QDDOT` to be `0 * QDOT`
 %   2022-08-08
 %       * Initial release
 
@@ -66,7 +68,7 @@ end
 
 % JOINT(Q, QDOT)
 if nargin < 3 || isempty(qddot)
-  qddot = 0 .* q;
+  qddot = 0 .* qdot;
 end
 
 

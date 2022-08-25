@@ -6,12 +6,18 @@ classdef Gravity < robotics.force.Force
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Gravity()
+    function obj = Gravity(varargin)
       %% GRAVITY
       
       
       
+      % Construct object
       obj@robotics.force.Force();
+      
+      % Set user-defined properties
+      if nargin > 0 
+        set(obj, varargin{:});
+      end
       
     end
     
@@ -46,7 +52,7 @@ classdef Gravity < robotics.force.Force
       
       
       
-      F = permute(adg(quat2tform(tform2quat(x.g))), [2, 1, 3]) * ( bdy.Mass * bdy.Gravity );
+      F = pagemult(permute(adg(quat2tform(tform2quat(x.g))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
       
     end
     

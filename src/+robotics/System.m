@@ -1,6 +1,5 @@
 classdef System < handle ...
-    & matlab.mixin.Heterogeneous ...
-    & matlab.mixin.ClassInputParser
+    & matlab.mixin.SetGet
   %% SYSTEM
   
   
@@ -9,10 +8,10 @@ classdef System < handle ...
   properties ( GetAccess = protected , SetAccess = private )
     
     % Whether object is initialized or not
-    Initialized (1, 1) logical = false
+    Initialized (1, 1) logical
     
     % Whether object is used or not
-    Dirty (1, 1) logical = false
+    Dirty (1, 1) logical
     
   end
   
@@ -22,7 +21,7 @@ classdef System < handle ...
   properties
     
     % Execution time of the system object
-    ExecTime (1, 1) double = -1
+    ExecTime (1, 1) double
     
   end
   
@@ -36,17 +35,22 @@ classdef System < handle ...
       
       
       
-      [args, pargs, nargs] = robotics.System.parse( ...
-          'robotics.System' ...
-        , varargin{:} ...
+      % Construct object
+      obj@handle();
+      obj@matlab.mixin.SetGet();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'ExecTime', -1 ...
+        , 'Initialized', false ...
+        , 'Dirty', false ...
       );
       
-      obj@handle();
-      obj@matlab.mixin.Heterogeneous();
-      obj@matlab.mixin.ClassInputParser();
-      
-      % Set object properties
-      obj.ExecTime = args.ExecTime;
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     
@@ -56,46 +60,6 @@ classdef System < handle ...
   
   %% PUBLIC SYSTEM METHODS
   methods ( Sealed )
-    
-%     function n = getNumInputs(obj)
-%       %% GETNUMINPUTS
-%       
-%       
-%       
-%       n = getNumInputsImpl(obj);
-%       
-%     end
-    
-    
-%     function n = getNumOutputs(obj)
-%       %% GETNUMOUTPUTS
-%       
-%       
-%       
-%       n = getNumOutputsImpl(obj);
-%       
-%     end
-    
-    
-%     function n = nargin(obj)
-%       %% NARGIN
-%       
-%       
-%       
-%       n = getNumInputs(obj);
-%       
-%     end
-    
-    
-%     function n = nargout(obj)
-%       %% NARGOUT
-%       
-%       
-%       
-%       n = getNumOutputs(obj);
-%       
-%     end
-    
     
     function setup(obj, varargin)
       %% SETUP
@@ -161,45 +125,6 @@ classdef System < handle ...
     
     function varargout = stepImpl(obj, varargin)
       %% STEPIMPL
-    end
-    
-    
-%     function n = getNumInputsImpl(obj)
-%       %% GETNUMINPUTSIMPL
-%       
-%       
-%       
-%       n = nargin(obj.step);
-%       
-%     end
-    
-    
-%     function n = getNumOutputsImpl(obj)
-%       %% GETNUMOUTPUTSIMPL
-%       
-%       
-%       
-%       n = nargout(obj.step);
-%       
-%     end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.System';
-      
-      addParameter(ip, 'ExecTime', -1);
-      
     end
     
   end

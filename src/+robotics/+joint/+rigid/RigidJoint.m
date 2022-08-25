@@ -3,6 +3,22 @@ classdef RigidJoint < robotics.joint.Joint
   
   
   
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    % Joint space matrix
+    S (6,:)
+    
+    % Time-derivative of joint-space matrix
+    Sdot (6,:)
+    
+    % Force space matrix
+    T (6,:)
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -11,14 +27,21 @@ classdef RigidJoint < robotics.joint.Joint
       
       
       
-      % Parse arguments
-      [args, pargs] = robotics.joint.rigid.RigidJoint.parse( ...
-          robotics.joint.rigid.RigidJoint.inputParser() ...
-        , varargin{:} ....
+      % Construct object
+      obj@robotics.joint.Joint();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'S'   , zeros(6, 0) ...
+        , 'Sdot', zeros(6, 0) ....
+        , 'T'   , eye(6, 6) ...
       );
       
-      % Call parent constructor
-      obj@robotics.joint.Joint(pargs);
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     
@@ -26,21 +49,15 @@ classdef RigidJoint < robotics.joint.Joint
   
   
   
-  %% PROTECTED STATIC METHODS
-  methods ( Static, Access = private )
+  %% PUBLIC METHODS
+  methods
     
-    function ip = inputParser()
-      %% INPUTPARSER
+    function g = tform(obj, q)
+      %% TFORM
       
       
       
-      ip = inputParser();
-      
-      ip.FunctionName    = 'robotics.joint.RigidJoint';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
+      g = tformunit();
       
     end
     

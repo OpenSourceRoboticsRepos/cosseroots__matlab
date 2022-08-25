@@ -7,44 +7,36 @@ classdef Revolute < robotics.joint.rigid.RigidJoint
   methods
     
     function obj = Revolute(varargin)
-      %% REVOLUTE
+      %% REVOLUTECYLINDRICAL
       
       
       
-      % Parse arguments
-      [args, pargs, nargs] = robotics.joint.rigid.Revolute.parse( ...
-          robotics.joint.rigid.Revolute.inputParser() ...
-        , varargin{:} ...
+      obj@robotics.joint.rigid.RigidJoint( ...
+          'NQ'    , 0 + 1 ...
+        , 'NQdot' , 0 + 1 ...
+        , 'NQddot', 0 + 1 ...
+        , 'Q0'    , robotics.state.joint(zeros(1, 1), zeros(1, 1), zeros(1, 1)) ...
       );
-      
-      % Set properties for parent
-      pargs.NQ = 1;
-      pargs.Q0 = robotics.state.joint(zeros(1, 1));
-      
-      % Call parent constructor with left-over arguments
-      obj@robotics.joint.rigid.RigidJoint(pargs);
-      
-    end
     
-  end
-  
-  
-  
-  %% STATIC PRIVATE METHODS
-  methods ( Static, Access = private )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
       
       
-      ip = inputParser();
-      
-      ip.FunctionName    = 'robotics.joint.rigid.Revolute';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
+%       % Parse arguments
+%       [args, pargs, nargs] = robotics.joint.rigid.Revolute.parse( ...
+%           robotics.joint.rigid.Revolute.inputParser() ...
+%         , varargin{:} ...
+%       );
+%       
+%       % Set properties for parent
+%       pargs.NQ = 1;
+%       pargs.Q0 = robotics.state.joint(zeros(1, 1));
+%       
+%       % Call parent constructor with left-over arguments
+%       obj@robotics.joint.rigid.RigidJoint(pargs);
       
     end
     

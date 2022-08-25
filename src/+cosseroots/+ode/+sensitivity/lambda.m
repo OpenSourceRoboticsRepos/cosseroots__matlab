@@ -82,7 +82,7 @@ nargoutchk(0, 2);
 % Quick variables
 ns = numel(s);
 L = rod.Length;
-M = rod.MassMatrix;
+M = rod.SpatialInertiaMatrix;
 nqe = rod.NQe;
 % e_6_6   = eye(6, 6);
 z_6_3   = zeros(6, 3);

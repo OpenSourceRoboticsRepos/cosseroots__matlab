@@ -113,7 +113,7 @@ xk = cosseroots.state.reconstruction(deval(sol, s));
 eta = xk.eta;
 
 % And change of velocities
-deds = 0.5 .* transpose(eta) * rod.MassMatrix * eta;
+deds = 0.5 .* transpose(eta) * rod.SpatialInertiaMatrix * eta;
 
 
 end

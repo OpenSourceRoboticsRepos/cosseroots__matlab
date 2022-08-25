@@ -8,23 +8,33 @@ classdef Model < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    % Spatial vector of direction of gravity
-    GravityDirection (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ]
-    
-    % Constant of gravity
-    GravityConstant (1, 1) double = 9.81
+    % Scaled Gravity vector
+    Gravity (6, 1) double
     
     % Kinematic transformation of world
-    World (1, 1) robotics.body.World = robotics.body.World()
+    World (1, 1)
     
     % Body controllers
-    BodyController (1, :) robotics.controller.body.BodyController = robotics.controller.body.BodyController.empty(1, 0)
+    BodyController (1, :) cell
     
     % System controller
-    Controller (1, :) robotics.controller.system.SystemController
+    Controller (1, :)
     
     % Additional user data
-    UserData (1, 1) struct = struct()
+    UserData (1, 1) struct
+    
+  end
+  
+  
+  
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
+    
+    % Spatial vector of direction of gravity
+    GravityDirection (6, 1) double
+    
+    % Constant of gravity
+    GravityConstant (1, 1) double
     
   end
   
@@ -34,29 +44,22 @@ classdef Model < handle ...
   properties ( SetAccess = protected )
     
     % Body objects
-    Body (1, :) robotics.body.Body = robotics.body.Body.empty(1, 0)
+    Body (1, :) cell
     
     % Joint objects
-    Joint (1, :) robotics.joint.Joint = robotics.joint.Joint.empty(1, 0)
+    Joint (1, :) cell
     
     % Kinematic tree
-    Tree struct = struct()
+    Tree (1, :) struct
     
     % Initial state of all joints
-    Q0% (1, :) struct
+    Q0 (1, :) struct
     
-  end
-  
-  
-  
-  %% DEPENDENT PROPERTIES
-  properties ( Dependent )
+    % Whether model is floating base or not
+    FloatingBase (1, 1) logical
     
     % Number of bodies
     NBodies (1, 1) double
-    
-    % Number of body controllers
-    NBodyControllers (1, 1) double
     
     % Number of joints
     NJoints (1, 1) double
@@ -69,19 +72,15 @@ classdef Model < handle ...
     % Number of variations
     NV (1, 1) double
     
-    % Two dependent variables for one base truth
-    FloatingBase (1, 1) logical
-    FixedBase (1, 1) logical
-    
   end
   
   
   
-  %% HIDDEN PROPERTIES
-  properties ( Hidden , SetAccess = protected )
+  %% READ-ONLY COUNTERS
+  properties ( Dependent )
     
-    % Flag if system is free-floating or not
-    FloatingBase_ (1, 1) logical = true
+    % Number of body controllers
+    NBodyControllers (1, 1) double
     
   end
   
@@ -98,43 +97,51 @@ classdef Model < handle ...
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, pargs] = robotics.model.Model.parse( ...
-          robotics.model.Model.inputParser() ...
-        , varargin{:} ....
-      );
-      
-      % Call parent constructors
+      % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
       
-      % Set most important properties
-      obj.FloatingBase_ = args.FloatingBase;
-      obj.Body          = args.Body;
-      obj.Joint         = args.Joint;
-      obj.Tree          = args.Tree;
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Body'            , {} ...
+        , 'BodyController'  , {} ...
+        , 'Gravity'         , 0.00 * [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
+        , 'Joint'           , {} ...
+        , 'UserData'        , struct() ...
+        , 'World'           , robotics.body.World() ...
+      );
       
-      % Set world definition
-      obj.GravityConstant  = args.GravityConstant;
-      obj.GravityDirection = args.GravityDirection;
-      
-      % Set controllers
-      obj.BodyController = args.BodyController;
-      if ~isempty(args.Controller)
-        obj.Controller = args.Controller;
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
       end
       
-      % Create array of joint initial values
-      obj.Q0    = [ obj.Joint.Q0 ];
-      % And assign world frame
-      obj.World = args.World;
+      % Counter of bodies and joints
+      obj.NBodies = numel(obj.Body);
+      obj.NJoints = numel(obj.Joint);
+      
+      % Count things
+      obj.NQ     = sum(cellfun(@(j) j.NQ    , obj.Joint));
+      obj.NQdot  = sum(cellfun(@(j) j.NQdot , obj.Joint));
+      obj.NQddot = sum(cellfun(@(j) j.NQddot, obj.Joint));
+      obj.NV = obj.NQddot;
+      
+      % Create array of initial joint values
+      obj.Q0 = cellfun(@(j) j.Q0, obj.Joint);
+      
+      % Ensure world has right sized of variations
       obj.World.vX0 = robotics.state.variation.kinematics( ...
           zeros(6, obj.NV) ...
         , zeros(6, obj.NV) ...
         , zeros(6, obj.NV) ...
       );
       
-      % Additional data store as user data
-      obj.UserData = pargs;
+      % Set floating base property based on type of first joint
+      if obj.NJoints && isequal(char(obj.Joint{1}.Code), 'F')
+        obj.FloatingBase = true;
+        
+      end
       
     end
     
@@ -145,36 +152,6 @@ classdef Model < handle ...
   %% GETTERS
   methods
     
-    function v = get.FloatingBase(obj)
-      %% GET.FLOATINGBASE
-      
-      
-      
-      v = obj.FloatingBase_;
-      
-    end
-    
-    
-    function v = get.FixedBase(obj)
-      %% GET.FIXEDBASE
-      
-      
-      
-      v = ~obj.FloatingBase_;
-      
-    end
-    
-    
-    function v = get.NBodies(obj)
-      %% GET.NBODIES
-      
-      
-      
-      v = numel(obj.Body);
-      
-    end
-    
-    
     function v = get.NBodyControllers(obj)
       %% GET.NBODYCONTROLLERS
       
@@ -184,53 +161,37 @@ classdef Model < handle ...
       
     end
     
+  end
+  
+  
+  
+  %% GETTERS
+  methods
     
-    function v = get.NJoints(obj)
-      %% GET.NJOINTS
+    function v = get.GravityDirection(obj)
+      %% GET.GRAVITYDIRECTION
       
       
       
-      v = numel(obj.Joint);
+      gc = obj.GravityConstant;
+      
+      if ~isclose(gc, 0)
+        v = obj.Gravity ./ gc;
+        
+      else
+        v = zeros(6, 1);
+        
+      end
       
     end
     
     
-    function v = get.NQ(obj)
-      %% GET.NQ
+    function v = get.GravityConstant(obj)
+      %% GET.GRAVITYCONSTANT
       
       
       
-      v = sum([ obj.Joint.NQ ]);
-      
-    end
-    
-    
-    function v = get.NQdot(obj)
-      %% GET.NQDOT
-      
-      
-      
-      v = sum([ obj.Joint.NQdot ]);
-      
-    end
-    
-    
-    function v = get.NQddot(obj)
-      %% GET.NQDDOT
-      
-      
-      
-      v = sum([ obj.Joint.NQddot ]);
-      
-    end
-    
-    
-    function v = get.NV(obj)
-      %% GET.NV
-      
-      
-      
-      v = obj.NQddot;
+      v = norm(obj.Gravity);
       
     end
     
@@ -241,100 +202,37 @@ classdef Model < handle ...
   %% SETTERS
   methods
     
-    function set.GravityDirection(obj, g)
+    function set.Gravity(obj, g)
+      %% SET.GRAVITY
+      
+      
+      obj.Gravity = g;
+      
+      cellfun(@(b) set(b, 'Gravity', g), obj.Body);
+      cellfun(@(j) set(j, 'Gravity', g), obj.Joint);
+      
+    end
+    
+    
+    function set.GravityDirection(obj, gd)
       %% SET.GRAVITYDIRECTION
       
       
       
-      % Set for system
-      obj.GravityDirection = g;
-      
-      % Set for every body
-      for body = obj.Body
-        body.GravityDirection = g;
-      end
-      
-      % Set for every joint
-      for joint = obj.Joint
-        joint.GravityDirection = g;
-      end
+      % Ensure gravity direction is normalized
+      obj.Gravity = obj.GravityConstant .* ( gd ./ norm(gd) );
       
     end
     
     
     function set.GravityConstant(obj, gc)
-      %% SET.GravityConstant
+      %% SET.GRAVITYCONSTANT
       
       
       
-      % Set for systme
-      obj.GravityConstant = gc;
-      
-      % Set for every body
-      for body = obj.Body
-        body.GravityConstant = gc;
-        
-      end
-      
-      % Set for every joint
-      for joint = obj.Joint
-        joint.GravityConstant = gc;
-        
-      end
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC PROTECTED METHODS
-  methods ( Static, Access = protected )
-    
-    function [args, pargs, nargs] = parse(ip, varargin)
-      %% PARSE
-      
-      
-      
-      narginchk(1, Inf);
-      nargoutchk(0, 3);
-      
-      parse(ip, varargin{:});
-      
-      args  = ip.Results;
-      pargs = ip.Unmatched;
-      nargs = numel(fieldnames(args));
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC PRIVATE METHODS
-  methods ( Static, Access = private )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser();
-      addParameter(ip, 'Body', robotics.body.Body.empty(1, 0));
-      addParameter(ip, 'BodyController', robotics.controller.body.BodyController.empty(1, 0));
-      addParameter(ip, 'Controller', []);
-      addParameter(ip, 'FloatingBase', true);
-      addParameter(ip, 'GravityConstant', 9.81);
-      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ]);
-      addParameter(ip, 'Joint', robotics.joint.Joint.empty(1, 0));
-      addParameter(ip, 'Tree', struct());
-      addParameter(ip, 'World', robotics.body.World());
-      
-      ip.FunctionName    = 'robotics.model.Model';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
+      % Ensure gravity points in the original direction but with a different
+      % scale
+      obj.Gravity = gc .* obj.GravityDirection;
       
     end
     

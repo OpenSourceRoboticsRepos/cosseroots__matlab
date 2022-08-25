@@ -82,7 +82,7 @@ end
 
 % KINEMATICS(G, ETA)
 if nargin < 3 || isempty(etadot)
-  etadot = twistzero(nc);
+  etadot = 0 .* eta;
 end
 
 % KINEMATICS(Y)

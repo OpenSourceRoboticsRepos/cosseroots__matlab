@@ -74,4 +74,20 @@ classdef SpatialGeometry < geometry.Geometry
     
   end
   
+  
+  
+  %% CONCRETE METHODS
+  methods ( Access = protected )
+    
+    function hp = drawImpl(obj, ax, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      hp = gobjects(1, 0);
+      
+    end
+    
+  end
+  
 end

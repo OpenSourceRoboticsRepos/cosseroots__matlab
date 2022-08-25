@@ -21,34 +21,18 @@ classdef BodyController < robotics.controller.Controller
       
       
       
-      [args, pargs, nargs] = robotics.controller.body.BodyController.parse( ...
-          'robotics.controller.body.BodyController' ...
-        , varargin{:} ...
+      obj@robotics.controller.Controller();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'SetPoint', zeros(0, 1) ...
       );
       
-      obj@robotics.controller.Controller(pargs);
-      
-      % Set set point structure
-      obj.SetPoint = args.SetPoint;
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.controller.body.BodyController';
-      
-      addParameter(ip, 'SetPoint', []);
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     

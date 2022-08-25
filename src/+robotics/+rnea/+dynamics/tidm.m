@@ -58,7 +58,7 @@ nargoutchk(0, 2);
 % Quick access to some often used variables
 eta  = x.eta;
 veta = vx.eta;
-M    = body.MassMatrix;
+M    = body.SpatialInertiaMatrix;
 
 % External forces on body
 Fext  = value(body.ExternalForce, body, t, x);

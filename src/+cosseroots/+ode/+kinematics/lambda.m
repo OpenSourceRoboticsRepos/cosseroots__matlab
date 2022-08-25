@@ -121,7 +121,7 @@ nargoutchk(0, 2);
 % Quick variables
 rod = p.rod;
 L = rod.Length;
-M = rod.MassMatrix;
+M = rod.SpatialInertiaMatrix;
 eta = xk.eta;
 
 % Distributed forces along rod in body frame

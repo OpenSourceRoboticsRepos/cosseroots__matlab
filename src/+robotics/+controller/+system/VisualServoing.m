@@ -7,7 +7,7 @@ classdef VisualServoing < robotics.controller.system.SystemController
   properties
     
     % Visual servoing scaling factor
-    Lambda (1, 1) double = 1.0
+    Lambda (1, 1) double
     
   end
   
@@ -21,43 +21,18 @@ classdef VisualServoing < robotics.controller.system.SystemController
       
       
       
-      [args, pargs, nargs] = robotics.controller.system.VisualServoing.parse( ...
-          'robotics.controller.system.VisualServoing' ...
-        , varargin{:} ...
+      obj@robotics.controller.system.SystemController();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Lambda', 1.0 ...
       );
       
-      % Call parent constructor
-      obj@robotics.controller.system.SystemController(pargs);
-      
-      % Set object properties
-      obj.Lambda = args.Lambda;
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONTROLLER METHODS
-  methods
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.controller.system.VisualServoing';
-      
-      % Parameters
-      addParameter(ip, 'Lambda', 0.1);
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     

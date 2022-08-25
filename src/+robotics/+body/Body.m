@@ -1,5 +1,5 @@
 classdef ( Abstract ) Body < handle ...
-    & matlab.mixin.Heterogeneous
+    & matlab.mixin.SetGet
   %% BODY
   %
   % BODY(NAME, VALUE, ...)
@@ -15,21 +15,21 @@ classdef ( Abstract ) Body < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    % Spatial vector of direction of gravity
-    GravityDirection (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ];
-    
-    % Constant of gravity
-    GravityConstant (1, 1) double = 9.81;
+    % Global gravity vector
+    Gravity (6, 1) double
     
   end
   
   
   
-  %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent )
+  %% DEPENDENT PROPERTIES
+  properties ( Dependent , Hidden )
     
-    % Global gravity vector
-    Gravity
+    % Spatial vector of direction of gravity
+    GravityDirection (6, 1) double
+    
+    % Constant of gravity
+    GravityConstant (1, 1) double
     
   end
   
@@ -46,98 +46,21 @@ classdef ( Abstract ) Body < handle ...
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, pargs, nargs] = robotics.body.Body.parse( ...
-          robotics.body.Body.inputParser() ...
-        , varargin{:} ....
+      % Construct object
+      obj@handle();
+      obj@matlab.mixin.SetGet();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Gravity', 0.0 * [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
       );
       
-      obj@handle();
-      obj@matlab.mixin.Heterogeneous();
+      % Set user-provided values
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
-      obj.GravityConstant  = args.GravityConstant;
-      obj.GravityDirection = args.GravityDirection;
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC PROTECTED METHODS
-  methods ( Static, Access = protected )
-    
-    function [args, pargs, nargs] = parse(ip, varargin)
-      %% PARSE
-      
-      
-      
-      narginchk(1, Inf);
-      nargoutchk(0, 3);
-      
-      parse(ip, varargin{:});
-      
-      args  = ip.Results;
-      pargs = ip.Unmatched;
-      nargs = numel(fieldnames(args));
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC PRIVATE METHODS
-  methods ( Static, Access = private )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser();
-      addParameter(ip, 'GravityConstant', 0.00);
-      addParameter(ip, 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ]);
-      
-      ip.FunctionName    = 'robotics.body.Body';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
-      
-    end
-    
-  end
-  
-  
-  
-  %% FUNCTIONS
-  methods
-    
-    function g = gravity(obj)
-      %% GRAVITY
-      
-      
-      
-      g = obj.Gravity;
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONVERSION
-  methods
-    
-    function s = struct(obj)
-      %% STRUCT
-      
-      
-      
-      s = struct();
-      s.GravityConstant  = obj.GravityConstant;
-      s.GravityDirection = obj.GravityDirection;
-    
     end
     
   end
@@ -147,12 +70,30 @@ classdef ( Abstract ) Body < handle ...
   %% GETTERS
   methods
     
-    function v = get.Gravity(obj)
-      %% GET.GRAVITY
+    function v = get.GravityDirection(obj)
+      %% GET.GRAVITYDIRECTION
       
       
       
-      v = obj.GravityConstant * obj.GravityDirection;
+      gc = obj.GravityConstant;
+      
+      if ~isclose(gc, 0)
+        v = obj.Gravity ./ gc;
+        
+      else
+        v = zeros(6, 1);
+        
+      end
+      
+    end
+    
+    
+    function v = get.GravityConstant(obj)
+      %% GET.GRAVITYCONSTANT
+      
+      
+      
+      v = norm(obj.Gravity);
       
     end
     
@@ -169,20 +110,17 @@ classdef ( Abstract ) Body < handle ...
       
       
       % Ensure gravity direction is normalized
-      obj.GravityDirection = gd(:) ./ norm(gd);
+      obj.Gravity = obj.GravityConstant .* ( gd ./ norm(gd) );
       
     end
     
     
-    function set.Gravity(obj, g)
-      %% SET.GRAVITY
+    function set.GravityConstant(obj, gc)
+      %% SET.GRAVITYCONSTANT
       
       
       
-      gc = norm(g);
-      
-      obj.GravityConstant  = gc;
-      obj.GravityDirection = g ./ gc;
+      obj.Gravity = gc .* obj.GravityDirection;
       
     end
     

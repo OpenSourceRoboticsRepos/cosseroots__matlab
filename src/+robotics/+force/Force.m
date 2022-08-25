@@ -1,4 +1,5 @@
-classdef Force < handle
+classdef Force < handle ...
+    & matlab.mixin.SetGet
   %% FORCE
   
   
@@ -12,6 +13,7 @@ classdef Force < handle
       
       
       obj@handle();
+      obj@matlab.mixin.SetGet();
       
     end
     

@@ -24,54 +24,55 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
   
   
   
-  %% PUBLIC PROPERTIES
-  properties ( SetObservable , AbortSet )
+  %% USER-DEFINED PROPERTIES
+  properties ( SetAccess = protected )
     
     % Object representing the shape of the cross-section. Mostly just used in
     % visualization
-    Geometry (1, 1) geometry.PlanarGeometry
-    
-    % Rod density [ kg / m3 ]
-    Density (1, 1) double = 1
+    Geometry (1, 1)% geometry.PlanarGeometry
     
     % Callback of distributed forces
     % F(ROD, S, G, ETA)
-    DistributedForces (1, 1) cosseroots.force.distributed.DistributedForce = cosseroots.force.distributed.Void()
+    DistributedForces (1, 1)% cosseroots.force.distributed.DistributedForce
     
     % Indicator how the rod's kinematics should be solved
     KinematicsSolver (1, :) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
     
-    % Unstrained length of rod [ m ]
-    Length (1, 1) double = 1
-    
-    % Shear modulus of rod [ Pa ]
-    ShearModulus (1, 1) double = 1
-    
-    % Shape function object used to evaluate $\Phi$
-    ShapeFunction fem.ShapeFunction
-    
-    % Linear elastic modulus [ Pa ]
-    YoungModulus (1, 1) double = 1
-    
   end
   
   
   
-  %% DEPENDENT PROPERTIES
-  properties ( Dependent )
-    
-    % Backwards compatability for elastic coordinates
-    NQe
-    
-  end
-  
-  
-  
-  %% READ-ONLY PROPERTIES
+  %% USER-DEFINED READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
     AllowedStrain (1, 6) double
+    
+    % 6x6 global damping matrix
+    DampingMatrix (6, 6) double
+    
+    % 6x6 Hookean matrix of block((3x3) , (3x3)) angular and linear hookean
+    % matrices
+    HookeanMatrix (6, 6) double
+    
+    % Unstrained length of rod [ m ]
+    Length (1, 1) double
+    
+    % 6x6 global mass matrix of system
+    SpatialInertiaMatrix (6, 6) double
+    
+    % 6x1 vector of full reference strains
+    ReferenceStrain (6, 1) double
+    
+    % Shape function object used to evaluate $\Phi$
+    ShapeFunction (1, 1)%s fem.ShapeFunction
+    
+  end
+  
+  
+  
+  %% CALCULATED READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
     
     % Mapping matrix of all strains to allowed strains
     B (6, :) double
@@ -79,27 +80,11 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     % Mapping matrix of all strains to constrained strains
     BBar (6, :) double
     
-    % Rod's cross section area [ m2 ]
-    CrossSectionArea (1, 1) double
-    
-    % 6x6 global damping matrix
-    DampingMatrix (6, 6) double = zeros(6, 6)
-    
     % ExE matrix of generalized damping terms
     GeneralizedDampingMatrix (:, :) double
     
     % ExE matrix of generalized stiffness terms
     GeneralizedStiffnessMatrix (:, :) double
-    
-    % 6x6 Hookean matrix of block((3x3) , (3x3)) angular and linear hookean
-    % matrices
-    HookeanMatrix (6, 6) double = zeros(6, 6)
-    
-    % 6x6 global mass matrix of system
-    MassMatrix (6, 6) double = zeros(6, 6)
-    
-    % 3x3 Moment of inertia as diag(POLAR, AREA(1), AREA(2))
-    MomentOfInertia (3, 3) double = zeros(3, 3)
     
     % Number of free strains, inferred from OBJ.ALLOWEDSTRAIN
     NS (1, 1) double
@@ -107,14 +92,11 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     % SxS damping matrix
     ReducedDampingMatrix (:, :) double
     
-    % SxS mass matrix
-    ReducedMassMatrix (:, :) double
-    
     % SxS hookean matrix
     ReducedHookeanMatrix (:, :) double
     
-    % 6x1 vector of full reference strains
-    ReferenceStrain (6, 1) double = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
+    % SxS mass matrix
+    ReducedSpatialInertiaMatrix (:, :) double
     
     % Sx1 vector of reference strains of allowed strains  ( B^T * xi_ref)
     % @TODO Make this a callback of path coordinate (X)
@@ -125,8 +107,15 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainConstrained (:, 1) double
     
-    % Human readable name of strain model
-    StrainModel cell{char}
+  end
+  
+  
+  
+  %% DEPENDENT PROPERTIES
+  properties ( Dependent , Hidden )
+    
+    % Backwards compatability for elastic coordinates
+    NQe
     
   end
   
@@ -143,58 +132,52 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, pargs, nargs] = cosseroots.joint.elastic.Rod.parse( ...
-          cosseroots.joint.elastic.Rod.inputParser() ...
-        , varargin{:} ....
+      % Construct object
+      obj@robotics.joint.elastic.ElasticJoint( ...
+        'Code', 'ER' ...
       );
       
-      % Set additional properties of the parents' constructors
-      pargs.Code = 'Rod';
+      % Set defaults
+      set( ...
+          obj ...
+        , 'AllowedStrain'       , [ 1 , 1 , 1 , 0 , 0 , 0 ] ...
+        , 'Code'                , 'ER' ...
+        , 'DampingMatrix'       , zeros(6, 6) ...
+        , 'DistributedForces'   , cosseroots.force.distributed.Void() ...
+        , 'Geometry'            , geometry.Ellipse.circle(0.1) ...
+        , 'HookeanMatrix'       , eye(6, 6) ....
+        , 'KinematicsSolver'    , 'spectral' ...
+        , 'Length'              , 1.0 ...
+        , 'ReferenceStrain'     , [ 0.0 , 0.0 , 0.0 , 1.0 , 0.0 , 0.0 ] ....
+        , 'ShapeFunction'       , fem.LegendrePolynomial(2) ...
+        , 'SpatialInertiaMatrix', eye(6, 6) ...
+      );
       
-      % Call parent constructor with the structure of unmatched arguments
-      obj@robotics.joint.elastic.ElasticJoint(pargs);
-      
-      % Set strain model and convert into logical vector form
-      obj.StrainModel = args.StrainModel;
-      if  isempty(args.AllowedStrain)
-        args.AllowedStrain = cosseroots.model2allowedstrains(obj.StrainModel{:});
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
       end
-      obj.AllowedStrain = args.AllowedStrain;
+      
+      % And ensure the joint code is an *E*lastic *R*od
+      set(obj, 'Code', 'ER');
       
       % Strain decomposition matrices
-      [obj.B, obj.BBar] = cosseroots.strain_decomposition(obj.AllowedStrain);
+      [B_, BBar_] = cosseroots.strain_decomposition(obj.AllowedStrain);
+      obj.B    = B_;
+      obj.BBar = BBar_;
       
-      % Cross-section of beam
-      obj.Geometry = args.Geometry;
+      % Some local variables for quicker calculation
+      Bt_ = transpose(B_);
+      BBart_ = transpose(BBar_);
       
-      % Length of beam
-      obj.Length = args.Length;
-      % Elastic modulus of beam
-      obj.YoungModulus = args.YoungModulus;
-      E = obj.YoungModulus;
-      % Shear modulus of beam
-      obj.ShearModulus = args.ShearModulus;
-      G = obj.ShearModulus;
-      % Density of rod
-      obj.Density = args.Density;
+      % Matrices of allowed/reduced beam dynamics
+      obj.ReducedDampingMatrix        = Bt_ * obj.DampingMatrix         * B_;
+      obj.ReducedHookeanMatrix        = Bt_ * obj.HookeanMatrix         * B_;
+      obj.ReducedSpatialInertiaMatrix = Bt_ * obj.SpatialInertiaMatrix  * B_;
       
-      % Cross sectional area of beam
-      if isempty(args.CrossSectionArea)
-        args.CrossSectionArea = area(obj.Geometry);
-      end
-      obj.CrossSectionArea = args.CrossSectionArea;
-      
-      % Second moment of area of rods
-      if isempty(args.MomentOfInertia)
-        args.MomentOfInertia = blkdiag( ...
-            obj.Geometry.PolarSecondMomentOfArea ...
-          , obj.Geometry.PlanarSecondMomentOfArea ...
-        );
-      end
-      obj.MomentOfInertia = args.MomentOfInertia;
-      
-      % Shape function basis object
-      obj.ShapeFunction = args.ShapeFunction;
+      % Reference strain of constrained strains and of free strains
+      obj.ReferenceStrainConstrained = BBart_ * obj.ReferenceStrain;
+      obj.ReferenceStrainAllowed     = Bt_    * obj.ReferenceStrain;
       
       % Number of strains
       obj.NS = sum(obj.AllowedStrain);
@@ -208,46 +191,9 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
         , zeros(obj.NQddot, 1) ...
       );
       
-      % Full spatial damping matrix
-      obj.DampingMatrix = diag(zeros(6, 1));
-      % Full spatial hookean matrix
-      if isempty(args.HookeanMatrix)
-        args.HookeanMatrix = blkdiag( ...
-            diag([G, E, E]) .* obj.MomentOfInertia ...
-          , diag([E, G, G]) .* obj.CrossSectionArea ...
-        );
-      end
-      obj.HookeanMatrix = args.HookeanMatrix;
-      % Full spatial mass matrix
-      if isempty(args.MassMatrix)
-        args.MassMatrix = blkdiag( ...
-              obj.Density .* obj.MomentOfInertia ...
-            , obj.Density .* obj.CrossSectionArea .* eye(3, 3) ...
-        );
-      end
-      obj.MassMatrix = args.MassMatrix;
-      
-      % Matrices of allowed/reduced beam dynamics
-      obj.ReducedDampingMatrix = transpose(obj.B) * obj.DampingMatrix * obj.B;
-      obj.ReducedHookeanMatrix = transpose(obj.B) * obj.HookeanMatrix * obj.B;
-      obj.ReducedMassMatrix    = transpose(obj.B) * obj.MassMatrix    * obj.B;
-      
-      % % Generalized stiffness and damping matrix for elastic coordinates
-      obj.GeneralizedDampingMatrix   = cosseroots.generalized_damping(obj, 'ode');
+      % Generalized stiffness and damping matrix for elastic coordinates
+      obj.GeneralizedDampingMatrix   = cosseroots.generalized_damping(  obj, 'ode');
       obj.GeneralizedStiffnessMatrix = cosseroots.generalized_stiffness(obj, 'ode');
-      
-      % State-dependent external wrench in local rod frame
-      obj.DistributedForces = args.DistributedForces;
-      
-      % Reference strain configuration
-      obj.ReferenceStrain = [ 0.0 ; 0.0 ; 0.0 ; 1.0 ; 0.0 ; 0.0 ];
-      % Reference strain of constrained strains
-      obj.ReferenceStrainConstrained = transpose(obj.BBar) * obj.ReferenceStrain;
-      % Reference strain of free strains
-      obj.ReferenceStrainAllowed     = transpose(obj.B)    * obj.ReferenceStrain;
-      
-      % Kinematics solver: spectral or integral
-      obj.KinematicsSolver = args.KinematicsSolver;
       
     end
     
@@ -263,16 +209,45 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       
+      % General properties
+      ShapeFunction = fem.LegendrePolynomial(2);
+      AllowedStrain = model2allowedstrains('inextensible', 'kirchhoff');
+      
+      % Geometric properties
+      Length = 10.0;
+      Geometry = geometry.Ellipse.circle(0.0176);
+      CrossSectionArea = area(Geometry);
+      MomentOfArea = blkdiag( ...
+          gem.PolarSecondMomentOfArea ...
+        , gem.PlanarSecondMomentOfArea ...
+      );
+      
+      % Mechanical properties
+      YoungsModulus = 2.1 * 1e11;
+      ShearModulus  = 4.1 * 1e7;
+      
+      % Inertial properties
+      Density = 7800;
+      HookeanMatrix = blkdiag( ...
+          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
+        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
+      );
+      DampingMatrix = zeros(6, 6);
+      SpatialInertiaMatrix = blkdiag( ...
+          Density .* MomentOfArea ...
+        , Density .* CrossSectionArea .* eye(3, 3) ...
+      );
+      
+      % Construct object
       r = cosseroots.joint.elastic.Rod( ...
-          'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'Geometry', geometry.Ellipse.circle(0.0176) ...
-        , 'Density', 7800 ...
-        , 'GravityConstant', 0 ...
-        , 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
-        , 'Length', 10 ...
-        , 'ShearMdulus', 4.1 * 1e7 ...
-        , 'YoungModulus', 2.1 * 1e11 ...
-        , varargin{:} ...
+          'AllowedStrain', AllowedStrain ...
+         , 'DampingMatrix', DampingMatrix ...
+         , 'Geometry', Geometry ...
+         , 'HookeanMatrix', HookeanMatrix ...
+         , 'Length', Length ...
+         , 'ShapeFunction', ShapeFunction ...
+         , 'SpatialInertiaMatrix', SpatialInertiaMatrix ...
+         , varargin{:} ...
       );
       
     end
@@ -283,15 +258,38 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       
+      % General properties
+      ShapeFunction = fem.LegendrePolynomial(2);
+      AllowedStrain = model2allowedstrains('inextensible', 'kirchhoff');
+      
+      % Geometric properties
+      Length = 10.0;
+      Geometry = geometry.Ellipse.circle(0.01);
+      CrossSectionArea = area(Geometry);
+      MomentOfArea = blkdiag( ...
+          gem.PolarSecondMomentOfArea ...
+        , gem.PlanarSecondMomentOfArea ...
+      );
+      
+      % Inertial properties
+      Density = 7800;
+      HookeanMatrix = [ 79 , 103 , 103 , 1.64 * 1e7 , 6.34 * 1e6, 6.34 * 1e6 ];
+      DampingMatrix = zeros(6, 6);
+      SpatialInertiaMatrix = blkdiag( ...
+          Density .* MomentOfArea ...
+        , Density .* CrossSectionArea .* eye(3, 3) ...
+      );
+      
+      % Construct object
       r = cosseroots.joint.elastic.Rod( ...
-          'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'Geometry', geometry.Ellipse.circle(0.01) ...
-        , 'Density', 7800 ...
-        , 'GravityConstant', 0 ...
-        , 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
-        , 'Length', 10 ...
-        , 'HookeanMatrix', diag([ 79 , 103 , 103 , 1.64 * 1e7 , 6.34 * 1e6, 6.34 * 1e6 ]) ...
-        , varargin{:} ...
+          'AllowedStrain', AllowedStrain ...
+         , 'DampingMatrix', DampingMatrix ...
+         , 'Geometry', Geometry ...
+         , 'HookeanMatrix', HookeanMatrix ...
+         , 'Length', Length ...
+         , 'ShapeFunction', ShapeFunction ...
+         , 'SpatialInertiaMatrix', SpatialInertiaMatrix ...
+         , varargin{:} ...
       );
       
     end
@@ -302,18 +300,45 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       
+      % General properties
+      ShapeFunction = fem.LegendrePolynomial(2);
+      AllowedStrain = cosseroots.model2allowedstrains('inextensible', 'kirchhoff');
+      
+      % Geometric properties
+      Length = 1.6;
+      Geometry = geometry.Ellipse.circle(0.07);
+      CrossSectionArea = area(Geometry);
+      MomentOfArea = blkdiag( ...
+          Geometry.PolarSecondMomentOfArea ...
+        , Geometry.PlanarSecondMomentOfArea ...
+      );
+      
+      % Mechanical properties
+      YoungsModulus = 0.001 * 1e9;
+      ShearModulus  = shearmodulus(YoungsModulus, 1 / 4);
+      
+      % Inertial properties
+      Density = 950;
+      HookeanMatrix = blkdiag( ...
+          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
+        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
+      );
+      DampingMatrix = zeros(6, 6);
+      SpatialInertiaMatrix = blkdiag( ...
+          Density .* MomentOfArea ...
+        , Density .* CrossSectionArea .* eye(3, 3) ...
+      );
+      
+      % Construct object
       r = cosseroots.joint.elastic.Rod( ...
-          'StrainModel', {'inextensible', 'kirchhoff'} ...
-        , 'Geometry', geometry.Ellipse.circle(0.07) ...
-        , 'Density', 950 ...
-        , 'GravityConstant', 0 ...
-        , 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
-        , 'Length', 1.60 ...
-        ... % No shear modulus readily available, so calculate from young's
-        ... % modulus and poisson ratio
-        , 'ShearModulus', shearmodulus(0.001 * 1e9, 1 / 4) ...
-        , 'YoungModulus', 0.001 * 1e9 ... % 1 MPa
-        , varargin{:} ...
+          'AllowedStrain', AllowedStrain ...
+         , 'DampingMatrix', DampingMatrix ...
+         , 'Geometry', Geometry ...
+         , 'HookeanMatrix', HookeanMatrix ...
+         , 'Length', Length ...
+         , 'ShapeFunction', ShapeFunction ...
+         , 'SpatialInertiaMatrix', SpatialInertiaMatrix ...
+         , varargin{:} ...
       );
       
     end
@@ -324,61 +349,46 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       
-      r = cosseroots.joint.elastic.Rod( ...
-          'AllowedStrain', [ 0 , 1 , 0 , 0 , 0 , 0 ] ...
-        , 'Geometry', geometry.Ellipse.circle(1e-3) ...
-        , 'Density', 7800 ...
-        , 'GravityConstant', 0 ...
-        , 'GravityDirection', [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
-        , 'Length', 1.00 ...
-        ... % No shear modulus readily available, so calculate from young's
-        ... % modulus and poisson ratio
-        , 'ShearModulus', 1 * 1e6 ...
-        , 'YoungModulus', 21 * 1e4 * 1e6 ... % 1 MPa
-        , varargin{:} ...
+      % General properties
+      ShapeFunction = fem.LegendrePolynomial(2);
+      AllowedStrain = [ 0 , 1 , 0 , 0 , 0 , 0 ];
+      
+      % Geometric properties
+      Length = 1.0;
+      Geometry = geometry.Ellipse.circle(1e-3);
+      CrossSectionArea = area(Geometry);
+      MomentOfArea = blkdiag( ...
+          gem.PolarSecondMomentOfArea ...
+        , gem.PlanarSecondMomentOfArea ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% CONVERSION
-  methods
-    
-    function s = struct(obj)
-      %% STRUCT
+      % Mechanical properties
+      YoungsModulus = 21 * 1e4 * 1e6;
+      ShearModulus  =  1       * 1e6;
       
+      % Inertial properties
+      Density = 7800;
+      HookeanMatrix = blkdiag( ...
+          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
+        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
+      );
+      DampingMatrix = zeros(6, 6);
+      SpatialInertiaMatrix = blkdiag( ...
+          Density .* MomentOfArea ...
+        , Density .* CrossSectionArea .* eye(3, 3) ...
+      );
       
-      
-      so = struct();
-      so.Geometry                   = struct(obj.Geometry);
-      so.Density                    = obj.Density;
-      so.DistributedForces          = class(obj.DistributedForces);
-      so.KinematicsSolver           = obj.KinematicsSolver;
-      so.Length                     = obj.Length;
-      so.ShearModulus               = obj.ShearModulus;
-      so.ShapeFunction              = struct(obj.ShapeFunction);
-      so.YoungModulus               = obj.YoungModulus;
-      so.AllowedStrain              = obj.AllowedStrain;
-      so.DampingMatrix              = obj.DampingMatrix;
-      so.GeneralizedDampingMatrix   = obj.GeneralizedDampingMatrix;
-      so.GeneralizedStiffnessMatrix = obj.GeneralizedStiffnessMatrix;
-      so.HookeanMatrix              = obj.HookeanMatrix;
-      so.MassMatrix                 = obj.MassMatrix;
-      so.MomentOfInertia            = obj.MomentOfInertia;
-      so.NS                         = obj.NS;
-      so.NQ                         = obj.NQ;
-      so.ReducedDampingMatrix       = obj.ReducedDampingMatrix;
-      so.ReducedMassMatrix          = obj.ReducedMassMatrix;
-      so.ReducedHookeanMatrix       = obj.ReducedHookeanMatrix;
-      so.ReferenceStrain            = obj.ReferenceStrain;
-      so.ReferenceStrainAllowed     = obj.ReferenceStrainAllowed;
-      so.ReferenceStrainConstrained = obj.ReferenceStrainConstrained;
-      so.StrainModel                = obj.StrainModel;
-      
-      s = mergestructs(so, struct@robotics.joint.elastic.ElasticJoint(obj));
+      % Construct object
+      r = cosseroots.joint.elastic.Rod( ...
+          'AllowedStrain', AllowedStrain ...
+         , 'DampingMatrix', DampingMatrix ...
+         , 'Geometry', Geometry ...
+         , 'HookeanMatrix', HookeanMatrix ...
+         , 'Length', Length ...
+         , 'ShapeFunction', ShapeFunction ...
+         , 'SpatialInertiaMatrix', SpatialInertiaMatrix ...
+         , varargin{:} ...
+      );
       
     end
     
@@ -411,43 +421,6 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       obj.KinematicsSolver = lower(v);
-      
-    end
-    
-  end
-  
-  
-  
-  %% PROTECTED STATIC METHODS
-  methods ( Static, Access = private )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser();
-
-      addParameter(ip, 'Geometry', geometry.Ellipse.circle(0.10));
-      addParameter(ip, 'CrossSectionArea', []);
-      addParameter(ip, 'Density', 1000);
-      addParameter(ip, 'DistributedForces', cosseroots.force.distributed.Void());
-      addParameter(ip, 'HookeanMatrix', []);
-      addParameter(ip, 'Length', 1);
-      addParameter(ip, 'KinematicsSolver', 'spectral');
-      addParameter(ip, 'MassMatrix', []);
-      addParameter(ip, 'MomentOfInertia', []);
-      addParameter(ip, 'ShapeFunction', fem.LegendrePolynomial(2));
-      addParameter(ip, 'ShearModulus', 1e6);
-      addParameter(ip, 'StrainModel', {'inextensible', 'kirchhoff'});
-      addParameter(ip, 'YoungModulus', 1e9);
-      addParameter(ip, 'AllowedStrain', []);
-      
-      ip.FunctionName    = 'cosseroots.joint.elastic.Rod';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
       
     end
     

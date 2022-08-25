@@ -4,32 +4,36 @@ classdef PID < robotics.controller.Controller
   
   
   %% PUBLIC PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     % Proportional gain
-    Kp (1, 1) double = 1.0
-    
-    % Integral time
-    Ti (1, 1) double = 0.0
-    
-    % Derivative time
-    Td (1, 1) double = 0.0
+    Kp (1, 1) double
     
     % Integral gain
-    Ki (1, 1) double = 0.0
+    Ki (1, 1) double
     
     % Derivative gain
-    Kd (1, 1) double = 0.0
+    Kd (1, 1) double
     
-    % Filter time constant
-    Tf (1, 1) double = 0.1
+  end
+  
+  
+  
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent , SetAccess = protected )
+    
+    % Integral time
+    Ti (1, 1) double
+    
+    % Derivative time
+    Td (1, 1) double
     
   end
   
   
   
   %% INTERNAL PROPERTIES
-  properties ( SetAccess = protected )
+  properties ( Hidden , SetAccess = protected )
     
     % Error tracker
     Error (:,3) double
@@ -52,28 +56,88 @@ classdef PID < robotics.controller.Controller
       narginchk(0, Inf);
       nargoutchk(0, 1);
       
-      [args, pargs, nargs] = robotics.controller.generic.PID.parse( ...
-          'robotics.controller.generic.PID' ...
-        , varargin{:} ...
+      obj@robotics.controller.Controller();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Kp', 1.00 ...
+        , 'Ti', 0.00 ...
+        , 'Td', 0.00 ...
       );
       
-      obj@robotics.controller.Controller(pargs);
-      
-      % Controller constants
-      obj.Kp = args.Kp;
-      
-      % Time constants
-      obj.Ti = args.Ti;
-      obj.Td = args.Td;
-      obj.Tf = args.Tf;
-      
-      % Mathematical constants
-      if ~isclose(obj.Ti, 0)
-        obj.Ki = obj.Kp / obj.Ti;
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
       end
-      if ~isclose(obj.Td, 0)
-        obj.Kd = obj.Kp / obj.Td;
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Ti(obj, ti)
+      %% SET.TI
+      
+      
+      
+      if ~isclose(ti, 0)
+        ki = obj.Kp / ti;
+        
+      else
+        ki = 0;
+        
       end
+      
+      obj.Ki = ki;
+      
+    end
+    
+    
+    function set.Td(obj, td)
+      %% SET.TD
+      
+      
+      
+      obj.Kd = obj.Kp * td;
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Ti(obj)
+      %% GET.TI
+      
+      
+      
+      if ~isclose(obj.Ki, 0)
+        ti = obj.Kp / obj.Ki;
+        
+      else
+        ti = 0;
+        
+      end
+      
+      v = ti;
+      
+    end
+    
+    
+    function v = get.Td(obj)
+      %% GET.TD
+      
+      
+      
+      v = obj.Kd / obj.Kp;
       
     end
     
@@ -136,28 +200,6 @@ classdef PID < robotics.controller.Controller
       
       % And store current output as previous output
       obj.PreviousOutput = v;
-      
-    end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = matlab.mixin.ClassInputParser.inputParser();
-      ip.FunctionName = 'robotics.controller.generic.PID';
-      
-      addParameter(ip, 'Kp', 1.0);
-      addParameter(ip, 'Ti', 0.0);
-      addParameter(ip, 'Td', 0.0);
-      addParameter(ip, 'Tf', 0.1);
       
     end
     

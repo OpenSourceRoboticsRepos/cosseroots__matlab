@@ -11,29 +11,17 @@ classdef SystemController < robotics.controller.Controller
       
       
       
-      [args, pargs, nargs] = robotics.controller.system.SystemController.parse( ...
-          'robotics.controller.system.SystemController' ...
-        , varargin{:} ...
-      );
+      obj@robotics.controller.Controller();
       
-      obj@robotics.controller.Controller(pargs);
+%       % Set defaults
+%       set( ...
+%           obj ...
+%       );
       
-    end
-    
-  end
-  
-  
-  
-  %% CONCRETE STATIC METHODS
-  methods ( Static , Access = protected )
-    
-    function ip = inputParser()
-      %% INPUTPARSER
-      
-      
-      
-      ip = inputParser@matlab.mixin.ClassInputParser();
-      ip.FunctionName = 'robotics.controller.system.SystemController';
+      % Set user-defined properties
+      if nargin > 0
+        set(obj, varargin{:});
+      end
       
     end
     

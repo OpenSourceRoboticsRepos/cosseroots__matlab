@@ -1,44 +1,49 @@
 classdef RigidBody < robotics.body.Body
   %% RIGIDBODY
-  %
-  %   Geometry
-  %
-  %   Mass
-  %
-  %   MassMatrix
-  %
-  %   MomentOfInertia               
+  % 
+  % ExternalForce
+  % 
+  % Geometry
+  % 
+  % MassMatrix
+  % 
+  % MomentOfInertia
+  % 
+  % SpatialInertiaMatrix
   
   
   
-  %% PUBLIC PROPERTIES
+  %% PUBLIC READ-ONLY PROPERTIES
   properties
     
     % Function handle to evaluate external forces
-    ExternalForce (1, 1) robotics.force.Force = robotics.force.Gravity();
+    ExternalForce (1, 1)
+    
+  end
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
     
     % Geometry object
-    Geometry (1, 1) geometry.SpatialGeometry
+    Geometry (1, 1)
     
-    % Scalar mass
-    Mass (1, 1) double = 1;
+    % Spatial inertia matrix
+    SpatialInertiaMatrix (6, 6) double
     
-    % 6x6 spatial mass matrix
-    MassMatrix (6, 6) double = [ ...
-      1.0 , 0.0 , 0.0 , 0.0 , 0.0 , 0.0 ; ...
-      0.0 , 1.0 , 0.0 , 0.0 , 0.0 , 0.0 ; ...
-      0.0 , 0.0 , 1.0 , 0.0 , 0.0 , 0.0 ; ...
-      0.0 , 0.0 , 0.0 , 1.0 , 0.0 , 0.0 ; ...
-      0.0 , 0.0 , 0.0 , 0.0 , 1.0 , 0.0 ; ...
-      0.0 , 0.0 , 0.0 , 0.0 , 0.0 , 1.0 ; ...
-    ];
+  end
+  
+  
+  
+  %% DEPENDENT PROPERTIES
+  properties ( Dependent , SetAccess = protected )
     
-    % 3x3 moment of inertia
-    MomentOfInertia (3, 3) double = [ ...
-      1.0 , 0.0 , 0.0 ; ...
-      0.0 , 1.0 , 0.0 ; ...
-      0.0 , 0.0 , 1.0 ; ...
-    ];
+    % Rotation moment of inertia matrix
+    MomentOfInertia (3, 3) double
+    
+    % Linear mass matrix
+    MassMatrix (3, 3) double
     
   end
   
@@ -59,28 +64,22 @@ classdef RigidBody < robotics.body.Body
       % OBJ = RIGIDBODY(___)
       nargoutchk(0, 1);
       
-      [args, pargs, nargs] = robotics.body.RigidBody.parse( ...
-          robotics.body.RigidBody.inputParser() ...
-        , varargin{:} ....
+      % Construct object
+      obj@robotics.body.Body();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'ExternalForce'         , robotics.force.Void() ...
+        , 'Geometry'              , geometry.PointMass() ...
+        , 'SpatialInertiaMatrix'  , eye(6, 6) ...
       );
       
-      obj@robotics.body.Body(pargs);
-      
-      % Fill in missing values
-      if isempty(args.MomentOfInertia)
-        args.MomentOfInertia = args.Mass * args.Geometry.InertiaTensor;
+      % Set user-defined properties
+      if nargin > 0 
+        set(obj, varargin{:});
       end
-      if isempty(args.MassMatrix)
-        args.MassMatrix = blkdiag(args.MomentOfInertia, args.Mass * eye(3, 3));
-      end
-      
-      % Assign values
-      obj.ExternalForce   = args.ExternalForce;
-      obj.Geometry        = args.Geometry;
-      obj.Mass            = args.Mass;
-      obj.MassMatrix      = args.MassMatrix;
-      obj.MomentOfInertia = args.MomentOfInertia;
-      
+    
     end
     
   end
@@ -96,8 +95,7 @@ classdef RigidBody < robotics.body.Body
       
       
       obj = robotics.body.RigidBody( ...
-          'Mass', 0 ...
-        , 'MomentOfInertia', zeros(3, 3) ...
+          'SpatialInertiaMatrix', zeros(6, 6) ...
         , varargin{:} ...
       );
       
@@ -109,9 +107,11 @@ classdef RigidBody < robotics.body.Body
       
       
       
+      g = geometry.Cuboid.cube(1.0);
+      
       obj = robotics.body.RigidBody( ...
-          'Mass', 1.0 ...
-        , 'Geometry', geometry.Cuboid.cube(1.0) ...
+          'Geometry'              , g ...
+        , 'SpatialInertiaMatrix'  , blkdiag(eye(3, 3), g.InertiaTensor) ...
         , varargin{:} ...
       );
       
@@ -121,27 +121,25 @@ classdef RigidBody < robotics.body.Body
   
   
   
-  %% PROTECTED METHODS
-  methods ( Static , Access = protected )
+  %% GETTERS
+  methods
     
-    function ip = inputParser()
-      %% INPUTPARSER
+    function v = get.MassMatrix(obj)
+      %% GET.MASSMATRIX
       
       
       
-      ip = inputParser();
+      v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
       
-      addParameter(ip, 'ExternalForce', robotics.force.Gravity());
-      addParameter(ip, 'Geometry', geometry.Cuboid.cube(1));
-      addParameter(ip, 'Mass', 1.0);
-      addParameter(ip, 'MassMatrix', []);
-      addParameter(ip, 'MomentOfInertia', []);
+    end
+    
+    
+    function v = get.MomentOfInertia(obj)
+      %% GET.MOMENTOFINERTIA
       
-      ip.FunctionName    = 'robotics.body.RigidBody';
-      ip.CaseSensitive   = false;
-      ip.KeepUnmatched   = true;
-      ip.PartialMatching = true;
-      ip.StructExpand    = true;
+      
+      
+      v = obj.SpatialInertiaMatrix([4,5,6],[4,5,6]);
       
     end
     

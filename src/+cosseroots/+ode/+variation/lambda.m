@@ -86,7 +86,7 @@ nargoutchk(0, 2);
 % Quick variables
 rod = p.rod;
 L = rod.Length;
-M = rod.MassMatrix;
+M = rod.SpatialInertiaMatrix;
 
 % Build matrices for linear ODE
 A = permute(ady(xd.xi), [2, 1, 3]);
