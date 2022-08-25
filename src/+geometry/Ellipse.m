@@ -34,7 +34,7 @@ classdef Ellipse < geometry.PlanarGeometry
       
       obj@geometry.PlanarGeometry();
       
-      obj.Radius = [major , minor];
+      obj.Radius = [ major , minor ];
       
     end
     

@@ -28,8 +28,8 @@ classdef Cuboid < geometry.SpatialGeometry
       
       obj@geometry.SpatialGeometry();
       
-      obj.Width = w;
-      obj.Depth = d;
+      obj.Width  = w;
+      obj.Depth  = d;
       obj.Height = h;
       
     end

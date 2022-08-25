@@ -26,7 +26,7 @@ classdef Plate < geometry.PlanarGeometry
       
       obj@geometry.PlanarGeometry();
       
-      obj.Width = w;
+      obj.Width  = w;
       obj.Height = h;
       
     end
