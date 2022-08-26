@@ -51,7 +51,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
     end
     
     
-    function obj = cube()
+    function obj = cube(s)
       %% CUBE
       
       

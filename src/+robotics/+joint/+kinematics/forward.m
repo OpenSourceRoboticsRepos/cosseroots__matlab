@@ -41,7 +41,7 @@ function ypj = forward(joint, t, xp, qj, options)
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
 % Date: 2022-08-26
-% Changelogg
+% Changelog:
 %   2022-08-26
 %       * Replace call to `ROBOTICS.JOINT.MODEL` by accessing the joint object
 %       properties directly
