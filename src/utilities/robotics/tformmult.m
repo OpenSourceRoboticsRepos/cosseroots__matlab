@@ -1,11 +1,11 @@
-function g = tformmult(g1, g2)
+function g = tformmult(g1, g2)%#codegen
 %% TFORMMULT Multiply two transformations
 %
 % Inputs:
 %
-%   G1                      7xN array of homogeneous transformations.
+%   G1                      7xN or 7x1 array of homogeneous transformations.
 % 
-%   G2                      7xM array of homogeneous transformations.
+%   G2                      7x1 or 7xN array of homogeneous transformations.
 %
 % Outputs:
 %
@@ -15,8 +15,10 @@ function g = tformmult(g1, g2)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-24
+% Date: 2022-08-266
 % Changelog:
+%   2022-08-26
+%       * Update H1 documentation
 %   2022-08-24
 %       * Initial release
 
@@ -24,13 +26,19 @@ function g = tformmult(g1, g2)
 
 %% Parse arguments
 
+% TFORMMULT(G1, G2)
+narginchk(2, 2);
+
+% TFORMMULT(___)
+% G = TFORMMULT(___)
+nargoutchk(0, 1);
+
 
 
 %% Algorithm
 
 % Simple as that
 g = tmat2tform(pagemult(tform2tmat(g1), tform2tmat(g2)));
-
 
 
 end
