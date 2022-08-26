@@ -67,7 +67,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteZ < robotics
       
       
       
-      g = rotm2tform(rotz(-qj.q(1,:)));
+      g = rotm2tform(rotz(qj.q(1,:)));
       
     end
     

@@ -67,7 +67,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteY < robotics
       
       
       
-      g = rotm2tform(roty(-qj.q(1,:)));
+      g = rotm2tform(roty(qj.q(1,:)));
       
     end
     

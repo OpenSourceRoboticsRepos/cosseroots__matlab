@@ -81,7 +81,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalZ < robotics.
       
       h = obj.Pitch;
       
-      g = tform(rotm2quat(rotz(-qj.q(1,:))), h .* delta(3, 3) .* qj.q(1,:));
+      g = tform(rotm2quat(rotz(qj.q(1,:))), h .* delta(3, 3) .* qj.q(1,:));
       
     end
     
