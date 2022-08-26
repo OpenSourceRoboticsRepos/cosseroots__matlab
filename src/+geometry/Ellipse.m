@@ -233,7 +233,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.P
       args = KWArgs(varargin{:});
       
       % Get number of faces to draw
-      n = pop(args, 'NFaces', 13);
+      n = pop(args, 'NFaces', 23);
       
       % Angle of rotation
       phi = linspace(0, 2 * pi, n + 1);
@@ -261,12 +261,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.P
         , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
-      
-%       hp = plot( ...
-%           ax ...
-%         , XY(1,:), XY(2,:) ...
-%         , args.Args{:} ...
-%       );
       
     end
     
