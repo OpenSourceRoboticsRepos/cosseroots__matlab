@@ -1,17 +1,21 @@
-function xc = forward(x, j)
+function xc = forward(b, x, j)
 %% FORWARD Forward kinematics of the RNEA to calculate child kinematic states
 %
-% XC = FORWARD(XP, XJ) calculates the kinematic state XC of the body attached to
+% XC = FORWARD(B, X, J) calculates the kinematic state XC of the body attached to
 % joint J given its parent state XP and the joint transformation state XJ.
 % 
 % Inputs:
 %
-%   XP                      Kinematic state structure of parent body with fields
+%   B                       Branch structure with fields
+%                             Parent    1x1
+%                             Child     1x1
+%
+%   X                       Kinematic state structure of parent body with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XJ                      Kinematic state structure of joint with fields
+%   J                       Kinematic state structure of joint with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -24,8 +28,10 @@ function xc = forward(x, j)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-22
+% Date: 2022-08-26
 % Changelog:
+%   2022-08-26
+%       * Add input argument `B` representing the branch structure
 %   2022-08-22
 %       * Add support for arrays of states i.e., values over time
 %   2022-08-03
@@ -35,8 +41,8 @@ function xc = forward(x, j)
 
 %% Parse arguments
 
-% FORWARD(XKP, XJ)
-narginchk(2, 2);
+% FORWARD(B, X, J)
+narginchk(3, 3);
 
 % FORWARD(___)
 % XC = FORWARD(___)
@@ -46,13 +52,9 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Position / transformation
-g       = tmat2tform( ...
-            pagemult( ...
-              tform2tmat(x.g) ...
-              , tform2tmat(j.g) ...
-            ) ...
-          );
+% Position / transformation including relative tree transformation from parent
+% to joint and from joint to child
+g       = tformmult(x.g, j.g);
 
 % Twists
 eta     = permute( ...
