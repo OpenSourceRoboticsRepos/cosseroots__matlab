@@ -80,7 +80,7 @@ classdef HelicalX < robotics.joint.rigid.Helical
       
       h = obj.Pitch;
       
-      g = tform(rotm2quat(rotx(qj.q(1,:))), h .* delta(1, 3) .* qj.q(1,:));
+      g = tform(rotm2quat(rotx(-qj.q(1,:))), h .* delta(1, 3) .* qj.q(1,:));
       
     end
     

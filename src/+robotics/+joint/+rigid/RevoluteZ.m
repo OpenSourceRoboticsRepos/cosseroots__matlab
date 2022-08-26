@@ -67,7 +67,7 @@ classdef RevoluteZ < robotics.joint.rigid.Revolute
       
       
       
-      g = rotm2tform(rotz(qj.q(1,:)));
+      g = rotm2tform(rotz(-qj.q(1,:)));
       
     end
     

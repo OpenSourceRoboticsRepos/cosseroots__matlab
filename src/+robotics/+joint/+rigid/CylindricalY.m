@@ -67,7 +67,7 @@ classdef CylindricalY < robotics.joint.rigid.Cylindrical
       
       
       
-      g = tform(rotm2quat(roty(qj.q(1,:))), delta(2, 3) .* qj.q(2,:));
+      g = tform(rotm2quat(roty(-qj.q(1,:))), delta(2, 3) .* qj.q(2,:));
       
     end
     
