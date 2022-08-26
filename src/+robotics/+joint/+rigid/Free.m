@@ -1,4 +1,4 @@
-classdef Free < robotics.joint.rigid.RigidJoint
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.joint.rigid.RigidJoint
   %% FREE
   
   

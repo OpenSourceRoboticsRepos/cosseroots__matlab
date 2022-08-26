@@ -1,4 +1,4 @@
-classdef Helical < robotics.joint.rigid.RigidJoint
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Helical < robotics.joint.rigid.RigidJoint
   %% HELICAL
   
   

@@ -1,4 +1,4 @@
-classdef Spherical < robotics.joint.rigid.RigidJoint
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics.joint.rigid.RigidJoint
   %% SPHERICAL
   
   

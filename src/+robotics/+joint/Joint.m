@@ -1,4 +1,5 @@
-classdef Joint < robotics.body.Body
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.body.Body ...
+    & matlab.mixin.Drawable
   %% JOINT
   
   
@@ -35,6 +36,7 @@ classdef Joint < robotics.body.Body
       
       % Construct object
       obj@robotics.body.Body();
+      obj@matlab.mixin.Drawable();
       
       % Set defaults
       set( ...

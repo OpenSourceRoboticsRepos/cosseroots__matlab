@@ -1,4 +1,4 @@
-classdef Revolute < robotics.joint.rigid.RigidJoint
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Revolute < robotics.joint.rigid.RigidJoint
   %% REVOLUTE
   
   

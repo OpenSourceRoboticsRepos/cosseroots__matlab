@@ -1,4 +1,4 @@
-classdef Fixed < robotics.joint.rigid.RigidJoint
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joint.rigid.RigidJoint
   %% FIXED
   
   
