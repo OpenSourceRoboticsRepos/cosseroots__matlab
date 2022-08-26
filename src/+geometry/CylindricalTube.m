@@ -1,4 +1,4 @@
-classdef CylindricalTube < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < geometry.SpatialGeometry
   %% CYLYNDRICALTUBE
   %
   % CYLYNDRICALTUBE(RADIUS, HEIGHT)
@@ -108,6 +108,108 @@ classdef CylindricalTube < geometry.SpatialGeometry
       r1r1_r2r2 = r1r1 + r2r2;
       
       it = 1 / 12 * diag([3 * r1r1_r2r2 + hh , 3 * r1r1_r2r2 + hh , 6 * 3 * r1r1_r2r2 ]);
+      
+    end
+    
+    
+    function hp = drawImpl(obj, ax, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % DRAWIMPL(OBJ, AX)
+      % DRAWIMPL(OBJ, AX, [], ___)
+      if nargin < 3 || isempty(p)
+        p = zeros(3, 1);
+      end
+      
+      % DRAWIMPL(OBJ, AX, P)
+      % DRAWIMPL(OBJ, AX, P, [], ___)
+      if nargin < 4 || isempty(R)
+        R = eye(3, 3);
+      end
+      
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
+      
+      % Get number of faces to draw
+      n = pop(args, 'NFaces', 23);
+      
+      % Angle of rotation
+      phi = linspace(0, 2 * pi, n + 1);
+      phi(end) = [];
+      
+      % Create unit circle
+      X = kron([  1.0 ,  1.0  ], cos(phi));
+      Y = kron([  1.0 ,  1.0  ], sin(phi));
+      Z = kron([ -0.5 , + 0.5 ], ones(1, n));
+      
+      % Add coordinates into one big matrix
+      XYZ = cat( ...
+                1 ...
+              , obj.Radius(2) * X ...
+              , obj.Radius(2) * Y ...
+              , obj.Height * Z ...
+            );
+      % Add vertices of inner surface if needed
+      if obj.Radius(1) > 0
+        XYZ = [ ...
+            XYZ ...
+            , cat( ...
+                1 ...
+              , obj.Radius(1) * X ...
+              , obj.Radius(1) * Y ...
+              , obj.Height * Z ...
+            ) ...
+          ];
+      end
+      % Adjust coordinates: scale, rotate, shift
+      XYZ = p + R * ( obj.Scale .* XYZ );
+      
+      % Some general indices
+      fn  = transpose(1:n);
+      fnn = fn + n;
+      
+      % Make faces of outer surface
+      fs = [ fn , circshift(fn, -1) , circshift(fnn, -1), fnn];
+      
+      % Add inner surface if needed
+      if obj.Radius(1) > 0
+        fs = [ ...
+          fs ; ...
+          fs + 2 * n ; ...
+        ];
+      
+      end
+      
+      % Bottom and top faces
+      fb = 1:n;
+      ft = fb + n;
+      
+      % Add inner hole to patch
+      if obj.Radius(1) > 0
+        fb = [ fb , fb(1) ];
+        fb = [ fb , fb + 2 * n ];
+        ft = fb + n;
+        
+      end
+      
+      % Ensure all faces have the same dimensions
+      if n < 4
+        fb = padarray(fb, [0, 4 - n], NaN, 'post');
+        ft = padarray(ft, [0, 4 - n], NaN, 'post');
+      end
+      fs = padarray(fs, [0, size(fb,2 ) - size(fs, 2)], NaN, 'post');
+      
+      % Plot surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', [ fb ; fs ; ft ] ...
+        , 'Vertices', transpose(XYZ) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
+      );
       
     end
     
