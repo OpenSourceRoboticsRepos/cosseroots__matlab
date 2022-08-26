@@ -40,8 +40,11 @@ function ypj = forward(joint, t, xp, qj, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-22
-% Changelog:
+% Date: 2022-08-26
+% Changelogg
+%   2022-08-26
+%       * Replace call to `ROBOTICS.JOINT.MODEL` by accessing the joint object
+%       properties directly
 %   2022-08-22
 %       * Add support for arrays of states i.e., values over time
 %   2022-07-29
@@ -69,7 +72,11 @@ end
 %% Algorithm
 
 % Get model information of joint
-[g, S, Sdot] = robotics.joint.model(joint, qj);
+S    = joint.S;
+Sdot = joint.Sdot;
+
+% Transformation of joint
+g = tform(joint, qj);
 
 % Joint twist
 eta    = S * qj.qdot;
