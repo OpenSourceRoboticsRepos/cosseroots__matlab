@@ -1,4 +1,5 @@
-classdef RigidBody < robotics.body.Body
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics.body.Body ...
+    & matlab.mixin.Drawable
   %% RIGIDBODY
   % 
   % ExternalForce
@@ -66,6 +67,7 @@ classdef RigidBody < robotics.body.Body
       
       % Construct object
       obj@robotics.body.Body();
+      obj@matlab.mixin.Drawable();
       
       % Set defaults
       set( ...
@@ -140,6 +142,33 @@ classdef RigidBody < robotics.body.Body
       
       
       v = obj.SpatialInertiaMatrix([4,5,6],[4,5,6]);
+      
+    end
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function hp = drawImpl(obj, ax, x, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % Default return value
+      hp = gobjects(1, 0);
+      
+      % If body has a geometry defined
+      if ~isempty(obj.Geometry)
+        % Convert geometric transformation into position and rotation
+        [R, p] = tform2cart(x.g);
+        
+        % Plot geometry
+        hp = draw(ax, obj.Geometry, p, R, varargin{:});
+        
+      end
       
     end
     
