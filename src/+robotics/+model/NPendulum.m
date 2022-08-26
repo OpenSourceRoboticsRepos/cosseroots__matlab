@@ -14,7 +14,7 @@ classdef NPendulum < robotics.model.Model
       % Initialize variables
       bodies = cell(1, n);
       joints = cell(1, n);
-      ktree = repmat(struct('Parent', [], 'Children', [], 'GTree', []), 1, n);
+      ktree = repmat(struct('Parent', [], 'Children', []), 1, n);
       
       egt = delta(1, 3);
       
@@ -54,7 +54,6 @@ classdef NPendulum < robotics.model.Model
         ktree(in) = struct( ...
             'Parent', p ...
           , 'Children', c ...
-          , 'GTree', gt ...
         );
         
       end
