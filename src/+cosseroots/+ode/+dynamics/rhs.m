@@ -33,8 +33,11 @@ function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-28
+% Date: 2022-08-28
 % Changelog:
+%   2022-08-28
+%       * Remove addition of Hee*q and Dee*qdot as this is included in the
+%       IDM (which comes from the Lagrangian model)
 %   2022-07-28
 %       * Add support for F0 on rod's proximal ends
 %   2022-05-02
@@ -120,18 +123,10 @@ F0Qa = [ ...
 % forces
 [FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
 
-% Calculate internal dynamics of generalized coordinates
-F0Qq = [ ...
-  z6 ; ...
-  rod.GeneralizedStiffnessMatrix * xe.q + ...
-  + rod.GeneralizedDampingMatrix * xe.qdot ; ...
-];
-
 % Calculate right-hand side
 ddxdt = F0Qa + ...
       - FcQc + ...
-      - FvQv + ...
-      - F0Qq;
+      - FvQv;
 
 
 end
