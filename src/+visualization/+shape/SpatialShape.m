@@ -1,5 +1,5 @@
-classdef SpatialGeometry < geometry.Geometry
-  %% SPATIALGEOMETRY
+classdef SpatialShape < visualization.shape.Shape
+  %% SPATIALSHAPE
   
   
   
@@ -24,12 +24,12 @@ classdef SpatialGeometry < geometry.Geometry
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = SpatialGeometry()
-      %% SPATIALGEOMETRY
+    function obj = SpatialShape()
+      %% SPATIALSHAPE
       
       
       
-      obj@geometry.Geometry();
+      obj@visualization.shape.Shape();
       
     end
     

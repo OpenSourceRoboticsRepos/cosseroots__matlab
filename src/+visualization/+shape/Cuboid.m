@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualization.shape.SpatialShape
   %% CUBOID
   %
   % CUBOID(WIDTH, DEPTH, HEIGHT)
@@ -26,7 +26,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
       
       
       
-      obj@geometry.SpatialGeometry();
+      obj@visualization.shape.SpatialShape();
       
       obj.Width  = w;
       obj.Depth  = d;
@@ -46,7 +46,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
       
       
       
-      obj = geometry.Cuboid(1, 1, 1);
+      obj = visualization.shape.Cuboid(1, 1, 1);
       
     end
     
@@ -63,7 +63,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Sp
       % OBJ = CUBE(___)
       nargoutchk(0, 1);
       
-      obj = geometry.Cuboid(s, s, s);
+      obj = visualization.shape.Cuboid(s, s, s);
       
     end
     

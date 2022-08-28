@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < visualization.shape.SpatialShape
   %% CYLYNDRICALTUBE
   %
   % CYLYNDRICALTUBE(RADIUS, HEIGHT)
@@ -31,7 +31,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < ge
       % OBJ = CYLINDRICALTUBE(___)
       nargoutchk(0, 1);
       
-      obj@geometry.SpatialGeometry();
+      obj@visualization.shape.SpatialShape();
       
       obj.Radius = sort(r);
       obj.Height = h;
@@ -50,7 +50,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < ge
       
       
       
-      obj = geometry.CylindricalTube([0.0 , 1.0], 1.0);
+      obj = visualization.shape.CylindricalTube([0.0 , 1.0], 1.0);
       
     end
     
@@ -79,7 +79,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < ge
         height = 1.0;
       end
       
-      obj = geometry.CylindricalTube([ 0.0 , radius ], height);
+      obj = visualization.shape.CylindricalTube([ 0.0 , radius ], height);
       
     end
     

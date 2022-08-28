@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualization.shape.SpatialShape
   %% POINTMASS
   
   
@@ -11,7 +11,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < geometry
       
       
       
-      obj@geometry.SpatialGeometry();
+      obj@visualization.shape.SpatialShape();
       
     end
     

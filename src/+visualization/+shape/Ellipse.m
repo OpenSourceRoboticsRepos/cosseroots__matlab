@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.PlanarGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualization.shape.PlanarShape
   %% ELLIPSE
   %
   % ELLIPSE(RADIUS)
@@ -32,7 +32,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.P
       
       
       
-      obj@geometry.PlanarGeometry();
+      obj@visualization.shape.PlanarShape();
       
       obj.Radius = [ major , minor ];
       
@@ -69,7 +69,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.P
       
       
       
-      obj = geometry.Ellipse(1.0, 1.0);
+      obj = visualization.shape.Ellipse(1.0, 1.0);
       
     end
     
@@ -79,7 +79,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.P
       
       
       
-      obj = geometry.Ellipse(r, r);
+      obj = visualization.shape.Ellipse(r, r);
       
     end
     

@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry.SpatialGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualization.shape.SpatialShape
   %% ELLIPSOID
   %
   % ELLIPSOID(RADIUS)
@@ -22,7 +22,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry
       
       
       
-      obj@geometry.SpatialGeometry();
+      obj@visualization.shape.SpatialShape();
       
       obj.Radius = [ major , minor1 , minor2 ];
       
@@ -40,7 +40,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry
       
       
       
-      obj = geometry.Ellipsoid(1.0, 1.0, 1.0);
+      obj = visualization.shape.Ellipsoid(1.0, 1.0, 1.0);
       
     end
     
@@ -63,7 +63,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry
         radius = 1.0;
       end
       
-      obj = geometry.Ellipsoid(radius, radius, radius);
+      obj = visualization.shape.Ellipsoid(radius, radius, radius);
       
     end
     

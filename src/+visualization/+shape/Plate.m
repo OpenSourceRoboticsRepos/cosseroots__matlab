@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.PlanarGeometry
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualization.shape.PlanarShape
   %% PLATE
   %
   % PLATE(WIDTH, HEIGHT)
@@ -24,7 +24,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.Pla
       
       
       
-      obj@geometry.PlanarGeometry();
+      obj@visualization.shape.PlanarShape();
       
       obj.Width  = w;
       obj.Height = h;
@@ -43,7 +43,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.Pla
       
       
       
-      obj = geometry.Plate(1.0, 1.0);
+      obj = visualization.shape.Plate(1.0, 1.0);
       
     end
     
@@ -66,7 +66,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.Pla
         w = 1.0;
       end
       
-      obj = geometry.Plate(w, w);
+      obj = visualization.shape.Plate(w, w);
       
     end
     

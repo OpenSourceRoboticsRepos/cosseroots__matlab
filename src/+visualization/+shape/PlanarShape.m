@@ -1,5 +1,5 @@
-classdef PlanarGeometry < geometry.Geometry
-  %% PLANARGEOMETRY
+classdef PlanarShape < visualization.shape.Shape
+  %% PLANARSHAPE
   
   
   
@@ -32,12 +32,12 @@ classdef PlanarGeometry < geometry.Geometry
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = PlanarGeometry()
-      %% PLANARGEOMETRY
+    function obj = PlanarShape()
+      %% PLANARSHAPE
       
       
       
-      obj@geometry.Geometry();
+      obj@visualization.shape.Shape();
       
     end
     

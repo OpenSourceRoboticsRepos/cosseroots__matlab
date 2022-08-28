@@ -1,6 +1,7 @@
-classdef Geometry < handle ...
-    & matlab.mixin.Drawable
-  %% GEOMETRY
+classdef Shape < handle ...
+    & matlab.mixin.Drawable ...
+    & matlab.mixin.SetGet
+  %% SHAPE
   
   
   
@@ -17,13 +18,14 @@ classdef Geometry < handle ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Geometry()
-      %% GEOMETRY
+    function obj = Shape()
+      %% SHAPE
       
       
       
       obj@handle();
       obj@matlab.mixin.Drawable();
+      obj@matlab.mixin.SetGet();
       
     end
     
