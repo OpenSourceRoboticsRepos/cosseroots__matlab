@@ -69,14 +69,14 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     % Unstrained length of rod [ m ]
     Length (1, 1) double
     
-    % 6x6 global mass matrix of system
-    SpatialInertiaMatrix (6, 6) double
-    
     % 6x1 vector of full reference strains
     ReferenceStrain (6, 1) double
     
     % Shape function object used to evaluate $\Phi$
     ShapeFunction (1, 1)%s fem.ShapeFunction
+    
+    % 6x6 global mass matrix of system
+    SpatialInertiaMatrix (6, 6) double
     
   end
   
