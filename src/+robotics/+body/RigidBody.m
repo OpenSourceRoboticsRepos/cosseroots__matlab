@@ -2,15 +2,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
     & matlab.mixin.Drawable
   %% RIGIDBODY
   % 
-  % ExternalForce
+  %   ExternalForce
   % 
-  % Geometry
+  %   MassMatrix
   % 
-  % MassMatrix
+  %   MomentOfInertia
   % 
-  % MomentOfInertia
-  % 
-  % SpatialInertiaMatrix
+  %   SpatialInertiaMatrix
+  %
+  %   VisualShape
   
   
   
@@ -27,8 +27,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
-    % Geometry object
-    Geometry (1, 1)
+    % Visual shape object
+    VisualShape (1, 1)
     
     % Spatial inertia matrix
     SpatialInertiaMatrix (6, 6) double
@@ -73,7 +73,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       set( ...
           obj ...
         , 'ExternalForce'         , robotics.force.Void() ...
-        , 'Geometry'              , geometry.PointMass() ...
+        , 'VisualShape'           , geometry.PointMass() ...
         , 'SpatialInertiaMatrix'  , eye(6, 6) ...
       );
       
@@ -112,7 +112,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       g = geometry.Cuboid.cube(1.0);
       
       obj = robotics.body.RigidBody( ...
-          'Geometry'              , g ...
+          'VisualShape'           , g ...
         , 'SpatialInertiaMatrix'  , blkdiag(eye(3, 3), g.InertiaTensor) ...
         , varargin{:} ...
       );
@@ -160,13 +160,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       % Default return value
       hp = gobjects(1, 0);
       
-      % If body has a geometry defined
-      if ~isempty(obj.Geometry)
+      % If body has a visual shape defined
+      if ~isempty(obj.VisualShape)
         % Convert geometric transformation into position and rotation
         [R, p] = tform2cart(x.g);
         
-        % Plot geometry
-        hp = draw(ax, obj.Geometry, p, R, varargin{:});
+        % Plot visual shape
+        hp = draw(ax, obj.VisualShape, p, R, varargin{:});
         
       end
       

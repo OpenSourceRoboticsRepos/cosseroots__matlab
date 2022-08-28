@@ -20,7 +20,7 @@ classdef NPendulum < robotics.model.Model
       
       % Build tree
       for in = 1:n
-        bodies{in} = robotics.body.RigidBody.massless('Geometry', geometry.Cuboid(0.90, 0.50, 0.20));
+        bodies{in} = robotics.body.RigidBody.massless('VisualShape', geometry.Cuboid(0.90, 0.50, 0.20));
         
         % Parent index
         p = in - 1;
@@ -38,14 +38,14 @@ classdef NPendulum < robotics.model.Model
         if p == 0
           joints{in} = robotics.joint.rigid.Free();
 %           gt = trans2tform( ...
-%               0.5 * diag([ bodies{in}.Geometry.Width , bodies{in}.Geometry.Depth , bodies{in}.Geometry.Height ]) * egt ...
+%               0.5 * diag([ bodies{in}.VisualShape.Width , bodies{in}.VisualShape.Depth , bodies{in}.VisualShape.Height ]) * egt ...
 %           );
           
         % Other bodies
         else
           joints{in} = robotics.joint.rigid.RevoluteY();
 %           gt = trans2tform( ...
-%               1.0 * diag([ bodies{p}.Geometry.Width , bodies{p}.Geometry.Depth , bodies{p}.Geometry.Height ]) * egt ...
+%               1.0 * diag([ bodies{p}.VisualShape.Width , bodies{p}.VisualShape.Depth , bodies{p}.VisualShape.Height ]) * egt ...
 %           );
           
         end
