@@ -33,8 +33,10 @@ function dqds = rhs(rod, t, xk, xe, F1)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-08-28
 % Changelog:
+%   2022-08-28
+%       * Update function to respect new return value of IDM (including Hee * q)
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
@@ -96,8 +98,7 @@ F0Qc = cosseroots.dynamics.idm( ...
 );
 
 % Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc
-dqds = -F0Qc(7:end) + ...
-        - rod.GeneralizedStiffnessMatrix * xe.q;
+dqds = -F0Qc(7:end);
 
 
 end
