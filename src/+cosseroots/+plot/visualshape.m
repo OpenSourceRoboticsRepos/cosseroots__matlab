@@ -1,11 +1,11 @@
-function varargout = geometry(rod, s, xk, varargin)
-%% GEOMETRY
+function varargout = visualshape(rod, s, xk, varargin)
+%% VISUALSHAPE
 %
-% GEOMETRY(ROD, S, XK)
+% VISUALSHAPE(ROD, S, XK)
 %
-% GEOMETRY(ROD, S, XK, Name, Value, ...)
+% VISUALSHAPE(ROD, S, XK, Name, Value, ...)
 %
-% GEOMETRY(AX, ___)
+% VISUALSHAPE(AX, ___)
 %
 % Inputs:
 %
@@ -46,29 +46,29 @@ function varargout = geometry(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% GEOMETRY(ROD, S, XK)
-% GEOMETRY(ROD, S, XK, ___)
-% GEOMETRY(AX, ROD, S, XK)
-% GEOMETRY(AX, ROD, S, XK, ___)
+% VISUALSHAPE(ROD, S, XK)
+% VISUALSHAPE(ROD, S, XK, ___)
+% VISUALSHAPE(AX, ROD, S, XK)
+% VISUALSHAPE(AX, ROD, S, XK, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
 
-% GEOMETRY(ROD, S, XK)
-% GEOMETRY(ROD, S, XK, Name, Value)
+% VISUALSHAPE(ROD, S, XK)
+% VISUALSHAPE(ROD, S, XK, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
 
-% GEOMETRY(AX, ROD, S, XK)
-% GEOMETRY(AX, ROD, S, XK, Name, Value)
+% VISUALSHAPE(AX, ROD, S, XK)
+% VISUALSHAPE(AX, ROD, S, XK, Name, Value)
 else
   narginchk(4, Inf);
   
 end
 
-% GEOMETRY(___)
-% HP = GEOMETRY(___)
+% VISUALSHAPE(___)
+% HP = VISUALSHAPE(___)
 nargoutchk(0, 1);
 
 
@@ -109,7 +109,7 @@ hold(ax, 'on');
 R = tform2rotm(xk.g);
 r = tform2trans(xk.g);
 
-% Sweep the cross section geometry along the curve
+% Sweep the cross section visual shape along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});
 [X, Y, Z] = sweep3(rod.VisualShape, r, R, sweepArgs{:});
 
