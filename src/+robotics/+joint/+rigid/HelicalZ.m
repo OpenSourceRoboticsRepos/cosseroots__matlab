@@ -14,6 +14,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalZ < robotics.
       % Construct object
       obj@robotics.joint.rigid.Helical( ...
           'Code', 'Hz' ...
+        , 'Axis', delta(3, 3) ...
       );
       
       % Set user-defined properties
@@ -50,22 +51,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalZ < robotics.
             0 , 0 , 0 , 0 ,  1 ; ...
           ] ...
       );
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods ( Access = protected )
-    
-    function g = tformImpl(obj, q)
-      %% TFORMIMPL
-      
-      
-      
-      g = tform(rotm2quat(rotz(q(1,:))), obj.Pitch .* delta(3, 3) .* q(1,:));
       
     end
     
