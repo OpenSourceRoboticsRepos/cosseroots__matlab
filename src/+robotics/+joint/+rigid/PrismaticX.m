@@ -13,6 +13,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PrismaticX < robotic
       
       obj@robotics.joint.rigid.Prismatic( ...
           'Code', 'Px' ...
+        , 'Axis', delta(1, 3) ...
         , 'S', [ ...
             0 ; ...
             0 ; ...
@@ -38,22 +39,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PrismaticX < robotic
             0 , 0 , 0 , 0 , 1 ; ...
           ] ...
       );
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods ( Access = protected )
-    
-    function g = tformImpl(obj, q)
-      %% TFORMIMPL
-      
-      
-      
-      g = trans2tform(delta(1, 3) .* q(1,:));
       
     end
     
