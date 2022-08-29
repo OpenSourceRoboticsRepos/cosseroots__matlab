@@ -39,6 +39,8 @@ function [A, b] = q(s, xk, xd, p)%#codegen
 % Date: 2022-08-29
 % Changelog:
 %   2022-08-29
+%       * Use `CAT` instead of explicit array creation `[A;B]` for creating the
+%       spatial rotation quaternion from strains
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
@@ -92,7 +94,7 @@ L = p.rod.Length;
 [K, ~] = cosseroots.kinematics.splitstrain(xd.xi);
 
 % Build matrices of quaternion ODE
-[~, A_k] = quatmat([zeros(1, numel(s)) ; K]);
+[~, A_k] = quatmat(cat(1, zeros(1, size(K, 2)), K));
 
 % Build matrices for linear ODE
 A = 1.0 / 2.0 * A_k;
