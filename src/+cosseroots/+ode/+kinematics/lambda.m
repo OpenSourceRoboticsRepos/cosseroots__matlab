@@ -9,7 +9,7 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      kinematics structure with fields
+%   XK                      Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -24,8 +24,8 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 %                             qa      ExN
 %
 %   P                       Parameter structure with fields
-%                             rod
-%                             time
+%                             rod     1x1
+%                             time    1x1
 %
 % Outputs:
 %
@@ -40,8 +40,10 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-05
+% Date: 2022-08-29
 % Changelog:
+%   2022-08-29
+%       * Update H1 documentation with missing dimensions of structure fields
 %   2022-08-05
 %       * Update to use new `COSSEROOTS.FORCE.DISTRIBUTED` package in
 %       calculating the external distributed forces

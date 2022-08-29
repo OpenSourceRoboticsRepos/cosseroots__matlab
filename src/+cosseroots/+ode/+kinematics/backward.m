@@ -22,8 +22,8 @@ function dxds = backward(s, xk, xd, xf, p)%#codegen
 %                             qa      ExN
 %
 %   P                       Parameter structure with fields
-%                             rod
-%                             time
+%                             rod     1x1
+%                             time    1x1
 %
 % Outputs:
 %
@@ -33,8 +33,10 @@ function dxds = backward(s, xk, xd, xf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-29
 % Changelog:
+%   2022-08-29
+%       * Update H1 documentation with missing dimensions of structure fields
 %   2022-07-26
 %       * Revert change from 2022-07-21 as this will now be handled in the outer
 %       function calling. That is, the ODE defined here is exactly the same as

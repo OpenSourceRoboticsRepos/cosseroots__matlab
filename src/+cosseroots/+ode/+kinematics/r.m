@@ -9,8 +9,7 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Reconstruction kinematics, forward kinematics, or
-%                           backward kinematics structure with fields
+%   XK                      Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -21,8 +20,8 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 %                             xiddot  ExN
 %
 %   P                       Parameter structure with fields
-%                             rod
-%                             time
+%                             rod     1x1
+%                             time    1x1
 %
 % Outputs:
 %
@@ -37,8 +36,10 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-08-29
 % Changelog:
+%   2022-08-29
+%       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
