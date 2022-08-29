@@ -43,16 +43,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics
           ] ...
       );
       
-%       % Set properties for parent
-%       pargs.Code   = 'S';
-%       pargs.NQ     = 4 + 0;
-%       pargs.NQdot  = 3 + 0;
-%       pargs.NQddot = 3 + 0;
-%       pargs.Q0     = robotics.state.joint(tformunit(), twistzero(), twistzero());
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.RigidJoint(pargs);
-      
     end
     
   end

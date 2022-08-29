@@ -36,24 +36,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
         , 'T', zeros(6, 0) ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.Free.parse( ...
-%           robotics.joint.rigid.Free.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code   = 'F';
-%       pargs.NQ     = 4 + 3;
-%       pargs.NQdot  = 3 + 3;
-%       pargs.NQddot = 3 + 3;
-%       pargs.Q0     = robotics.state.joint(tformunit(), twistzero(), twistzero());
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.RigidJoint(pargs);
-      
     end
     
   end

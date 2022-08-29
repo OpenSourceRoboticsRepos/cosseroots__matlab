@@ -39,20 +39,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteZ < robotics
           ] ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.RevoluteZ.parse( ...
-%           robotics.joint.rigid.RevoluteZ.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'Rz';
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.Revolute(pargs);
-      
     end
     
   end

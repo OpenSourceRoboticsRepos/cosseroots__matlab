@@ -19,22 +19,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
         , 'Q0'    , robotics.state.joint(zeros(0, 1), zeros(0, 1), zeros(0, 1)) ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.Fixed.parse( ...
-%           robotics.joint.rigid.Fixed.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'X';
-%       pargs.NQ   = 0;
-%       pargs.Q0   = robotics.state.joint(zeros(0, 1));
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.RigidJoint(pargs);
-      
     end
     
   end

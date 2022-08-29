@@ -39,20 +39,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PrismaticX < robotic
           ] ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.Prismatic.parse( ...
-%           robotics.joint.rigid.PrismaticX.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'Px';
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.Prismatic(pargs);
-      
     end
     
   end

@@ -51,20 +51,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalY < robotics.
           ] ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.HelicalY.parse( ...
-%           robotics.joint.rigid.HelicalY.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'Hy';
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.Helical(pargs);
-      
     end
     
   end

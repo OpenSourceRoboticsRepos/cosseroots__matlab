@@ -39,20 +39,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalX < robot
           ] ...
       );
       
-      
-      
-%       % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.CylindricalX.parse( ...
-%           robotics.joint.rigid.CylindricalX.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'Cx';
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.Cylindrical(pargs);
-      
     end
     
   end

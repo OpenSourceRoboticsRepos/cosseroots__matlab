@@ -51,19 +51,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalX < robotics.
           ] ...
       );
       
-      
-      % Parse arguments
-%       [args, pargs, nargs] = robotics.joint.rigid.HelicalX.parse( ...
-%           robotics.joint.rigid.HelicalX.inputParser() ...
-%         , varargin{:} ...
-%       );
-%       
-%       % Set properties for parent
-%       pargs.Code = 'Hx';
-%       
-%       % Call parent constructor with left-over arguments
-%       obj@robotics.joint.rigid.Helical(pargs);
-      
     end
     
   end
