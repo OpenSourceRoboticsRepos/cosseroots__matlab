@@ -117,54 +117,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       
       
-      % DRAWIMPL(OBJ, AX)
-      % DRAWIMPL(OBJ, AX, [], ___)
-      if nargin < 3 || isempty(p)
-        p = zeros(3, 1);
-      end
-      
-      % DRAWIMPL(OBJ, AX, P)
-      % DRAWIMPL(OBJ, AX, P, [], ___)
-      if nargin < 4 || isempty(R)
-        R = eye(3, 3);
-      end
-      
       % Parse variable arguments
       args = KWArgs(varargin{:});
       
       % Get number of faces to draw
       n = pop(args, 'NFaces', 23);
-      
-      % Angle of rotation
-      phi = linspace(0, 2 * pi, n + 1);
-      phi(end) = [];
-      
-      % Create unit circle
-      X = kron([  1.0 ,  1.0  ], cos(phi));
-      Y = kron([  1.0 ,  1.0  ], sin(phi));
-      Z = kron([ -0.5 , + 0.5 ], ones(1, n));
-      
-      % Add coordinates into one big matrix
-      XYZ = cat( ...
-                1 ...
-              , obj.Radius(2) * X ...
-              , obj.Radius(2) * Y ...
-              , obj.Height * Z ...
-            );
-      % Add vertices of inner surface if needed
-      if obj.Radius(1) > 0
-        XYZ = [ ...
-            XYZ ...
-            , cat( ...
-                1 ...
-              , obj.Radius(1) * X ...
-              , obj.Radius(1) * Y ...
-              , obj.Height * Z ...
-            ) ...
-          ];
-      end
-      % Adjust coordinates: scale, rotate, shift
-      XYZ = p + R * ( obj.Scale .* XYZ );
       
       % Some general indices
       fn  = transpose(1:n);
@@ -205,17 +162,64 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       hp = patch( ...
           ax ...
         , 'Faces', [ fb ; fs ; ft ] ...
-        , 'Vertices', transpose(XYZ) ...
         , 'FaceColor', color('LightGray') ...
         , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
+      
+      redraw(obj, hp, p, R, varargin{:});
       
     end
     
     
     function redrawImpl(obj, hp, p, R, varargin)
       %% REDRAWIMPL
+      
+      
+      
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
+      
+      % Get number of faces to draw
+      n = pop(args, 'NFaces', 23);
+      
+      % Angle of rotation
+      phi = linspace(0, 2 * pi, n + 1);
+      phi(end) = [];
+      
+      % Create unit circle
+      X = kron([  1.0 ,  1.0  ], cos(phi));
+      Y = kron([  1.0 ,  1.0  ], sin(phi));
+      Z = kron([ -0.5 , + 0.5 ], ones(1, n));
+      
+      % Add coordinates into one big matrix
+      XYZ = cat( ...
+                1 ...
+              , obj.Radius(2) * X ...
+              , obj.Radius(2) * Y ...
+              , obj.Height * Z ...
+            );
+      % Add vertices of inner surface if needed
+      if obj.Radius(1) > 0
+        XYZ = [ ...
+            XYZ ...
+            , cat( ...
+                1 ...
+              , obj.Radius(1) * X ...
+              , obj.Radius(1) * Y ...
+              , obj.Height * Z ...
+            ) ...
+          ];
+      end
+      % Adjust coordinates: scale, rotate, shift
+      XYZ = p + R * ( obj.Scale .* XYZ );
+      
+      % Update vertices of patch
+      set( ...
+          hp ...
+        , 'Vertices', transpose(XYZ) ...
+      );
+    
     end
     
   end

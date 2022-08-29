@@ -217,17 +217,30 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       
       
-      % DRAWIMPL(OBJ, AX)
-      % DRAWIMPL(OBJ, AX, [], ___)
-      if nargin < 3 || isempty(p)
-        p = zeros(2, 1);
-      end
+      % Parse variable arguments
+      args = KWArgs(varargin{:});
       
-      % DRAWIMPL(OBJ, AX, P)
-      % DRAWIMPL(OBJ, AX, P, [], ___)
-      if nargin < 4 || isempty(R)
-        R = eye(2, 2);
-      end
+      % Get number of faces to draw
+      n = pop(args, 'NFaces', 23);
+      
+      % Plot surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', 1:n ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
+      );
+      
+      redraw(obj, hp, p, R, varargin{:});
+      
+    end
+    
+    
+    function redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+      
+      
       
       % Parse variable arguments
       args = KWArgs(varargin{:});
@@ -253,20 +266,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
           );
       
       % Plot surface
-      hp = patch( ...
-          ax ...
-        , 'Faces', 1:n ...
+      set( ...
+          hp ...
         , 'Vertices', transpose(XY) ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
       );
       
-    end
-    
-    
-    function redrawImpl(obj, hp, p, R, varargin)
-      %% REDRAWIMPL
     end
     
   end

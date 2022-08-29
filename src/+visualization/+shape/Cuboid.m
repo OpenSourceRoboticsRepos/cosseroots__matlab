@@ -97,18 +97,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
       
       
-      % DRAWIMPL(OBJ, AX)
-      % DRAWIMPL(OBJ, AX, [], ___)
-      if nargin < 3 || isempty(p)
-        p = zeros(3, 1);
-      end
-      
-      % DRAWIMPL(OBJ, AX, P)
-      % DRAWIMPL(OBJ, AX, P, [], ___)
-      if nargin < 4 || isempty(R)
-        R = eye(3, 3);
-      end
-      
       % Parse variable arguments
       args = KWArgs(varargin{:});
       
@@ -122,6 +110,25 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
         [5, 6, 7, 8] ; ...
       ];
       
+      hp = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
+      );
+      
+      % Redraw object
+      redraw(obj, hp, p, R, varargin{:});
+      
+    end
+    
+    
+    function hp = redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+      
+      
+      
       % Adjust coordinates: scale, rotate, shift
       XYZ = p + ...
         + R * ( obj.Scale .* cat( ...
@@ -133,20 +140,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       );
       
       % Plot surface
-      hp = patch( ...
-          ax ...
-        , 'Faces', f ...
+      set( ...
+          hp ...
         , 'Vertices', transpose(XYZ) ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
       );
       
-    end
-    
-    
-    function hp = redrawImpl(obj, hp, p, R, varargin)
-      %% REDRAWIMPL
     end
     
   end
