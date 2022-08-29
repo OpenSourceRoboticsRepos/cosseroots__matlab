@@ -13,6 +13,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteY < robotics
       
       obj@robotics.joint.rigid.Revolute( ...
           'Code', 'Ry' ...
+        , 'Axis'  , delta(2, 3) ...
         , 'S', [ ...
             0 ; ...
             1 ; ...
@@ -39,22 +40,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteY < robotics
           ] ...
       );
     
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods ( Access = protected )
-    
-    function g = tformImpl(obj, q)
-      %% TFORMIMPL
-      
-      
-      
-      g = rotm2tform(roty(q(1,:)));
-      
     end
     
   end
