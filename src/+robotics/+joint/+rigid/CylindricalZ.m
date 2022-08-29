@@ -13,6 +13,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalZ < robot
       
       obj@robotics.joint.rigid.Cylindrical( ...
           'Code', 'Cz' ...
+        , 'Axis', delta(3, 3) ...
         , 'S', [ ...
             0 , 0 ; ...
             0 , 0 ; ...
@@ -38,22 +39,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalZ < robot
             0 , 0 , 0 , 0 ; ...
           ] ...
       );
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods ( Access = protected )
-    
-    function g = tformImpl(obj, qj)
-      %% TFORMIMPL
-      
-      
-      
-      g = tform(rotm2quat(rotz(q(1,:))), delta(3, 3) .* q(2,:));
       
     end
     
