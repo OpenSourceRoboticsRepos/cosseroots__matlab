@@ -46,14 +46,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RevoluteX < robotics
   
   
   %% PUBLIC METHODS
-  methods
+  methods ( Access = protected )
     
-    function g = tform(obj, qj)
-      %% TFORM
+    function g = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       
-      g = rotm2tform(rotx(qj.q(1,:)));
+      g = rotm2tform(rotx(q(1,:)));
       
     end
     

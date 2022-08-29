@@ -62,7 +62,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function hp = drawImpl(obj, varargin)
+    function hp = drawImpl(obj, ax, g, q, varargin)
       %% DRAWIMPL
       
       

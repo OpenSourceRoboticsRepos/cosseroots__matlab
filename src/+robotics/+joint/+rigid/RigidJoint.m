@@ -68,7 +68,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotic
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function hp = drawImpl(obj, ax, x, j, varargin)
+    function hp = drawImpl(obj, ax, g, j, varargin)
       %% DRAWIMPL
       
       
@@ -82,8 +82,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotic
       set(hpg, 'Parent', hp);
       
       % Convert transformations into local coordinates
-      [Rl, pl] = tform2cart(x.g);
-      [Rr, pr] = tform2cart(tformmult(x.g, tform(obj, j)));
+      [Rl, pl] = tform2cart(g);
+      [Rr, pr] = tform2cart(tformmult(g, tform(obj, j)));
       
       % Deformation positions
       pd = [ pl , pr ];

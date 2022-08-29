@@ -79,7 +79,7 @@ classdef SpatialShape < visualization.shape.Shape
   %% CONCRETE METHODS
   methods ( Access = protected )
     
-    function hp = drawImpl(obj, ax, varargin)
+    function hp = drawImpl(obj, ax, p, R, varargin)
       %% DRAWIMPL
       
       

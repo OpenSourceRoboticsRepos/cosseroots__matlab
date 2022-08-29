@@ -58,16 +58,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) HelicalY < robotics.
   
   
   %% PUBLIC METHODS
-  methods
+  methods ( Access = protected )
     
-    function g = tform(obj, qj)
-      %% TFORM
+    function g = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       
-      h = obj.Pitch;
-      
-      g = tform(rotm2quat(roty(qj.q(1,:))), h .* delta(2, 3) .* qj.q(1,:));
+      g = tform(rotm2quat(roty(q(1,:))), obj.Pitch .* delta(2, 3) .* q(1,:));
       
     end
     

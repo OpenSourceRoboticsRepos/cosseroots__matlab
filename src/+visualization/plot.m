@@ -80,6 +80,7 @@ nj = mdl.NJoints;
 
 % A zero state
 x0 = robotics.state.kinematics();
+g0 = tformunit();
 
 % World state
 xw = mdl.World.X0;
@@ -121,7 +122,7 @@ for ij = 1:nj
   
   %%% First, handle the joint
   % Draw joint
-  hjp(ij) = draw(ax, j_, x0, q(ij));
+  hjp(ij) = draw(ax, j_, g0, q(ij).q);
   % Set parent of joint drawing to its transformation
   set(hjp(ij), 'Parent', hjt(ij));
   % Then move joint to its global position
@@ -133,7 +134,7 @@ for ij = 1:nj
   
   %%% Second, handle the body
   % Draw body
-  hbp(ij) = draw(ax, b_, x0);
+  hbp(ij) = draw(ax, b_, g0);
   % Set parent of body drawing to its transformation
   set(hbp(ij), 'Parent', hbt(ij));
   % Then move body to its global position

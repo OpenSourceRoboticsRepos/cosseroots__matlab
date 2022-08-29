@@ -26,10 +26,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
   
   
   %% PUBLIC METHODS
-  methods
+  methods ( Access = protected )
     
-    function g = tform(obj, qj)
-      %% TFORM
+    function g = tform(obj, q)
+      %% TFORMIMPL
       
       
       

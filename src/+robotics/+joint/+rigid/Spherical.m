@@ -50,14 +50,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics
   
   
   %% PUBLIC METHODS
-  methods
+  methods ( Access = protected )
     
-    function g = tform(obj, qj)
-      %% TFORM
+    function g = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       
-      g = quat2tform(qj.q);
+      g = quat2tform(q);
       
     end
     

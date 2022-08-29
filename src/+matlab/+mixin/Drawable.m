@@ -19,7 +19,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   
   
   
-  %% PUBLIC METHODS
+  %% VISUALIZATION METHODS
   methods ( Sealed )
     
     function hp = draw(obj, varargin)
@@ -28,39 +28,81 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       
       
       % DRAW(OBJ)
-      % DRAW(OBJ, ___)
+      % DRAW(OBJ, Name, Value, ...)
       narginchk(1, Inf);
       
-      % Get an axes object from the arguments passed
+      % Get an axes object if passed
       [ax, args] = axescheck(obj, varargin{:});
       
-      % DRAW(AX, OBJ, ___)
+      % DRAW(AX, ___)
       if ~isempty(ax)
         narginchk(2, Inf);
       end
       
+      % Pop object off of the arguments
+      obj = args{1};
+      args(1) = [];
+      
       % DRAW(___)
       % HP = DRAW(___)
       nargoutchk(0, 1);
-
-      % Get a proper axis object
+      
+      % Ensure an active axes object
       ax = newplot(ax);
 
       % Check old hold status and make sure we are adding to the axes
       if ~ishold(ax)
-        coHold = onCleanup(@() hold(ax, 'off'));
+        coRelease = onCleanup(@() hold(ax, 'off'));
       end
       hold(ax, 'on');
       
-      % Call the concrete drawing implementation
-      hd = drawImpl(obj, ax, args{:});
+      % Call actual drawing implementation
+      hp_ = drawImpl(obj, ax, args{:});
       
-      % HP = DRAW(___)
+      if ~isempty(hp_)
+        set(hp_, 'Parent', ax);
+      end
+      
       if nargout > 0
-        hp = hd;
+        hp = hp_;
       end
       
     end
+    
+    
+    function redraw(obj, hp, varargin)
+      %% REDRAW
+      
+      
+      
+      % REDRAW(OBJ, HP)
+      % REDRAW(OBJ, HP, Name, Value, ...)
+      narginchk(2, Inf);
+      
+%       % Pop object off of the arguments
+%       obj = args{1};
+%       args(1) = [];
+      
+      % REDRAW(___)
+      nargoutchk(0, 0);
+      
+      % Call actual drawing implementation
+      redrawImpl(obj, hp, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL VISUALIZATION METHOD
+  methods ( Abstract, Access = protected )
+    
+    hp = drawImpl(obj, varargin)
+      %% DRAWIMPL
+    
+    redrawImpl(obj, hp, varargin)
+      %% REDRAWIMPL
     
   end
   

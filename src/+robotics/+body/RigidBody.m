@@ -152,7 +152,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function hp = drawImpl(obj, ax, x, varargin)
+    function hp = drawImpl(obj, ax, g, varargin)
       %% DRAWIMPL
       
       
@@ -163,7 +163,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
         % Convert geometric transformation into position and rotation
-        [R, p] = tform2cart(x.g);
+        [R, p] = tform2cart(g);
         
         % Plot visual shape
         hp = draw(ax, obj.VisualShape, p, R, varargin{:});
