@@ -212,10 +212,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
     end
     
     
-    function hp = drawImpl(obj, ax, p, R, varargin)
+    function hs = drawImpl(obj, ax, p, R, varargin)
       %% DRAWIMPL
       
       
+      
+      hp = hggroup(ax, 'Tag', 'Ellipse');
       
       % Parse variable arguments
       args = KWArgs(varargin{:});
@@ -224,14 +226,16 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       n = pop(args, 'NFaces', 23);
       
       % Plot surface
-      hp = patch( ...
+      hs = patch( ...
           ax ...
         , 'Faces', 1:n ...
         , 'FaceColor', color('LightGray') ...
         , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
+      set(hs, 'Parent', hp);
       
+      % Redraw object
       redraw(obj, hp, p, R, varargin{:});
       
     end
@@ -267,7 +271,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       % Plot surface
       set( ...
-          hp ...
+          findobj(hp, 'Type', 'patch') ...
         , 'Vertices', transpose(XY) ...
       );
       

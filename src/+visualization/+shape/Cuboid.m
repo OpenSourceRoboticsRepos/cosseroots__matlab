@@ -97,6 +97,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
       
       
+      hp = hggroup(ax, 'Tag', 'Cuboid');
+      
       % Parse variable arguments
       args = KWArgs(varargin{:});
       
@@ -110,13 +112,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
         [5, 6, 7, 8] ; ...
       ];
       
-      hp = patch( ...
+      % Create surace patch object
+      hs = patch( ...
           ax ...
         , 'Faces', f ...
         , 'FaceColor', color('LightGray') ...
         , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
+      set(hs, 'Parent', hp);
       
       % Redraw object
       redraw(obj, hp, p, R, varargin{:});
@@ -124,7 +128,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
     end
     
     
-    function hp = redrawImpl(obj, hp, p, R, varargin)
+    function hg = redrawImpl(obj, hg, p, R, varargin)
       %% REDRAWIMPL
       
       
@@ -139,9 +143,9 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
         ) ./ 2 ...
       );
       
-      % Plot surface
+      % Update data
       set( ...
-          hp ...
+          findobj(hg, 'Type', 'patch') ...
         , 'Vertices', transpose(XYZ) ...
       );
       

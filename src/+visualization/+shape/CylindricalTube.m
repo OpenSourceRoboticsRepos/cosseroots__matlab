@@ -117,6 +117,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       
       
+      hp = hggroup(ax, 'Tag', 'CylindricalTube');
+      
       % Parse variable arguments
       args = KWArgs(varargin{:});
       
@@ -158,15 +160,17 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       end
       fs = padarray(fs, [0, size(fb,2 ) - size(fs, 2)], NaN, 'post');
       
-      % Plot surface
-      hp = patch( ...
+      % Create surface object
+      hs = patch( ...
           ax ...
         , 'Faces', [ fb ; fs ; ft ] ...
         , 'FaceColor', color('LightGray') ...
         , 'EdgeColor', color('DarkGray') ...
         , args.Args{:} ...
       );
+      set(hs, 'Parent', hp);
       
+      % Redraw object
       redraw(obj, hp, p, R, varargin{:});
       
     end
@@ -216,7 +220,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       % Update vertices of patch
       set( ...
-          hp ...
+          findobj(hp, 'Type', 'patch') ...
         , 'Vertices', transpose(XYZ) ...
       );
     

@@ -59,10 +59,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       % Call actual drawing implementation
       hp_ = drawImpl(obj, ax, args{:});
       
+      % If drawing is not empty
       if ~isempty(hp_)
+        % Explicitly set parent of returned graphics object to be the axes
         set(hp_, 'Parent', ax);
+        
       end
       
+      % HP = DRAW(___)
       if nargout > 0
         hp = hp_;
       end
@@ -78,10 +82,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       % REDRAW(OBJ, HP)
       % REDRAW(OBJ, HP, Name, Value, ...)
       narginchk(2, Inf);
-      
-%       % Pop object off of the arguments
-%       obj = args{1};
-%       args(1) = [];
       
       % REDRAW(___)
       nargoutchk(0, 0);
