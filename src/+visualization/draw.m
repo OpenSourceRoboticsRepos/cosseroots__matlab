@@ -1,10 +1,10 @@
-function hp = plot(mdl, q, varargin)
-%% PLOT Plot a model given a kinematic state
+function hp = draw(mdl, q, varargin)
+%% DRAW Plot a model given a kinematic state
 %
-% PLOT(MODEL, Q) plots the kinematic tree model MODEL given its configuration
+% DRAW(MODEL, Q) plots the kinematic tree model MODEL given its configuration
 % state Q.
 %
-% HP = PLOT(___) returns handles to the plot objects.
+% HP = DRAW(___) returns handles to the plot objects.
 %
 % Inputs:
 %
@@ -19,8 +19,10 @@ function hp = plot(mdl, q, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-24
+% Date: 2022-08-29
 % Changelog:
+%   2022-08-29
+%       * Rename to `DRAW`
 %   2022-08-24
 %       * Initial release
 
@@ -28,22 +30,22 @@ function hp = plot(mdl, q, varargin)
 
 %% Parse arguments
 
-% PLOT(MODEL, Q)
-% PLOT(MODEL, Q, Name, Value, ...)
+% DRAW(MODEL, Q)
+% DRAW(MODEL, Q, Name, Value, ...)
 narginchk(2, Inf);
 
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(mdl, q, varargin{:});
 
-% PLOT(AX, MODEL, Q)
-% PLOT(AX, MODEL, Q, Name, Value, ...)
+% DRAW(AX, MODEL, Q)
+% DRAW(AX, MODEL, Q, Name, Value, ...)
 if ~isempty(ax)
   narginchk(3, Inf);
   
 end
 
-% PLOT(___)
-% HP = PLOT(___)
+% DRAW(___)
+% HP = DRAW(___)
 nargoutchk(0, 1);
 
 % Pop required arguments off of the list of arguments
@@ -63,7 +65,6 @@ ax = newplot(ax);
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
-  coView    = onCleanup(@() viewiso(ax));
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');
@@ -76,10 +77,9 @@ hold(ax, 'on');
 nj = mdl.NJoints;
 
 % Reconstruct states of each body
-[x, j] = robotics.kinematics.forward(mdl, 0.0, q);
+x = robotics.kinematics.forward(mdl, 0.0, q);
 
 % A zero state
-x0 = robotics.state.kinematics();
 g0 = tformunit();
 
 % World state
@@ -87,18 +87,25 @@ xw = mdl.World.X0;
 
 % Main group is for the model
 hm = hgtransform( ...
-    'Parent', ax ...
-  , 'Tag', 'Model' ...
+    'Tag', 'Model' ...
+  , 'Parent', ax ...
 );
-% Groups for everything plotted
-hj = hggroup('Tag', 'Joint', 'Parent', hm);
-hb = hggroup('Tag', 'Body', 'Parent', hm);
+hb = hggroup( ...
+    'Tag', 'Bodies' ...
+  , 'Parent', hm ...
+);
+hj = hggroup( ...
+    'Tag', 'Joints' ...
+  , 'Parent', hm ...
+);
 
 % Create transformation objects for each body
-hbt = arrayfun(@(in) hgtransform(), 1:nj);
-hjt = arrayfun(@(in) hgtransform(), 1:nj);
-hbp = gobjects(1, nj);
-hjp = gobjects(1, nj);
+hjt = arrayfun(@(ij) hgtransform('Tag', sprintf('Joint%d', ij)), 1:nj);
+hbt = arrayfun(@(ij) hgtransform('Tag', sprintf('Body%d', ij)), 1:nj);
+
+% Set parent of the transformation objects to the respective groups
+set(hjt, 'Parent', hj);
+set(hbt, 'Parent', hb);
 
 % Loop over each body and plot it
 for ij = 1:nj
@@ -122,43 +129,36 @@ for ij = 1:nj
   
   %%% First, handle the joint
   % Draw joint
-  hjp(ij) = draw(ax, j_, g0, q(ij).q);
+  hj_ = draw(ax, j_, g0, q(ij).q);
   % Set parent of joint drawing to its transformation
-  set(hjp(ij), 'Parent', hjt(ij));
+  set(hj_, 'Parent', hjt(ij));
   % Then move joint to its global position
   set( ...
       hjt(ij) ...
     , 'Matrix', tform2tmat(xp.g) ...
-    , 'Tag', sprintf('Joint%d', ij) ...
   );
   
   %%% Second, handle the body
   % Draw body
-  hbp(ij) = draw(ax, b_, g0);
+  hb_ = draw(ax, b_, g0);
   % Set parent of body drawing to its transformation
-  set(hbp(ij), 'Parent', hbt(ij));
+  set(hb_, 'Parent', hbt(ij));
   % Then move body to its global position
   set( ...
       hbt(ij) ...
     , 'Matrix', tform2tmat(x(ij).g) ...
-    , 'Tag', sprintf('Body%d', ij) ...
   );
   
 end
 
-% Set parents of the groups of transformations of joints and bodies
-set(hjt, 'Parent', hj);
-set(hbt, 'Parent', hb);
-
-% Update drawing
-drawnow()
 
 
 %% Make Outputs
 
-% HP = PLOT(___)
+% HP = DRAW(___)
 if nargout > 0
   hp = hm;
+  
 end
 
 
