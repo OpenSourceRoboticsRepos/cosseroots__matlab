@@ -16,9 +16,9 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
 %   XK                      Kinematic structure with fields
-%                             g       7x1 or 7xN
-%                             eta     6x1 or 6xN
-%                             etadot  6x1 or 6xN
+%                             g       7x1
+%                             eta     6x1
+%                             etadot  6x1
 %
 %   XE                      Joint state structure with fields
 %                             q       Ex1
@@ -50,8 +50,10 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-12
+% Date: 2022-08-29
 % Changelog:
+%   2022-08-29
+%       * Fix H1 documentation
 %   2022-08-12
 %       * Fix incorrect setting of integration boundaries. Now, the values are
 %       fixed at [ 0.0 , 1.0 ] for a forward reconstruction i.e., if `S` is
