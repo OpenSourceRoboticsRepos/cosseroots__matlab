@@ -50,10 +50,32 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotic
   
   
   %% PUBLIC METHODS
-  methods
+  methods ( Sealed )
     
     function g = tform(obj, q)
       %% TFORM
+      
+      
+      
+      % Backwards compatability
+      if isstruct(q)
+        q = q.q;
+      end
+      
+      % Call specific joint implementation to obtain its transformation matrix
+      g = tformImpl(obj, q);
+      
+    end
+    
+  end
+  
+  
+  
+  %% ABSTRACT METHODS
+  methods ( Access = protected )
+    
+    function g = tformImpl(obj, ~)
+      %% TFORMIMPL
       
       
       
