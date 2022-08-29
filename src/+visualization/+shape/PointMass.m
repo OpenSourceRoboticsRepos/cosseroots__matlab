@@ -62,6 +62,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
       
     end
     
+    
+    function redrawImpl(obj, ax, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

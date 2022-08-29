@@ -144,6 +144,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
     end
     
+    
+    function hp = redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

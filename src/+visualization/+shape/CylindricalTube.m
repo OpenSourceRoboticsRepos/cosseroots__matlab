@@ -213,6 +213,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
     end
     
+    
+    function redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

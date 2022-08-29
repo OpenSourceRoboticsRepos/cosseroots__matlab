@@ -211,6 +211,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
       
     end
     
+    
+    function redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

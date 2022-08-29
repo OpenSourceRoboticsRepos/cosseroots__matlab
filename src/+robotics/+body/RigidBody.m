@@ -172,6 +172,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
     end
     
+    
+    function redrawImpl(obj, hp, g, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

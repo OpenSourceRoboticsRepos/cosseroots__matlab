@@ -154,6 +154,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       
     end
     
+    
+    function redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

@@ -71,6 +71,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
       
     end
     
+    
+    function redrawImpl(obj, hp, g, q, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end

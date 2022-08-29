@@ -88,6 +88,11 @@ classdef SpatialShape < visualization.shape.Shape
       
     end
     
+    
+    function redrawImpl(obj, hp, p, R, varargin)
+      %% REDRAWIMPL
+    end
+    
   end
   
 end
