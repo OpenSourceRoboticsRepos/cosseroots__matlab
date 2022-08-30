@@ -38,13 +38,16 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   
   
   %% DEPENDENT PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Hidden , Dependent , SetAccess = protected )
     
-    % Rotation moment of inertia matrix
-    MomentOfInertia (3, 3) double
+    % Linear mass
+    Mass (1, 1) double
     
     % Linear mass matrix
     MassMatrix (3, 3) double
+    
+    % Rotation moment of inertia matrix
+    MomentOfInertia (3, 3) double
     
   end
   
@@ -125,6 +128,16 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   
   %% GETTERS
   methods
+    
+    function v = get.Mass(obj)
+      %% MASS
+      
+      
+      
+      v = obj.SpatialInertiaMatrix(6,6);
+      
+    end
+    
     
     function v = get.MassMatrix(obj)
       %% GET.MASSMATRIX
