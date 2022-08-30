@@ -36,6 +36,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       obj.Radius = sort(r);
       obj.Height = h;
       
+      obj.InertiaTensor = inertia_tensor(obj);
+      
     end
     
   end

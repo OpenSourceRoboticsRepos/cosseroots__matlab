@@ -32,6 +32,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       obj.Depth  = d;
       obj.Height = h;
       
+      obj.InertiaTensor = inertia_tensor(obj);
+      
     end
     
   end

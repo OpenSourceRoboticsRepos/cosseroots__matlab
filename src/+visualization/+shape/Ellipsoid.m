@@ -26,6 +26,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       
       obj.Radius = [ major , minor1 , minor2 ];
       
+      obj.InertiaTensor = inertia_tensor(obj);
+      
     end
     
   end
