@@ -74,10 +74,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
   
   
   %% GEOMETRY PROPERTIES
-  methods ( Access = protected )
+  methods
   
-    function it = make_inertia_tensor(obj)
-      %% MAKE_INERTIA_TENSOR
+    function it = inertia_tensor(obj)
+      %% INERTIA_TENSOR
       
       
       
