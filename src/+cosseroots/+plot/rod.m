@@ -115,10 +115,10 @@ hold(ax, 'on');
 
 % Number of path coordinates
 ns = pop(kwargs, 'NS', 53);
-s = linspace(0.00, 1.00, ns);
+s  = linspace(0.00, 1.00, ns);
 
 % Variable arguments
-gt = pop(kwargs, 'Tag', 'Rod');
+gt    = pop(kwargs, 'Tag', 'Rod');
 cargs = pop(kwargs, 'Centerline', {});
 dargs = pop(kwargs, 'Directors', {});
 
