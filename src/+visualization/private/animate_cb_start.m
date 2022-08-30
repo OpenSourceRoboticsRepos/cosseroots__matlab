@@ -39,22 +39,11 @@ q   = tmr.UserData.Q{it};
 hax = tmr.UserData.Axes;
 
 % Draw everything into the given axes
-tmr.UserData.HP = visualization.draw(tmr.UserData.Axes, mdl, q);
-
-% % Get limits of axes based on limits of rod's positions
-% [xl, yl, zl] = find_axes_limits(yf);
-% hax.XAxis.Limits = xl;
-% hax.YAxis.Limits = yl;
-% hax.ZAxis.Limits = zl;
-hax.DataAspectRatio = [ 1 , 1 , 1 ];
-% hax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
+visualization.redraw(mdl, tmr.UserData.HP, q);
 
 % Set axis title
 hax.Title.Interpreter = 'latex';
 hax.Title.String = tmr.UserData.Title(tmr.UserData.Time(it), tmr.UserData.Time(end));
-
-% Set axes viewport to ISO
-viewiso(hax);
 
 
 end
