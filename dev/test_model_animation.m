@@ -78,9 +78,11 @@ hax = axes('Parent', hf);
 
 ht = visualization.animate(hax, mdl, t, q, 'FPS', fps);
 
-cosseroots.plot.pretty();
-viewiso();
-pbaspect([ 1 , 1 , 1 ]);
+hax.XAxis.Limits = [ -1.25 , +1.25 ];
+hax.YAxis.Limits = [ -1.25 , +1.25 ];
+hax.ZAxis.Limits = [ -1.25 , +1.25 ];
+cosseroots.plot.pretty(hax);
+viewdimetric(hax);
 
 start(ht);
 
