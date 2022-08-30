@@ -225,33 +225,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       % Get number of faces to draw
       n = pop(args, 'NFaces', 23);
       
-      % Plot surface
-      hs = patch( ...
-          ax ...
-        , 'Faces', 1:n ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
-      );
-      set(hs, 'Parent', hp);
-      
-      % Redraw object
-      redraw(obj, hp, p, R, varargin{:});
-      
-    end
-    
-    
-    function redrawImpl(obj, hp, p, R, varargin)
-      %% REDRAWIMPL
-      
-      
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Get number of faces to draw
-      n = pop(args, 'NFaces', 23);
-      
       % Angle of rotation
       phi = linspace(0, 2 * pi, n + 1);
       
@@ -270,10 +243,18 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
           );
       
       % Plot surface
-      set( ...
-          findobj(hp, 'Type', 'patch') ...
+      hs = patch( ...
+          ax ...
+        , 'Faces', 1:n ...
         , 'Vertices', transpose(XY) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
       );
+      set(hs, 'Parent', hp);
+      
+      % Redraw object
+      redraw(obj, hp, p, R, varargin{:});
       
     end
     

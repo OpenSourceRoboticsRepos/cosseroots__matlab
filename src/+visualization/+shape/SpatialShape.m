@@ -74,25 +74,4 @@ classdef SpatialShape < visualization.shape.Shape
     
   end
   
-  
-  
-  %% CONCRETE METHODS
-  methods ( Access = protected )
-    
-    function hp = drawImpl(obj, ax, p, R, varargin)
-      %% DRAWIMPL
-      
-      
-      
-      hp = gobjects(1, 0);
-      
-    end
-    
-    
-    function redrawImpl(obj, hp, p, R, varargin)
-      %% REDRAWIMPL
-    end
-    
-  end
-  
 end

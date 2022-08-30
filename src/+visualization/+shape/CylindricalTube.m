@@ -160,33 +160,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       end
       fs = padarray(fs, [0, size(fb,2 ) - size(fs, 2)], NaN, 'post');
       
-      % Create surface object
-      hs = patch( ...
-          ax ...
-        , 'Faces', [ fb ; fs ; ft ] ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
-      );
-      set(hs, 'Parent', hp);
-      
-      % Redraw object
-      redraw(obj, hp, p, R, varargin{:});
-      
-    end
-    
-    
-    function redrawImpl(obj, hp, p, R, varargin)
-      %% REDRAWIMPL
-      
-      
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Get number of faces to draw
-      n = pop(args, 'NFaces', 23);
-      
       % Angle of rotation
       phi = linspace(0, 2 * pi, n + 1);
       phi(end) = [];
@@ -218,12 +191,17 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       % Adjust coordinates: scale, rotate, shift
       XYZ = p + R * ( obj.Scale .* XYZ );
       
-      % Update vertices of patch
-      set( ...
-          findobj(hp, 'Type', 'patch') ...
+      % Create surface object
+      hs = patch( ...
+          ax ...
+        , 'Faces', [ fb ; fs ; ft ] ...
         , 'Vertices', transpose(XYZ) ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , args.Args{:} ...
       );
-    
+      set(hs, 'Parent', hp);
+      
     end
     
   end
