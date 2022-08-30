@@ -175,29 +175,50 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
-        % Redraw visual shape
-        canvasImpl(obj.VisualShape, ax, varargin{:});
-        hc = obj.VisualShape.Canvas;
+        % Create canvas for visual shape
+        canvas(obj.VisualShape, ax, varargin{:});
+        
+        % Append canvas
+        hc = [ hc , obj.VisualShape.Canvas ];
         
       end
       
-      obj.Canvas = hc;
+      % If body has an external force
+      if ~isempty(obj.ExternalForce)
+        % Create canvas for external force
+        canvas(obj.ExternalForce, ax, varargin{:});
+        
+        % Append canvas
+        hc = [ hc , obj.ExternalForce.Canvas ];
+        
+      end
+      
+      % Set body's canvas to the visual shape's canvas
+      obj.Canvas = hggroup();
+      set(hc, 'Parent', obj.Canvas);
       
     end
     
     
-    function drawImpl(obj, g, varargin)
+    function drawImpl(obj, t, g, varargin)
       %% DRAWIMPL
       
       
       
+      % Convert geometric transformation into position and rotation
+      [R, p] = tform2cart(g);
+      
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
-        % Convert geometric transformation into position and rotation
-        [R, p] = tform2cart(g);
-        
         % Draw visual shape
-        drawImpl(obj.VisualShape, p, R, varargin{:});
+        draw(obj.VisualShape, p, R, varargin{:});
+        
+      end
+      
+      % If body has an external force
+      if ~isempty(obj.ExternalForce)
+        % Draw external force
+        draw(obj.ExternalForce, obj, t, robotics.state.kinematics(g), varargin{:});
         
       end
       
