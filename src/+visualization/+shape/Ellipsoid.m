@@ -6,7 +6,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
   
   
   %% PUBLIC PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     Radius (1, 3) double
     

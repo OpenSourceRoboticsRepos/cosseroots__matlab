@@ -15,7 +15,7 @@ classdef SpatialShape < visualization.shape.Shape
   %% PROPERTY CACHE
   properties ( Access = protected )
     
-    InertiaTensor_
+    InertiaTensor_ (3, 3) double
     
   end
   

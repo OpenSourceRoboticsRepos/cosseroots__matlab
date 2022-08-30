@@ -6,11 +6,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
   
   
   %% READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
-    Radius (1, 2) double = [ 0.0 , 1.0 ];
+    Radius (1, 2) double
     
-    Height (1, 1) double = 1;
+    Height (1, 1) double
     
   end
   

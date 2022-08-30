@@ -6,7 +6,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
   
   
   %% READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     Radius (1, 2) double
     

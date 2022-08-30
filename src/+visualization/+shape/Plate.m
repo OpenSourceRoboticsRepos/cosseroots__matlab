@@ -6,7 +6,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
   
   
   %% PUBLIC PROPERTIES
-  properties
+  properties ( SetAccess = protected )
     
     Width (1,1) double
     

@@ -6,7 +6,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
   
   
   %% PUBLIC PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     Width (1,1) double
     
