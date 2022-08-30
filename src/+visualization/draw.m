@@ -1,7 +1,7 @@
-function hp = draw(mdl, q, varargin)
+function hp = draw(mdl, t, q, varargin)
 %% DRAW Plot a model given a kinematic state
 %
-% DRAW(MODEL, Q) plots the kinematic tree model MODEL given its configuration
+% DRAW(MODEL, T, Q) plots the kinematic tree model MODEL given its configuration
 % state Q.
 %
 % HP = DRAW(___) returns handles to the plot objects.
@@ -30,12 +30,12 @@ function hp = draw(mdl, q, varargin)
 
 %% Parse arguments
 
-% DRAW(MODEL, Q)
-% DRAW(MODEL, Q, Name, Value, ...)
-narginchk(2, Inf);
+% DRAW(MODEL, T, Q)
+% DRAW(MODEL, T, Q, Name, Value, ...)
+narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(mdl, q, varargin{:});
+[ax, args, nargs] = axescheck(mdl, t, q, varargin{:});
 
 % DRAW(AX, MODEL, Q)
 % DRAW(AX, MODEL, Q, Name, Value, ...)
@@ -50,8 +50,9 @@ nargoutchk(0, 1);
 
 % Pop required arguments off of the list of arguments
 mdl = args{1};
-q = args{2};
-args([1,2]) = [];
+t   = args{2};
+q   = args{3};
+args([1,2,3]) = [];
 
 % Parse variable argument list
 kwargs = KWArgs(args{:});
@@ -77,7 +78,7 @@ hold(ax, 'on');
 nj = mdl.NJoints;
 
 % Reconstruct states of each body
-x = robotics.kinematics.forward(mdl, 0.0, q);
+x = robotics.kinematics.forward(mdl, t, q);
 
 % A zero state
 g0 = tformunit();
@@ -140,7 +141,7 @@ for ij = 1:nj
   
   %%% Second, handle the body
   % Draw body
-  hb_ = draw(ax, b_, g0);
+  hb_ = draw(ax, b_, t, g0);
   % Set parent of body drawing to its transformation
   set(hb_, 'Parent', hbt(ij));
   % Then move body to its global position

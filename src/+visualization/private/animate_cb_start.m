@@ -36,14 +36,15 @@ it = 1;
 % Retrieve model and state
 mdl = tmr.UserData.Model;
 q   = tmr.UserData.Q{it};
+t   = tmr.UserData.Time(it);
 hax = tmr.UserData.Axes;
 
 % Draw everything into the given axes
-visualization.redraw(mdl, tmr.UserData.HP, q);
+visualization.redraw(mdl, tmr.UserData.HP, t, q);
 
 % Set axis title
 hax.Title.Interpreter = 'latex';
-hax.Title.String = tmr.UserData.Title(tmr.UserData.Time(it), tmr.UserData.Time(end));
+hax.Title.String = tmr.UserData.Title(t, tmr.UserData.Time(end));
 
 
 end

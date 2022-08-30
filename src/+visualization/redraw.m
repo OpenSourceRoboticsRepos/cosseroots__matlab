@@ -1,7 +1,7 @@
-function hp = redraw(mdl, hp, q, varargin)
+function hp = redraw(mdl, hp, t, q, varargin)
 %% REDRAW Plot a model given a kinematic state
 %
-% REDRAW(MODEL, HP, Q) plots the kinematic tree model MODEL given its
+% REDRAW(MODEL, HP, T, Q) plots the kinematic tree model MODEL given its
 % configuration state Q.
 %
 % REDRAW(___) returns handles to the plot objects.
@@ -34,9 +34,9 @@ function hp = redraw(mdl, hp, q, varargin)
 
 %% Parse arguments
 
-% REDRAW(MODEL, HP, Q)
-% REDRAW(MODEL, HP, Q, Name, Value, ...)
-narginchk(3, Inf);
+% REDRAW(MODEL, HP, T, Q)
+% REDRAW(MODEL, HP, T, Q, Name, Value, ...)
+narginchk(4, Inf);
 
 % DRAW(___)
 % HP = DRAW(___)
@@ -53,7 +53,7 @@ kwargs = KWArgs(varargin{:});
 nj = mdl.NJoints;
 
 % Reconstruct states of each body
-x = robotics.kinematics.forward(mdl, 0.0, q);
+x = robotics.kinematics.forward(mdl, t, q);
 
 % A zero state
 g0 = tformunit();
@@ -100,7 +100,7 @@ for ij = 1:nj
   % Find body transformation object
   hbt_ = findobj(hb, 'Tag', sprintf('Body%d', ij));
   % Redraw body
-  draw(b_, g0);
+  draw(b_, t, g0);
   % Then move bod to its global position
   set( ...
       hbt_ ...
