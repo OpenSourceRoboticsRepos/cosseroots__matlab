@@ -195,9 +195,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
       );
       set(hs, 'Parent', hp);
       
-      % Redraw object
-      redraw(obj, hp, p, R, varargin{:});
-      
     end
     
   end

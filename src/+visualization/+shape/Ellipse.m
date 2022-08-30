@@ -253,9 +253,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       );
       set(hs, 'Parent', hp);
       
-      % Redraw object
-      redraw(obj, hp, p, R, varargin{:});
-      
     end
     
   end
