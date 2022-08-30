@@ -120,7 +120,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       % PERIMETER(OBJ)
       if nargin < 2 || isempty(n)
-        n = 37;
+        n = 23;
         
       end
       
@@ -212,21 +212,39 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
     end
     
     
-    function hs = drawImpl(obj, ax, p, R, varargin)
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
+      
+      
+      
+      % Number of faces to draw
+      n = 23;
+      
+      % Create canvas
+      hc = patch( ...
+          ax ...
+        , 'Faces', 1:n ...
+        , 'Vertices', NaN(n, 2) ...
+        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'LineWidth', 1.5 ...
+        , 'UserData', struct('NFaces', 23) ...
+      );
+      
+    end
+    
+    
+    function drawImpl(obj, p, R, varargin)
       %% DRAWIMPL
       
       
       
-      hp = hggroup(ax, 'Tag', 'Ellipse');
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Get number of faces to draw
-      n = pop(args, 'NFaces', 23);
+      % Number of faces
+      n = obj.Canvas.UserData.NFaces;
       
       % Angle of rotation
       phi = linspace(0, 2 * pi, n + 1);
+      phi(end) = [];
       
       % Create unit sphere
       X = cos(phi);
@@ -242,16 +260,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
             ) ...
           );
       
-      % Plot surface
-      hs = patch( ...
-          ax ...
-        , 'Faces', 1:n ...
+      % Update canvas
+      set( ...
+          obj.Canvas ...
         , 'Vertices', transpose(XY) ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
       );
-      set(hs, 'Parent', hp);
       
     end
     

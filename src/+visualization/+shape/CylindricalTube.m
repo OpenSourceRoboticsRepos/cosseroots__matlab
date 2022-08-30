@@ -112,18 +112,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
     end
     
     
-    function hp = drawImpl(obj, ax, p, R, varargin)
-      %% DRAWIMPL
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
       
       
       
-      hp = hggroup(ax, 'Tag', 'CylindricalTube');
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Get number of faces to draw
-      n = pop(args, 'NFaces', 23);
+      % Number of faces to draw
+      n = 23;
       
       % Some general indices
       fn  = transpose(1:n);
@@ -160,6 +155,31 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       end
       fs = padarray(fs, [0, size(fb,2 ) - size(fs, 2)], NaN, 'post');
       
+      % All faces together
+      f = [ fb ; fs ; ft ];
+      
+      % Create canvas
+      hc = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', NaN(max(f(:)), 3) ...
+        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'LineWidth', 1.5 ...
+        , 'UserData', struct('NFaces', n) ...
+      );
+      
+    end
+    
+    
+    function drawImpl(obj, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % Number of faces
+      n = obj.Canvas.UserData.NFaces;
+      
       % Angle of rotation
       phi = linspace(0, 2 * pi, n + 1);
       phi(end) = [];
@@ -191,16 +211,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       % Adjust coordinates: scale, rotate, shift
       XYZ = p + R * ( obj.Scale .* XYZ );
       
-      % Create surface object
-      hs = patch( ...
-          ax ...
-        , 'Faces', [ fb ; fs ; ft ] ...
+      % Update canvas
+      set( ...
+          obj.Canvas ...
         , 'Vertices', transpose(XYZ) ...
-        , 'FaceColor', color('LightGray') ...
-        , 'EdgeColor', color('DarkGray') ...
-        , args.Args{:} ...
       );
-      set(hs, 'Parent', hp);
       
     end
     

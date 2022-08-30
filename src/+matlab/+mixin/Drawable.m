@@ -3,6 +3,19 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   
   
   
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    % Graphics object of the drawable object
+    Canvas (1, :) = gobjects(1, 0)
+    
+    % Flag if graphics was initialized or not
+    CanvasInitialized (1, 1) logical = false
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -21,6 +34,30 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   
   %% VISUALIZATION METHODS
   methods ( Sealed )
+    
+    function canvas(obj, varargin)
+      %% CANVAS
+      
+      
+      
+      % Get canvas from options
+      [ax, args] = axescheck(varargin{:});
+      
+      % New axes object held to add stuff to it
+      ax = newplot(ax);
+      if ~ishold(ax)
+        coHold = onCleanup(@() hold(ax, 'off'));
+      end
+      hold(ax, 'on');
+      
+      % Call setup implementation
+      obj.Canvas = canvasImpl(obj, ax, args{:});
+      
+      % And mark initialized
+      obj.CanvasInitialized = true;
+      
+    end
+    
     
     function hp = draw(obj, varargin)
       %% DRAW
@@ -47,47 +84,19 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       % HP = DRAW(___)
       nargoutchk(0, 1);
       
-      % Ensure an active axes object
-      ax = newplot(ax);
-
-      % Check old hold status and make sure we are adding to the axes
-      if ~ishold(ax)
-        coRelease = onCleanup(@() hold(ax, 'off'));
+      % Setup graphics object if it doesn't already exist
+      if ~obj.CanvasInitialized
+        % Create canvas
+        canvas(obj, ax, args{:});
       end
-      hold(ax, 'on');
       
       % Call actual drawing implementation
-      hp_ = drawImpl(obj, ax, args{:});
-      
-      % If drawing is not empty
-      if ~isempty(hp_)
-        % Explicitly set parent of returned graphics object to be the axes
-        set(hp_, 'Parent', ax);
-        
-      end
+      drawImpl(obj, args{:});
       
       % HP = DRAW(___)
       if nargout > 0
-        hp = hp_;
+        hp = obj.Canvas;
       end
-      
-    end
-    
-    
-    function redraw(obj, hp, varargin)
-      %% REDRAW
-      
-      
-      
-      % REDRAW(OBJ, HP)
-      % REDRAW(OBJ, HP, Name, Value, ...)
-      narginchk(2, Inf);
-      
-      % REDRAW(___)
-      nargoutchk(0, 0);
-      
-      % Call actual drawing implementation
-      redrawImpl(obj, hp, varargin{:});
       
     end
     
@@ -98,11 +107,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   %% INTERNAL VISUALIZATION METHOD
   methods ( Abstract, Access = protected )
     
-    hp = drawImpl(obj, varargin)
-      %% DRAWIMPL
+    hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
     
-    redrawImpl(obj, hp, varargin)
-      %% REDRAWIMPL
+    drawImpl(obj, varargin)
+      %% DRAWIMPL
     
   end
   

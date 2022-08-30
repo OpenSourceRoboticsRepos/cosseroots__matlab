@@ -42,7 +42,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
   
   
   
-  %% PUBLIC METHODS
+  %% MIXIN METHODS
   methods ( Access = protected )
     
     function g = tformImpl(obj, q)
@@ -51,6 +51,24 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
       
       
       g = q;
+      
+    end
+    
+    
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
+      
+      
+      
+      hc = gobjects(1, 0);
+      
+    end
+    
+    
+    function drawImpl(obj, g, q, varargin)
+      %% DRAWIMPL
+      
+      
       
     end
     

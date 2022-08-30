@@ -93,22 +93,35 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
     end
     
     
-    function hp = drawImpl(obj, ax, p, R, varargin)
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
+      
+      
+      
+      % Number of faces to draw
+      n = 13;
+      
+      % Create canvas
+      hc = surf( ...
+          ax ...
+        , NaN(2,2), NaN ...
+        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'LineWidth', 1.5 ...
+        , 'UserData', struct('NFaces', n) ...
+      );
+      
+    end
+    
+    
+    function drawImpl(obj, p, R, varargin)
       %% DRAWIMPL
       
       
       
-      hp = hggroup(ax, 'Tag', 'Ellipsoid');
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Get number of faces to draw
-      n = pop(args, 'NFaces', 13);
+      % Number of faces
+      n = obj.Canvas.UserData.NFaces;
       np1 = n + 1;
-      
-      % Create unit sphere
-      [X, Y, Z] = sphere(n);
       
       % Create unit sphere
       [X, Y, Z] = sphere(n);
@@ -138,13 +151,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
         , 3 ...
       );
       
-      % Plot surface
-      hs = surf( ...
-          ax ...
-        , XYZ(:,:,1), XYZ(:,:,2), XYZ(:,:,3) ...
-        , args.Args{:} ...
+      % Update canvas
+      set( ...
+          obj.Canvas ...
+        , 'XData', XYZ(:,:,1) ...
+        , 'YData', XYZ(:,:,2) ...
+        , 'ZData', XYZ(:,:,3) ...
       );
-      set(hs, 'Parent', hp);
       
     end
     

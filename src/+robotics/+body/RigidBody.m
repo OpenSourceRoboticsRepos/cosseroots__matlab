@@ -152,13 +152,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function hp = drawImpl(obj, ax, g, varargin)
+    function drawImpl(obj, g, varargin)
       %% DRAWIMPL
       
       
-      
-      % Default return value
-      hp = gobjects(1, 0);
       
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
@@ -166,22 +163,25 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
         [R, p] = tform2cart(g);
         
         % Draw visual shape
-        hp = draw(ax, obj.VisualShape, p, R, varargin{:});
+        draw(obj.VisualShape, p, R, varargin{:});
         
       end
       
     end
     
     
-    function redrawImpl(obj, hp, g, varargin)
-      %% REDRAWIMPL
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
       
       
+      
+      % Default value for canvas
+      hc = gobjects(1, 0);
       
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
         % Redraw visual shape
-        redraw(obj.VisualShape, hp, varargin{:});
+        canvas(obj.VisualShape, ax, varargin{:});
         
       end
       

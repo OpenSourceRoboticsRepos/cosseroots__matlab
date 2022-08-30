@@ -31,16 +31,5 @@ classdef Shape < handle ...
     
   end
   
-  
-  
-  %% MIXIN METHODS
-  methods ( Access = protected )
-    
-    function redrawImpl(obj, hp, varargin)
-      %% REDRAWIMPL
-    end
-    
-  end
-  
 end
 

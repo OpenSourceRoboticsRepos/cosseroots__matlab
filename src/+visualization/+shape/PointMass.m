@@ -32,24 +32,35 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
     end
     
     
-    function hp = drawImpl(obj, ax, p, R, varargin)
+    function hc = canvasImpl(obj, ax, varargin)
       %% DRAWIMPL
       
       
       
-      hp = hggroup(ax, 'Tag', 'PointMass');
-      
-      % Parse variable arguments
-      args = KWArgs(varargin{:});
-      
-      % Create point mass
-      hs = scatter3( ...
+      % Create canvas
+      hc = scatter3( ...
           ax ...
-        , p(1), p(2), p(3) ...
+        , NaN, NaN, NaN ...
+        , 36 ...
+        , [ 0.00 , 0.447 , 0.741 ] ...
         , 'filled' ...
-        , args.Args{:} ...
       );
-      set(hs, 'Parent', hp);
+      
+    end
+    
+    
+    function drawImpl(obj, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % Update canvas
+      set( ...
+          obj.Canvas ...
+        , 'XData', p(1) ...
+        , 'YData', p(2) ...
+        , 'ZData', p(3) ...
+      );
       
     end
     

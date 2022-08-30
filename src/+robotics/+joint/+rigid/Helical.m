@@ -49,7 +49,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Helical < robotics.j
   
   
   
-  %% PUBLIC METHODS
+  %% MIXIN METHODS
   methods ( Access = protected )
     
     function g = tformImpl(obj, q)
@@ -58,6 +58,47 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Helical < robotics.j
       
       
       g = tform(rotm2quat(rotv2rotm(cat(1, q(1,:), repmat(obj.Axis, [ 1 , size(q, 2) ])))), obj.Pitch * obj.Axis .* q(1,:));
+      
+    end
+    
+    
+    function hc = canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
+      
+      
+      
+      % Deformation line of joint
+      hc = plot3( ...
+          ax ...
+        , NaN, NaN, NaN ...
+        , 'LineStyle', '-' ...
+        , 'Color', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'LineWidth', 3.5 ...
+      );
+      
+    end
+    
+    
+    function drawImpl(obj, g, q, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      [Rl, pl] = tform2cart(g);
+      [Rr, pr] = tform2cart(tformmult(g, tform(obj, q)));
+      
+      % Corner points of axis
+      Xa = [ pl(1,:) , pr(1,:) ];
+      Ya = [ pl(2,:) , pr(2,:) ];
+      Za = [ pl(3,:) , pr(3,:) ];
+      
+      % Set axis of joint
+      set( ...
+          obj.Canvas ...
+        , 'XData', Xa ...
+        , 'YData', Ya ...
+        , 'ZData', Za ...
+      );
       
     end
     
