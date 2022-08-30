@@ -180,11 +180,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       % If body has a visual shape defined
       if ~isempty(obj.VisualShape)
-        % Convert geometric transformation into position and rotation
-        [R, p] = tform2cart(g);
-        
         % Redraw visual shape
-        redraw(obj.VisualShape, hp, p, R, varargin{:});
+        redraw(obj.VisualShape, hp, varargin{:});
         
       end
       
