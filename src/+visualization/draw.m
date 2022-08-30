@@ -86,7 +86,7 @@ g0 = tformunit();
 xw = mdl.World.X0;
 
 % Main group is for the model
-hm = hgtransform( ...
+hm = hggroup( ...
     'Tag', 'Model' ...
   , 'Parent', ax ...
 );
@@ -117,13 +117,13 @@ for ij = 1:nj
   p = jt.Parent;
   j_ = mdl.Joint{ij};
   
-  % Parent is another body
-  if p ~= 0
-    xp = x(p);
-  
   % Parent is world
-  else
+  if p == 0
     xp = xw;
+  
+  % Parent is another body
+  else
+    xp = x(p);
   
   end
   
