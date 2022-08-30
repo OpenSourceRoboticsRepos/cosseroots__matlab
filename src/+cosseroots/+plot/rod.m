@@ -25,8 +25,10 @@ function varargout = rod(rod, x, q, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-22
+% Date: 2022-08-30
 % Changelog:
+%   2022-08-30
+%       * Remove setting of viewport after creating plot
 %   2022-08-22
 %       * Change function declaration to accept stat structure X and joint
 %       structure Q
@@ -103,7 +105,6 @@ ax = newplot(ax);
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
-  coView    = onCleanup(@() view(ax, 3));
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');

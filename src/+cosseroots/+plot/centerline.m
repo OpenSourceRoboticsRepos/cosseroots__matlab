@@ -22,8 +22,10 @@ function varargout = centerline(rod, s, xk, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-08-30
 % Changelog:
+%   2022-08-30
+%       * Remove setting of viewport after creating plot
 %   2022-05-02
 %       * Change function signature to accept only a kinematic state structure
 %   2022-03-20
@@ -95,7 +97,6 @@ ax = newplot(ax);
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
-  coView    = onCleanup(@() view(ax, 3));
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');
