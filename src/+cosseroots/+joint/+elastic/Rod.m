@@ -33,7 +33,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     
     % Object representing the shape of the cross-section. Mostly just used in
     % visualization
-    VisualShape (1, 1)% visualization.shape.PlanarShape
+    VisualShape (1, 1)
     
   end
   
@@ -44,7 +44,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     
     % Callback of distributed forces
     % F(ROD, S, G, ETA)
-    DistributedForces (1, 1)% cosseroots.force.distributed.DistributedForce
+    DistributedForces (1, 1)
     
     % Indicator how the rod's kinematics should be solved
     KinematicsSolver (1, :) char {mustBeMember(KinematicsSolver, {'spectral', 'integral'})} = 'spectral'
@@ -73,7 +73,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     ReferenceStrain (6, 1) double
     
     % Shape function object used to evaluate $\Phi$
-    ShapeFunction (1, 1)%s fem.ShapeFunction
+    ShapeFunction (1, 1)
     
     % 6x6 global mass matrix of system
     SpatialInertiaMatrix (6, 6) double
