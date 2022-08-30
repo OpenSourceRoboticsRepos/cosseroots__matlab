@@ -100,6 +100,7 @@ tud.NT    = nt;
 tud.FPS   = fps;
 tud.Axes  = ax;
 tud.Title = pop(args, 'Title', @(t_, T) sprintf('$%.2f / %.2f\\mathrm{s}$', t_, T));
+tud.HP    = visualization.draw(tud.Model, tud.Q{1});
 
 tud.StartFcn = [ ...
   { @animate_cb_start } ...
