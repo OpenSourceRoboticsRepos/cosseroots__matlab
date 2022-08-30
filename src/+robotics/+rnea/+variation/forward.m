@@ -1,12 +1,16 @@
-function vxc = forward(x, j, vx, vj)
+function vxc = forward(b, x, j, vx, vj)
 %% FORWARD Variation of forward kinematics of the RNEA to calculate child variation
 %
-% VXC = FORWARD(X, J, VX, VJ) calculates the variation of the kinematic
-% state VXC of body C given its parent kinematic state X, its parent kinematic
+% VXC = FORWARD(B, X, J, VX, VJ) calculates the variation of the kinematic state
+% VXC of body C given its parent kinematic state X, its parent kinematic
 % variation state VX, the joint kinematic state J, and the joint kinematic
 % variation state VJ.
 %
 % Inputs:
+%
+%   B                       Branch structure with fields
+%                             Parent    1x1
+%                             Child     1x1
 %
 %   X                       Kinematic state structure of parent body with fields
 %                             g       7x1
@@ -39,8 +43,10 @@ function vxc = forward(x, j, vx, vj)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-03
+% Date: 2022-08-30
 % Changelog:
+%   2022-08-30
+%       * Add argument `B` of branch structure
 %   2022-08-03
 %       * Initial release
 
@@ -48,8 +54,8 @@ function vxc = forward(x, j, vx, vj)
 
 %% Parse arguments
 
-% FORWARD(X, J, VX, VJ)
-narginchk(4, 4);
+% FORWARD(B, X, J, VX, VJ)
+narginchk(5, 5);
 
 % FORWARD(___)
 % Y = FORWARD(___)
