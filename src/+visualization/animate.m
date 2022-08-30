@@ -156,6 +156,7 @@ clbks = {};
 
 % Loop over all given callbacks
 if ~isempty(clbk)
+  % Init output
   clbks = cell(size(clbk));
   
   % If given as a cell...
@@ -182,7 +183,7 @@ if ~isempty(clbk)
     
   % Not a cell, then make it one
   else
-    clbks = {clbk};
+    clbks = parse_callbacks(fcnn, {clbk});
     
   end
   
