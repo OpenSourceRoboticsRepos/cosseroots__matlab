@@ -131,7 +131,7 @@ ax.Label.String      = ['$' , name , ' / \mathrm{m}$'];
 ax.Label.FontSize    = 12;
 
 % Limits
-axl       = [ floor(ax.Limits(1)) , ceil(ax.Limits(2)) ];
+axl       = [ floor(ax.Limits(1) * 10) / 10 , ceil(ax.Limits(2) * 10) / 10 ];
 ax.Limits = axl;
 
 % Ticks
