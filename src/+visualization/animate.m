@@ -54,7 +54,6 @@ ax = newplot(ax);
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
-  coView    = onCleanup(@() viewiso(ax));
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');
@@ -87,6 +86,7 @@ for it = 1:nt
   end
   q_{it} = q__;
 end
+
 
 
 %% Prepare Timer
