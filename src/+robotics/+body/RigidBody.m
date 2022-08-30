@@ -131,7 +131,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       
       
-      v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
+      v = obj.SpatialInertiaMatrix([4,5,6],[4,5,6]);
       
     end
     
@@ -141,7 +141,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       
       
-      v = obj.SpatialInertiaMatrix([4,5,6],[4,5,6]);
+      v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
       
     end
     
