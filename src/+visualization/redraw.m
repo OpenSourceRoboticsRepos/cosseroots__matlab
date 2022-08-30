@@ -75,25 +75,21 @@ for ij = 1:nj
   p = jt.Parent;
   j_ = mdl.Joint{ij};
   
-  % Parent is another body
-  if p ~= 0
-    xp = x(p);
-  
   % Parent is world
-  else
+  if p == 0
     xp = xw;
+  
+  % Parent is another body
+  else
+    xp = x(p);
   
   end
   
   %%% First, handle the joint
   % Find joint transformation object
   hjt_ = findobj(hj, 'Tag', sprintf('Joint%d', ij));
-  % Get joint graphics object
-  hjp_ = hjt_.Children(1);
-  
   % Redraw joint
-  redraw(j_, hjp_, g0, q(ij).q);
-  
+  draw(j_, g0, q(ij).q);
   % Then move joint to its global position
   set( ...
       hjt_ ...
@@ -103,13 +99,9 @@ for ij = 1:nj
   %%% Second, handle the body
   % Find body transformation object
   hbt_ = findobj(hb, 'Tag', sprintf('Body%d', ij));
-  % Get body graphics object
-  hbp_ = hbt_.Children(1);
-  
   % Redraw body
-  redraw(b_, hbp_, g0);
-  
-  % Then move joint to its global position
+  draw(b_, g0);
+  % Then move bod to its global position
   set( ...
       hbt_ ...
     , 'Matrix', tform2tmat(x(ij).g) ...
