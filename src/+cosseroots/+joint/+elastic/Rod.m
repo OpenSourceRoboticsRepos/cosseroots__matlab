@@ -144,9 +144,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       nargoutchk(0, 1);
       
       % Construct object
-      obj@robotics.joint.elastic.ElasticJoint( ...
-        'Code', 'ER' ...
-      );
+      obj@robotics.joint.elastic.ElasticJoint();
       
       % Set defaults
       set( ...
