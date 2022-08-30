@@ -91,8 +91,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
     end
     
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
     
-    function hc = canvasImpl(obj, ax, varargin)
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
@@ -108,7 +114,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       ];
       
       % Create canvas
-      hc = patch( ...
+      obj.Canvas = patch( ...
           ax ...
         , 'Faces', f ...
         , 'Vertices', NaN(8, 3) ...

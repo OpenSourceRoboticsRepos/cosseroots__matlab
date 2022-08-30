@@ -51,7 +51,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       hold(ax, 'on');
       
       % Call setup implementation
-      obj.Canvas = canvasImpl(obj, ax, args{:});
+      canvasImpl(obj, ax, args{:});
       
       % And mark initialized
       obj.CanvasInitialized = true;
@@ -107,7 +107,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   %% INTERNAL VISUALIZATION METHOD
   methods ( Abstract, Access = protected )
     
-    hc = canvasImpl(obj, ax, varargin)
+    canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
     
     drawImpl(obj, varargin)

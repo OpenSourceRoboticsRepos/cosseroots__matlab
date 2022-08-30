@@ -38,12 +38,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
     end
     
     
-    function hc = canvasImpl(obj, ax, varargin)
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
       
-      hc = gobjects(1, 0);
+      obj.Canvas = gobjects(1, 0);
       
     end
     

@@ -93,7 +93,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
     end
     
     
-    function hc = canvasImpl(obj, ax, varargin)
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
@@ -102,7 +102,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       n = 13;
       
       % Create canvas
-      hc = surf( ...
+      obj.Canvas = surf( ...
           ax ...
         , NaN(2,2), NaN ...
         , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...

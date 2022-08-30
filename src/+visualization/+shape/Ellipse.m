@@ -212,7 +212,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
     end
     
     
-    function hc = canvasImpl(obj, ax, varargin)
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
@@ -221,7 +221,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       n = 23;
       
       % Create canvas
-      hc = patch( ...
+      obj.Canvas = patch( ...
           ax ...
         , 'Faces', 1:n ...
         , 'Vertices', NaN(n, 2) ...

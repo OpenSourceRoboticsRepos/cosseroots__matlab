@@ -112,7 +112,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
     end
     
     
-    function hc = canvasImpl(obj, ax, varargin)
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
@@ -159,7 +159,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       f = [ fb ; fs ; ft ];
       
       % Create canvas
-      hc = patch( ...
+      obj.Canvas = patch( ...
           ax ...
         , 'Faces', f ...
         , 'Vertices', NaN(max(f(:)), 3) ...
