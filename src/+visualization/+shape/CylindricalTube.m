@@ -237,9 +237,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       end
       
-      % Adjust coordinates: scale, rotate, shift
-      v = obj.Scale .* v;
-      
     end
     
   end

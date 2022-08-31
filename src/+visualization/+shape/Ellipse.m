@@ -117,8 +117,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       X = cos(phi);
       Y = sin(phi);
       
-      % Adjust coordinates: scale, rotate, shift
-      v = obj.Scale .* cat( ...
+      % Build coordinates
+      v = cat( ...
           2 ...
         , obj.Radius(1) * X ...
         , obj.Radius(2) * Y ...
@@ -135,38 +135,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       f = 1:obj.NFaces;
       
     end
-    
-    
-%     function canvasImpl(obj, ax, varargin)
-%       %% CANVASIMPL
-%       
-%       
-%       
-%       % Create canvas
-%       obj.Canvas = patch( ...
-%           ax ...
-%         , 'Faces', faces(obj) ...
-%         , 'Vertices', vertices(obj) ...
-%         , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-%         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-%         , 'LineWidth', 1.5 ...
-%       );
-%       
-%     end
-%     
-%     
-%     function drawImpl(obj, varargin)
-%       %% DRAWIMPL
-%       
-%       
-%       
-%       % Update canvas
-%       set( ...
-%           obj.Canvas ...
-%         , 'Vertices', vertices(obj) ...
-%       );
-%       
-%     end
     
   end
   

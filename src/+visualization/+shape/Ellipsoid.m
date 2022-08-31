@@ -188,38 +188,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       
     end
     
-    
-%     function canvasImpl(obj, ax, varargin)
-%       %% CANVASIMPL
-%       
-%       
-%       
-%       % Create canvas
-%       obj.Canvas = patch( ...
-%           ax ...
-%         , 'Faces', faces(obj) ...
-%         , 'Vertices', vertices(obj) ...
-%         , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-%         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-%         , 'LineWidth', 1.5 ...
-%       );
-%       
-%     end
-%     
-%     
-%     function drawImpl(obj, varargin)
-%       %% DRAWIMPL
-%       
-%       
-%       
-%       % Update canvas
-%       set( ...
-%           obj.Canvas ...
-%         , 'Vertices', vertices(obj) ...
-%       );
-%       
-%     end
-    
   end
   
 end
