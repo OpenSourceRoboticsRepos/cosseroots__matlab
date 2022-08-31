@@ -1,14 +1,18 @@
-function hp = draw(mdl, t, q, varargin)
+function hp = draw(mdl, q, varargin)
 %% DRAW Plot a model given a kinematic state
 %
-% DRAW(MODEL, T, Q) plots the kinematic tree model MODEL given its configuration
+% DRAW(MODEL, Q) plots the kinematic tree model MODEL given its configuration
 % state Q.
+%
+% DRAW(MODEL, T, Q) plots the kinematic tree at time T.
 %
 % HP = DRAW(___) returns handles to the plot objects.
 %
 % Inputs:
 %
 %   MODEL                   Kinematic tree object.
+%
+%   T                       Scalar time value.
 % 
 %   Q                       1xJ joint structure of kinematic tree with fields
 %                             q       Px1
@@ -19,8 +23,10 @@ function hp = draw(mdl, t, q, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Add support to omit argument `T`
 %   2022-08-29
 %       * Rename to `DRAW`
 %   2022-08-24
@@ -30,15 +36,19 @@ function hp = draw(mdl, t, q, varargin)
 
 %% Parse arguments
 
+% DRAW(MODEL, Q)
+% DRAW(MODEL, Q, Name, Value, ...)
 % DRAW(MODEL, T, Q)
 % DRAW(MODEL, T, Q, Name, Value, ...)
-narginchk(3, Inf);
+narginchk(2, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(mdl, t, q, varargin{:});
+[ax, args, nargs] = axescheck(mdl, q, varargin{:});
 
 % DRAW(AX, MODEL, Q)
+% DRAW(AX, MODEL, T, Q)
 % DRAW(AX, MODEL, Q, Name, Value, ...)
+% DRAW(AX, MODEL, T, Q, Name, Value, ...)
 if ~isempty(ax)
   narginchk(3, Inf);
   
@@ -50,12 +60,26 @@ nargoutchk(0, 1);
 
 % Pop required arguments off of the list of arguments
 mdl = args{1};
-t   = args{2};
-q   = args{3};
-args([1,2,3]) = [];
+args(1) = [];
+% DRAW(MODEL, Q)
+if nargs == 2
+  args = [ {0.0} , args ];
+  
+% DRAW(MODEL, Q, Name, Value)
+% DRAW(MODEL, T, Q)
+% DRAW(MODEL, T, Q, Name, Value)
+else
+  % DRAW(MODEL, Q, Name, Value)
+  if ~isnumeric(args{2}) && ischar(args{2})
+    args = [ {0.0} , args ];
+  end
+end
+t   = args{1};
+q   = args{2};
+args([1,2]) = [];
 
-% Parse variable argument list
-kwargs = KWArgs(args{:});
+% % Parse variable argument list
+% kwargs = KWArgs(args{:});
 
 
 
@@ -130,7 +154,7 @@ for ij = 1:nj
   
   %%% First, handle the joint
   % Draw joint
-  hj_ = draw(ax, j_, g0, q(ij).q);
+  hj_ = draw(ax, j_, t, g0, q(ij).q);
   % Set parent of joint drawing to its transformation
   set(hj_, 'Parent', hjt(ij));
   % Then move joint to its global position

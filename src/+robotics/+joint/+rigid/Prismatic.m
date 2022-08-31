@@ -75,7 +75,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Prismatic < robotics
     end
     
     
-    function drawImpl(obj, g, q, varargin)
+    function drawImpl(obj, t, g, q, varargin)
       %% DRAWIMPL
       
       

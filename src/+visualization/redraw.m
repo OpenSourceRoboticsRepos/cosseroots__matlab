@@ -89,7 +89,7 @@ for ij = 1:nj
   % Find joint transformation object
   hjt_ = findobj(hj, 'Tag', sprintf('Joint%d', ij));
   % Redraw joint
-  draw(j_, g0, q(ij).q);
+  draw(j_, t, g0, q(ij).q);
   % Then move joint to its global position
   set( ...
       hjt_ ...

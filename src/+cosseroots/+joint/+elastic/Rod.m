@@ -456,7 +456,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     end
     
     
-    function drawImpl(obj, g, q, varargin)
+    function drawImpl(obj, t, g, q, varargin)
       %% DRAWIMPL
       
       
