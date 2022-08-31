@@ -54,7 +54,7 @@ classdef Ellipsoid < geometry.SpatialGeometry
       
       
       
-      obj = visualization.shape.Ellipsoid(1.0, 1.0, 1.0);
+      obj = geometry.Ellipsoid(1.0, 1.0, 1.0);
       
     end
     
@@ -77,7 +77,7 @@ classdef Ellipsoid < geometry.SpatialGeometry
         radius = 1.0;
       end
       
-      obj = visualization.shape.Ellipsoid(radius, radius, radius);
+      obj = geometry.Ellipsoid(radius, radius, radius);
       
     end
     

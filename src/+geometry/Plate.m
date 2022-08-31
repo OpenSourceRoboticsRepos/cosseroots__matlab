@@ -46,7 +46,7 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
-      obj = visualization.shape.Plate(1.0, 1.0);
+      obj = geometry.Plate(1.0, 1.0);
       
     end
     
@@ -69,7 +69,7 @@ classdef Plate < geometry.PlanarGeometry
         w = 1.0;
       end
       
-      obj = visualization.shape.Plate(w, w);
+      obj = geometry.Plate(w, w);
       
     end
     

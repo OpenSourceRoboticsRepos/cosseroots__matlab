@@ -52,12 +52,13 @@ classdef PlanarGeometry < geometry.Geometry
     end
     
     
-    function ma = momentofarea(obj)
+    function [c, p] = momentofarea(obj)
       %% MOMENTOFAREA
       
       
       
-      ma = blkdiag(planarmomentofarea(obj), polarmomentofarea(obj));
+      c = planarmomentofarea(obj);
+      p = polarmomentofarea(obj);
       
     end
     
@@ -73,7 +74,7 @@ classdef PlanarGeometry < geometry.Geometry
       
       
       
-      a = 0.0;
+      a = [];
       
     end
     

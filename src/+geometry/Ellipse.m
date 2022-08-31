@@ -54,7 +54,7 @@ classdef Ellipse < geometry.PlanarGeometry
       
       
       
-      obj = visualization.shape.Ellipse(1.0, 1.0);
+      obj = geometry.Ellipse(1.0, 1.0);
       
     end
     
@@ -64,7 +64,7 @@ classdef Ellipse < geometry.PlanarGeometry
       
       
       
-      obj = visualization.shape.Ellipse(r, r);
+      obj = geometry.Ellipse(r, r);
       
     end
     
