@@ -1,4 +1,4 @@
-function animate_timer_stop(tmr, evnt)
+function animate_timer_stop(tmr, evnt, ax)
 %% ANIMATE_TIMER_STOP
 %
 % Inputs:
@@ -11,8 +11,10 @@ function animate_timer_stop(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Add argument `AX`
 %   2022-08-29
 %       * Initial release
 
@@ -20,8 +22,8 @@ function animate_timer_stop(tmr, evnt)
 
 %% Parse arguments
 
-% ANIMATE_TIMER_STOP(TIMER, EVENT)
-narginchk(2, 2);
+% ANIMATE_TIMER_STOP(TIMER, EVNT, AX)
+narginchk(3, 3);
 
 % ANIMATE_TIMER_STOP(___)
 nargoutchk(0, 1);
@@ -30,32 +32,13 @@ nargoutchk(0, 1);
 
 %% Process
 
-% If the timer object has been deleted already, we just bail out here
-if isempty(tmr)
-  return
+% Call the user supplied end/stop callbacks
+for ifun = 1:tmr.UserData.NStopFcn
+  tmr.UserData.StopFcn{ifun}(tmr, ax);
 end
 
-try
-  hax = tmr.UserData.Axes;
-  if ~ ( ishandle(hax) && isvalid(hax) )
-    return
-  end
-  
-  % Call the user supplied end/stop callbacks
-  for ifun = 1:numel(tmr.UserData.StopFcn)
-    tmr.UserData.StopFcn{ifun}(tmr, evnt);
-  end
-
-  % Update figure
-  drawnow('limitrate');
-
-  % Let go off our axes
-  hax.NextPlot = 'replacechildren';
-  
-catch me
-  throwAsCaller(addCause(me, MException('VISUALIZATIONL:ANIMATE:StopFailed', 'Stopping of animation failed.')));
-  
-end
+% Update figure
+drawnow();
 
 
 end

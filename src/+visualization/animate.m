@@ -13,8 +13,11 @@ function varargout = animate(mdl, t, q, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Keep user data for axes and for timer separate to avoid passing around
+%       too large objects
 %   2022-08-29
 %       * Initial release
 
@@ -50,7 +53,9 @@ args([1,2,3]) = [];
 %% Prepare axis
 
 % New axis object
-ax = newplot(ax);
+if isempty(ax)
+  ax = newplot(ax);
+end
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(ax)
@@ -63,11 +68,11 @@ args = KWArgs(args{:});
 
 % Frames per second of animation and timestep per frame.
 fps = pop(args, 'FPS', 25);
-dt = 1 / fps;
-prd = round(dt, 3);
+prd  = round(1 / fps, 3);
 
 % Vector of timer time stamps
-tt = fps2t(fps, t(1), t(end));
+% tt = fps2t(fps, t(1), t(end));
+tt = timespace(t(1), t(end), prd);
 
 % Find indices of time vector that match the best the values in the timer
 % values.
@@ -91,16 +96,21 @@ end
 
 %% Prepare Timer
 
-% Build user data of timer object
+% User data of axes
+aud         = struct();
+aud.Model   = mdl;
+aud.Q       = q_;
+aud.Time    = t;
+ax.UserData = mergestructs(ax.UserData, aud);
+
+% User data of timer
 tud = struct();
-tud.Model = mdl;
-tud.Q     = q_;
-tud.Time  = t;
-tud.NT    = nt;
+tud.TStart = t(1);
+tud.TEnd = t(end);
 tud.FPS   = fps;
-tud.Axes  = ax;
 tud.Title = pop(args, 'Title', @(t_, T) sprintf('$%.2f / %.2f\\mathrm{s}$', t_, T));
-tud.HP    = visualization.draw(tud.Model, tud.Time(1), tud.Q{1});
+tud.HP    = visualization.draw(aud.Model, aud.Time(1), aud.Q{1});
+tud.Tic   = tic();
 
 tud.StartFcn = [ ...
   { @animate_cb_start } ...
@@ -114,6 +124,9 @@ tud.StopFcn = [ ...
   { @animate_cb_stop } ...
   parse_callbacks('StopFcn', pop(args, 'StopFcn', {})) ...
 ];
+tud.NStartFcn  = numel(tud.StartFcn);
+tud.NUpdateFcn = numel(tud.UpdateFcn);
+tud.NStopFcn   = numel(tud.StopFcn);
 
 % Create a timer object
 ht = timer( ...
@@ -121,16 +134,16 @@ ht = timer( ...
   , 'ExecutionMode' , 'fixedRate' ...
   , 'Period'        , prd ... # in seconds
   , 'StartDelay'    , 1 ...   # in seconds
-  , 'StartFcn'      , @(varargin) animate_timer_start(varargin{:}) ...
-  , 'StopFcn'       , @(varargin) animate_timer_stop(varargin{:}) ...
+  , 'StartFcn'      , {@animate_timer_start, ax} ...
+  , 'StopFcn'       , {@animate_timer_stop, ax} ...
   , 'TasksToExecute', nt ...
-  , 'TimerFcn'      , @(varargin) animate_timer_update(varargin{:}) ...
+  , 'TimerFcn'      , {@animate_timer_update, ax} ...
   , 'UserData'      , tud ...
 );
 
 
 
-%% Finalization
+%% Finalizationss
 
 % HT = ANIMATE(___)
 if nargout > 0
@@ -171,7 +184,7 @@ if ~isempty(clbk)
 
       % Convert char functions to actual callable functions
       if ischar(clbk{ifh})
-        clbks{ifh} = @(ax, plt, idx) eval(clbk{ifh});
+        clbks{ifh} = @(tmr, ax) eval(clbk{ifh});
         
       % Move function_handles right to the return value
       else

@@ -1,4 +1,4 @@
-function animate_timer_update(tmr, evnt)
+function animate_timer_update(tmr, evnt, ax)
 %% ANIMATE_TIMER_UPDATE
 %
 % Inputs:
@@ -11,8 +11,10 @@ function animate_timer_update(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Add argument `AX`
 %   2022-08-29
 %       * Initial release
 
@@ -20,8 +22,8 @@ function animate_timer_update(tmr, evnt)
 
 %% Parse arguments
 
-% ANIMATE_TIMER_UPDATE(TIMER, EVENT)
-narginchk(2, 2);
+% ANIMATE_TIMER_UPDATE(TIMER, EVNT, AX)
+narginchk(3, 3);
 
 % ANIMATE_TIMER_UPDATE(___)
 nargoutchk(0, 0);
@@ -30,29 +32,13 @@ nargoutchk(0, 0);
 
 %% Run
 
-try
-  hax = tmr.UserData.Axes;
-  
-  % If figure or axes is gone, we will stop the timer
-  if ~ ( ishandle(hax) && isvalid(hax) )
-    return
-  end
-  
-  % Call the user supplied update callback(s)
-  for ifun = 1:numel(tmr.UserData.UpdateFcn)
-    tmr.UserData.UpdateFcn{ifun}(tmr, evnt);
-  end
-  
-  % Update drawing
-  drawnow();
-  
-catch me
-  stop(tmr);
-  
-  throwAsCaller(addCause(me, MException('VISUALIZATION:ANIMATE:UpdateFailed', 'Update of animation failed at time step %i.', tmr.TasksExecuted)));
-  
+% Call the user supplied update callback(s)
+for ifun = 1:tmr.UserData.NUpdateFcn
+  tmr.UserData.UpdateFcn{ifun}(tmr, ax);
 end
 
+% Update drawing
+drawnow('limitrate');
 
 
 end

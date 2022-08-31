@@ -1,4 +1,4 @@
-function animate_cb_stop(tmr, evnt)
+function animate_cb_stop(tmr, ax)
 %% ANIMATE_CB_STOP
 %
 % Inputs:
@@ -11,8 +11,10 @@ function animate_cb_stop(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Change function declaration to `(TMR, AX)`
 %   2022-048-29
 %       * Initial release
 
@@ -20,7 +22,7 @@ function animate_cb_stop(tmr, evnt)
 
 %% Parse arguments
 
-% ANIMATE_CB_STOP(TIMER, EVENT)
+% ANIMATE_CB_STOP(TIMER, AX)
 narginchk(2, 2);
 
 % ANIMATE_CB_STOP(___)

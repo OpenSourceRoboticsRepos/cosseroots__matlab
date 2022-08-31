@@ -1,4 +1,4 @@
-function animate_cb_update(tmr, evnt)
+function animate_cb_update(tmr, ax)
 %% ANIMATE_CB_UPDATE
 %
 % Inputs:
@@ -11,8 +11,10 @@ function animate_cb_update(tmr, evnt)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-08-31
 % Changelog:
+%   2022-08-31
+%       * Change function declaration to `(TMR, AX)`
 %   2022-08-29
 %       * Initial release
 
@@ -20,7 +22,7 @@ function animate_cb_update(tmr, evnt)
 
 %% Parse arguments
 
-% ANIMATE_CB_UPDATE(TIMER, EVENT)
+% ANIMATE_CB_UPDATE(TIMER, AX)
 narginchk(2, 2);
 
 % ANIMATE_CB_UPDATE(___)
@@ -34,16 +36,15 @@ nargoutchk(0, 0);
 it = tmr.TasksExecuted;
 
 % Retrieve model and state
-mdl = tmr.UserData.Model;
-q   = tmr.UserData.Q{it};
-t   = tmr.UserData.Time(it);
-hax = tmr.UserData.Axes;
+mdl = ax.UserData.Model;
+q   = ax.UserData.Q{it};
+t   = ax.UserData.Time(it);
 
 % Draw everything into the given axes
 visualization.redraw(mdl, tmr.UserData.HP, t, q);
 
 % Update axes
-hax.Title.String = tmr.UserData.Title(t, tmr.UserData.Time(end));
+ax.Title.String = tmr.UserData.Title(tmr.UserData.TStart + (it - 1) * tmr.Period, tmr.UserData.TEnd);
 
 
 end
