@@ -10,7 +10,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
     
     Radius (1, 2) double
     
+    NFaces (1, 1) double
+    
   end
+  
   
   
   %% DEPENDENT READ-ONLY PROPERTIES
@@ -34,26 +37,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       obj@visualization.shape.PlanarShape();
       
-      obj.Radius = [ major , minor ];
-      
-    end
-    
-  end
-  
-  
-  
-  %% GEOMETRIC METHODS
-  methods
-    
-    function moi = moment_of_inertia(obj)
-      %% MOMENT_OF_INERTIA
-      
-      
-      
-      w = obj.Radius(1);
-      d = obj.Radius(2);
-      
-      moi = 1 / 2 * ( d * d + w * w );
+      set( ...
+          obj ...
+        , 'Radius', [ major , minor ] ...
+        , 'NFaces', 23 ...
+      );
       
     end
     
@@ -69,7 +57,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       
       
-      obj = visualization.shape.Ellipse(1.0, 1.0);
+      obj = visualization.shape.Ellipse(0.5, 0.5);
       
     end
     
@@ -80,74 +68,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       
       obj = visualization.shape.Ellipse(r, r);
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods
-    
-    function a = area(obj)
-      %% AREA
-      
-      
-      
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
-      
-      a = pi * r2 * r1;
-      
-    end
-    
-    
-    function varargout = perimeter(obj, n, varargin)
-      %% PERIMETER
-      
-      
-      
-      % PERIMETER(OBJ)
-      % PERIMETER(OBJ, N, ARG1, ...)
-      narginchk(1, Inf);
-      
-      % PERIMETER(___)
-      % XY = PERIMETER(___)
-      % [X, Y] = PERIMETER(___)
-      nargoutchk(0, 2);
-      
-      % PERIMETER(OBJ)
-      if nargin < 2 || isempty(n)
-        n = 23;
-        
-      end
-      
-      % Linear space of angle
-      t  = reshape(linspace(0, 2 * pi, n), [], 1);
-      ct = cos(t);
-      st = sin(t);
-      
-      % Get major and minor axis
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
-      
-      % Perimeter of inner and outer ring
-      x = r1 * ct;
-      y = r2 * st;
-      
-      % [X, Y] = PERIMETER(___)
-      if nargout > 1
-        varargout = {x, y};
-      
-      % PERIMETER(___)
-      % XY = PERIMETER(___)
-      else
-        varargout = {[x, y]};
-        
-      end
       
     end
     
@@ -181,69 +101,16 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
   
   
   
-  %% GEOMETRY METHODS
+  %% VISUALIZATION METHODS
   methods ( Access = protected )
     
-    function ami = make_planar_second_moment_of_area(obj)
-      %% MAKE_PLANAR_SECOND_MOMENT_OF_AREA
+    function v = verticesImpl(obj)
+      %% VERTICESIMPL
       
       
-      
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
-      
-      ami = pi / 4 * r1 * r2 * diag([r2 * r2 , r1 * r1]);
-      
-    end
-    
-    
-    function pmi = make_polar_second_moment_of_area(obj)
-      %% MAKE_POLAR_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
-      
-      pmi = pi / 2 * r1 * r2 * ( r1 * r1 + r2 * r2 );
-      
-    end
-    
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      % Number of faces to draw
-      n = 23;
-      
-      % Create canvas
-      obj.Canvas = patch( ...
-          ax ...
-        , 'Faces', 1:n ...
-        , 'Vertices', NaN(n, 2) ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-        , 'LineWidth', 1.5 ...
-        , 'UserData', struct('NFaces', 23) ...
-      );
-      
-    end
-    
-    
-    function drawImpl(obj, p, R, varargin)
-      %% DRAWIMPL
-      
-      
-      
-      % Number of faces
-      n = obj.Canvas.UserData.NFaces;
       
       % Angle of rotation
-      phi = linspace(0, 2 * pi, n + 1);
+      phi = reshape(linspace(0, 2 * pi, obj.NFaces + 1), [], 1);
       phi(end) = [];
       
       % Create unit sphere
@@ -251,22 +118,55 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       Y = sin(phi);
       
       % Adjust coordinates: scale, rotate, shift
-      XY = p + ...
-          + R * ( ...
-            obj.Scale .* cat( ...
-                1 ...
-              , obj.Radius(1) * X ...
-              , obj.Radius(2) * Y ...
-            ) ...
-          );
-      
-      % Update canvas
-      set( ...
-          obj.Canvas ...
-        , 'Vertices', transpose(XY) ...
+      v = obj.Scale .* cat( ...
+          2 ...
+        , obj.Radius(1) * X ...
+        , obj.Radius(2) * Y ...
       );
       
     end
+    
+    
+    function f = facesImpl(obj)
+      %% FACESIMPL
+      
+      
+      
+      f = 1:obj.NFaces;
+      
+    end
+    
+    
+%     function canvasImpl(obj, ax, varargin)
+%       %% CANVASIMPL
+%       
+%       
+%       
+%       % Create canvas
+%       obj.Canvas = patch( ...
+%           ax ...
+%         , 'Faces', faces(obj) ...
+%         , 'Vertices', vertices(obj) ...
+%         , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+%         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+%         , 'LineWidth', 1.5 ...
+%       );
+%       
+%     end
+%     
+%     
+%     function drawImpl(obj, varargin)
+%       %% DRAWIMPL
+%       
+%       
+%       
+%       % Update canvas
+%       set( ...
+%           obj.Canvas ...
+%         , 'Vertices', vertices(obj) ...
+%       );
+%       
+%     end
     
   end
   

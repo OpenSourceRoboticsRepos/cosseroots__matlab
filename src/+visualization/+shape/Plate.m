@@ -5,7 +5,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
   
   
   
-  %% PUBLIC PROPERTIES
+  %% READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
     Width (1,1) double
@@ -26,8 +26,11 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
       
       obj@visualization.shape.PlanarShape();
       
-      obj.Width  = w;
-      obj.Height = h;
+      set( ...
+          obj ...
+        , 'Width', w ...
+        , 'Height', h ...
+      );
       
     end
     
@@ -53,73 +56,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
       
       
       
-      % SQUARE()
       % SQUARE(W)
-      narginchk(0, 1);
+      narginchk(1, 1);
       
       % SQUARE(___)
       % OBJ = SQUARE(___)
       nargoutchk(0, 1);
       
-      % SQUARE()
-      if nargin < 1 || isempty(w)
-        w = 1.0;
-      end
-      
       obj = visualization.shape.Plate(w, w);
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods
-    
-    function a = area(obj)
-      %% AREA
-      
-      
-      
-      w = obj.Width;
-      h = obj.Height;
-      
-      a = w * h;
-      
-    end
-    
-    
-    function varargout = perimeter(obj, varargin)
-      %% PERIMETER
-      
-      
-      
-      % PERIMETER(OBJ)
-      % PERIMETER(OBJ, ARG1, ...)
-      narginchk(1, Inf);
-      
-      % PERIMETER(___)
-      % XY = PERIMETER(___)
-      % [X, Y] = PERIMETER(___)
-      nargoutchk(0, 2);
-      
-      w = obj.Width;
-      h = obj.Height;
-      
-      x = [ +1 ; -1 ; -1 ; +1 ; +1 ] .* w / 2;
-      y = [ +1 ; +1 ; -1 ; -1 ; +1 ] .* h / 2;
-      
-      % [X, Y] = PERIMETER(___)
-      if nargout > 1
-        varargout = { x , y };
-        
-      % PERIMETER(___)
-      % XY = PERIMETER(___)
-      else
-        varargout = {[ x , y ]};
-        
-      end
       
     end
     
@@ -130,80 +74,70 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
   %% GEOMETRY METHODS
   methods ( Access = protected )
     
-    function ami = make_planar_second_moment_of_area(obj)
-      %% MAKE_PLANAR_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      w = obj.Width;
-      h = obj.Height;
-      
-      wh = w * h;
-      hh = h * h;
-      ww = w * w;
-      
-      ami = 1 / 12 * diag([ wh * hh , wh * ww ]);
-      
-      
-    end
-    
-    
-    function pmi = make_polar_second_moment_of_area(obj)
-      %% MAKE_POLAR_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      w = obj.Width;
-      h = obj.Height;
-      
-      wh = w * h;
-      hh = h * h;
-      ww = w * w;
-      
-      pmi = 1 / 12 * wh * ( ww + hh );
-      
-    end
-    
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      % Create canvas
-      obj.Canvas = patch( ...
-          ax ...
-        , 'Faces', 1:4 ...
-        , 'Vertices', NaN(4, 2) ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-        , 'LineWidth', 1.5 ...
-      );
-      
-    end
-    
-    
-    function drawImpl(obj, p, R, varargin)
-      %% DRAWIMPL
+    function v = verticesImpl(obj)
+      %% VERTICESIMPL
       
       
       
       % Adjust coordinates: scale, rotate, shift
-      XY = p + ...
-        + R * ( obj.Scale .* cat( ...
-            1 ...
-          , obj.Width  * [ -1 , +1 , +1 , -1 ] ...
-          , obj.Height * [ +1 , +1 , -1 , -1 ] ...
-        ) ./ 2 ...
-      );
-      
-      % Update canvas
-      set( ...
-          obj.Canvas ...
-        , 'Vertices', transpose(XY) ...
-      );
+      v = obj.Scale .* cat( ...
+              2 ...
+            , obj.Width  / 2 .* [ +1 ; -1 ; -1 ; +1 ; +1 ] ...
+            , obj.Height / 2 .* [ +1 ; +1 ; -1 ; -1 ; +1 ] ...
+          );
       
     end
+    
+    
+    function f = facesImpl(obj)
+      %% FACESIMPL
+      
+      
+      
+      f = [ 1 , 2 , 3 , 4 ];
+      
+    end
+    
+%     
+%     function canvasImpl(obj, ax, varargin)
+%       %% CANVASIMPL
+%       
+%       
+%       
+%       % Create canvas
+%       obj.Canvas = patch( ...
+%           ax ...
+%         , 'Faces', 1:4 ...
+%         , 'Vertices', NaN(4, 2) ...
+%         , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+%         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+%         , 'LineWidth', 1.5 ...
+%       );
+%       
+%     end
+%     
+%     
+%     function drawImpl(obj, p, R, varargin)
+%       %% DRAWIMPL
+%       
+%       
+%       
+%       % Adjust coordinates: scale, rotate, shift
+%       XY = p + ...
+%         + R * ( obj.Scale .* cat( ...
+%             1 ...
+%           , obj.Width  * [ -1 , +1 , +1 , -1 ] ...
+%           , obj.Height * [ +1 , +1 , -1 , -1 ] ...
+%         ) ./ 2 ...
+%       );
+%       
+%       % Update canvas
+%       set( ...
+%           obj.Canvas ...
+%         , 'Vertices', transpose(XY) ...
+%       );
+%       
+%     end
     
   end
   

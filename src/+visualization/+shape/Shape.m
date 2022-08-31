@@ -9,7 +9,7 @@ classdef Shape < handle ...
   properties
     
     % Scaling factor used in visualization
-    Scale (1, 1) double = 1;
+    Scale (1, 1) double
     
   end
   
@@ -26,6 +26,89 @@ classdef Shape < handle ...
       obj@handle();
       obj@matlab.mixin.Drawable();
       obj@matlab.mixin.SetGet();
+      
+      set( ...
+          obj ...
+        , 'Scale', 1.0 ...
+      );
+      
+    end
+    
+  end
+  
+  
+  
+  %% VISUALIZATION METHODS
+  methods ( Sealed )
+    
+    function v = vertices(obj)
+      %% VERTICES
+      
+      
+      
+      v = verticesImpl(obj);
+      
+    end
+    
+    
+    function f = faces(obj)
+      %% FACES
+      
+      
+      
+      f = facesImpl(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL METHODS
+  methods ( Abstract , Access = protected )
+    
+    v = verticesImpl(obj)
+      %% VERTICESIMPL
+    
+    
+    f = facesImpl(obj)
+      %% FACESIMPL
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function canvasImpl(obj, ax, varargin)
+      %% CANVASIMPL
+      
+      
+      
+      % Create canvas
+      obj.Canvas = patch( ...
+          ax ...
+        , 'Faces'     , faces(obj) ...
+        , 'Vertices'  , vertices(obj) ...
+        , 'FaceColor' , [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor' , [ 0.333 , 0.333 , 0.333 ] ...
+        , 'LineWidth' , 1.5 ...
+      );
+      
+    end
+    
+    
+    function drawImpl(obj, p, R, varargin)
+      %% DRAWIMPL
+      
+      
+            
+      % Update canvas
+      set( ...
+          obj.Canvas ...
+        , 'Vertices', vertices(obj) * transpose(R) + transpose(p) ...
+      );
       
     end
     

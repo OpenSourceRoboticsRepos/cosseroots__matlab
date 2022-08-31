@@ -3,32 +3,6 @@ classdef PlanarShape < visualization.shape.Shape
   
   
   
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( Dependent )
-    
-    PlanarSecondMomentOfArea (2, 2) double
-    
-    PolarSecondMomentOfArea (1, 1) double
-    
-    SecondMomentOfArea (3, 3) double
-    
-  end
-  
-  
-  
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    PlanarSecondMomentOfArea_
-    
-    PolarSecondMomentOfArea_
-    
-    SecondMomentOfArea_
-    
-  end
-  
-  
-  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -48,16 +22,6 @@ classdef PlanarShape < visualization.shape.Shape
   %% PUBLIC METHODS
   methods
     
-    function a = area(obj)
-      %% AREA
-      
-      
-      
-      a = 0;
-      
-    end
-    
-    
     function varargout = perimeter(obj, varargin)
       %% PERIMETER
       
@@ -72,16 +36,16 @@ classdef PlanarShape < visualization.shape.Shape
       % [X, Y] = PERIMETER(___)
       nargoutchk(0, 2);
       
-      % By default no data
-      x = zeros(0, 1);
-      y = zeros(0, 1);
+      % Calculate perimeter in column vectors
+      [x, y] = perimeterImpl(obj, varargin{:});
       
-      % [X, Y] = PERIMETER(OBJ)
-      if nargout > 1
-        varargout = {x, y};
+      % XY = PERIMETER(___)
+      if nargout < 2
+        varargout = { [ x , y ] };
         
+      % [X, Y] = PERIMETER(___)
       else
-        varargout = {[ x , y ]};
+        varargout = { x , y };
         
       end
       
@@ -120,8 +84,8 @@ classdef PlanarShape < visualization.shape.Shape
       
       
       
-      perim    = perimeter(obj, varargin{:});
-      shapexyz = permute([ perim , zeros(size(perim, 1), 1) ], [2, 1]);
+      % Create the shape in 3D by putting it in the XY plane
+      shapexyz = permute(padarray(perimeter(obj, varargin{:}), 2, 0, 'post'), [2, 1, 3]);
       
       % Count number of shape points
       nshapes = size(shapexyz, 2);
@@ -141,93 +105,6 @@ classdef PlanarShape < visualization.shape.Shape
         varargout{3} = xyz(:,:,3);
         
       end
-      
-    end
-    
-  end
-  
-  
-  
-  %% GETTERS
-  methods
-    
-    function v = get.PlanarSecondMomentOfArea(obj)
-      %% AREAMOMENTOFINERTIA
-      
-      
-      
-      if isempty(obj.PlanarSecondMomentOfArea_)
-        obj.PlanarSecondMomentOfArea_ = make_planar_second_moment_of_area(obj);
-        
-      end
-      
-      v = obj.PlanarSecondMomentOfArea_;
-      
-    end
-    
-    
-    function v = get.PolarSecondMomentOfArea(obj)
-      %% POLARMOMENTOFINERTIA
-      
-      
-      
-      if isempty(obj.PolarSecondMomentOfArea_)
-        obj.PolarSecondMomentOfArea_ = make_polar_second_moment_of_area(obj);
-        
-      end
-      
-      v = obj.PolarSecondMomentOfArea_;
-      
-    end
-    
-    
-    function v = get.SecondMomentOfArea(obj)
-      %% SecondMomentOfArea
-      
-      
-      
-      if isempty(obj.SecondMomentOfArea_)
-        obj.SecondMomentOfArea_ = make_second_moment_of_area(obj);
-        
-      end
-      
-      v = obj.SecondMomentOfArea_;
-      
-    end
-    
-  end
-  
-  
-  
-  %% GEOMETRY METHODS
-  methods ( Access = protected )
-    
-    function ami = make_planar_second_moment_of_area(obj)
-      %% MAKE_PLANAR_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      ami = zeros(2, 2);
-      
-    end
-    
-    
-    function pmi = make_polar_second_moment_of_area(obj)
-      %% MAKE_POLAR_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      pmi = 0.0;
-      
-    end
-    
-    
-    function moi = make_second_moment_of_area(obj)
-      %% MAKE_SECOND_MOMENT_OF_AREA
-      
-      
-      
-      moi = blkdiag(obj.PlanarSecondMomentOfArea, obj.PolarSecondMomentOfArea);
       
     end
     

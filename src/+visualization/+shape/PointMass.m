@@ -13,24 +13,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
       
       obj@visualization.shape.SpatialShape();
       
-      obj.InertiaTensor = inertia_tensor(obj);
-      
-    end
-    
-  end
-  
-  
-  
-  %% GEOMETRY PROPERTIES
-  methods
-  
-    function it = inertia_tensor(obj)
-      %% INERTIA_TENSOR
-      
-      
-      
-      it = zeros(3, 3);
-      
     end
     
   end
@@ -40,35 +22,22 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, ax, varargin)
-      %% DRAWIMPL
+    function f = facesImpl(obj)
+      %% FACESIMPL
       
       
       
-      % Create canvas
-      obj.Canvas = scatter3( ...
-          ax ...
-        , NaN, NaN, NaN ...
-        , 36 ...
-        , [ 0.00 , 0.447 , 0.741 ] ...
-        , 'filled' ...
-      );
+      f = 1;
       
     end
     
     
-    function drawImpl(obj, p, R, varargin)
-      %% DRAWIMPL
+    function v = verticesImpl(obj)
+      %% VERTICESIMPL
       
       
       
-      % Update canvas
-      set( ...
-          obj.Canvas ...
-        , 'XData', p(1) ...
-        , 'YData', p(2) ...
-        , 'ZData', p(3) ...
-      );
+      v = zeros(1, 3);
       
     end
     

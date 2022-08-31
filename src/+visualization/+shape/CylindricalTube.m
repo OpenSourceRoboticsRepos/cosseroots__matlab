@@ -12,6 +12,19 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
     
     Height (1, 1) double
     
+    NFaces (1, 1) double
+    
+  end
+  
+  
+  
+  %% READ-ONLY DEPENDENT PROPERTIES
+  properties ( Dependent , SetAccess = protected )
+    
+    InnerRadius (1, 1) double
+    
+    OuterRadius (1, 1) double
+    
   end
   
   
@@ -19,13 +32,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
   %% CONSTRUCTOR
   methods
     
-    function obj = CylindricalTube(r, h)
+    function obj = CylindricalTube(rinner, router, h)
       %% CYLINDRICALTUBE
       
       
       
-      % CYLINDRICALTUBE(RADIUS, HEIGHT)
-      narginchk(2, 2);
+      % CYLINDRICALTUBE(RINNER, ROUTER, HEIGHT)
+      narginchk(3, 3);
       
       % CYLINDRICALTUBE(___)
       % OBJ = CYLINDRICALTUBE(___)
@@ -33,10 +46,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       obj@visualization.shape.SpatialShape();
       
-      obj.Radius = sort(r);
-      obj.Height = h;
-      
-      obj.InertiaTensor = inertia_tensor(obj);
+      set( ...
+          obj ...
+        , 'Radius', [rinner, router] ...
+        , 'Height', h ...
+        , 'NFaces', 23 ...
+      );
       
     end
     
@@ -52,7 +67,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       
       
-      obj = visualization.shape.CylindricalTube([0.0 , 1.0], 1.0);
+      obj = visualization.shape.CylindricalTube(0.0 , 1.0, 1.0);
       
     end
     
@@ -81,7 +96,49 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
         height = 1.0;
       end
       
-      obj = visualization.shape.CylindricalTube([ 0.0 , radius ], height);
+      obj = visualization.shape.CylindricalTube(0.0 , radius, height);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.InnerRadius(obj)
+      %% GET.INNERRADIUS
+      
+      
+      
+      v = obj.Radius(1);
+      
+    end
+    
+    
+    function v = get.OuterRadius(obj)
+      %% GET.OUTERRADIUS
+      
+      
+      
+      v = obj.Radius(2);
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Radius(obj, v)
+      %% SET.RADIUS
+      
+      
+      
+      obj.Radius = sort(v);
       
     end
     
@@ -92,42 +149,20 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
   %% INTERNAL METHODS
   methods ( Access = protected )
     
-    function it = make_inertia_tensor(obj)
-      %% MAKE_INERTIA_TENSOR
+    function f = facesImpl(obj)
+      %% FACESIMPL
       
       
       
-      r = obj.Radius;
-      h = obj.Height;
-      
-      r1 = r(1);
-      r2 = r(2);
-      
-      r1r1 = r1 * r1;
-      r2r2 = r2 * r2;
-      hh   = h * h;
-      
-      r1r1_r2r2 = r1r1 + r2r2;
-      
-      it = 1 / 12 * diag([3 * r1r1_r2r2 + hh , 3 * r1r1_r2r2 + hh , 6 * 3 * r1r1_r2r2 ]);
-      
-    end
-    
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      % Number of faces to draw
-      n = 23;
+      % Number of faces
+      n = obj.NFaces;
       
       % Some general indices
       fn  = transpose(1:n);
       fnn = fn + n;
       
       % Make faces of outer surface
-      fs = [ fn , circshift(fn, -1) , circshift(fnn, -1), fnn];
+      fs = [ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ];
       
       % Add inner surface if needed
       if obj.Radius(1) > 0
@@ -160,64 +195,50 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       % All faces together
       f = [ fb ; fs ; ft ];
       
-      % Create canvas
-      obj.Canvas = patch( ...
-          ax ...
-        , 'Faces', f ...
-        , 'Vertices', NaN(max(f(:)), 3) ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-        , 'LineWidth', 1.5 ...
-        , 'UserData', struct('NFaces', n) ...
-      );
-      
     end
     
     
-    function drawImpl(obj, p, R, varargin)
-      %% DRAWIMPL
+    function v = verticesImpl(obj)
+      %% VERTICESIMPL
       
       
       
       % Number of faces
-      n = obj.Canvas.UserData.NFaces;
+      n = obj.NFaces;
       
       % Angle of rotation
-      phi = linspace(0, 2 * pi, n + 1);
+      phi = reshape(linspace(0, 2 * pi, n + 1), [], 1);
       phi(end) = [];
       
       % Create unit circle
-      X = kron([  1.0 ,  1.0  ], cos(phi));
-      Y = kron([  1.0 ,  1.0  ], sin(phi));
-      Z = kron([ -0.5 , + 0.5 ], ones(1, n));
+      X = kron([  1.0 ;  1.0  ], cos(phi));
+      Y = kron([  1.0 ;  1.0  ], sin(phi));
+      Z = kron([ -0.5 ; + 0.5 ], ones(n, 1));
       
       % Add coordinates into one big matrix
-      XYZ = cat( ...
-                1 ...
+      v = cat( ...
+                2 ...
               , obj.Radius(2) * X ...
               , obj.Radius(2) * Y ...
               , obj.Height * Z ...
             );
       % Add vertices of inner surface if needed
       if obj.Radius(1) > 0
-        XYZ = [ ...
-            XYZ ...
-            , cat( ...
-                1 ...
-              , obj.Radius(1) * X ...
-              , obj.Radius(1) * Y ...
-              , obj.Height * Z ...
-            ) ...
-          ];
-      end
-      % Adjust coordinates: scale, rotate, shift
-      XYZ = p + R * ( obj.Scale .* XYZ );
+        v = cat( ...
+            1 ...
+          , v ...
+          , cat( ...
+              2 ...
+            , obj.Radius(1) * X ...
+            , obj.Radius(1) * Y ...
+            , obj.Height * Z ...
+          ) ...
+        );
       
-      % Update canvas
-      set( ...
-          obj.Canvas ...
-        , 'Vertices', transpose(XYZ) ...
-      );
+      end
+      
+      % Adjust coordinates: scale, rotate, shift
+      v = obj.Scale .* v;
       
     end
     
