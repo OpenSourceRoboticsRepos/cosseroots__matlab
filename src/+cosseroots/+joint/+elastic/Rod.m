@@ -213,8 +213,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
   %% STATIC METHODS
   methods ( Static )
     
-    function r = sample1(varargin)
-      %% ROD1
+    function obj = sample1(varargin)
+      %% SAMPLE1
       
       
       
@@ -224,12 +224,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       
       % Geometric properties
       Length = 10.0;
-      VisualShape = visualization.shape.Ellipse.circle(0.0176);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
+      Radius = 0.0176;
+      Geometry = geometry.Ellipse.circle(Radius);
+      VisualShape = visualization.shape.Ellipse.circle(Radius);
+      CrossSectionArea = area(Geometry);
+      [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(Geometry);
+      MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);
       
       % Mechanical properties
       YoungsModulus = 2.1 * 1e11;
@@ -248,7 +248,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       );
       
       % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
+      obj = cosseroots.joint.elastic.Rod( ...
           'AllowedStrain'         , AllowedStrain ...
          , 'DampingMatrix'        , DampingMatrix ...
          , 'VisualShape'          , VisualShape ...
@@ -262,7 +262,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     end
     
     
-    function r = boyerprimault(varargin)
+    function obj = boyerprimault(varargin)
       %% BOYERPRIMAULT
       
       
@@ -273,12 +273,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       
       % Geometric properties
       Length = 10.0;
-      VisualShape = visualization.shape.Ellipse.circle(0.01);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
+      Radius = 0.01;
+      Geometry = geometry.Ellipse.circle(Radius);
+      VisualShape = visualization.shape.Ellipse.circle(Radius);
+      CrossSectionArea = area(Geometry);
+      [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(Geometry);
+      MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);
       
       % Inertial properties
       Density = 7800;
@@ -290,7 +290,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       );
       
       % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
+      obj = cosseroots.joint.elastic.Rod( ...
           'AllowedStrain'         , AllowedStrain ...
          , 'DampingMatrix'        , DampingMatrix ...
          , 'VisualShape'          , VisualShape ...
@@ -304,7 +304,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     end
     
     
-    function r = poolnoodle(varargin)
+    function obj = poolnoodle(varargin)
       %% POOLNOODLE
       
       
@@ -314,13 +314,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       AllowedStrain = cosseroots.model2allowedstrains('inextensible', 'kirchhoff');
       
       % Geometric properties
-      Length = 1.6;
-      VisualShape = visualization.shape.Ellipse.circle(0.07);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          VisualShape.PolarSecondMomentOfArea ...
-        , VisualShape.PlanarSecondMomentOfArea ...
-      );
+      Length = 1.60;
+      Radius = 0.07;
+      Geometry = geometry.Ellipse.circle(Radius);
+      VisualShape = visualization.shape.Ellipse.circle(Radius);
+      CrossSectionArea = area(Geometry);
+      [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(Geometry);
+      MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);
       
       % Mechanical properties
       YoungsModulus = 0.001 * 1e9;
@@ -339,7 +339,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       );
       
       % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
+      obj = cosseroots.joint.elastic.Rod( ...
           'AllowedStrain'         , AllowedStrain ...
          , 'DampingMatrix'        , DampingMatrix ...
          , 'VisualShape'          , VisualShape ...
@@ -353,7 +353,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
     end
     
     
-    function r = gotelli(varargin)
+    function obj = gotelli(varargin)
       %% GOTELLI
       
       
@@ -363,13 +363,13 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       AllowedStrain = [ 0 , 1 , 0 , 0 , 0 , 0 ];
       
       % Geometric properties
-      Length = 1.0;
-      VisualShape = visualization.shape.Ellipse.circle(1e-3);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
+      Length = 1.00;
+      Radius = 0.001;
+      Geometry = geometry.Ellipse.circle(Radius);
+      VisualShape = visualization.shape.Ellipse.circle(Radius);
+      CrossSectionArea = area(Geometry);
+      [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(Geometry);
+      MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);
       
       % Mechanical properties
       YoungsModulus = 21 * 1e4 * 1e6;
@@ -388,7 +388,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       );
       
       % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
+      obj = cosseroots.joint.elastic.Rod( ...
           'AllowedStrain'         , AllowedStrain ...
          , 'DampingMatrix'        , DampingMatrix ...
          , 'VisualShape'          , VisualShape ...
