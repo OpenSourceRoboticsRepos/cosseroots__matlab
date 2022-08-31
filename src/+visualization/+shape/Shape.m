@@ -5,16 +5,6 @@ classdef Shape < handle ...
   
   
   
-  %% PUBLIC PROPERTIES
-  properties
-    
-    % Scaling factor used in visualization
-    Scale (1, 1) double
-    
-  end
-  
-  
-  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -26,11 +16,6 @@ classdef Shape < handle ...
       obj@handle();
       obj@matlab.mixin.Drawable();
       obj@matlab.mixin.SetGet();
-      
-      set( ...
-          obj ...
-        , 'FaceColor', color('LightGray') ...
-      );
       
     end
     
