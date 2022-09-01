@@ -4,7 +4,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  properties ( SetAccess = protected )
     
     % Graphics object of the drawable object
     Canvas (1, :)
@@ -14,10 +14,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   
   
   %% MIXIN PROPERTIES
-  properties ( SetAccess = private, GetAccess = protected )
-    
-    % Current active axes
-    Axes (1, 1)
+  properties ( Access = private )
     
     % Flag if graphics was initialized or not
     CanvasInitialized (1, 1) logical
@@ -48,18 +45,24 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   %% VISUALIZATION METHODS
   methods ( Sealed )
     
-    function canvas(obj, varargin)
+    function canvas(obj, ax, varargin)
       %% CANVAS
       
       
+      
+      % Ensure we have a good axes handle
+      if isempty(ax)
+        ax = newplot(ax);
+      end
+      
       % Hold axes to add canvases to them if it's not already held
-      if ~ishold(obj.Axes)
-        hold(obj.Axes, 'on');
-        coHold = onCleanup(@() hold(obj.Axes, 'off'));
+      if ~ishold(ax)
+        hold(ax, 'on');
+        coHold = onCleanup(@() hold(ax, 'off'));
       end
       
       % Call setup implementation
-      canvasImpl(obj, varargin{:});
+      canvasImpl(obj, ax, varargin{:});
       
       % And mark initialized
       obj.CanvasInitialized = true;
@@ -92,19 +95,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       % HP = DRAW(___)
       nargoutchk(0, 1);
       
-      % Get an axes object if there was none passed
-      if isempty(ax)
-        ax = newplot(ax);
-      end
-      % Store the axes object locally so we don't have to pass it everywhere
-      if ~isequal(ax, obj.Axes)
-        obj.Axes = ax;
-      end
-      
       % Setup graphics object if it doesn't already exist
-      if ~obj.CanvasInitialized
+      if ~obj.CanvasInitialized || ~isvalid(obj.Canvas)
         % Create canvas
-        canvas(obj, args{:});
+        canvas(obj, ax, args{:});
       end
       
       % Call actual drawing implementation
@@ -124,7 +118,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
   %% INTERNAL VISUALIZATION METHOD
   methods ( Abstract, Access = protected )
     
-    canvasImpl(obj, varargin)
+    canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
     
     drawImpl(obj, varargin)
