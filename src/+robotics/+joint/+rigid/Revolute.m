@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Revolute < robotics.joint.rigid.RigidJoint
+classdef Revolute < robotics.joint.rigid.RigidJoint
   %% REVOLUTE
   
   
@@ -26,7 +26,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Revolute < robotics.
         , 'NQdot' , 0 + 1 ...
         , 'NQddot', 0 + 1 ...
         , 'Q0'    , robotics.state.joint(zeros(1, 1), zeros(1, 1), zeros(1, 1)) ...
-        , 'VisualShape', visualization.shape.joint.Revolute() ...
       );
       
       % Set defaults

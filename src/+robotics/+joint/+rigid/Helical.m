@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Helical < robotics.joint.rigid.RigidJoint
+classdef Helical < robotics.joint.rigid.RigidJoint
   %% HELICAL
   
   
@@ -29,7 +29,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Helical < robotics.j
         , 'NQdot' , 0 + 1 ...
         , 'NQddot', 0 + 1 ...
         , 'Q0'    , robotics.state.joint(zeros(1, 1), zeros(1, 1), zeros(1, 1)) ...
-        , 'VisualShape', visualization.shape.joint.Helical() ...
       );
       
       % Set defaults

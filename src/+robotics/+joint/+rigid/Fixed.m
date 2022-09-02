@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joint.rigid.RigidJoint
+classdef Fixed < robotics.joint.rigid.RigidJoint
   %% FIXED
   
   
@@ -17,7 +17,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
         , 'NQdot' , 0 + 0 ...
         , 'NQddot', 0 + 0 ...
         , 'Q0'    , robotics.state.joint(zeros(0, 1), zeros(0, 1), zeros(0, 1)) ...
-        , 'VisualShape', visualization.shape.joint.Fixed() ...
       );
       
     end

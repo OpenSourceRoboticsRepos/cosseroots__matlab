@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Prismatic < robotics.joint.rigid.RigidJoint
+classdef Prismatic < robotics.joint.rigid.RigidJoint
   %% PRISMATIC
   
   
@@ -26,7 +26,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Prismatic < robotics
         , 'NQdot' , 1 + 0 ...
         , 'NQddot', 1 + 0 ...
         , 'Q0'    , robotics.state.joint(zeros(1, 1), zeros(1, 1), zeros(1, 1)) ...
-        , 'VisualShape', visualization.shape.joint.Prismatic() ...
       );
       
       % Set defaults

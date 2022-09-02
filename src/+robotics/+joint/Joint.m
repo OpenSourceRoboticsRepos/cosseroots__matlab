@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.body.Body
+classdef Joint < robotics.body.Body
   %% JOINT
   
   
@@ -50,21 +50,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
       if nargin > 0
         set(obj, varargin{:});
       end
-      
-    end
-    
-  end
-  
-  
-  
-  %% MIXIN METHODS
-  methods ( Access = protected )
-    
-    function n = narginImpl(obj)
-      %% NARGINIMPL
-      
-      
-      n = 3;
       
     end
     

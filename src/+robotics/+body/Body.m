@@ -1,6 +1,5 @@
 classdef ( Abstract ) Body < handle ...
-    & matlab.mixin.SetGet ...
-    & matlab.mixin.Drawable
+    & matlab.mixin.SetGet
   %% BODY
   %
   % BODY(NAME, VALUE, ...)
@@ -60,7 +59,6 @@ classdef ( Abstract ) Body < handle ...
       % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
-      obj@matlab.mixin.Drawable();
       
       % Set defaults
       set( ...
@@ -149,71 +147,6 @@ classdef ( Abstract ) Body < handle ...
       end
       
       obj.VisualShape = vs;
-    end
-    
-  end
-  
-  
-  
-  %% MIXIN METHODS
-  methods ( Access = protected )
-    
-    function n = narginImpl(obj)
-      %% NARGINIMPL
-      
-      
-      n = 2;
-      
-    end
-    
-    
-    function canvasImpl(obj, ax, t, g)
-      %% CANVASIMPL
-      
-      
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Create a transformation group for the visual shape
-        obj.Canvas = hgtransform(ax);
-        
-        % Set up the visual shape's canvas
-        canvas(obj.VisualShape, ax);
-        
-        % Update the visual shape's parent
-        set(obj.VisualShape.Canvas, 'Parent', obj.Canvas);
-        
-      end
-      
-    end
-    
-    
-    function drawImpl(obj, t, g)
-      %% DRAWIMPL
-      %
-      % DRAWIMPL(OBJ, T, G)
-      
-      
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.Canvas)
-        % Change transformation of the shape to be at the given coordinates
-        set(obj.Canvas, 'Matrix', tform2tmat(g));
-        
-      end
-      
-    end
-    
-    
-    function styleImpl(obj, varargin)
-      %% STYLEIMPL
-      
-      
-      
-      % Set style on the underlying canvas
-      if nargin > 1
-        set(obj.VisualShape.Canvas, varargin{:});
-      end
       
     end
     

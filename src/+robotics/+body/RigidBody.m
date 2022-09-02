@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics.body.Body
+classdef RigidBody < robotics.body.Body
   %% RIGIDBODY
   % 
   %   ExternalForce
