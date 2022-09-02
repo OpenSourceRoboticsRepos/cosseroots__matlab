@@ -1,5 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics.body.Body ...
-    & matlab.mixin.Drawable
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics.body.Body
   %% RIGIDBODY
   % 
   %   ExternalForce
@@ -26,9 +25,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
-    
-    % Visual shape object
-    VisualShape (1, 1)
     
     % Spatial inertia matrix
     SpatialInertiaMatrix (6, 6) double
@@ -70,7 +66,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       % Construct object
       obj@robotics.body.Body();
-      obj@matlab.mixin.Drawable();
       
       % Set defaults
       set( ...
@@ -161,72 +156,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       
       v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
-      
-    end
-    
-  end
-  
-  
-  
-  %% MIXIN METHODS
-  methods ( Access = protected )
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      % Default value for canvas
-      hc = gobjects(1, 0);
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Create canvas for visual shape
-        canvas(obj.VisualShape, ax, varargin{:});
-        
-        % Append canvas
-        hc = [ hc , obj.VisualShape.Canvas ];
-        
-      end
-      
-      % If body has an external force
-      if ~isempty(obj.ExternalForce)
-        % Create canvas for external force
-        canvas(obj.ExternalForce, ax, varargin{:});
-        
-        % Append canvas
-        hc = [ hc , obj.ExternalForce.Canvas ];
-        
-      end
-      
-      % Set body's canvas to the visual shape's canvas
-      obj.Canvas = hggroup();
-      set(hc, 'Parent', obj.Canvas);
-      
-    end
-    
-    
-    function drawImpl(obj, t, g, varargin)
-      %% DRAWIMPL
-      
-      
-      
-      % Convert geometric transformation into position and rotation
-      [R, p] = tform2cart(g);
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Draw visual shape
-        draw(obj.VisualShape, p, R, varargin{:});
-        
-      end
-      
-      % If body has an external force
-      if ~isempty(obj.ExternalForce)
-        % Draw external force
-        draw(obj.ExternalForce, obj, t, robotics.state.kinematics(g), varargin{:});
-        
-      end
       
     end
     

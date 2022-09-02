@@ -28,17 +28,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
   
   
   
-  %% PUBLIC PROPERTIES
-  properties
-    
-    % Object representing the shape of the cross-section. Mostly just used in
-    % visualization
-    VisualShape (1, 1)
-    
-  end
-  
-  
-  
   %% USER-DEFINED PROPERTIES
   properties ( SetAccess = protected )
     
