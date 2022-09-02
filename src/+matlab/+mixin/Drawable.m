@@ -85,6 +85,19 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
       % And mark initialized
       obj.CanvasInitialized = true;
       
+      % Explicitly set parent of plot
+      set(obj.Canvas, 'Parent', ax);
+      
+    end
+    
+    
+    function style(obj, varargin)
+      %% STYLE Apply style to the drawable object
+      
+      
+      
+      styleImpl(obj, varargin{:});
+      
     end
     
     
@@ -161,8 +174,24 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
     
   end
   
+  
+  
   %% INTERNAL VISUALIZATION METHODS
   methods ( Access = protected )
+    
+    function styleImpl(obj, varargin)
+      %% STYLEIMPL
+      
+      
+      
+      % Set options passed if any
+      if nargin > 1
+        set(obj.Canvas, varargin{:});
+        
+      end
+      
+    end
+    
     
     function n = narginImpl(obj)
       %% NARGINIMPL
