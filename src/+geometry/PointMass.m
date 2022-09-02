@@ -1,4 +1,5 @@
-classdef PointMass < geometry.SpatialGeometry
+classdef PointMass < geometry.Geometry ...
+    & geometry.SpatialGeometry
   %% POINTMASS
   
   
@@ -11,6 +12,7 @@ classdef PointMass < geometry.SpatialGeometry
       
       
       
+      obj@geometry.Geometry();
       obj@geometry.SpatialGeometry();
       
     end

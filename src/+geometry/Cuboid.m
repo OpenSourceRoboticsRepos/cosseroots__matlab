@@ -1,18 +1,28 @@
-classdef Cuboid < geometry.SpatialGeometry
+classdef Cuboid < geometry.Geometry ...
+    & geometry.SpatialGeometry
   %% CUBOID
   %
   % CUBOID(WIDTH, DEPTH, HEIGHT)
   
   
   
-  %% PUBLIC PROPERTIES
-  properties ( SetAccess = protected )
+  %% READ-ONLY DEPENDENT PROPERTIES
+  properties ( Dependent , SetAccess = protected )
     
-    Width (1,1) double
+    Width (1, 1) double
     
-    Depth (1,1) double
+    Depth (1, 1) double
     
-    Height (1,1) double
+    Height (1, 1) double
+    
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Dimensions (1, 3) double
     
   end
   
@@ -26,13 +36,12 @@ classdef Cuboid < geometry.SpatialGeometry
       
       
       
+      obj@geometry.Geometry();
       obj@geometry.SpatialGeometry();
       
       set( ...
-            obj ...
-        , 'Width', w ...
-        , 'Depth', d ...
-        , 'Height', h ...
+          obj ...
+        , 'Dimensions', [ w , d , h ] ...
       );
       
     end
@@ -74,6 +83,42 @@ classdef Cuboid < geometry.SpatialGeometry
   
   
   
+  %% GETTERS
+  methods
+    
+    function v = get.Depth(obj)
+      %% GET.DEPTH
+      
+      
+      
+      v = obj.Dimensions(2);
+      
+    end
+    
+    
+    function v = get.Height(obj)
+      %% GET.HEIGHT
+      
+      
+      
+      v = obj.Dimensions(3);
+      
+    end
+    
+    
+    function v = get.Width(obj)
+      %% GET.WIDTH
+      
+      
+      
+      v = obj.Dimensions(1);
+      
+    end
+    
+  end
+  
+  
+  
   %% PROTECTED GEOMETRY METHODS
   methods ( Access = protected )
     
@@ -82,14 +127,20 @@ classdef Cuboid < geometry.SpatialGeometry
       
       
       
-      w = obj.Width;
-      d = obj.Depth;
-      h = obj.Height;
+      % Get all dimensions
+      dim = obj.Dimensions;
       
+      % Get width, depth, height
+      w = dim(1);
+      d = dim(2);
+      h = dim(3);
+      
+      % Calculate their squares
       w2 = w * w;
       d2 = d * d;
       h2 = h * h;
-
+      
+      % And calculate the inertia tensor
       it = 1 / 12 * diag([ h2 + d2 , w2 + h2 , w2 + d2 ]);
       
     end

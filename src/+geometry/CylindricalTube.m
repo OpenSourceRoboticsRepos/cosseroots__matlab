@@ -1,18 +1,8 @@
-classdef CylindricalTube < geometry.SpatialGeometry
+classdef CylindricalTube < geometry.Geometry ...
+    & geometry.SpatialGeometry
   %% CYLYNDRICALTUBE
   %
-  % CYLYNDRICALTUBE(RINNER, ROUTERs, HEIGHT)
-  
-  
-  
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Radius (1, 2) double
-    
-    Height (1, 1) double
-    
-  end
+  % CYLYNDRICALTUBE(RINNER, ROUTER, HEIGHT)
   
   
   
@@ -22,6 +12,17 @@ classdef CylindricalTube < geometry.SpatialGeometry
     InnerRadius (1, 1) double
     
     OuterRadius (1, 1) double
+    
+    Height (1, 1) double
+    
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( SetAccess = protected )
+    
+    Dimensions (1, 3) double
     
   end
   
@@ -42,12 +43,12 @@ classdef CylindricalTube < geometry.SpatialGeometry
       % OBJ = CYLINDRICALTUBE(___)
       nargoutchk(0, 1);
       
+      obj@geometry.Geometry();
       obj@geometry.SpatialGeometry();
       
       set( ...
           obj ...
-        , 'Radius', [ri, ro] ...
-        , 'Height', h ...
+        , 'Dimensions', [ sort([ri, ro]) , h ] ...
       );
       
     end
@@ -89,7 +90,6 @@ classdef CylindricalTube < geometry.SpatialGeometry
   
   
   
-  
   %% GETTERS
   methods
     
@@ -98,7 +98,7 @@ classdef CylindricalTube < geometry.SpatialGeometry
       
       
       
-      v = obj.Radius(1);
+      v = obj.Dimensions(1);
       
     end
     
@@ -108,23 +108,17 @@ classdef CylindricalTube < geometry.SpatialGeometry
       
       
       
-      v = obj.Radius(2);
+      v = obj.Dimensions(2);
       
     end
     
-  end
-  
-  
-  
-  %% SETTERS
-  methods
     
-    function set.Radius(obj, r)
-      %% SET.RADIUS
+    function v = get.Height(obj)
+      %% GET.HEIGHT
       
       
       
-      obj.Radius = sort(r);
+      v = obj.Dimensions(3);
       
     end
     

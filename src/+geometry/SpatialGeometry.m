@@ -1,4 +1,4 @@
-classdef SpatialGeometry < geometry.Geometry
+classdef SpatialGeometry < handle
   %% SPATIALGEOMETRY
   
   
@@ -11,7 +11,7 @@ classdef SpatialGeometry < geometry.Geometry
       
       
       
-      obj@geometry.Geometry();
+      obj@handle();
       
     end
     

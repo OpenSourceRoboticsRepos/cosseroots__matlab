@@ -1,4 +1,4 @@
-classdef PlanarGeometry < geometry.Geometry
+classdef PlanarGeometry < handle
   %% PLANARGEOMETRY
   
   
@@ -11,7 +11,7 @@ classdef PlanarGeometry < geometry.Geometry
       
       
       
-      obj@geometry.Geometry();
+      obj@handle();
       
     end
     

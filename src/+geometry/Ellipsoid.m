@@ -1,16 +1,8 @@
-classdef Ellipsoid < geometry.SpatialGeometry
+classdef Ellipsoid < geometry.Geometry ...
+    & geometry.SpatialGeometry
   %% ELLIPSOID
   %
   % ELLIPSOID(RADIUS)
-  
-  
-  
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Radius (1, 3) double
-    
-  end
   
   
   
@@ -25,6 +17,15 @@ classdef Ellipsoid < geometry.SpatialGeometry
   
   
   
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Radius (1, 3) double
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR
   methods
     
@@ -33,6 +34,7 @@ classdef Ellipsoid < geometry.SpatialGeometry
       
       
       
+      obj@geometry.Geometry();
       obj@geometry.SpatialGeometry();
       
       set( ...

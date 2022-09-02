@@ -1,16 +1,26 @@
-classdef Plate < geometry.PlanarGeometry
+classdef Plate < geometry.Geometry ...
+    & geometry.PlanarGeometry
   %% PLATE
   %
   % PLATE(WIDTH, HEIGHT)
   
   
   
-  %% PUBLIC PROPERTIES
-  properties ( SetAccess = protected )
+  %% READ-ONLY DEPENDENT PROPERTIES
+  properties ( Dependent , SetAccess = protected )
     
     Width (1,1) double
     
     Height (1,1) double
+    
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Dimensions (1, 2) double
     
   end
   
@@ -24,12 +34,12 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
+      obj@geometry.Geometry();
       obj@geometry.PlanarGeometry();
       
       set( ...
           obj ...
-        , 'Width', w ...
-        , 'Height', h ...
+        , 'Dimensions', [ w , h ] ...
       );
       
     end
@@ -56,20 +66,40 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
-      % SQUARE()
       % SQUARE(W)
-      narginchk(0, 1);
+      narginchk(1, 1);
       
       % SQUARE(___)
       % OBJ = SQUARE(___)
       nargoutchk(0, 1);
       
-      % SQUARE()
-      if nargin < 1 || isempty(w)
-        w = 1.0;
-      end
-      
       obj = geometry.Plate(w, w);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Height(obj)
+      %% GET.HEIGHT
+      
+      
+      
+      v = obj.Dimensions(2);
+      
+    end
+    
+    
+    function v = get.Width(obj)
+      %% GET.WIDTH
+      
+      
+      
+      v = obj.Dimensions(1);
       
     end
     
@@ -85,10 +115,8 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
-      w = obj.Width;
-      h = obj.Height;
-      
-      a = w * h;
+      % Calculate area
+      a = prod(obj.Dimensions);
       
     end
     
@@ -98,13 +126,18 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
-      w = obj.Width;
-      h = obj.Height;
+      % Get dimensions
+      dim = obj.Dimensions;
+      % And width and height
+      w = dim(1);
+      h = dim(2);
       
+      % Calculate some intermediate values
       wh = w * h;
       hh = h * h;
       ww = w * w;
       
+      % Calculate planar moment of inertia
       p = 1 / 12 * wh .* diag([ hh , ww ]);
       
       
@@ -116,13 +149,18 @@ classdef Plate < geometry.PlanarGeometry
       
       
       
-      w = obj.Width;
-      h = obj.Height;
+      % Get dimensions
+      dim = obj.Dimensions;
+      % And width and height
+      w = dim(1);
+      h = dim(2);
       
+      % Calculate some intermediate values
       wh = w * h;
       hh = h * h;
       ww = w * w;
       
+      % Calculate polar moment of inertia
       p = 1 / 6 * wh * ( ww + hh );
       
     end

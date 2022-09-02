@@ -1,16 +1,8 @@
-classdef Ellipse < geometry.PlanarGeometry
+classdef Ellipse < geometry.Geometry ...
+    & geometry.PlanarGeometry
   %% ELLIPSE
   %
   % ELLIPSE(RADIUS)
-  
-  
-  
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Radius (1, 2) double
-    
-  end
   
   
   
@@ -25,6 +17,15 @@ classdef Ellipse < geometry.PlanarGeometry
   
   
   
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Radius (1, 2) double
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR
   methods
     
@@ -33,6 +34,7 @@ classdef Ellipse < geometry.PlanarGeometry
       
       
       
+      obj@geometry.Geometry();
       obj@geometry.PlanarGeometry();
       
       set( ...
