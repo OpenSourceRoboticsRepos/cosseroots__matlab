@@ -1,5 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.body.Body ...
-    & matlab.mixin.Drawable
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.body.Body
   %% JOINT
   
   
@@ -36,7 +35,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
       
       % Construct object
       obj@robotics.body.Body();
-      obj@matlab.mixin.Drawable();
       
       % Set defaults
       set( ...
@@ -52,6 +50,21 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
       if nargin > 0
         set(obj, varargin{:});
       end
+      
+    end
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      n = 3;
       
     end
     
