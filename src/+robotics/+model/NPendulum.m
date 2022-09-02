@@ -20,7 +20,7 @@ classdef NPendulum < robotics.model.Model
       
       % Build tree
       for in = 1:n
-        bodies{in} = robotics.body.RigidBody.massless('VisualShape', visualization.shape.Cuboid(0.90, 0.50, 0.20));
+        bodies{in} = robotics.body.Cuboid(1, 0.90, 0.50, 0.20);
         
         % Parent index
         p = in - 1;
