@@ -1,12 +1,12 @@
 classdef Ellipsoid < geometry.Geometry ...
-    & geometry.SpatialGeometry
+    & geometry.Spatial
   %% ELLIPSOID
   %
-  % ELLIPSOID(RADIUS)
+  % ELLIPSOID()
   
   
   
-  %% DEPENDENT READ-ONLY RADIUS
+  %% DEPENDENT READ-ONLY PROPERTIES
   properties ( Dependent , SetAccess = protected )
     
     MajorRadius (1, 1) double
@@ -17,69 +17,32 @@ classdef Ellipsoid < geometry.Geometry ...
   
   
   
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    Radius (1, 3) double
-    
-  end
-  
-  
-  
   %% CONSTRUCTOR
   methods
     
-    function obj = Ellipsoid(major, minor1, minor2)
+    function obj = Ellipsoid(varargin)
       %% ELLIPSOID
       
       
       
+      % Construct object
       obj@geometry.Geometry();
-      obj@geometry.SpatialGeometry();
+      obj@geometry.Spatial();
       
+      % Set defaults
       set( ...
           obj ...
-        , 'Radius', [ major , minor1 , minor2 ] ...
+        , 'Dimensions', ones(1, 3) ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = unit()
-      %% UNIT
-      
-      
-      
-      obj = geometry.Ellipsoid(1.0, 1.0, 1.0);
-      
-    end
-    
-    
-    function obj = sphere(radius)
-      %% SPHERE
-      
-      
-      
-      % SPHERE()
-      % SPHERE(RADIUS)
-      narginchk(0, 1);
-      
-      % SPHERE(___)
-      % OBJ = SPHERE(___)
-      nargoutchk(0, 1);
-      
-      % SPHERE()
-      if nargin < 1 || isempty(radius)
-        radius = 1.0;
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
       end
-      
-      obj = geometry.Ellipsoid(radius, radius, radius);
       
     end
     
@@ -95,7 +58,7 @@ classdef Ellipsoid < geometry.Geometry ...
       
       
       
-      v = obj.Radius(1);
+      v = obj.Dimensions(1);
       
     end
     
@@ -105,7 +68,33 @@ classdef Ellipsoid < geometry.Geometry ...
       
       
       
-      v = obj.Radius([2,3]);
+      v = obj.Dimensions([2,3]);
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.MajorRadius(obj, v)
+      %% SET.MAJORRADIUS
+      
+      
+      
+      obj.Dimensions(1) = v;
+      
+    end
+    
+    
+    function set.MinorRadius(obj, v)
+      %% SET.MINORRADIUS
+      
+      
+      
+      obj.Dimensions([2,3]) = v;
       
     end
     
@@ -121,10 +110,15 @@ classdef Ellipsoid < geometry.Geometry ...
       
       
       
-      a = obj.Radius(1);
-      b = obj.Radius(2);
-      c = obj.Radius(3);
+      % Get all dimensions
+      dims = obj.Dimensions;
       
+      % And split
+      a = dims(1);
+      b = dims(2);
+      c = dikm(3);
+      
+      % Pre-calculate various products
       a2 = a * a;
       b2 = b * b;
       c2 = c * c;

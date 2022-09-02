@@ -4,16 +4,41 @@ classdef Geometry < handle ...
   
   
   
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected , PartialMatchPriority = 2 )
+    
+    Dimensions (1, :) double
+  
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Geometry()
+    function obj = Geometry(varargin)
       %% GEOMETRY
       
       
       
+      % Construct weekend
       obj@handle();
       obj@matlab.mixin.SetGet();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Dimensions', zeros(1, 0) ...
+      );
+      
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
+      end
       
     end
     

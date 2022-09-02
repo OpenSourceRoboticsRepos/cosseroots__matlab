@@ -1,5 +1,5 @@
 classdef Cuboid < geometry.Geometry ...
-    & geometry.SpatialGeometry
+    & geometry.Spatial
   %% CUBOID
   %
   % CUBOID(WIDTH, DEPTH, HEIGHT)
@@ -9,20 +9,11 @@ classdef Cuboid < geometry.Geometry ...
   %% READ-ONLY DEPENDENT PROPERTIES
   properties ( Dependent , SetAccess = protected )
     
-    Width (1, 1) double
+    Width  (1, 1) double
     
-    Depth (1, 1) double
+    Depth  (1, 1) double
     
     Height (1, 1) double
-    
-  end
-  
-  
-  
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    Dimensions (1, 3) double
     
   end
   
@@ -31,51 +22,29 @@ classdef Cuboid < geometry.Geometry ...
   %% CONSTRUCTOR
   methods
     
-    function obj = Cuboid(w, d, h)
+    function obj = Cuboid(varargin)
       %% CUBOID
       
       
       
+      % Construct object
       obj@geometry.Geometry();
-      obj@geometry.SpatialGeometry();
+      obj@geometry.Spatial();
       
+      % Set defaults
       set( ...
           obj ...
-        , 'Dimensions', [ w , d , h ] ...
+        , 'Dimensions', ones(1, 3) ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = unit()
-      %% UNIT
-      
-      
-      
-      obj = geometry.Cuboid(1, 1, 1);
-      
-    end
-    
-    
-    function obj = cube(s)
-      %% CUBE
-      
-      
-      
-      % CUBE(S)
-      narginchk(1, 1);
-      
-      % CUBE(___)
-      % OBJ = CUBE(___)
-      nargoutchk(0, 1);
-      
-      obj = geometry.Cuboid(s, s, s);
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
+      end
       
     end
     
@@ -119,6 +88,42 @@ classdef Cuboid < geometry.Geometry ...
   
   
   
+  %% SETTERS
+  methods
+    
+    function set.Depth(obj, v)
+      %% SET.DEPTH
+      
+      
+      
+      obj.Dimensions(2) = v;
+      
+    end
+    
+    
+    function set.Height(obj, v)
+      %% SET.HEIGHT
+      
+      
+      
+      obj.Dimensions(3) = v;
+      
+    end
+    
+    
+    function set.Width(obj, v)
+      %% SET.WIDTH
+      
+      
+      
+      obj.Dimensions(1) = v;
+      
+    end
+    
+  end
+  
+  
+  
   %% PROTECTED GEOMETRY METHODS
   methods ( Access = protected )
     
@@ -128,14 +133,14 @@ classdef Cuboid < geometry.Geometry ...
       
       
       % Get all dimensions
-      dim = obj.Dimensions;
+      dims = obj.Dimensions;
       
-      % Get width, depth, height
-      w = dim(1);
-      d = dim(2);
-      h = dim(3);
+      % And split
+      w = dims(1);
+      d = dims(2);
+      h = dims(3);
       
-      % Calculate their squares
+      % Pre-calculate various products
       w2 = w * w;
       d2 = d * d;
       h2 = h * h;

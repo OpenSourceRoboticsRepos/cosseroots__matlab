@@ -1,5 +1,5 @@
 classdef Plate < geometry.Geometry ...
-    & geometry.PlanarGeometry
+    & geometry.Planar
   %% PLATE
   %
   % PLATE(WIDTH, HEIGHT)
@@ -17,63 +17,32 @@ classdef Plate < geometry.Geometry ...
   
   
   
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    Dimensions (1, 2) double
-    
-  end
-  
-  
-  
   %% CONSTRUCTOR
   methods
     
-    function obj = Plate(w, h)
+    function obj = Plate(varargin)
       %% PLATE
       
       
       
+      % Construct object
       obj@geometry.Geometry();
-      obj@geometry.PlanarGeometry();
+      obj@geometry.Planar();
       
+      % Set defaults
       set( ...
           obj ...
-        , 'Dimensions', [ w , h ] ...
+        , 'Dimensions', ones(1, 2) ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = unit()
-      %% UNIT
-      
-      
-      
-      obj = geometry.Plate(1.0, 1.0);
-      
-    end
-    
-    
-    function obj = square(w)
-      %% SQUARE
-      
-      
-      
-      % SQUARE(W)
-      narginchk(1, 1);
-      
-      % SQUARE(___)
-      % OBJ = SQUARE(___)
-      nargoutchk(0, 1);
-      
-      obj = geometry.Plate(w, w);
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
+      end
       
     end
     
@@ -100,6 +69,32 @@ classdef Plate < geometry.Geometry ...
       
       
       v = obj.Dimensions(1);
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Height(obj, v)
+      %% SET.HEIGHT
+      
+      
+      
+      obj.Dimensions(2) = v;
+      
+    end
+    
+    
+    function set.Width(obj, v)
+      %% SET.WIDTH
+      
+      
+      
+      obj.Dimensions(1) = v;
       
     end
     
@@ -149,13 +144,14 @@ classdef Plate < geometry.Geometry ...
       
       
       
-      % Get dimensions
+      % Get all dimensions
       dim = obj.Dimensions;
-      % And width and height
+      
+      % And split
       w = dim(1);
       h = dim(2);
       
-      % Calculate some intermediate values
+      % Pre-calculate various products
       wh = w * h;
       hh = h * h;
       ww = w * w;

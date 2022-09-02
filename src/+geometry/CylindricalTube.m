@@ -1,5 +1,5 @@
 classdef CylindricalTube < geometry.Geometry ...
-    & geometry.SpatialGeometry
+    & geometry.Spatial
   %% CYLYNDRICALTUBE
   %
   % CYLYNDRICALTUBE(RINNER, ROUTER, HEIGHT)
@@ -13,16 +13,7 @@ classdef CylindricalTube < geometry.Geometry ...
     
     OuterRadius (1, 1) double
     
-    Height (1, 1) double
-    
-  end
-  
-  
-  
-  %% INTERNAL PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Dimensions (1, 3) double
+    Height      (1, 1) double
     
   end
   
@@ -31,58 +22,29 @@ classdef CylindricalTube < geometry.Geometry ...
   %% CONSTRUCTOR
   methods
     
-    function obj = CylindricalTube(ri, ro, h)
+    function obj = CylindricalTube(varargin)
       %% CYLINDRICALTUBE
       
       
       
-      % CYLINDRICALTUBE(RINNER, ROUTER, HEIGHT)
-      narginchk(3, 3);
-      
-      % CYLINDRICALTUBE(___)
-      % OBJ = CYLINDRICALTUBE(___)
-      nargoutchk(0, 1);
-      
+      % Construct object
       obj@geometry.Geometry();
-      obj@geometry.SpatialGeometry();
+      obj@geometry.Spatial();
       
+      % Set defaults
       set( ...
           obj ...
-        , 'Dimensions', [ sort([ri, ro]) , h ] ...
+        , 'Dimensions', ones(1, 3) ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = unit()
-      %% UNIT
-      
-      
-      
-      obj = geometry.CylindricalTube(0.0 , 1.0, 1.0);
-      
-    end
-    
-    
-    function obj = cylinder(radius, height)
-      %% CYLINDER
-      
-      
-      
-      % CYLINDER(RADIUS, HEIGHT)
-      narginchk(2, 2);
-      
-      % CYLINDER(___)
-      % OBJ = CYLINDER(___)
-      nargoutchk(0, 1);
-      
-      obj = geometry.CylindricalTube(0.0 , radius, height);
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
+      end
       
     end
     
@@ -126,6 +88,42 @@ classdef CylindricalTube < geometry.Geometry ...
   
   
   
+  %% SETTERS
+  methods
+    
+    function set.InnerRadius(obj, v)
+      %% SET.INNERRADIUS
+      
+      
+      
+      obj.Dimensions(1) = v;
+      
+    end
+    
+    
+    function set.OuterRadius(obj, v)
+      %% SET.OUTERRADIUS
+      
+      
+      
+      obj.Dimensions(2) = v;
+      
+    end
+    
+    
+    function set.Height(obj, v)
+      %% SET.HEIGHT
+      
+      
+      
+      obj.Dimensions(3) = v;
+      
+    end
+    
+  end
+  
+  
+  
   %% PROTECTED GEOMETRY METHODS
   methods ( Access = protected )
     
@@ -134,9 +132,15 @@ classdef CylindricalTube < geometry.Geometry ...
       
       
       
-      ri = obj.Radius(1);
-      ro = obj.Radius(2);
+      % Get all dimensions
+      dims = obj.Dimensions;
       
+      % And split
+      ri = dims(1);
+      ro = dims(2);
+      h  = dims(3);
+      
+      % Pre-calculate various products
       ri2 = ri * ri;
       ro2 = ro * ro;
       h2   = h * h;

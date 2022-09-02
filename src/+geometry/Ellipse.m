@@ -1,8 +1,8 @@
 classdef Ellipse < geometry.Geometry ...
-    & geometry.PlanarGeometry
+    & geometry.Planar
   %% ELLIPSE
   %
-  % ELLIPSE(RADIUS)
+  % ELLIPSE()
   
   
   
@@ -17,56 +17,32 @@ classdef Ellipse < geometry.Geometry ...
   
   
   
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    Radius (1, 2) double
-    
-  end
-  
-  
-  
   %% CONSTRUCTOR
   methods
     
-    function obj = Ellipse(major, minor)
+    function obj = Ellipse(varargin)
       %% ELLIPSE
       
       
       
+      % Construct object
       obj@geometry.Geometry();
-      obj@geometry.PlanarGeometry();
+      obj@geometry.Planar();
       
+      % Set defaults
       set( ...
           obj ...
-        , 'Radius', [ major , minor ] ...
+        , 'Dimensions', ones(1, 2) ...
       );
       
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = unit()
-      %% UNIT
-      
-      
-      
-      obj = geometry.Ellipse(1.0, 1.0);
-      
-    end
-    
-    
-    function obj = circle(r)
-      %% CIRCLE
-      
-      
-      
-      obj = geometry.Ellipse(r, r);
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+        
+      end
       
     end
     
@@ -82,7 +58,7 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      v = obj.Radius(1);
+      v = obj.Dimensions(1);
       
     end
     
@@ -92,7 +68,33 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      v = obj.Radius(2);
+      v = obj.Dimensions(2);
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.MajorRadius(obj, v)
+      %% SET.MAJORRADIUS
+      
+      
+      
+      obj.Dimensions(1) = v;
+      
+    end
+    
+    
+    function set.MinorRadius(obj, v)
+      %% SET.MINORRADIUS
+      
+      
+      
+      obj.Dimensions(2) = v;
       
     end
     
@@ -108,7 +110,7 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      a = pi * prod(obj.Radius);
+      a = pi * prod(obj.Dimensions);
       
     end
     
@@ -131,10 +133,12 @@ classdef Ellipse < geometry.Geometry ...
       ct = cos(t);
       st = sin(t);
       
-      % Get major and minor axis
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
+      % Get all dimensions
+      dims  = obj.Dimensions;
+      
+      % And split
+      r1 = dims(1);
+      r2 = dims(2);
       
       % Perimeter of inner and outer ring
       x = r1 * ct;
@@ -148,9 +152,12 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
+      % Get all dimensions
+      dims  = obj.Dimensions;
+      
+      % And split
+      r1 = dims(1);
+      r2 = dims(2);
       
       p = pi / 4 * r1 * r2 * diag([r2 * r2 , r1 * r1]);
       
@@ -162,9 +169,12 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      r  = obj.Radius;
-      r1 = r(1);
-      r2 = r(2);
+      % Get all dimensions
+      dims  = obj.Dimensions;
+      
+      % And split
+      r1 = dims(1);
+      r2 = dims(2);
       
       p = pi / 2 * r1 * r2 * ( r1 * r1 + r2 * r2 );
       
