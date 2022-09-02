@@ -1,16 +1,14 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < visualization.shape.SpatialShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < geometry.CylindricalTube ...
+    & visualization.shape.Shape ...
+    & visualization.shape.SpatialShape
   %% CYLYNDRICALTUBE
   %
-  % CYLYNDRICALTUBE(RADIUS, HEIGHT)
+  % CYLYNDRICALTUBE(RINNER, ROUTER, HEIGHT)
   
   
   
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
-    
-    Radius (1, 2) double
-    
-    Height (1, 1) double
     
     NFaces (1, 1) double
     
@@ -18,39 +16,21 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
   
   
   
-  %% READ-ONLY DEPENDENT PROPERTIES
-  properties ( Dependent , SetAccess = protected )
-    
-    InnerRadius (1, 1) double
-    
-    OuterRadius (1, 1) double
-    
-  end
-  
-  
-  
-  %% CONSTRUCTOR
+  %% CONSTRUCTOR METHODS
   methods
     
-    function obj = CylindricalTube(rinner, router, h)
-      %% CYLINDRICALTUBE
+    function obj = CylindricalTube(ri, ro, h)
+      %% CYLYNDRICALTUBE
       
       
       
-      % CYLINDRICALTUBE(RINNER, ROUTER, HEIGHT)
-      narginchk(3, 3);
-      
-      % CYLINDRICALTUBE(___)
-      % OBJ = CYLINDRICALTUBE(___)
-      nargoutchk(0, 1);
-      
+      obj@geometry.CylindricalTube(ri, ro, h);
+      obj@visualization.shape.Shape();
       obj@visualization.shape.SpatialShape();
       
       set( ...
           obj ...
-        , 'Radius', [rinner, router] ...
-        , 'Height', h ...
-        , 'NFaces', 23 ...
+        , 'NFaces', 13 ...
       );
       
     end
@@ -77,52 +57,14 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       
       
       
-      % CYLINDER()
-      % CYLINDER(RADIUS)
       % CYLINDER(RADIUS, HEIGHT)
-      narginchk(0, 2);
+      narginchk(2, 2);
       
       % CYLINDER(___)
       % OBJ = CYLINDER(___)
       nargoutchk(0, 1);
       
-      % CYLINDER()
-      if nargin < 1 || isempty(radius)
-        radius = 1.0;
-      end
-      
-      % CYLINDER(RADIUS)
-      if nargin < 2 || isempty(height)
-        height = 1.0;
-      end
-      
       obj = visualization.shape.CylindricalTube(0.0 , radius, height);
-      
-    end
-    
-  end
-  
-  
-  
-  %% GETTERS
-  methods
-    
-    function v = get.InnerRadius(obj)
-      %% GET.INNERRADIUS
-      
-      
-      
-      v = obj.Radius(1);
-      
-    end
-    
-    
-    function v = get.OuterRadius(obj)
-      %% GET.OUTERRADIUS
-      
-      
-      
-      v = obj.Radius(2);
       
     end
     
@@ -133,12 +75,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
   %% SETTERS
   methods
     
-    function set.Radius(obj, v)
-      %% SET.RADIUS
+    function set.NFaces(obj, n)
+      %% SET.NFACES
       
       
       
-      obj.Radius = sort(v);
+      obj.NFaces = max(4, n);
       
     end
     
@@ -164,33 +106,35 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       % Make faces of outer surface
       fs = [ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ];
       
-      % Add inner surface if needed
-      if obj.Radius(1) > 0
-        fs = [ ...
-          fs ; ...
-          fs + 2 * n ; ...
-        ];
-      
-      end
+      % Inner radius
+      ri = obj.Dimensions(1);
       
       % Bottom and top faces
       fb = 1:n;
       ft = fb + n;
       
-      % Add inner hole to patch
-      if obj.Radius(1) > 0
+      % Number of NaN paddings in surface things
+      npad = n;
+      
+      % Add stuff if the inner surface is non-zero
+      if ri > 0
+        % Add inner surface
+        fs = [ ...
+          fs ; ...
+          fs + 2 * n ; ...
+        ];
+        
+        % Add hole at top and bottom
         fb = [ fb , fb(1) ];
         fb = [ fb , fb + 2 * n ];
         ft = fb + n;
         
+        % Padding number changes
+        npad = n + n + 2;
+        
       end
       
-      % Ensure all faces have the same dimensions
-      if n < 4
-        fb = padarray(fb, [0, 4 - n], NaN, 'post');
-        ft = padarray(ft, [0, 4 - n], NaN, 'post');
-      end
-      fs = padarray(fs, [0, size(fb,2 ) - size(fs, 2)], NaN, 'post');
+      fs = padarray(fs, [0, npad - 4], NaN, 'post');
       
       % All faces together
       f = [ fb ; fs ; ft ];
@@ -215,25 +159,21 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalTube < vi
       Y = kron([  1.0 ;  1.0  ], sin(phi));
       Z = kron([ -0.5 ; + 0.5 ], ones(n, 1));
       
+      % Get dimensions
+      dim = obj.Dimensions;
+      ri = dim(1);
+      ro = dim(2);
+      h  = dim(3);
+      
       % Add coordinates into one big matrix
-      v = cat( ...
-                2 ...
-              , obj.Radius(2) * X ...
-              , obj.Radius(2) * Y ...
-              , obj.Height * Z ...
-            );
+      v = [ X , Y , Z ] .* repmat(dim([2, 2, 3]), 2 * n, 1);
+      
       % Add vertices of inner surface if needed
-      if obj.Radius(1) > 0
-        v = cat( ...
-            1 ...
-          , v ...
-          , cat( ...
-              2 ...
-            , obj.Radius(1) * X ...
-            , obj.Radius(1) * Y ...
-            , obj.Height * Z ...
-          ) ...
-        );
+      if ri > 0
+        v = [ ...
+          v ; ...
+          [ X , Y , Z ] .* repmat(dim([1, 1, 3]), 2 * n, 1) ; ...
+        ];
       
       end
       

@@ -1,4 +1,6 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualization.shape.SpatialShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < geometry.Ellipsoid ...
+    & visualization.shape.Shape ...
+    & visualization.shape.SpatialShape
   %% ELLIPSOID
   %
   % ELLIPSOID(RADIUS)
@@ -8,20 +10,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
-    Radius (1, 3) double
-    
     NFaces (1, 1) double
-    
-  end
-  
-  
-  
-  %% DEPENDENT READ-ONLY RADIUS
-  properties ( Dependent , SetAccess = protected )
-    
-    MajorRadius (1, 1) double
-    
-    MinorRadius (1, 2) double
     
   end
   
@@ -35,11 +24,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       
       
       
+      obj@geometry.Ellipsoid(major, minor1, minor2);
+      obj@visualization.shape.Shape();
       obj@visualization.shape.SpatialShape();
       
       set( ...
           obj ...
-        , 'Radius', [ major , minor1 , minor2 ] ...
         , 'NFaces', 13 ...
       );
       
@@ -75,32 +65,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipsoid < visualiz
       nargoutchk(0, 1);
       
       obj = visualization.shape.Ellipsoid(radius, radius, radius);
-      
-    end
-    
-  end
-  
-  
-  
-  %% GETTERS
-  methods
-    
-    function v = get.MajorRadius(obj)
-      %% GET.MAJORRADIUS
-      
-      
-      
-      v = obj.Radius(1);
-      
-    end
-    
-    
-    function v = get.MinorRadius(obj)
-      %% MINORRADIUS
-      
-      
-      
-      v = obj.Radius([2,3]);
       
     end
     

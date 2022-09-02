@@ -1,4 +1,6 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualization.shape.SpatialShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < geometry.PointMass ...
+    & visualization.shape.Shape ...
+    & visualization.shape.SpatialShape
   %% POINTMASS
   
   
@@ -11,6 +13,8 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
       
       
       
+      obj@geometry.PointMass();
+      obj@visualization.shape.Shape();
       obj@visualization.shape.SpatialShape();
       
     end
@@ -22,7 +26,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function f = facesImpl(obj)
+    function f = facesImpl(~)
       %% FACESIMPL
       
       
@@ -32,12 +36,27 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PointMass < visualiz
     end
     
     
-    function v = verticesImpl(obj)
+    function v = verticesImpl(~)
       %% VERTICESIMPL
       
       
       
       v = zeros(1, 3);
+      
+    end
+    
+    
+    function s = defaultstyleImpl(~)
+      %% DEFAULTSTYLEIMPL
+      
+      
+      
+      s = { ...
+          'Marker'          , 'o' ...
+        , 'MarkerSize'      , 12 ...
+        , 'MarkerFaceColor' , [ 0.666 , 0.666 , 0.666 ] ...
+        , 'MarkerEdgeColor' , [ 0.333 , 0.333 , 0.333 ] ...
+      };
       
     end
     

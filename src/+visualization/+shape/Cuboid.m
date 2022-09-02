@@ -1,24 +1,11 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualization.shape.SpatialShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < geometry.Cuboid ...
+    & visualization.shape.Shape ...
+    & visualization.shape.SpatialShape
   %% CUBOID
-  %
-  % CUBOID(WIDTH, DEPTH, HEIGHT)
   
   
   
-  %% PUBLIC PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Width (1,1) double
-    
-    Depth (1,1) double
-    
-    Height (1,1) double
-    
-  end
-  
-  
-  
-  %% CONSTRUCTOR
+  %% CONSTRUCTOR METHODS
   methods
     
     function obj = Cuboid(w, d, h)
@@ -26,14 +13,9 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
       
       
+      obj@geometry.Cuboid(w, d, h);
+      obj@visualization.shape.Shape();
       obj@visualization.shape.SpatialShape();
-      
-      set( ...
-          obj ...
-        , 'Width', w ...
-        , 'Depth', d ...
-        , 'Height', h ...
-      );
       
     end
     
@@ -100,15 +82,19 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Cuboid < visualizati
       
       
       % Build coordinates
-      v = 1 / 2 .* cat( ...
-          2 ...
-        , obj.Width  * [ -1 ; +1 ; +1 ; -1 ; -1 ; +1 ; +1 ; -1 ] ...
-        , obj.Depth  * [ +1 ; +1 ; -1 ; -1 ; +1 ; +1 ; -1 ; -1 ] ...
-        , obj.Height * [ +1 ; +1 ; +1 ; +1 ; -1 ; -1 ; -1 ; -1 ] ...
-      );
+      v = 1 / 2 .* [ ...
+        -1 , +1 , -1 ; ...
+        +1 , +1 , -1 ; ...
+        +1 , -1 , -1 ; ...
+        -1 , -1 , -1 ; ...
+        -1 , +1 , +1 ; ...
+        +1 , +1 , +1 ; ...
+        +1 , -1 , +1 ; ...
+        -1 , -1 , +1 ; ...
+      ] .* repmat(obj.Dimensions, 8, 1);
       
     end
     
   end
-  
+
 end

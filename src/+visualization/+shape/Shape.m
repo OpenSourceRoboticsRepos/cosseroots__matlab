@@ -1,7 +1,16 @@
 classdef Shape < handle ...
-    & matlab.mixin.Drawable ...
-    & matlab.mixin.SetGet
+    & matlab.mixin.SetGet ...
+    & matlab.mixin.Drawable
   %% SHAPE
+  
+  
+  
+  %% PUBLIC TRANSIENT PROPERTIES
+  properties ( Transient )
+    
+    Parent
+    
+  end
   
   
   
@@ -14,8 +23,9 @@ classdef Shape < handle ...
       
       
       obj@handle();
-      obj@matlab.mixin.Drawable();
       obj@matlab.mixin.SetGet();
+      obj@matlab.mixin.Drawable();
+      
       
     end
     
@@ -26,22 +36,22 @@ classdef Shape < handle ...
   %% VISUALIZATION METHODS
   methods ( Sealed )
     
-    function v = vertices(obj)
+    function v = vertices(obj, varargin)
       %% VERTICES
       
       
       
-      v = verticesImpl(obj);
+      v = verticesImpl(obj, varargin{:});
       
     end
     
     
-    function f = faces(obj)
+    function f = faces(obj, varargin)
       %% FACES
       
       
       
-      f = facesImpl(obj);
+      f = facesImpl(obj, varargin{:});
       
     end
     
@@ -49,15 +59,31 @@ classdef Shape < handle ...
   
   
   
-  %% INTERNAL METHODS
+  %% ABSTRACT INTERNAL IMPLEMENTATION METHODS
   methods ( Abstract , Access = protected )
     
-    v = verticesImpl(obj)
+    v = verticesImpl(obj, varargin)
       %% VERTICESIMPL
     
     
-    f = facesImpl(obj)
+    f = facesImpl(obj, varargin)
       %% FACESIMPL
+    
+  end
+  
+  
+  
+  %% INTERNAL IMPLEMENTATION METHODS
+  methods ( Access = protected )
+    
+    function s = defaultstyleImpl(obj)
+      %% DEFAULTSTYLEIMPL
+      
+      
+      
+      s = {};
+      
+    end
     
   end
   
@@ -66,35 +92,53 @@ classdef Shape < handle ...
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, p, R, varargin)
+    function s = defaultstyle(obj)
+      %% DEFAULTSTYLE
+      
+      
+      
+      % Get default styles
+      s = defaultstyleImpl(obj);
+      
+      % If provided as a structure, convert to a cell array
+      if isstruct(s)
+        s = struct2varargin(s);
+      end
+      
+    end
+    
+    
+    function canvasImpl(obj, ax, varargin)
       %% CANVASIMPL
       
       
       
       % Create canvas
       obj.Canvas = patch( ...
-          obj.Axes ...
-        , 'Faces'     , faces(obj) ...
-        , 'Vertices'  , vertices(obj) ...
+          ax ...
+        , 'Faces'     , faces(obj, varargin{:}) ...
+        , 'Vertices'  , vertices(obj, varargin{:}) ...
         , 'FaceColor' , [ 0.666 , 0.666 , 0.666 ] ...
         , 'EdgeColor' , [ 0.333 , 0.333 , 0.333 ] ...
         , 'LineWidth' , 1.5 ...
-        , varargin{:} ...
       );
+      
+      % Get default style for the shape
+      s = defaultstyle(obj);
+      
+      % Set if there are any
+      if numel(s) > 0
+        set(obj.Canvas, s{:});
+        
+      end
       
     end
     
     
-    function drawImpl(obj, p, R, varargin)
+    function drawImpl(obj, varargin)
       %% DRAWIMPL
       
       
-            
-      % Update canvas
-      set( ...
-          obj.Canvas ...
-        , 'Vertices', vertices(obj) * transpose(R) + transpose(p) ...
-      );
       
     end
     

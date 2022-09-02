@@ -1,18 +1,9 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualization.shape.PlanarShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < geometry.Plate ...
+    & visualization.shape.Shape ...
+    & visualization.shape.PlanarShape
   %% PLATE
   %
   % PLATE(WIDTH, HEIGHT)
-  
-  
-  
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Width (1,1) double
-    
-    Height (1,1) double
-    
-  end
   
   
   
@@ -24,13 +15,9 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
       
       
       
+      obj@geometry.Plate(w, h);
+      obj@visualization.shape.Shape();
       obj@visualization.shape.PlanarShape();
-      
-      set( ...
-          obj ...
-        , 'Width', w ...
-        , 'Height', h ...
-      );
       
     end
     
@@ -74,27 +61,28 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Plate < visualizatio
   %% GEOMETRY METHODS
   methods ( Access = protected )
     
-    function v = verticesImpl(obj)
-      %% VERTICESIMPL
-      
-      
-      
-      % Build coordinates
-      v = 1 / 2 .* cat( ...
-              2 ...
-            , obj.Width  .* [ +1 ; -1 ; -1 ; +1 ; +1 ] ...
-            , obj.Height .* [ +1 ; +1 ; -1 ; -1 ; +1 ] ...
-          );
-      
-    end
-    
-    
     function f = facesImpl(obj)
       %% FACESIMPL
       
       
       
       f = [ 1 , 2 , 3 , 4 ];
+      
+    end
+    
+    
+    function v = verticesImpl(obj)
+      %% VERTICESIMPL
+      
+      
+      
+      % Build coordinates
+      v = 1 / 2 * [ ...
+        -1 , +1 ; ...
+        +1 , +1 ; ...
+        +1 , -1 ; ...
+        -1 , -1 ; ...
+      ] .* repmat(obj.Dimensions, 4, 1);
       
     end
     

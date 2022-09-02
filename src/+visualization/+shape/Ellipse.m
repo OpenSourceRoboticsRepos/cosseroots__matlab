@@ -1,27 +1,16 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualization.shape.PlanarShape
+classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < geometry.Ellipse ...
+    & visualization.shape.Shape ...
+    & visualization.shape.PlanarShape
   %% ELLIPSE
   %
   % ELLIPSE(RADIUS)
   
   
   
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    Radius (1, 2) double
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
     
     NFaces (1, 1) double
-    
-  end
-  
-  
-  
-  %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent , SetAccess = protected )
-    
-    MajorRadius (1, 1) double
-    
-    MinorRadius (1, 1) double
     
   end
   
@@ -35,11 +24,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       
       
+      obj@geometry.Ellipse(major, minor);
+      obj@visualization.shape.Shape();
       obj@visualization.shape.PlanarShape();
       
       set( ...
           obj ...
-        , 'Radius', [ major , minor ] ...
         , 'NFaces', 23 ...
       );
       
@@ -68,32 +58,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Ellipse < visualizat
       
       
       obj = visualization.shape.Ellipse(r, r);
-      
-    end
-    
-  end
-  
-  
-  
-  %% GETTERS
-  methods
-    
-    function v = get.MajorRadius(obj)
-      %% GET.MAJORRADIUS
-      
-      
-      
-      v = obj.Radius(1);
-      
-    end
-    
-    
-    function v = get.MinorRadius(obj)
-      %% GET.MINORRADIUS
-      
-      
-      
-      v = obj.Radius(2);
       
     end
     
