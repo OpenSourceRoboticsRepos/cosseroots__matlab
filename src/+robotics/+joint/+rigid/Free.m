@@ -54,24 +54,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
       
     end
     
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      obj.Canvas = gobjects(1, 0);
-      
-    end
-    
-    
-    function drawImpl(obj, t, g, q, varargin)
-      %% DRAWIMPL
-      
-      
-      
-    end
-    
   end
   
 end
