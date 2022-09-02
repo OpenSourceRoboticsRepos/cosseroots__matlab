@@ -68,11 +68,12 @@ classdef RigidBody < robotics.body.Body
       obj@robotics.body.Body();
       
       % Set defaults
+      vs = viz.shape.PointMass();
       set( ...
           obj ...
         , 'ExternalForce'         , robotics.force.Void() ...
-        , 'VisualShape'           , visualization.shape.PointMass() ...
-        , 'SpatialInertiaMatrix'  , eye(6, 6) ...
+        , 'VisualShape'           , vs ...
+        , 'SpatialInertiaMatrix'  , spatialinertiamatrix(vs, 1) ...
       );
       
       % Set user-defined properties
@@ -80,47 +81,6 @@ classdef RigidBody < robotics.body.Body
         set(obj, varargin{:});
       end
     
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = massless(varargin)
-      %% MASSLESS
-      
-      
-      % Mass of body
-      m = 0;
-      
-      obj = robotics.body.RigidBody( ...
-          'VisualShape'         , visualization.shape.PointMass() ...
-        , 'SpatialInertiaMatrix', blkdiag(m * eye(3, 3), m * eye(3, 3)) ...
-        , varargin{:} ...
-      );
-      
-    end
-    
-    
-    function obj = unitcuboid(varargin)
-      %% UNITCUBOID
-      
-      
-      
-      % Mass of body
-      m = 1;
-      % Side length of cube
-      sl = 1.0;
-      
-      obj = robotics.body.RigidBody( ...
-          'VisualShape'           , visualization.shape.Cuboid.cube(sl) ...
-        , 'SpatialInertiaMatrix'  , blkdiag(m * inertiatensor(geometry.Cuboid.cube(sl)), m * eye(3, 3)) ...
-        , varargin{:} ...
-      );
-      
     end
     
   end
