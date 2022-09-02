@@ -1,13 +1,13 @@
-classdef PlanarGeometry < handle
-  %% PLANARGEOMETRY
+classdef Planar < handle
+  %% PLANAR
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = PlanarGeometry()
-      %% PLANARGEOMETRY
+    function obj = Planar()
+      %% PLANAR
       
       
       
@@ -19,7 +19,7 @@ classdef PlanarGeometry < handle
   
   
   
-  %% GEOMETRY METHODS
+  %%  METHODS
   methods ( Sealed )
     
     function a = area(obj)

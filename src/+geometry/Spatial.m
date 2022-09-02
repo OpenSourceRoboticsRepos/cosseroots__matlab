@@ -1,13 +1,13 @@
-classdef SpatialGeometry < handle
-  %% SPATIALGEOMETRY
+classdef Spatial < handle
+  %% SPATIAL
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = SpatialGeometry()
-      %% SPATIALGEOMETRY
+    function obj = Spatial()
+      %% SPATIAL
       
       
       
@@ -21,6 +21,16 @@ classdef SpatialGeometry < handle
   
   %% GEOMETRY METHODS
   methods ( Sealed )
+    
+    function im = spatialinertiamatrix(obj, m)
+      %% SPATIALINERTIAMATRIX
+      
+      
+      
+      im = m * blkdiag(inertiatensor(obj), eye(3, 3));
+      
+    end
+    
     
     function it = inertiatensor(obj)
       %% INERTIATENSOR
