@@ -15,7 +15,7 @@ classdef Cuboid < robotics.body.RigidBody
       obj@robotics.body.RigidBody();
       
       % Create visual shape
-      vs = viz.shape.Cuboid(w, d, h);
+      vs = viz.shape.Cuboid('Width', w, 'Depth', d, 'Height', h);
       
       % Set defaults
       set( ...
@@ -25,7 +25,7 @@ classdef Cuboid < robotics.body.RigidBody
       );
       
       % Set user-defined properties
-      if nargin > 0 
+      if nargin > 4
         set(obj, varargin{:});
       end
       

@@ -25,7 +25,7 @@ classdef PointMass < robotics.body.RigidBody
       );
       
       % Set user-defined properties
-      if nargin > 0 
+      if nargin > 1
         set(obj, varargin{:});
       end
       
