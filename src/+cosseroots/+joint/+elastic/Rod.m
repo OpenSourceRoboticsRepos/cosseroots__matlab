@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint.elastic.ElasticJoint
+classdef Rod < robotics.joint.elastic.ElasticJoint
   %% ROD
   %
   % ROD(Name, Value, ...)
@@ -419,72 +419,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       
       
       obj.KinematicsSolver = lower(v);
-      
-    end
-    
-  end
-  
-  
-  
-  %% MIXIN METHODS
-  methods ( Access = protected )
-    
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      obj.Canvas = surf( ...
-          ax ...
-        , NaN(2, 2) ...
-        , 'Tag', 'Surface' ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-      );
-    
-    end
-    
-    
-    function drawImpl(obj, t, g, q, varargin)
-      %% DRAWIMPL
-      
-      
-      
-      % Reconstruct shape
-      ns = 7;
-      rspan = linspace(0.0, 1.0, ns);
-      x = robotics.state.kinematics( ...
-          cosseroots.kinematics.reconstruction( ...
-              obj ...
-            , 0.0 ...
-            , robotics.state.kinematics(g) ...
-            , robotics.state.joint(q) ...
-            , rspan ...
-          ) ...
-        );
-      
-      % Get directors and positions
-      [R, p] = tform2cart(x.g);
-      % Swept surface is in the XY plane but we must move it into the YZ plane.
-      % Thus, we will pre-transform every orientation by roty(-pi/2) before
-      % sweeping the surface
-      Rxy = [ ...
-         0 ,  0 , -1  ; ...
-         0 , +1 ,  0 ; ...
-        +1 ,  0 ,  0 ; ...
-      ];
-      R = pagemult(R, Rxy);
-      
-      % Sweep visual shape along path
-      XYZ = sweep3(obj.VisualShape, p, R);
-      
-      % Set coordinates of the joint's surface
-      set( ...
-          obj.Canvas ...
-        , 'XData', XYZ(:,:,1) ...
-        , 'YData', XYZ(:,:,2) ...
-        , 'ZData', XYZ(:,:,3) ...
-      );
       
     end
     
