@@ -72,6 +72,9 @@ classdef Drawable < handle
       % Setup the graphics object
       hh = setup(obj, rargs{:});
       
+      % Draw the graphics object
+      drawImpl(obj, hh, rargs{:});
+      
       % Style the graphics object
       sargs = defaultstyle(obj);
       style(obj, hh, sargs{:}, kvargs{:});
@@ -124,32 +127,6 @@ classdef Drawable < handle
       
       
       s = defaultstyleImpl(obj);
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC FINAL METHODS
-  methods ( Sealed )
-    
-    function f = faces(obj, varargin)
-      %% FACES
-      
-      
-      
-      f = facesImpl(obj, varargin{:});
-      
-    end
-    
-    
-    function v = vertices(obj, varargin)
-      %% VERTICES
-      
-      
-      
-      v = verticesImpl(obj, varargin{:});
       
     end
     
@@ -212,20 +189,6 @@ classdef Drawable < handle
     end
     
     
-    function h = setupImpl(obj, varargin)
-      %% SETUPIMPL
-      
-      
-      
-      % Create a patch object
-      h = patch( ...
-          'Faces'   , faces(obj, varargin{:}) ...
-        , 'Vertices', vertices(obj, varargin{:}) ...
-      );
-      
-    end
-    
-    
     function styleImpl(~, h, varargin)
       %% STYLEIMPL
       
@@ -255,30 +218,21 @@ classdef Drawable < handle
       
       
       
-      % If the drawable object requires some arguments to its drawing function,
-      % then we assume its display to be variable thus we need to redraw it
-      if nargin(obj) > 0
-        set( ...
-            h ...
-          , 'Vertices', vertices(obj, varargin{:}) ...
-        );
-        
-      end
-      
     end
     
   end
   
   
   
-  %% INTERNAL ABSTRACT DRAWING METHODS
+  %% ABSTRACT INTERNAL DRAWING IMPLEMENTATION METHODS
   methods ( Abstract , Access = protected )
     
-    f = facesImpl(obj, varargin)
-      %% FACESIMPL
+    h = setupImpl(obj, varargin)
+      %% SETUPIMPL
     
-    v = verticesImpl(obj, varargin)
-      %% VERTICESIMPL
+    
+    drawImpl(obj, h, varargin)
+      %% DRAWIMPL
     
   end
   
