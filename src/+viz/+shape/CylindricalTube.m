@@ -81,7 +81,10 @@ classdef CylindricalTube < viz.shape.Shape ...
         
       end
       
-      fs = padarray(fs, [0, npad - 4], NaN, 'post');
+      % If more than four faces, the side faces need to be padded with zeros
+      if n > 4
+        fs = [ fs , NaN(size(fs, 1), npad - 4) ];
+      end
       
       % All faces together
       f = [ fb ; fs ; ft ];
