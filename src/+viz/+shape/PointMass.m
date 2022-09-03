@@ -1,6 +1,6 @@
 classdef PointMass < viz.shape.Shape ...
-    & viz.shape.Spatial ...
     & viz.shape.Faceted ...
+    & viz.shape.Spatial ...
     & geometry.PointMass
   %% CYLINDRICALTUBE
   
@@ -16,8 +16,8 @@ classdef PointMass < viz.shape.Shape ...
       
       % Construct object
       obj@viz.shape.Shape();
-      obj@viz.shape.Spatial();
       obj@viz.shape.Faceted();
+      obj@viz.shape.Spatial();
       obj@geometry.PointMass();
       
       % Set user-defined properties

@@ -1,4 +1,5 @@
 classdef Cuboid < viz.shape.Shape ...
+    & viz.shape.Faceted ...
     & viz.shape.Spatial ...
     & geometry.Cuboid
   %% CUBOID
@@ -15,6 +16,7 @@ classdef Cuboid < viz.shape.Shape ...
       
       % Construct object
       obj@viz.shape.Shape();
+      obj@viz.shape.Faceted();
       obj@viz.shape.Spatial();
       obj@geometry.Cuboid();
       
