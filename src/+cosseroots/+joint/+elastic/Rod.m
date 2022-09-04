@@ -229,4 +229,99 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     
   end
   
+  
+  
+  %% CONCRETE MIXIN METHODS
+  methods ( Access = protected )
+    
+    function h = drawImpl(obj, ax, t, g, q)
+      %% DRAWIMPL
+      
+      
+      
+      % Get cross section such that they are in the YZ plane
+      v = circshift(vertices(obj.VisualShape), 1, 2);
+      f = faces(obj.VisualShape);
+      
+      % Get number of faces and number of slices
+      nf = obj.VisualShape.NFaces;
+      ns = 10;
+      
+      % Reconstruct path of rod
+      s = linspace(0.00, 1.00, ns + 1);
+      kr = robotics.state.kinematics(cosseroots.kinematics.reconstruction(obj, t, robotics.state.kinematics(), robotics.state.joint(q), s));
+      [R, p] = tform2cart(kr.g);
+      
+      % Sweep vertices along the path
+      xyz = sweep3(v, p, R);
+      
+      % Reconstruct vertices from the XYZ surface coordinates
+      v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
+      
+      % Pre-calculate some faces values
+      fn = reshape(1:nf, [], 1);
+      fnn = fn + nf;
+      
+      % Put all faces together
+      f = [ ...
+        ... % Bottom face
+        f ; ...
+        ... % Side faces
+        [ ...
+            reshape(permute([ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ] + permute(nf * (0:(ns - 1)), [3, 1, 2]), [1, 3, 2]), [], 4) ...
+          , NaN(nf * ns, size(f, 2) - 4) ...
+        ] ; ...
+        ... % Top faces
+        f + nf * ns;
+      ];
+      
+      % Now plot
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
+      hs = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', v ...
+        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'Tag', 'Surface' ...
+      );
+      
+      set(hs, 'Parent', h);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
+      
+      
+      
+      % Set matrix of the overall transformation
+      set(h, 'Matrix', tform2tmat(g));
+      
+      
+      % Get cross section such that they are in the YZ plane
+      v = circshift(vertices(obj.VisualShape), 1, 2);
+      
+      % Get number of faces and number of slices
+      nf = obj.VisualShape.NFaces;
+      ns = 10;
+      
+      % Reconstruct path of rod
+      s = linspace(0.00, 1.00, ns + 1);
+      kr = robotics.state.kinematics(cosseroots.kinematics.reconstruction(obj, t, robotics.state.kinematics(), robotics.state.joint(q), s));
+      [R, p] = tform2cart(kr.g);
+      
+      % Sweep vertices along the path
+      xyz = sweep3(v, p, R);
+      
+      % Reconstruct vertices from the XYZ surface coordinates
+      v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
+      
+      set(findobj(h, 'Tag', 'Surface'), 'Vertices', v);
+      
+    end
+    
+  end
+  
 end
