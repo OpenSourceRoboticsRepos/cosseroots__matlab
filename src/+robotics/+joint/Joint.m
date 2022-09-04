@@ -57,4 +57,21 @@ classdef Joint < robotics.body.Body ...
     
   end
   
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T, G, Q)
+      n = 3;
+      
+    end
+    
+  end
+  
 end

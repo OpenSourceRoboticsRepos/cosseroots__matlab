@@ -83,17 +83,6 @@ classdef RigidJoint < robotics.joint.Joint
       
     end
     
-    
-    function n = narginImpl(obj)
-      %% NARGINIMPL
-      
-      
-      
-      % DRAW(OBJ, T, G, Q)
-      n = 3;
-      
-    end
-    
   end
   
 end
