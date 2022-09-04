@@ -1,5 +1,5 @@
-classdef Sphere < geometry.Ellipsoid
-  %% SPHERE
+classdef Ball < geometry.Ellipsoid
+  %% BALL
   
   
   
@@ -15,8 +15,8 @@ classdef Sphere < geometry.Ellipsoid
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Sphere(varargin)
-      %% SPHERE
+    function obj = Ball(varargin)
+      %% BALL
       
       
       
