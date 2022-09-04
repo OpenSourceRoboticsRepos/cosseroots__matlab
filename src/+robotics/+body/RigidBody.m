@@ -159,6 +159,17 @@ classdef RigidBody < robotics.body.Body ...
     end
     
     
+    function h = redrawImpl(obj, h, t, g)
+      %% REDRAWIMPL
+      
+      
+      
+      % Translate visual shape to the center of the body
+      set(h, 'Matrix', tform2tmat(g));
+      
+    end
+    
+    
     function styleImpl(obj, h, varargin)
       %% STYLEIMPL
       
