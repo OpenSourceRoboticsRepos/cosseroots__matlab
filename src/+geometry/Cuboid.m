@@ -7,7 +7,7 @@ classdef Cuboid < geometry.Geometry ...
   
   
   %% READ-ONLY DEPENDENT PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Dependent )
     
     Width  (1, 1) double
     

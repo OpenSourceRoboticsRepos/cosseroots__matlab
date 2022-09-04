@@ -68,7 +68,7 @@ classdef Ellipsoid < viz.body.Body ...
       
       
       
-      % Number of faces of sphere
+      % Number of faces of ellipsoid
       n = obj.NFaces;
       np1 = n + 1;
       

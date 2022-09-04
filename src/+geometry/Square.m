@@ -4,7 +4,7 @@ classdef Square < geometry.Plate
   
   
   %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Dependent )
     
     SideLength (1, 1) double
     

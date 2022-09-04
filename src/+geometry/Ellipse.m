@@ -7,7 +7,7 @@ classdef Ellipse < geometry.Geometry ...
   
   
   %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Dependent )
     
     MajorRadius (1, 1) double
     

@@ -1,5 +1,13 @@
 classdef Cylinder < geometry.CylindricalTube
   %% CYLINDER
+  %
+  %   InnerRadius
+  %
+  %   OuterRadius
+  %
+  %   Height
+  %
+  %   Radius
   
   
   
