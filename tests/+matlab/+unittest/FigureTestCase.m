@@ -4,7 +4,7 @@ classdef ( Abstract ) FigureTestCase < matlab.unittest.TestCase
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  properties ( SetAccess = protected )
     
     % Figure object
     Figure
