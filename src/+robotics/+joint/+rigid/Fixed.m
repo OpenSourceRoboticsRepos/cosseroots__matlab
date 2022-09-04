@@ -43,7 +43,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
       
       
       
-      h = gobjects(1, 0);
+      h = hggroup(ax, 'Tag', obj.Code);
       
     end
     
