@@ -1,6 +1,7 @@
 %#ok<*MCSUP>
 classdef Model < handle ...
-    & matlab.mixin.SetGet
+    & matlab.mixin.SetGet ...
+    & viz.Drawable
   %% MODEL
   
   
@@ -161,12 +162,6 @@ classdef Model < handle ...
       
     end
     
-  end
-  
-  
-  
-  %% GETTERS
-  methods
     
     function v = get.GravityDirection(obj)
       %% GET.GRAVITYDIRECTION
@@ -233,6 +228,155 @@ classdef Model < handle ...
       % Ensure gravity points in the original direction but with a different
       % scale
       obj.Gravity = gc .* obj.GravityDirection;
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function q = randQ(obj)
+      %% RANDQ
+      
+      
+      
+      % Initialize state structure
+      q = obj.Q0;
+      
+      % And loop over each joint to get a random state for it
+      for ij = 1:obj.NJoints
+        q(ij).q = randQ(obj.Joint{ij});
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T, Q)
+      n = 2;
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, q)
+      %% DRAWIMPL
+      
+      
+      
+      % Group for the whole model
+      h = hgtransform(ax, 'Tag', 'Model');
+      
+      % Group for all bodies and all joints
+      hb = hggroup(ax, 'Parent', h, 'Tag', 'Body');
+      hj = hggroup(ax, 'Parent', h, 'Tag', 'Joint');
+      
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % World configuration
+      xw = obj.World.X0;
+      % Set world transformation
+      set(h, 'Matrix', tform2tmat(xw.g));
+      
+      % Reconstruct states of each body
+      x = robotics.kinematics.forward(obj, t, q);
+      
+      % Loop over each body and plot it
+      for ij = 1:nj
+        % Joint tree configuration
+        jt = obj.Tree(ij);
+        
+        % Body object, its parent index, and the joint object
+        b_ = obj.Body{ij};
+        p  = jt.Parent;
+        j_ = obj.Joint{ij};
+        
+        % Parent is world
+        if p == 0
+          xp = xw;
+          
+        % Parent is another body
+        else
+          xp = x(p);
+          
+        end
+        
+        %%% First, handle the joint
+        % Draw joint
+        hj_ = draw(j_, ax, t, xp.g, q(ij).q);
+        set(hj_, 'Parent', hj, 'Tag', sprintf('Joint%d', ij));
+      
+        %%% Second, handle the body
+        % Draw body
+        hb_ = draw(b_, ax, t, x(ij).g);
+        set(hb_, 'Parent', hb, 'Tag', sprintf('Body%d', ij));
+        
+      end
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, q)
+      %% REDRAWIMPL
+      
+      
+      
+      % Group for all bodies and all joints
+      hb = findobj(h, 'Tag', 'Body');
+      hj = findobj(h, 'Tag', 'Joint');
+      
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % World configuration
+      xw = obj.World.X0;
+      
+      % Reconstruct states of each body
+      x = robotics.kinematics.forward(obj, t, q);
+      
+      % Loop over each body and plot it
+      for ij = 1:nj
+        % Joint tree configuration
+        jt = obj.Tree(ij);
+        
+        % Body object, its parent index, and the joint object
+        b_ = obj.Body{ij};
+        p  = jt.Parent;
+        j_ = obj.Joint{ij};
+        
+        % Parent is world
+        if p == 0
+          xp = xw;
+          
+        % Parent is another body
+        else
+          xp = x(p);
+          
+        end
+        
+        %%% First, handle the joint
+        % Draw joint
+        redraw(j_, findobj(hj, 'Tag', sprintf('Joint%d', ij)), t, xp.g, q(ij).q);
+      
+        %%% Second, handle the body
+        % Draw body
+        redraw(b_, findobj(hb, 'Tag', sprintf('Body%d', ij)), t, x(ij).g);
+        
+      end
       
     end
     
