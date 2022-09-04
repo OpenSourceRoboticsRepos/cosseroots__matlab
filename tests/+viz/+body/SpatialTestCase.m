@@ -1,0 +1,29 @@
+classdef ( Abstract ) SpatialTestCase < viz.body.BodyTestCase
+  %% SPATIALTESTCASE
+  
+  
+  
+  %% TEST CLASS SETUP
+  methods ( TestMethodTeardown )
+    
+    function setViewport(obj)
+      %% SETVIEWPORT
+      
+      
+      
+      set( ...
+        	obj.Axes ...
+        , 'XLimSpec'          , 'padded' ...
+        , 'YLimSpec'          , 'padded' ...
+        , 'ZLimSpec'          , 'padded' ...
+        , 'DataAspectRatio'   , [ 1 , 1 , 1 ] ...
+        , 'PlotBoxAspectRatio', [ 1 , 1 , 1 ] ...
+        , 'View'              , [ 7.5 , 30.0 ] ...
+        , 'Projection'        , 'perspective' ...
+      );
+      
+    end
+    
+  end
+  
+end
