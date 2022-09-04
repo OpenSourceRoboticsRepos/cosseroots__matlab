@@ -28,7 +28,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
   %% PUBLIC METHODS
   methods ( Access = protected )
     
-    function g = tform(obj, q)
+    function g = tformImpl(obj, q)
       %% TFORMIMPL
       
       
