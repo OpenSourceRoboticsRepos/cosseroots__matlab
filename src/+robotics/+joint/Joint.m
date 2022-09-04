@@ -1,4 +1,5 @@
-classdef Joint < robotics.body.Body
+classdef Joint < robotics.body.Body ...
+    & viz.Drawable
   %% JOINT
   
   
@@ -35,6 +36,7 @@ classdef Joint < robotics.body.Body
       
       % Construct object
       obj@robotics.body.Body();
+      obj@viz.Drawable();
       
       % Set defaults
       set( ...

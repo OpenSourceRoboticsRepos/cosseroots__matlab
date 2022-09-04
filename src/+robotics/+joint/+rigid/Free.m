@@ -54,6 +54,24 @@ classdef Free < robotics.joint.rigid.RigidJoint
       
     end
     
+    
+    function h = drawImpl(obj, ax, t, g, q)
+      %% DRAWIMPL
+      
+      
+      
+      h = gobjects(1, 0);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
+      
+      
+      
+    end
+    
   end
   
 end

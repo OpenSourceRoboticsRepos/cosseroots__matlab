@@ -24,11 +24,16 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       
+      % Construct object
       obj@robotics.joint.rigid.RigidJoint( ...
           'NQ'    , 0 + 1 ...
         , 'NQdot' , 0 + 1 ...
         , 'NQddot', 0 + 1 ...
         , 'Q0'    , robotics.state.joint(zeros(1, 1), zeros(1, 1), zeros(1, 1)) ...
+        , 'VisualShape', struct( ...
+            'Pin'    , viz.body.Cylinder('Radius', 0.05, 'Height', 1.00) ...
+          , 'Bearing', viz.body.CylindricalTube('InnerRadius', 0.05, 'OuterRadius', 0.10, 'Height', 0.10) ...
+        ) ...
       );
       
       % Set defaults
@@ -58,6 +63,50 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       g = tform(rotm2quat(rotv2rotm(cat(1, q(1,:), repmat(obj.Axis, [ 1 , size(q, 2) ])))), obj.Pitch * obj.Axis .* q(1,:));
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, g, q)
+      %% DRAWIMPL
+      
+      
+      
+      % Group for joint's components
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
+      
+      % Get transformation of right side
+      gj = tform(obj, q);
+      
+      % Draw pin
+      hp = draw(obj.VisualShape.Pin, ax, 'Tag', 'Pin');
+      % Fix XYZ coordinates of vertices to match those of the joint's axis
+      set( ...
+          hp ...
+        , 'Vertices', circshift(get(hp, 'Vertices'), find(obj.Axis), 2) ...
+      );
+      set(hp, 'Parent', h);
+      
+      % Draw bearing
+      hbr = hgtransform(ax, 'Tag', 'BearingTransformation', 'Parent', h, 'Matrix', tform2tmat(gj));
+      hb = draw(obj.VisualShape.Bearing, ax, 'Tag', 'Bearing');
+      % Fix XYZ coordinates of vertices to match those of the joint's axis
+      set( ...
+          hb ...
+        , 'Vertices', circshift(get(hb, 'Vertices'), find(obj.Axis), 2) ...
+      );
+      set(hb, 'Parent', hbr);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
+      
+      
+      
+      set(h, 'Matrix', tform2tmat(g));
+      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, q)));
       
     end
     

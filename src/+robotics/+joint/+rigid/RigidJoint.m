@@ -90,45 +90,56 @@ classdef RigidJoint < robotics.joint.Joint
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, ax, t, g, q)
-      %% CANVASIMPL
+    function n = narginImpl(obj)
+      %% NARGINIMPL
       
       
       
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Create a transformation group for the visual shape
-        obj.Canvas = hgtransform(ax);
-        
-        % Set up the visual shape's canvas
-        canvas(obj.VisualShape, ax, q);
-        
-        % Update the visual shape's parent
-        set(obj.VisualShape.Canvas, 'Parent', obj.Canvas);
-        
-      end
+      % DRAW(OBJ, T, G, Q)
+      n = 3;
       
     end
     
     
-    function drawImpl(obj, t, g, q)
-      %% DRAWIMPL
-      %
-      % DRAWIMPL(OBJ, T, G, Q, ___)
-      
-      
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.Canvas)
-        % Draw the joint with its updated configuration
-        draw(obj.VisualShape, q);
-        
-        % Change transformation of the shape to be at the given coordinates
-        set(obj.Canvas, 'Matrix', tform2tmat(g));
-        
-      end
-      
-    end
+%     function canvasImpl(obj, ax, t, g, q)
+%       %% CANVASIMPL
+%       
+%       
+%       
+%       % If body has a visual shape defined
+%       if ~isempty(obj.VisualShape)
+%         % Create a transformation group for the visual shape
+%         obj.Canvas = hgtransform(ax);
+%         
+%         % Set up the visual shape's canvas
+%         canvas(obj.VisualShape, ax, q);
+%         
+%         % Update the visual shape's parent
+%         set(obj.VisualShape.Canvas, 'Parent', obj.Canvas);
+%         
+%       end
+%       
+%     end
+%     
+%     
+%     function drawImpl(obj, t, g, q)
+%       %% DRAWIMPL
+%       %
+%       % DRAWIMPL(OBJ, T, G, Q, ___)
+%       
+%       
+%       
+%       % If body has a visual shape defined
+%       if ~isempty(obj.Canvas)
+%         % Draw the joint with its updated configuration
+%         draw(obj.VisualShape, q);
+%         
+%         % Change transformation of the shape to be at the given coordinates
+%         set(obj.Canvas, 'Matrix', tform2tmat(g));
+%         
+%       end
+%       
+%     end
     
   end
   
