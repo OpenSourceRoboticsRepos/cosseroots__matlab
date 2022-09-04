@@ -39,17 +39,6 @@ classdef Drawable < handle
     end
     
     
-    function h = setup(obj, varargin)
-      %% SETUP
-      
-      
-      
-      % Set up the graphics object
-      h = setupImpl(obj, varargin{:});
-      
-    end
-    
-    
     function h = draw(obj, varargin)
       %% DRAW
       
@@ -62,25 +51,32 @@ classdef Drawable < handle
       [cax, args] = axescheck(varargin{:});
       
       % Prepare an axes object if none given
-      if isempty(cax)
+      if isempty(cax) || ishghandle(cax, 'axes')
         cax = newplot(cax);
+        pax = cax;
+      else
+        pax = cax;
+        cax = ancestor(cax, 'Axes');
       end
       
       % Validate inputs
       [rargs, kvargs] = validateInputs(obj, args{:});
       
-      % Setup the graphics object
-      hh = setup(obj, rargs{:});
+      % Add to current axes
+      if ~ishold(cax)
+        coHold = onCleanup(@() hold(cax, 'off'));
+      end
+      hold(cax, 'on');
       
       % Draw the graphics object
-      drawImpl(obj, hh, rargs{:});
+      hh = drawImpl(obj, pax, rargs{:});
+      
+      % Set parent of graphics object to be the axes object
+      set(hh, 'Parent', pax);
       
       % Style the graphics object
       sargs = defaultstyle(obj);
       style(obj, hh, sargs{:}, kvargs{:});
-      
-      % Set parent to axes object
-      set(hh, 'Parent', cax);
       
       % H = DRAW(OBJ, ___)
       if nargout > 0
@@ -213,7 +209,7 @@ classdef Drawable < handle
     end
     
     
-    function redrawImpl(obj, h, varargin)
+    function redrawImpl(~, h, varargin)
       %% REDRAWIMPL
       
       
@@ -227,11 +223,7 @@ classdef Drawable < handle
   %% ABSTRACT INTERNAL DRAWING IMPLEMENTATION METHODS
   methods ( Abstract , Access = protected )
     
-    h = setupImpl(obj, varargin)
-      %% SETUPIMPL
-    
-    
-    drawImpl(obj, h, varargin)
+    h = drawImpl(obj, cax, varargin)
       %% DRAWIMPL
     
   end
