@@ -1,4 +1,4 @@
-2classdef ( Abstract ) AxesTestCase < matlab.unittest.TestCase
+classdef ( Abstract ) AxesTestCase < matlab.unittest.TestCase
   %% AXESTESTCASE
   
   
