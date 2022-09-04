@@ -67,6 +67,16 @@ classdef Helical < robotics.joint.rigid.RigidJoint
     end
     
     
+    function q = randQImpl(obj)
+      %% RANDQIMPL
+      
+      
+      
+      q = randbnd([ -pi , +pi ], [ 1 , 1 ]);
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       

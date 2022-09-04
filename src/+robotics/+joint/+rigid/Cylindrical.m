@@ -63,6 +63,19 @@ classdef Cylindrical < robotics.joint.rigid.RigidJoint
     end
     
     
+    function q = randQImpl(obj)
+      %% RANDQIMPL
+      
+      
+      
+      q = [ ...
+        randbnd([ -pi  , +pi  ], [ 1 , 1 ]) ; ...
+        randbnd([ -1.0 , +1.0 ], [ 1 , 1 ]) ; ...
+      ];
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       

@@ -55,6 +55,16 @@ classdef Free < robotics.joint.rigid.RigidJoint
     end
     
     
+    function q = randQImpl(obj)
+      %% RANDQIMPL
+      
+      
+      
+      q = tformrand();
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       
