@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.force.Force
+classdef Void < robotics.force.Force
   %% VOID
   
   

@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.force.Force
+classdef Gravity < robotics.force.Force
   %% GRAVITY
   
   

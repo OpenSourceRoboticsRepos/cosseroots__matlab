@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Drawable < handle
+classdef Drawable < handle
   %% DRAWABLE
   
   

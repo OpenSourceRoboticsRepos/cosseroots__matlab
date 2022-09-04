@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) CylindricalX < robotics.joint.rigid.Cylindrical
+classdef CylindricalX < robotics.joint.rigid.Cylindrical
   %% CYLINDRICALX
   
   

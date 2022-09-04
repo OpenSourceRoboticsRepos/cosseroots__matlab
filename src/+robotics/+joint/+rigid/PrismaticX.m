@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) PrismaticX < robotics.joint.rigid.Prismatic
+classdef PrismaticX < robotics.joint.rigid.Prismatic
   %% PRISMATICX
   
   
