@@ -19,8 +19,12 @@ function g = tformrand(n)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-17
+% Date: 2022-09-04
 % Changelog:
+%   2022-09-04
+%       * Use `TFORM` to create the transformation object rather than directly
+%       concatenating it
+%       * Make sure that random position values are within the range [-1 , 1]
 %   2022-03-17
 %       * Initial release
 
@@ -45,10 +49,7 @@ end
 
 %% Algorithm
 
-g = [ ...
-  quatrand(n) ; ...
-  rand(3, n) - 0.5 ; ...
-];
+g = tform(quatrand(), 2 * ( rand(3, n) - 0.5));
 
 
 end
