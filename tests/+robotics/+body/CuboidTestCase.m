@@ -80,42 +80,4 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
     
   end
   
-  
-  
-  %% TEARDOWN OF TEST METHODS
-  methods ( TestMethodTeardown )
-    
-    function drawAxes(obj)
-      %% DRAWAXES
-      
-      
-      
-      % Bail out if there is no figure
-      if isempty(obj.Figure)
-        return
-      end
-      
-      % Get axes
-      ax = findobj(obj.Figure, 'type', 'axes');
-      
-      % If there are no axes, bail out
-      if isempty(ax)
-        return
-      end
-      
-      set( ...
-          ax ...
-        , 'DataAspectRatio', [ 1 , 1 , 1 ] ...
-        , 'PlotBoxAspectRatio', [ 1 , 1 , 1 ] ...
-        , 'View', [ 7.5 , 30.0 ] ...
-      );
-      
-      axis(ax, 'padded');
-      
-      drawnow();
-      
-    end
-    
-  end
-  
 end
