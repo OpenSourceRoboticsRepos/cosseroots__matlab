@@ -1,4 +1,5 @@
-classdef RigidBody < robotics.body.Body
+classdef RigidBody < robotics.body.Body ...
+    & viz.Drawable
   %% RIGIDBODY
   % 
   %   ExternalForce
@@ -66,9 +67,10 @@ classdef RigidBody < robotics.body.Body
       
       % Construct object
       obj@robotics.body.Body();
+      obj@viz.Drawable();
       
       % Set defaults
-      vs = viz.shape.PointMass();
+      vs = viz.body.PointMass();
       set( ...
           obj ...
         , 'ExternalForce'         , robotics.force.Void() ...
@@ -116,6 +118,56 @@ classdef RigidBody < robotics.body.Body
       
       
       v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
+      
+    end
+    
+  end
+  
+  
+  
+  %% VISUALIZATION METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      
+      % DRAW(BDY, T, G)
+      n = 2;
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, g)
+      %% DRAWIMPL
+      
+      
+      
+      % Create a hg transform object to draw into
+      h = hgtransform(ax);
+      
+      % Draw the visual shape
+      hh = draw(obj.VisualShape, ax);
+      
+      % Link visual shape to the transformation object
+      set(hh, 'Parent', h);
+      
+      % Translate visual shape to its position
+      set(h, 'Matrix', tform2tmat(g));
+      
+    end
+    
+    
+    function styleImpl(obj, h, varargin)
+      %% STYLEIMPL
+      
+      
+      
+      if nargin > 2
+        style(obj.VisualShape, h.Children, varargin{:});
+        
+      end
       
     end
     
