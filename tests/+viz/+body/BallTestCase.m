@@ -1,42 +1,42 @@
-classdef SphereTestCase < viz.body.BodyTestCase ...
+classdef BallTestCase < viz.body.BodyTestCase ...
     & viz.body.SpatialTestCase
-  %% CUBETESTCASE
+  %% BALLTESTCASE
   
   
   
   %% TEST METHODS
   methods ( Test )
     
-    function drawUnitSphere(obj)
-      %% DRAWUNITCUBE
+    function drawUnitBall(obj)
+      %% DRAWUNITBALL
       
       
       
-      c = viz.body.Sphere();
+      c = viz.body.Ball();
       
       draw(c, obj.Axes);
       
     end
     
     
-    function styleUnitSphere(obj)
-      %% STYLEUNITCUBE
+    function styleUnitBall(obj)
+      %% STYLEUNITBALL
       
       
       
-      c = viz.body.Sphere();
+      c = viz.body.Ball();
       
       draw(c, obj.Axes, 'FaceColor', [ 0.000 , 0.447 , 0.741 ] , 'EdgeColor', [ 0.929 , 0.694 , 0.125 ]);
       
     end
     
     
-    function drawRandomSphere(obj)
-      %% DRAWRANDOMCUBE
+    function drawRandomBall(obj)
+      %% DRAWRANDOMBALL
       
       
       
-      c = viz.body.Sphere('R', 1 + rand());
+      c = viz.body.Ball('R', 1 + rand());
       
       draw(c);
       
