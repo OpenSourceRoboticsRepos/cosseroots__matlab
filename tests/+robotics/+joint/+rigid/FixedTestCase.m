@@ -1,0 +1,77 @@
+classdef FixedTestCase < robotics.joint.rigid.RigidJointTestCase
+  %% FIXEDTESTCASE
+  
+  
+  
+  %% TEST PARAMETERS
+  properties ( TestParameter )
+    
+    joint = { ...
+        robotics.joint.rigid.Fixed() ...
+    };
+    
+  end
+  
+  
+  
+  %% TEST METHODS
+  methods ( Test )
+    
+    function drawUndeformedJoint(obj, joint)
+      %% DRAWUNDEFORMEDJOINT
+      
+      
+      
+      t = 0.0;
+      g = tformunit();
+      q = [];
+      
+      draw(joint, t, g, q);
+      
+    end
+    
+    
+    function drawDeformedJoint(obj, joint)
+      %% DRAWDEFORMEDJOINT
+      
+      
+      
+      t = 0.0;
+      g = tformunit();
+      q = [];
+      
+      draw(joint, t, g, q);
+      
+    end
+    
+    
+    function drawUndeformedJointAtTformrand(obj, joint)
+      %% DRAWUNDEFORMEDJOINTATTFORMRAND
+      
+      
+      
+      t = 0.0;
+      g = tformrand();
+      q = [];
+      
+      draw(joint, t, g, q);
+      
+    end
+    
+    
+    function drawDeformedJointAtTformrand(obj, joint)
+      %% DRAWDEFORMEDJOINTATTFORMRAND
+      
+      
+      
+      t = 0.0;
+      g = tformrand();
+      q = [];
+      
+      draw(joint, t, g, q);
+      
+    end
+    
+  end
+  
+end
