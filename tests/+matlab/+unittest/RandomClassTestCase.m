@@ -53,7 +53,23 @@ classdef RandomClassTestCase < matlab.unittest.TestCase
   
   
   
-  %% SETUP OF TEST CLASS
+  %% SETUP OF TESTS CLASS
+  methods ( TestClassSetup )
+    
+    function storeRng(obj)
+      %% STORERNG
+      
+      
+      
+      obj.sRng = rng();
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETUP OF TEST METHOD
   methods ( TestClassSetup )
     
     function setRng(obj)
@@ -61,7 +77,6 @@ classdef RandomClassTestCase < matlab.unittest.TestCase
       
       
       
-      obj.sRng = rng();
       rng(obj.rngSeed, obj.rngGenerator);
       
     end
