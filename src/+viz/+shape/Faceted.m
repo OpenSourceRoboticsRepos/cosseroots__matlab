@@ -92,28 +92,14 @@ classdef ( Abstract ) Faceted < viz.shape.Shape
   
   
   %% INTERNAL METHODS
-  methods ( Access = protected )
+  methods ( Access = protected )    
     
-    function h = setupImpl(obj, varargin)
-      %% SETUPIMPL
-      
-      
-      
-      % Create a patch object
-      h = patch( ...
-          'Faces'   , [] ...
-        , 'Vertices', NaN(0, 3) ...
-      );
-      
-    end
-    
-    
-    function drawImpl(obj, h, varargin)
+    function h = drawImpl(obj, ax, varargin)
       %% DRAWIMPL
       
       
-      set( ...
-          h ...
+      h = patch( ...
+          ax ...
         , 'Faces'   , faces(obj, varargin{:}) ...
         , 'Vertices', vertices(obj, varargin{:}) ...
       );
