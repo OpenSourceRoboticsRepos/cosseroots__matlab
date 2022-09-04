@@ -70,7 +70,7 @@ classdef RandomClassTestCase < matlab.unittest.TestCase
   
   
   %% SETUP OF TEST METHOD
-  methods ( TestClassSetup )
+  methods ( TestMethodSetup )
     
     function setRng(obj)
       %% SETRNG
