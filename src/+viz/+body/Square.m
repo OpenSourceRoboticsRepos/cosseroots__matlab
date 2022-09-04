@@ -1,20 +1,20 @@
-classdef Cylinder < viz.shape.CylindricalTube ...
-    & geometry.Cylinder
-  %% CYLINDER
+classdef Square < viz.body.Plate ...
+    & geometry.Square
+  %% SQUARE
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Cylinder(varargin)
-      %% CYLINDER
+    function obj = Square(varargin)
+      %% SQUARE
       
       
       
       % Construct object
-      obj@viz.shape.CylindricalTube();
-      obj@geometry.Cylinder();
+      obj@viz.body.Plate();
+      obj@geometry.Square();
       
       % Set user-defined properties
       if nargin > 0

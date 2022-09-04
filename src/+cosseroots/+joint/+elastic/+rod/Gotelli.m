@@ -18,7 +18,7 @@ classdef Gotelli < cosseroots.joint.elastic.Rod
       % Geometric properties
       Length = 1.00;
       Radius = 0.001;
-      VisualShape = viz.shape.Circle('Radius', Radius);
+      VisualShape = viz.body.Circle('Radius', Radius);
       CrossSectionArea = area(VisualShape);
       [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(VisualShape);
       MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);

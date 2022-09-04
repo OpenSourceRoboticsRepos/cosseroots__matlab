@@ -1,4 +1,4 @@
-classdef ( Abstract ) Faceted < viz.shape.Shape
+classdef ( Abstract ) Faceted < viz.body.Body
   %% FACETED
   
   
@@ -22,7 +22,7 @@ classdef ( Abstract ) Faceted < viz.shape.Shape
       
       
       % Construct object
-      obj@viz.shape.Shape();
+      obj@viz.body.Body();
       
       % Set defaults
       set( ...

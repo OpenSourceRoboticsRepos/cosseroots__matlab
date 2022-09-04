@@ -1,4 +1,4 @@
-classdef ( Abstract ) Shape < viz.Drawable ...
+classdef ( Abstract , Hidden ) Body < viz.Drawable ...
     & matlab.mixin.SetGet
   %% SHAPE
   
@@ -17,8 +17,8 @@ classdef ( Abstract ) Shape < viz.Drawable ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Shape()
-      %% SHAPE
+    function obj = Body()
+      %% BODY
       
       
       

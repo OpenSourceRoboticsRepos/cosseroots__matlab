@@ -1,4 +1,4 @@
-classdef Cube < viz.shape.Cuboid ...
+classdef Cube < viz.body.Cuboid ...
     & geometry.Cube
   %% CUBE
   
@@ -13,7 +13,7 @@ classdef Cube < viz.shape.Cuboid ...
       
       
       % Construct object
-      obj@viz.shape.Cuboid();
+      obj@viz.body.Cuboid();
       obj@geometry.Cube();
       
       % Set user-defined properties

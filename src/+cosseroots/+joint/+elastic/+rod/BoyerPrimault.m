@@ -18,7 +18,7 @@ classdef BoyerPrimault < cosseroots.joint.elastic.Rod
       % Geometric properties
       Length = 10.0;
       Radius = 0.01;
-      VisualShape = viz.shape.Circle('Radius', Radius);
+      VisualShape = viz.body.Circle('Radius', Radius);
       CrossSectionArea = area(VisualShape);
       [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(VisualShape);
       MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);

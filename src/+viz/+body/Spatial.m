@@ -1,4 +1,4 @@
-classdef ( Abstract ) Spatial < viz.shape.Shape
+classdef ( Abstract , Hidden ) Spatial < viz.body.Body
   %% SPATIAL
   
   
@@ -12,7 +12,7 @@ classdef ( Abstract ) Spatial < viz.shape.Shape
       
       
       % Construct object
-      obj@viz.shape.Shape();
+      obj@viz.body.Body();
       
     end
     

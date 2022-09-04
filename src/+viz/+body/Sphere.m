@@ -1,4 +1,4 @@
-classdef Sphere < viz.shape.Ellipsoid ...
+classdef Sphere < viz.body.Ellipsoid ...
     & geometry.Sphere
   %% SPHERE
   
@@ -13,7 +13,7 @@ classdef Sphere < viz.shape.Ellipsoid ...
       
       
       % Construct object
-      obj@viz.shape.Ellipsoid();
+      obj@viz.body.Ellipsoid();
       obj@geometry.Sphere();
       
       % Set user-defined properties

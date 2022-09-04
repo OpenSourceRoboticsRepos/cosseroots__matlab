@@ -15,7 +15,7 @@ classdef Cuboid < robotics.body.RigidBody
       obj@robotics.body.RigidBody();
       
       % Create visual shape
-      vs = viz.shape.Cuboid('Width', w, 'Depth', d, 'Height', h);
+      vs = viz.body.Cuboid('Width', w, 'Depth', d, 'Height', h);
       
       % Set defaults
       set( ...

@@ -1,4 +1,4 @@
-classdef ( Abstract ) Planar < viz.shape.Shape
+classdef ( Abstract , Hidden ) Planar < viz.body.Body
   %% PLANAR
   
   
@@ -12,7 +12,7 @@ classdef ( Abstract ) Planar < viz.shape.Shape
       
       
       % Construct object
-      obj@viz.shape.Shape();
+      obj@viz.body.Body();
       
     end
     

@@ -15,7 +15,7 @@ classdef PointMass < robotics.body.RigidBody
       obj@robotics.body.RigidBody();
       
       % Create visualization
-      vs = viz.shape.PointMass();
+      vs = viz.body.PointMass();
       
       % Set defaults
       set( ...

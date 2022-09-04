@@ -1,4 +1,4 @@
-classdef Circle < viz.shape.Ellipse ...
+classdef Circle < viz.body.Ellipse ...
     & geometry.Circle
   %% CIRCLE
   
@@ -13,7 +13,7 @@ classdef Circle < viz.shape.Ellipse ...
       
       
       % Construct object
-      obj@viz.shape.Ellipse();
+      obj@viz.body.Ellipse();
       obj@geometry.Circle();
       
       % Set user-defined properties
