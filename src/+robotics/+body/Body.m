@@ -135,21 +135,6 @@ classdef ( Abstract ) Body < handle ...
       
     end
     
-    
-    function set.VisualShape(obj, vs)
-      %% SET.VISUALSHAPE
-      
-      
-      
-      % Store visual shape
-      if ~isempty(vs)
-        vs.Parent = obj;
-      end
-      
-      obj.VisualShape = vs;
-      
-    end
-    
   end
   
 end
