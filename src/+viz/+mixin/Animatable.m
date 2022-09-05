@@ -1,4 +1,4 @@
-classdef ( Abstract ) Animatable < viz.Drawable
+classdef ( Abstract ) Animatable < viz.mixin.Drawable
   %% ANIMATABLE
   
   
@@ -11,7 +11,7 @@ classdef ( Abstract ) Animatable < viz.Drawable
       
       
       
-      obj@viz.Drawable();
+      obj@viz.mixin.Drawable();
       
     end
     

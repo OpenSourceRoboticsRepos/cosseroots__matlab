@@ -1,5 +1,5 @@
 classdef RigidBody < robotics.body.Body ...
-    & viz.Drawable
+    & viz.mixin.Drawable
   %% RIGIDBODY
   % 
   %   ExternalForce
@@ -67,7 +67,7 @@ classdef RigidBody < robotics.body.Body ...
       
       % Construct object
       obj@robotics.body.Body();
-      obj@viz.Drawable();
+      obj@viz.mixin.Drawable();
       
       % Set defaults
       vs = viz.body.PointMass();

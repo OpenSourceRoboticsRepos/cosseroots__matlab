@@ -1,8 +1,8 @@
 %#ok<*MCSUP>
 classdef Model < handle ...
     & matlab.mixin.SetGet ...
-    & viz.Drawable ...
-    & viz.Animatable
+    & viz.mixin.Drawable ...
+    & viz.mixin.Animatable
   %% MODEL
   
   
@@ -102,8 +102,8 @@ classdef Model < handle ...
       % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
-      obj@viz.Drawable();
-      obj@viz.Animatable();
+      obj@viz.mixin.Drawable();
+      obj@viz.mixin.Animatable();
       
       % Set defaults
       set( ...
