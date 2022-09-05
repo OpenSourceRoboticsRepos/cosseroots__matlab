@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xd, xf, p)%#codegen
+function [A, b] = qa(s, k, d, f, p)%#codegen
 %% QA Differential equation of generalized strains with respect to path coordinate
 %
-% DQADS = QA(S, XK, XD, XF, P)
+% DQADS = QA(S, K, D, F, P)
 %
 % [A, B] = QA(___)
 %
@@ -9,19 +9,19 @@ function [A, b] = qa(s, xk, xd, xf, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
-%                             xi      ExN
-%                             xidot   ExN
-%                             xiddot  ExN
+%   D                       Deformation state structure with fields
+%                             xi      QxN
+%                             xidot   QxN
+%                             xiddot  QxN
 %
-%   XF                      Effort structure with fields
+%   F                       Effort structure with fields
 %                             f       6xN
-%                             qa      ExN
+%                             qa      QxN
 %
 %   P                       Parameter structure with fields
 %                             rod     1x1
@@ -29,19 +29,21 @@ function [A, b] = qa(s, xk, xd, xf, p)%#codegen
 %
 % Outputs:
 %
-%   DQADS                   ExN array of changes of generalized internal
+%   DQADS                   QxN array of changes of generalized internal
 %                           stresses over path coordinate.
 %
-%   A                       EsxN array of linear form of the ODE.
+%   A                       QsxN array of linear form of the ODE.
 %
-%   B                       ExN vector of linear form of the ODE.
+%   B                       QxN vector of linear form of the ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-07-26
@@ -81,7 +83,7 @@ function [A, b] = qa(s, xk, xd, xf, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, XK, XF, XD, P)
+% QA(S, K, D, F, P)
 narginchk(5, 5);
 
 % QA(___)
@@ -109,7 +111,7 @@ b = permute( ...
             ) ...
           , [2, 1, 3] ...
         ) ...
-      , permute(xf.f, [1, 3, 2]) ...
+      , permute(f.f, [1, 3, 2]) ...
     ) ...
   , [1, 3, 2] ...
 );
@@ -121,7 +123,7 @@ b = L * b;
 % DQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xf.qa, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(f.qa, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

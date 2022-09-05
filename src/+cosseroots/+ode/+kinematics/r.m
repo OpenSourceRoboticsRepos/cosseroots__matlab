@@ -1,7 +1,7 @@
-function [A, b] = r(s, xk, xd, p)%#codegen
+function [A, b] = r(s, k, d, p)%#codegen
 %% R Differential equation of positions with respect to path coordinate
 %
-% DRDS = R(S, XK, XD, P)
+% DRDS = R(S, K, D, P)
 %
 % [A, B] = R(___)
 %
@@ -9,12 +9,12 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
@@ -36,8 +36,10 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
@@ -74,7 +76,7 @@ function [A, b] = r(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% R(S, XK, XD, P)
+% R(S, K, D, P)
 narginchk(4, 4);
 
 % R(___)
@@ -90,11 +92,11 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Split strains into angular and linear strains
-[~, G] = cosseroots.kinematics.splitstrain(xd.xi);
+[~, G] = cosseroots.kinematics.splitstrain(d.xi);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));
-b = permute(pagemult(tform2rotm(xk.g), permute(G, [1, 3, 2])), [1, 3, 2]);
+b = permute(pagemult(tform2rotm(k.g), permute(G, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -103,7 +105,7 @@ b = L * b;
 % DRDS = R(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2trans(xk.g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2trans(k.g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

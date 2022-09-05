@@ -1,28 +1,28 @@
-function dvxkds = forward(s, xk, xd, vxk, vxd, p)%#codegen
+function dvkds = forward(s, k, d, vk, vd, p)%#codegen
 %% FORWARD Right-hand side of the path-forward ODE of variations
 %
-% DVXDS = FORWARD(S, XK, XD, VXK, VXD, P)
+% DVKDS = FORWARD(S, K, D, VK, VD, P)
 %
 % Inputs:
 %
 %   S                       1x1 scalar path coordinate.
 %
-%   XK                      Forward kinematics structure with fields
+%   K                       Forward kinematics structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      Ex1
 %                             xidot   Ex1
 %                             xiddot  Ex1
 %
-%   VXK                     Forward kinematics variation structure with fields
+%   VK                      Forward kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXD                     Deformation variation state structure with fields
+%   VD                      Deformation variation state structure with fields
 %                             xi      ExV
 %                             xidot   ExV
 %                             xiddot  ExV
@@ -33,15 +33,17 @@ function dvxkds = forward(s, xk, xd, vxk, vxd, p)%#codegen
 %
 % Outputs:
 %
-%   DXDS                    19x(1+K) array of 19x1 change of kinematic state and
+%   DVKDS                    19x(1+K) array of 19x1 change of kinematic state and
 %                           19xK change of kinematic state variation.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-04
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-26
@@ -55,11 +57,11 @@ function dvxkds = forward(s, xk, xd, vxk, vxd, p)%#codegen
 
 %% Parse arguments
 
-% FORWARD(S, XK, XD, VXK, VXD, P)
+% FORWARD(S, K, D, VK, VD, P)
 narginchk(6, 6);
 
 % FORWARD(___)
-% DXDS = FORWARD(___)
+% DVKDS = FORWARD(___)
 nargoutchk(0, 1);
 
 
@@ -67,13 +69,13 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Change of variation state
-dvxkds = [ ...
+dvkds = [ ...
   ... % 6x1
-     cosseroots.ode.variation.zeta(s, xk, xd, vxk, vxd, p) ; ...
+     cosseroots.ode.variation.zeta(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-      cosseroots.ode.variation.eta(s, xk, xd, vxk, vxd, p) ; ...
+      cosseroots.ode.variation.eta(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-   cosseroots.ode.variation.etadot(s, xk, xd, vxk, vxd, p) ; ...
+   cosseroots.ode.variation.etadot(s, k, d, vk, vd, p) ; ...
 ];
 
 

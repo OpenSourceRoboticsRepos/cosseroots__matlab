@@ -1,7 +1,7 @@
-function [A, b] = q(s, xk, xd, p)%#codegen
+function [A, b] = q(s, k, d, p)%#codegen
 %% Q Differential equation of Quaternions with respect to path coordinate
 %
-% DQDS = Q(S, XK, XD, P)
+% DQDS = Q(S, K, D, P)
 %
 % [A, B] = Q(___)
 %
@@ -9,12 +9,12 @@ function [A, b] = q(s, xk, xd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
@@ -36,8 +36,10 @@ function [A, b] = q(s, xk, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Use `CAT` instead of explicit array creation `[A;B]` for creating the
 %       spatial rotation quaternion from strains
@@ -75,7 +77,7 @@ function [A, b] = q(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% Q(S, XK, XD, P)
+% Q(S, K, D, P)
 narginchk(4, 4);
 
 % Q(___)
@@ -91,7 +93,7 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Split strains into angular and linear strains
-[K, ~] = cosseroots.kinematics.splitstrain(xd.xi);
+[K, ~] = cosseroots.kinematics.splitstrain(d.xi);
 
 % Build matrices of quaternion ODE
 [~, A_k] = quatmat(cat(1, zeros(1, size(K, 2)), K));
@@ -107,7 +109,7 @@ b = L * b;
 % DQDS = Q(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2quat(xk.g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2quat(k.g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

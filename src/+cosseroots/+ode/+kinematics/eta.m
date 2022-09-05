@@ -1,7 +1,7 @@
-function [A, b] = eta(s, xk, xd, p)%#codegen
+function [A, b] = eta(s, k, d, p)%#codegen
 %% ETA Differential equation of twists with respect to path coordinate
 %
-% DETADS = ETA(S, XK, XD, P)
+% DETADS = ETA(S, K, D, P)
 %
 % [A, B] = ETA(___)
 %
@@ -9,12 +9,12 @@ function [A, b] = eta(s, xk, xd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
@@ -36,8 +36,10 @@ function [A, b] = eta(s, xk, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
@@ -76,7 +78,7 @@ function [A, b] = eta(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% ETA(S, XK, XD, P)
+% ETA(S, K, D, P)
 narginchk(4, 4);
 
 % ETA(___)
@@ -92,8 +94,8 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xd.xi);
-b = xd.xidot;
+A = -ady(d.xi);
+b = d.xidot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -102,7 +104,7 @@ b = L * b;
 % DETADS = ETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xk.eta, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(k.eta, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

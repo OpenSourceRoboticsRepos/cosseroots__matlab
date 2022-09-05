@@ -1,25 +1,25 @@
-function dxds = backward(s, xk, xd, xf, p)%#codegen
+function dxds = backward(s, k, d, f, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DXDS = BACKWARD(S, XK, XD, XF, P)
+% DKDS = BACKWARD(S, K, D, F, P)
 %
 % Inputs:
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
-%                             xi      ExN
-%                             xidot   ExN
-%                             xiddot  ExN
+%   D                       Deformation state structure with fields
+%                             xi      6xN
+%                             xidot   6xN
+%                             xiddot  6xN
 %
-%   XF                      Effort structure with fields
+%   F                       Effort structure with fields
 %                             f       6xN
-%                             qa      ExN
+%                             qa      QxN
 %
 %   P                       Parameter structure with fields
 %                             rod     1x1
@@ -27,14 +27,16 @@ function dxds = backward(s, xk, xd, xf, p)%#codegen
 %
 % Outputs:
 %
-%   DXDS                    (25+E)xN array of changes of state of backward ODE.
+%   DKDS                    (25+Q)xN array of changes of state of backward ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-07-26
@@ -90,11 +92,11 @@ function dxds = backward(s, xk, xd, xf, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, XK, XD, XF, P)
+% BACKWARD(S, K, D, F, P)
 narginchk(5, 5)
 
 % BACKWARD(___)
-% DXDS = BACKWARD(___)
+% DKDS = BACKWARD(___)
 nargoutchk(0, 1);
 
 
@@ -103,11 +105,11 @@ nargoutchk(0, 1);
 
 % Change of state
 dxds = [ ...
-       cosseroots.ode.kinematics.g(s, xk, xd, p)     ; ...   % 7   x 1
-     cosseroots.ode.kinematics.eta(s, xk, xd, p)     ; ...   % 6   x 1
-  cosseroots.ode.kinematics.etadot(s, xk, xd, p)     ; ...   % 6   x 1
-  cosseroots.ode.kinematics.lambda(s, xk, xd, xf, p) ; ...   % 6   x 1
-      cosseroots.ode.kinematics.qa(s, xk, xd, xf, p) ; ...   % nqe x 1
+       cosseroots.ode.kinematics.g(s, k, d, p)    ; ...   % 7 x 1
+     cosseroots.ode.kinematics.eta(s, k, d, p)    ; ...   % 6 x 1
+  cosseroots.ode.kinematics.etadot(s, k, d, p)    ; ...   % 6 x 1
+  cosseroots.ode.kinematics.lambda(s, k, d, f, p) ; ...   % 6 x 1
+      cosseroots.ode.kinematics.qa(s, k, d, f, p) ; ...   % Q x 1
 ];
 
 

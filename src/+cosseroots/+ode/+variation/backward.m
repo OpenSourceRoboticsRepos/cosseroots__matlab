@@ -1,37 +1,37 @@
-function dvxkds = backward(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
+function dvkds = backward(s, k, d, f, vk, vd, vf, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE of variations
 %
-% DVXDS = BACKWARD(S, XK, XD, XF, VXK, VXD, VXF, P)
+% DVKDS = BACKWARD(S, K, D, F, VK, VD, VF, P)
 %
 % Inputs:
 %
 %   S                       1x1 scalar path coordinate.
 %
-%   XK                      Backward kinematics structure with fields
+%   K                       Backward kinematics structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      Ex1
 %                             xidot   Ex1
 %                             xiddot  Ex1
 %
-%   XF                      Effort state structure with fields
+%   F                       Effort state structure with fields
 %                             f       6x1
 %                             qa      Qx1
 %
-%   VXK                     Backward kinematics variation structure with fields
+%   VK                      Backward kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXD                     Deformation variation state structure with fields
+%   VD                      Deformation variation state structure with fields
 %                             xi      ExV
 %                             xidot   ExV
 %                             xiddot  ExV
 %
-%   VXF                     Effort variation state structure with fields
+%   VF                      Effort variation state structure with fields
 %                             f       6xV
 %                             qa      QxV
 %
@@ -41,7 +41,7 @@ function dvxkds = backward(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 %
 % Outputs:
 %
-%   DXDS                    (25+E)x(1+K) array of (25+E)x1 change of kinematic
+%   DVKDS                    (25+E)x(1+K) array of (25+E)x1 change of kinematic
 %                           state and (25+E)xK change of kinematic state
 %                           variation.
 
@@ -49,8 +49,10 @@ function dvxkds = backward(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-04
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-26
@@ -64,28 +66,28 @@ function dvxkds = backward(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, XK, XD, XF, VXK, VXD, VXF, P)
+% BACKWARD(S, K, D, F, VK, VD, VF, P)
 narginchk(8, 8)
 
 % BACKWARD(___)
-% DXDS = BACKWARD(___)
+% DVKDS = BACKWARD(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-dvxkds = [ ...
+dvkds = [ ...
   ... % 6x1
-    cosseroots.ode.variation.zeta(s, xk, xd, vxk, vxd, p) ; ...
+    cosseroots.ode.variation.zeta(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-     cosseroots.ode.variation.eta(s, xk, xd, vxk, vxd, p) ; ...
+     cosseroots.ode.variation.eta(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.etadot(s, xk, xd, vxk, vxd, p) ; ...
+  cosseroots.ode.variation.etadot(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.lambda(s, xk, xd, xf, vxk, vxd, vxf, p) ; ...
+  cosseroots.ode.variation.lambda(s, k, d, f, vk, vd, vf, p) ; ...
   ... % Ex1
-      cosseroots.ode.variation.qa(s, xk, xd, xf, vxk, vxd, vxf, p) ; ...
+      cosseroots.ode.variation.qa(s, k, d, f, vk, vd, vf, p) ; ...
 ];
 
 

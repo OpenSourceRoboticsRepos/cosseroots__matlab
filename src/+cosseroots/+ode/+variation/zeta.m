@@ -1,7 +1,7 @@
-function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
+function [A, b] = zeta(s, k, d, vk, vd, p)%#codegen
 %% ZETA Variation of geometric transformation
 %
-% DVZETADS = ZETA(S, XK, XD, VXK, VXD, P)
+% DVZETADS = ZETA(S, K, D, VK, VD, P)
 %
 % [A, B] = ZETA(___)
 %
@@ -9,28 +9,28 @@ function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Reconstruction kinematics, forward kinematics, or
+%   K                       Reconstruction kinematics, forward kinematics, or
 %                           backward kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   VXK                     Reconstruction kinematics variation, forward
+%   D                       Deformation state structure with fields
+%                             xi      6xN
+%                             xidot   6xN
+%                             xiddot  6xN
+%
+%   VK                      Reconstruction kinematics variation, forward
 %                           kinematics variation, or backward kinematics
 %                           variation structure with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
 %
-%   XD                      Deformation state structure with fields
-%                             xi      ExN
-%                             xidot   ExN
-%                             xiddot  ExN
-%
-%   VXD                     Deformation variation state structure with fields
-%                             xi      ExVxN
-%                             xidot   ExVxN
-%                             xiddot  ExVxN
+%   VD                     Deformation variation state structure with fields
+%                             xi      6xVxN
+%                             xidot   6xVxN
+%                             xiddot  6xVxN
 %
 %   P                       Parameter structure with fields
 %                             rod     Rod object
@@ -48,8 +48,10 @@ function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-04
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
@@ -66,7 +68,7 @@ function [A, b] = zeta(s, xk, xd, vxk, vxd, p)%#codegen
 
 %% Parse arguments
 
-% ZETA(S, XK, XD, VXK, VXD, P)
+% ZETA(S, K, D, VK, VD, P)
 narginchk(6, 6);
 
 % ZETA(___)
@@ -82,8 +84,8 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Build matrices for linear ODE
-A = -ady(xd.xi);
-b = vxd.xi;
+A = -ady(d.xi);
+b = vd.xi;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -92,7 +94,7 @@ b = L * b;
 % DVZETADS = ZETA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, vxk.zeta) + b;
+  A = pagemult(A, vk.zeta) + b;
 
 end
 
