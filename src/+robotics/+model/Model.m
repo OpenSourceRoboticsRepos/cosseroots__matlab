@@ -293,26 +293,26 @@ classdef Model < handle ...
       % Set world transformation
       set(h, 'Matrix', tform2tmat(xw.g));
       
-      % Reconstruct states of each body
+      % Reconstruct states of each joint
       x = robotics.kinematics.forward(obj, t, q);
       
       % Loop over each body and plot it
       for ij = 1:nj
-        % Joint tree configuration
-        jt = obj.Tree(ij);
+        % Joint branch configuration
+        jb_ = obj.Tree(ij);
         
         % Body object, its parent index, and the joint object
         b_ = obj.Body{ij};
-        p  = jt.Parent;
+        p_ = jb_.Parent;
         j_ = obj.Joint{ij};
         
         % Parent is world
-        if p == 0
-          xp = xw;
+        if p_ == 0
+          xp_ = xw;
           
         % Parent is another body
         else
-          xp = x(p);
+          xp_ = x(p_);
           
         end
         
@@ -351,21 +351,21 @@ classdef Model < handle ...
       
       % Loop over each body and plot it
       for ij = 1:nj
-        % Joint tree configuration
-        jt = obj.Tree(ij);
+        % Joint branch configuration
+        jb_ = obj.Tree(ij);
         
         % Body object, its parent index, and the joint object
         b_ = obj.Body{ij};
-        p  = jt.Parent;
+        p_ = jb_.Parent;
         j_ = obj.Joint{ij};
         
         % Parent is world
-        if p == 0
-          xp = xw;
+        if p_ == 0
+          xp_ = xw;
           
         % Parent is another body
         else
-          xp = x(p);
+          xp_ = x(p_);
           
         end
         
