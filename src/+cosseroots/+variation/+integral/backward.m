@@ -163,16 +163,16 @@ defaultopt = struct( ...
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Number of elastic coordinates of rod
-nqe = rod.NQe;
+nq = rod.NQ;
 % Number of variations
 nv  = size(vk.zeta, 2);
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
+p_ = struct('rod', [], 'time', t, 'nq', nq, 'nv', nv);
 p_.rod = rod;
 
 % Pre-allocate memory for some empty matrices
-z_nqe_nv = zeros(nqe, nv);
+z_nq_nv = zeros(nq, nv);
 
 
 
@@ -184,7 +184,7 @@ xk_0 = [ ...
   k.eta(:,1) ; ...       % 6 x 1
   k.etadot(:,1) ; ...    % 6 x 1
   F1(:,1) ; ...           % 6 x 1
-  zeros(nqe, 1) ; ...     % E x 1
+  zeros(nq, 1) ; ...     % E x 1
 ];
 
 % State vector of initial variations
@@ -193,7 +193,7 @@ vxk_0 = [ ...
   vk.eta ; ...     % 6xV
   vk.etadot ; ...  % 6xV
   vF1 ; ...         % 6xV
-  z_nqe_nv ; ...    % ExV
+  z_nq_nv ; ...    % ExV
 ];
 
 % Initial state composed of initial state of kinematics and initial state of

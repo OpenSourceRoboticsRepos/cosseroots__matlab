@@ -142,12 +142,12 @@ defaultopt = struct( ...
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
 % Number of elastic coordinates of rod
-nqe = rod.NQe;
+nq = rod.NQ;
 % Number of variations
 nv  = size(vk.zeta, 2);
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
+p_ = struct('rod', [], 'time', t, 'nq', nq, 'nv', nv);
 p_.rod = rod;
 
 

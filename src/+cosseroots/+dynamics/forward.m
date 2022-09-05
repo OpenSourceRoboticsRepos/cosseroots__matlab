@@ -104,7 +104,8 @@ y0 = [ ...
 % Ensure proximal and distal force are function callbacks
 F0 = parse_fun(F0);
 F1 = parse_fun(F1);
-Qad = parse_fun(@(t) zeros(rod.NQe, 1));
+nq = rod.NQ;
+Qad = parse_fun(@(t) zeros(nq, 1));
 
 % Add mass matrix to ODE options
 options.Mass = @(t, y) cosseroots.dynamics.forward.mass(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t)));

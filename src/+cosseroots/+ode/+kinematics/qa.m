@@ -98,10 +98,10 @@ nargoutchk(0, 2);
 % Quick variables
 rod = p.rod;
 L   = rod.Length;
-nqe = rod.NQe;
+nq  = rod.NQ;
 
 % Build matrices for linear ODE
-A = zeros(nqe, nqe, numel(s));
+A = zeros(nq, nq, numel(s));
 b = permute( ...
     pagemult( ...
         -permute( ...

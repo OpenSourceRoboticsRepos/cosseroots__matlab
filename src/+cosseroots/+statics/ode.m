@@ -136,7 +136,7 @@ end
 options = odeset(struct(), options);
 
 % Tracking of initial states
-y0seq = zeros(rod.NQe, n + 1);
+y0seq = zeros(rod.NQ, n + 1);
 y0seq(:,1) = q0;
 
 % Total time of integration for each load case

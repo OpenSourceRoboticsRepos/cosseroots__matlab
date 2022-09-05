@@ -91,7 +91,7 @@ nargoutchk(0, 3);
 %% Algorithm
 
 % Number of generalized coordinates
-nqe = rod.NQe;
+nq = rod.NQ;
 
 % FCQC = LAGRANGIAN(____)
 % [FCQC, FVQV] = LAGRANGIAN(____)
@@ -122,7 +122,7 @@ end
 % [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Columns of mass matrix of reference frame
 if nargout > 2
-  M = zeros(6 + nqe, 6 + nqe);
+  M = zeros(6 + nq, 6 + nq);
   Dqr = eye(6, 6);
   for iqr = [1,2,3,4,5,6]
     M(:,iqr) = cosseroots.dynamics.idm( ...
@@ -136,8 +136,8 @@ if nargout > 2
   end
 
   % Columns of mass matrix of generalized strain coordinates
-  Dqe = eye(nqe, nqe);
-  dax = 1:nqe;
+  Dqe = eye(nq, nq);
+  dax = 1:nq;
   for iqe = dax
     M(:,6 + iqe) = cosseroots.dynamics.idm( ...
         rod ...
