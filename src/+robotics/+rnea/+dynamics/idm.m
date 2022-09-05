@@ -48,14 +48,15 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Quick access to some often used variables
-eta = k.eta;
-M   = bdy.SpatialInertiaMatrix;
+eta    = k2eta(k);
+etadot = k2etadot(k);
+M      = bdy.SpatialInertiaMatrix;
 
 % External forces on body
 Fext = value(bdy.ExternalForce, bdy, t, k);
 
 % Total force acting on the system
-F = M * k.etadot + ...
+F = M * etadot + ...
   - permute(ady(eta), [2, 1, 3]) * M * eta + ...
   - Fext;
 

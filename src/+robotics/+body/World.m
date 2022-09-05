@@ -7,10 +7,10 @@ classdef World < robotics.body.Body
   properties
     
     % World configuration
-    X0 (1, 1) struct
+    X0 (:, 1)
     
     % Variation of world
-    vX0 (1, 1) struct
+    vX0 (:, :)
     
   end
   

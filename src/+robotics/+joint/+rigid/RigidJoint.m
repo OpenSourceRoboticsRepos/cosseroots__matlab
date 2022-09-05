@@ -57,13 +57,8 @@ classdef RigidJoint < robotics.joint.Joint
       
       
       
-      % Backwards compatability
-      if isstruct(q)
-        q = q.q;
-      end
-      
       % Call specific joint implementation to obtain its transformation matrix
-      g = tformImpl(obj, q);
+      g = tformImpl(obj, j2q(q));
       
     end
     

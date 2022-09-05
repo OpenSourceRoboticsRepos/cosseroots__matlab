@@ -56,21 +56,23 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick access to some often used variables
-eta  = k.eta;
-veta = vk.eta;
-M    = body.SpatialInertiaMatrix;
+eta     = k2eta(k);
+veta    = vk2eta(vk);
+etadot  = k2etadot(k);
+vetadot = vk2etadot(vk);
+M       = body.SpatialInertiaMatrix;
 
 % External forces on body
 Fext  = value(body.ExternalForce, body, t, k);
 vFext = variation(body.ExternalForce, body, t, k, vk);
 
 % Total force acting on the system
-F = M * k.etadot + ...
+F = M * etadot + ...
   - permute(ady(eta), [2, 1, 3]) * M * eta + ...
   - Fext;
 
 % Variation of total forces
-vF = pagemult(M, vk.etadot) + ...
+vF = pagemult(M, vetadot) + ...
     - pagemult(permute(ady(eta), [2, 1, 3]), pagemult(M, veta)) + ...
     + pagemult(adaty(M * eta), veta) + ...
     - vFext;

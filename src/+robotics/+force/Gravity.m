@@ -52,7 +52,7 @@ classdef Gravity < robotics.force.Force
       
       
       
-      F = pagemult(permute(adg(quat2tform(tform2quat(k.g))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
+      F = pagemult(permute(adg(quat2tform(tform2quat(k2tform(k)))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
       
     end
     
@@ -87,7 +87,7 @@ classdef Gravity < robotics.force.Force
       
       
       % Variation of the gravitational force
-      vF = -adaty(value(obj, bdy, t, k)) * ang2twist(twist2ang(vk.zeta));
+      vF = -adaty(value(obj, bdy, t, k)) * ang2twist(twist2ang(vk2zeta(vk)));
       
     end
     
