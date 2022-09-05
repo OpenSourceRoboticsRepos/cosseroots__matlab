@@ -1,13 +1,13 @@
 function [x, j] = forward(mdl, t, q, options)
 %% FORWARD Forward kinematics projection of a kinematic tree.
 % 
-% X = FORWARD(MDL, T, Q) returns the bodies' absolute kinematics states X at
-% time T given the joint states Q.
+% X = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states X at
+% time T given the system's joint states Q.
 %
 % X = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 % 
-% [X, J] = FOWARD(___) also returns each joint's kinematic transformation state
+% [X, J] = FOWARD(___) also returns each joint's local kinematic transformation
 % in J.
 %
 % Inputs:
@@ -26,12 +26,14 @@ function [x, j] = forward(mdl, t, q, options)
 %
 % Outputs:
 %
-%   X                       Structure array of body kinematics with fields
+%   X                       Structure array of joint kinematic states with
+%                           fields
 %                             g       6xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   J                       Structure array of joint kinematics with fields
+%   J                       Structure array of joints' local kinematics with
+%                           fields
 %                             g       6xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -40,8 +42,10 @@ function [x, j] = forward(mdl, t, q, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-23
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Update H1 documentation to be more concise about notation
 %   2022-08-23
 %       * Update H1 documentation
 %   2022-08-10
