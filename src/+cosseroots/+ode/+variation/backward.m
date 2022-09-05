@@ -1,7 +1,7 @@
-function dvkds = backward(s, k, d, f, vk, vd, vf, p)%#codegen
+function dvkds = backward(s, k, d, e, vk, vd, ve, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE of variations
 %
-% DVKDS = BACKWARD(S, K, D, F, VK, VD, VF, P)
+% DVKDS = BACKWARD(S, K, D, E, VK, VD, VE, P)
 %
 % Inputs:
 %
@@ -17,7 +17,7 @@ function dvkds = backward(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   Ex1
 %                             xiddot  Ex1
 %
-%   F                       Effort state structure with fields
+%   E                       Effort state structure with fields
 %                             f       6x1
 %                             qa      Qx1
 %
@@ -31,7 +31,7 @@ function dvkds = backward(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   ExV
 %                             xiddot  ExV
 %
-%   VF                      Effort variation state structure with fields
+%   VE                      Effort variation state structure with fields
 %                             f       6xV
 %                             qa      QxV
 %
@@ -66,7 +66,7 @@ function dvkds = backward(s, k, d, f, vk, vd, vf, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, K, D, F, VK, VD, VF, P)
+% BACKWARD(S, K, D, E, VK, VD, VE, P)
 narginchk(8, 8)
 
 % BACKWARD(___)
@@ -85,9 +85,9 @@ dvkds = [ ...
   ... % 6x1
   cosseroots.ode.variation.etadot(s, k, d, vk, vd, p) ; ...
   ... % 6x1
-  cosseroots.ode.variation.lambda(s, k, d, f, vk, vd, vf, p) ; ...
+  cosseroots.ode.variation.lambda(s, k, d, e, vk, vd, ve, p) ; ...
   ... % Ex1
-      cosseroots.ode.variation.qa(s, k, d, f, vk, vd, vf, p) ; ...
+      cosseroots.ode.variation.qa(s, k, d, e, vk, vd, ve, p) ; ...
 ];
 
 

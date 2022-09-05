@@ -1,7 +1,7 @@
-function [A, b] = lambda(s, k, d, f, vk, vd, vf, p)%#codegen
+function [A, b] = lambda(s, k, d, e, vk, vd, ve, p)%#codegen
 %% LAMBDA Variation of internal stresses
 %
-% DVLAMBDADS = LAMBDA(S, K, VK, F, VF, D, VD, P)
+% DVLAMBDADS = LAMBDA(S, K, D, E, VK, VD, VE, P)
 %
 % [A, B] = LAMBDA(___)
 %
@@ -19,7 +19,7 @@ function [A, b] = lambda(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   ExN
 %                             xiddot  ExN
 %
-%   F                       Efforts structure with fields
+%   E                       Efforts structure with fields
 %                             f       6xN
 %                             qa      6xN
 %
@@ -33,7 +33,7 @@ function [A, b] = lambda(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   ExVxN
 %                             xiddot  ExVxN
 %
-%   VF                      Efforts variation structure with fields
+%   VE                      Efforts variation structure with fields
 %                             f       6xVxN
 %                             qa      6xVxN
 %
@@ -73,7 +73,7 @@ function [A, b] = lambda(s, k, d, f, vk, vd, vf, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(S, K, D, F, VK, VD, VF, P)
+% LAMBDA(S, K, D, E, VK, VD, VE, P)
 narginchk(8, 8);
 
 % LAMBDA(___)
@@ -90,12 +90,31 @@ rod = p.rod;
 L = rod.Length;
 M = rod.SpatialInertiaMatrix;
 
+% Extract variables from states
+g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+xidot  = d2xidot(d);
+xiddot = d2xiddot(d);
+f      = e2f(e);
+qa     = e2qa(e);
+
+vzeta   = vk2zeta(vk);
+veta    = vk2eta(vk);
+vetadot = vk2etadot(vk);
+vxi     = vd2xi(vd);
+vxidot  = vd2xidot(vd);
+vxiddot = vd2xiddot(vd);
+vf      = ve2f(ve);
+vqa     = ve2qa(ve);
+
 % Build matrices for linear ODE
-A = permute(ady(d.xi), [2, 1, 3]);
-b = pagemult(M, vk.etadot) + ...
-  - pagemult(permute(ady(k.eta), [2, 1, 3]), pagemult(M, vk.eta)) + ...
-  + pagemult(adaty(M * k.eta), vk.eta) + ...
-  - pagemult(adaty(f.f), vd.xi) + ...
+A = permute(ady(xi), [2, 1, 3]);
+b = pagemult(M, vetadot) + ...
+  - pagemult(permute(ady(eta), [2, 1, 3]), pagemult(M, veta)) + ...
+  + pagemult(adaty(M * eta), veta) + ...
+  - pagemult(adaty(f), vxi) + ...
   - variation(rod.DistributedForces, rod, s, p.time, k, vk);
 
 % Scaling to take ODE boundary and rod length into account
@@ -105,7 +124,7 @@ b = L * b;
 % DVLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, vf.f) + b;
+  A = pagemult(A, vf) + b;
 
 end
 

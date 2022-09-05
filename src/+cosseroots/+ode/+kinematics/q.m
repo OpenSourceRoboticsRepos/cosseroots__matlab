@@ -92,8 +92,16 @@ nargoutchk(0, 2);
 % Quick variables
 L = p.rod.Length;
 
+% Extract variables from states
+g      = k2tform(k);
+% eta    = k2eta(k);
+% etadot = k2etadot(k);
+xi     = d2xi(d);
+% xidot  = d2xidot(d);
+% xiddot = d2xiddot(d);
+
 % Split strains into angular and linear strains
-[K, ~] = cosseroots.kinematics.splitstrain(d.xi);
+[K, ~] = cosseroots.kinematics.splitstrain(xi);
 
 % Build matrices of quaternion ODE
 [~, A_k] = quatmat(cat(1, zeros(1, size(K, 2)), K));
@@ -109,7 +117,7 @@ b = L * b;
 % DQDS = Q(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2quat(k.g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2quat(g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

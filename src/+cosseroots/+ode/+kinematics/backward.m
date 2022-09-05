@@ -1,7 +1,7 @@
-function dxds = backward(s, k, d, f, p)%#codegen
+function dxds = backward(s, k, d, e, p)%#codegen
 %% BACKWARD Right-hand side of the path-backward ODE
 %
-% DKDS = BACKWARD(S, K, D, F, P)
+% DKDS = BACKWARD(S, K, D, E, P)
 %
 % Inputs:
 %
@@ -17,7 +17,7 @@ function dxds = backward(s, k, d, f, p)%#codegen
 %                             xidot   6xN
 %                             xiddot  6xN
 %
-%   F                       Effort structure with fields
+%   E                       Effort structure with fields
 %                             f       6xN
 %                             qa      QxN
 %
@@ -92,7 +92,7 @@ function dxds = backward(s, k, d, f, p)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(S, K, D, F, P)
+% BACKWARD(S, K, D, E, P)
 narginchk(5, 5)
 
 % BACKWARD(___)
@@ -108,8 +108,8 @@ dxds = [ ...
        cosseroots.ode.kinematics.g(s, k, d, p)    ; ...   % 7 x 1
      cosseroots.ode.kinematics.eta(s, k, d, p)    ; ...   % 6 x 1
   cosseroots.ode.kinematics.etadot(s, k, d, p)    ; ...   % 6 x 1
-  cosseroots.ode.kinematics.lambda(s, k, d, f, p) ; ...   % 6 x 1
-      cosseroots.ode.kinematics.qa(s, k, d, f, p) ; ...   % Q x 1
+  cosseroots.ode.kinematics.lambda(s, k, d, e, p) ; ...   % 6 x 1
+      cosseroots.ode.kinematics.qa(s, k, d, e, p) ; ...   % Q x 1
 ];
 
 

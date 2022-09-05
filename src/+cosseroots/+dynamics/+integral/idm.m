@@ -122,7 +122,7 @@ k1   = cosseroots.kinematics.integral.forward(rod, t, k, q, options);
 k_01 = cosseroots.state.kinematics(k1);
 
 % Transform force at distal end from world frame into body frame
-F1 = transpose(adg(quat2tform(tform2quat(k_01.g(:,end))))) * f1;
+F1 = transpose(adg(quat2tform(tform2quat(k2tform(k_01(:,end)))))) * f1;
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0

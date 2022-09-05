@@ -91,12 +91,20 @@ nargoutchk(0, 2);
 % Quick variables
 L = p.rod.Length;
 
+% Extract variables from states
+g      = k2tform(k);
+% eta    = k2eta(k);
+% etadot = k2etadot(k);
+xi     = d2xi(d);
+% xidot  = d2xidot(d);
+% xiddot = d2xiddot(d);
+
 % Split strains into angular and linear strains
-[~, G] = cosseroots.kinematics.splitstrain(d.xi);
+[~, G] = cosseroots.kinematics.splitstrain(xi);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));
-b = permute(pagemult(tform2rotm(k.g), permute(G, [1, 3, 2])), [1, 3, 2]);
+b = permute(pagemult(tform2rotm(g), permute(G, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -105,7 +113,7 @@ b = L * b;
 % DRDS = R(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2trans(k.g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tform2trans(g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

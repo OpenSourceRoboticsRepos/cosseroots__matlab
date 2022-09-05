@@ -1,4 +1,4 @@
-function x = deformation(xi, xidot, xiddot)
+function x = deformation(varargin)
 %% DEFORMATION
 %
 % X = DEFORMATION()
@@ -42,6 +42,10 @@ function x = deformation(xi, xidot, xiddot)
 %       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
+
+x = robotics.state.variation.deformation(varargin{:});
+
+return
 
 
 

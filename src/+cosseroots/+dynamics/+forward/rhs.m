@@ -54,11 +54,11 @@ nargoutchk(0, 1);
 nq = rod.NQ;
 
 % Split ODE state into its position and velocity components
-[g0, q, eta0, qdot] = unbundle(y, 7, nq, 6, nq);
+[g0, q_, eta0, qdot_] = unbundle(y, 7, nq, 6, nq);
 
 % Create state structures for kinematic and joint variables
 k = cosseroots.state.kinematics(g0, eta0);
-q = cosseroots.state.joint(q, qdot);
+q = cosseroots.state.joint(q_, qdot_);
 
 % Extract angular and linear velocity of the reference cross-section frame
 [O0, V0] = unbundle(k.eta, 3, 3);
@@ -71,7 +71,7 @@ dydt = [ ...
   ... % ODE of velocities
   0.5 * A * tform2quat(k.g) ; ...
   tform2rotm(k.g) * V0 ; ...
-  qdot ; ...
+  qdot_ ; ...
   .... % ODE of accelerations
   cosseroots.ode.dynamics.rhs(rod, t, k, q, p) ; ...
 ];

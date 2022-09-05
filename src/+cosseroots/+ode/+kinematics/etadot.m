@@ -95,10 +95,18 @@ nargoutchk(0, 2);
 % Quick variables
 L = p.rod.Length;
 
+% Extract variables from states
+% g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+xidot  = d2xidot(d);
+xiddot = d2xiddot(d);
+
 % Build matrices for linear ODE
-A = -ady(d.xi);
-b = permute(pagemult(-ady(d.xidot), permute(k.eta, [1, 3, 2])), [1, 3, 2]) + ...
-    + d.xiddot;
+A = -ady(xi);
+b = permute(pagemult(-ady(xidot), permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
+    + xiddot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -107,7 +115,7 @@ b = L * b;
 % DETADOTDS = ETADOT(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(k.etadot, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(etadot, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

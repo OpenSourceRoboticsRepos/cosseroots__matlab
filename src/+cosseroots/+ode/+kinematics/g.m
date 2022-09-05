@@ -1,7 +1,7 @@
-function dgds = g(s, k, q, p)%#codegen
+function dgds = g(s, k, d, p)%#codegen
 %% G Differential equation of coordinate transformation with respect to path coordinate
 %
-% DGDS = G(S, K, Q, P)
+% DGDS = G(S, K, D, P)
 %
 % Inputs:
 %
@@ -12,7 +12,7 @@ function dgds = g(s, k, q, p)%#codegen
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   Q                       Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
@@ -64,7 +64,7 @@ function dgds = g(s, k, q, p)%#codegen
 
 %% Parse arguments
 
-% G(S, K, Q, P)
+% G(S, K, D, P)
 narginchk(4, 4);
 
 % G(___)
@@ -77,9 +77,9 @@ nargoutchk(0, 1);
 
 dgds = [ ...
   ... % d Q / d s
-  cosseroots.ode.kinematics.q(s, k, q, p) ; ...
+  cosseroots.ode.kinematics.q(s, k, d, p) ; ...
   ... % d r / d s
-  cosseroots.ode.kinematics.r(s, k, q, p) ; ...
+  cosseroots.ode.kinematics.r(s, k, d, p) ; ...
 ];
 
 

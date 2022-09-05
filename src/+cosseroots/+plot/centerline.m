@@ -105,8 +105,11 @@ hold(ax, 'on');
 
 %% Plot
 
+% Homogeneous transformations along path
+g = k2tform(k);
+
 % Extract centerline coordinates
-rs = tform2trans(k.g);
+rs = tform2trans(g);
 
 % Plot centerline
 hg = plot3( ...

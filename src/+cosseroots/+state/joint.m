@@ -1,4 +1,4 @@
-function x = joint(q, qdot, qddot)
+function x = joint(varargin)
 %% JOINT
 %
 % X = JOINT()
@@ -35,6 +35,10 @@ function x = joint(q, qdot, qddot)
 %       be 0x1 dimensional
 %   2022-05-02
 %       * Initial release
+
+x = robotics.state.joint(varargin{:});
+
+return
 
 
 

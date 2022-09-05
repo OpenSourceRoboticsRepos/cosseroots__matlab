@@ -1,7 +1,7 @@
-function [A, b] = qa(s, k, d, f, vk, vd, vf, p)%#codegen
+function [A, b] = qa(s, k, d, e, vk, vd, ve, p)%#codegen
 %% QA
 %
-% DVQADS = QA(S, K, D, F, VK, VD, VF, P)
+% DVQADS = QA(S, K, D, E, VK, VD, VE, P)
 %
 % [A, B] = QA(___)
 %
@@ -19,7 +19,7 @@ function [A, b] = qa(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   ExN
 %                             xiddot  ExN
 %
-%   F                       Efforts structure with fields
+%   E                       Efforts structure with fields
 %                             f       6xN
 %                             qa      6xN
 %
@@ -33,7 +33,7 @@ function [A, b] = qa(s, k, d, f, vk, vd, vf, p)%#codegen
 %                             xidot   ExVxN
 %                             xiddot  ExVxN
 %
-%   VF                      Efforts variation structure with fields
+%   VE                      Efforts variation structure with fields
 %                             f       6xVxN
 %                             qa      6xVxN
 %
@@ -73,7 +73,7 @@ function [A, b] = qa(s, k, d, f, vk, vd, vf, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, K, D, F, VK, VD, VF, P)
+% QA(S, K, D, E, VK, VD, VE, P)
 narginchk(8, 8);
 
 % QA(___)
@@ -90,6 +90,25 @@ rod = p.rod;
 L   = rod.Length;
 nq  = rod.NQ;
 
+% Extract variables from states
+g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+xidot  = d2xidot(d);
+xiddot = d2xiddot(d);
+f      = e2f(e);
+qa     = e2qa(e);
+
+vzeta   = vk2zeta(vk);
+veta    = vk2eta(vk);
+vetadot = vk2etadot(vk);
+vxi     = vd2xi(vd);
+vxidot  = vd2xidot(vd);
+vxiddot = vd2xiddot(vd);
+vf      = ve2f(ve);
+vqa     = ve2qa(ve);
+
 % Build matrices for linear ODE
 A = zeros(nq, nq, numel(s));
 b = pagemult( ...
@@ -100,7 +119,7 @@ b = pagemult( ...
         ) ...
       , [2, 1, 3] ...
     ) ...
-  , vf.f ...
+  , vf ...
 );
 
 % Scaling to take ODE boundary and rod length into account
@@ -110,7 +129,7 @@ b = L * b;
 % DVQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, vf.qa) + b;
+  A = pagemult(A, vqa) + b;
 
 end
 

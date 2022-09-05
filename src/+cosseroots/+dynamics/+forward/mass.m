@@ -48,11 +48,11 @@ nargoutchk(0, 1);
 nq = rod.NQ;
 
 % Split ODE state into its position and velocity components
-[g0, q, eta0, qdot] = unbundle(y, 7, nq, 6, nq);
+[g0, q_, eta0, qdot_] = unbundle(y, 7, nq, 6, nq);
 
 % Create state structures for kinematic and joint variables
 k = cosseroots.state.kinematics(g0, eta0);
-q = cosseroots.state.joint(q, qdot);
+q = cosseroots.state.joint(q_, qdot_);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
 [~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, k, q, p.F1);

@@ -1,4 +1,4 @@
-function x = effort(f, qa)
+function x = effort(varargin)
 %% EFFORT
 %
 % X = EFFORT(F)
@@ -31,6 +31,10 @@ function x = effort(f, qa)
 %       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
+
+x = robotics.state.variation.effort(varargin{:});
+
+return
 
 
 

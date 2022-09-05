@@ -1,7 +1,7 @@
-function [A, b] = qa(s, k, d, f, p)%#codegen
+function [A, b] = qa(s, k, d, e, p)%#codegen
 %% QA Differential equation of generalized strains with respect to path coordinate
 %
-% DQADS = QA(S, K, D, F, P)
+% DQADS = QA(S, K, D, E, P)
 %
 % [A, B] = QA(___)
 %
@@ -19,7 +19,7 @@ function [A, b] = qa(s, k, d, f, p)%#codegen
 %                             xidot   QxN
 %                             xiddot  QxN
 %
-%   F                       Effort structure with fields
+%   E                       Effort structure with fields
 %                             f       6xN
 %                             qa      QxN
 %
@@ -83,7 +83,7 @@ function [A, b] = qa(s, k, d, f, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, K, D, F, P)
+% QA(S, K, D, E, P)
 narginchk(5, 5);
 
 % QA(___)
@@ -100,6 +100,16 @@ rod = p.rod;
 L   = rod.Length;
 nq  = rod.NQ;
 
+% Extract variables from states
+% g      = k2tform(k);
+% eta    = k2eta(k);
+% etadot = k2etadot(k);
+% xi     = d2xi(d);
+% xidot  = d2xidot(d);
+% xiddot = d2xiddot(d);
+f      = e2f(e);
+qa     = e2qa(e);
+
 % Build matrices for linear ODE
 A = zeros(nq, nq, numel(s));
 b = permute( ...
@@ -111,7 +121,7 @@ b = permute( ...
             ) ...
           , [2, 1, 3] ...
         ) ...
-      , permute(f.f, [1, 3, 2]) ...
+      , permute(f, [1, 3, 2]) ...
     ) ...
   , [1, 3, 2] ...
 );
@@ -123,7 +133,7 @@ b = L * b;
 % DQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(f.qa, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(qa, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

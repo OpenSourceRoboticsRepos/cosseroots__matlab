@@ -1,4 +1,4 @@
-function x = kinematics(g, eta, etadot)
+function x = kinematics(varargin)
 %% KINEMATICS
 %
 % X = KINEMATICS()
@@ -37,6 +37,10 @@ function x = kinematics(g, eta, etadot)
 %       * Speed and robustness improvements
 %   2022-05-02
 %       * Initial release
+
+x = robotics.state.kinematics(varargin{:});
+
+return
 
 
 

@@ -1,4 +1,4 @@
-function x = joint(q, qdot, qddot)
+function x = joint(varargin)
 %% JOINT
 %
 % X = JOINT()
@@ -34,6 +34,10 @@ function x = joint(q, qdot, qddot)
 %       * Remove conversion of vectors to column vectors
 %   2022-05-02
 %       * Initial release
+
+x = robotics.state.variation.joint(varargin{:});
+
+return
 
 
 

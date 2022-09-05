@@ -105,12 +105,15 @@ hold(ax, 'on');
 
 %% Plot
 
+% Homogeneous transformations along path
+g = k2tform(k);
+
 % Count path coordinates
-ns = size(k.g, 2);
+ns = size(g, 2);
 
 % Extract geometric properties from state
-R = tform2rotm(k.g);
-r = tform2trans(k.g);
+R = tform2rotm(g);
+r = tform2trans(g);
 
 % Number of directors
 nd   = pop(kwargs, 'NDirectors', 7);
