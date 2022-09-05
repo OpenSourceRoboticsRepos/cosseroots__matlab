@@ -1,12 +1,12 @@
-function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+function y0 = backward(rod, t, k, q, F1, options)%#codegen
 %% BACKWARD Perform backward integration of forces and generalized strains
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
-% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
-% XEa, and under distal load F1 in body coordinates.
+% Y0 = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
+% interval S = [ 1.0 , 0.0 ] for distal state K, elastic coordinates Q, and
+% under distal load F1 in body coordinates.
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
-% structure to the underlying spectral integrator.
+% Y0 = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
+% to the underlying spectral integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -18,12 +18,12 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 %
 %   T                       Scalar time at which to solve backward kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -114,15 +114,15 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XJ, F1)
-% BACKWARD(ROD, T, XK, XJ, F1, OPTIONS)
+% BACKWARD(ROD, T, K, Q, F1)
+% BACKWARD(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
 % BACKWARD(___)
 % Y = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, XK, XJ, F1)
+% BACKWARD(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -162,7 +162,7 @@ p_.rod = rod;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
@@ -180,9 +180,9 @@ xk_ = cosseroots.state.kinematics( ...
 );
 % Initial value of integration
 xk_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
+    k.g(:,1) ...
+  , k.eta(:,1) ...
+  , k.etadot(:,1) ...
 );
 
 % Quaternion
@@ -263,8 +263,8 @@ xf_.qa = transpose(qa);
 y0 = [ ...
   -xf_.f(:,end) ; ...
   -xf_.qa(:,end)  + ...
-                  + rod.GeneralizedDampingMatrix   * xe.qdot + ...
-                  + rod.GeneralizedStiffnessMatrix * xe.q ; ...
+                  + rod.GeneralizedDampingMatrix   * q.qdot + ...
+                  + rod.GeneralizedStiffnessMatrix * q.q ; ...
 ];
 
 

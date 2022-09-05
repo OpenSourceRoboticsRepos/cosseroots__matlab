@@ -1,9 +1,9 @@
-function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
+function y = reconstruction(rod, t, k, q, s, options)%#codegen
 %% RECONSTRUCTION Reconstruct kinematic quantities along the path
 %
-% Y = RECONSTRUCTION(ROD, T, XK, XE, S)
+% Y = RECONSTRUCTION(ROD, T, K, Q, S)
 %
-% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+% Y = RECONSTRUCTION(ROD, T, K, Q, S, OPTIONS)
 %
 % Inputs:
 %
@@ -12,12 +12,12 @@ function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 %   T                       Scalar time at which to solve reconstruction
 %                           kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -103,15 +103,15 @@ function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, S)
-% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, S)
+% RECONSTRUCTION(ROD, T, K, Q, S, OPTIONS)
 narginchk(5, 6);
 
 % RECONSTRUCTION(___)
 % Y = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, K, Q, S)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -163,7 +163,7 @@ p_.rod = rod;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of strain coordinates
@@ -181,9 +181,9 @@ xk_ = cosseroots.state.kinematics( ...
 );
 % Initial value of integration
 xk_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
+    k.g(:,1) ...
+  , k.eta(:,1) ...
+  , k.etadot(:,1) ...
 );
 
 % Quaternion

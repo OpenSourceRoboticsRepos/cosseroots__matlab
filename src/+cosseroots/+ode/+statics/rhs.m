@@ -1,7 +1,9 @@
-function dqds = rhs(rod, t, xk, xe, F1)%#codegen
+function dqds = rhs(rod, t, k, q, F1, options)%#codegen
 %% RHS
 %
-% DQDS = RHS(ROD, T, XK, XE, F1)
+% DQDS = RHS(ROD, T, K, Q, F1)
+%
+% DQDS = RHS(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -9,12 +11,12 @@ function dqds = rhs(rod, t, xk, xe, F1)%#codegen
 %
 %   T                       Scalar time at which to evaluate right-hand side
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -77,27 +79,32 @@ function dqds = rhs(rod, t, xk, xe, F1)%#codegen
 
 %% Parse arguments
 
-% RHS(ROD, T, XK, XE, F1)
-narginchk(5, 5);
+% RHS(ROD, T, K, Q, F1)
+% RHS(ROD, T, K, Q, F1, OPTIONS)
+narginchk(5, 6);
 
 % RHS(___)
 % DQDS = RHS(___)
 nargoutchk(0, 1);
+
+% RHS(ROD, T, K, Q, F1)
+if nargin < 6 || isempty(options)
+  options = struct();
+end
 
 
 
 %% Algorithm
 
 % Calculate generalized strain forces Qc
-% IDM(rod, t, xk, xe, F1, options)
+% IDM(ROD, T, K, Q, F1, OPTIONS)
 F0Qc = cosseroots.dynamics.idm( ...
     rod ...
   , t ...
-  , xk, xe ...
+  , k, q ...
   , F1 ...
 );
 
-% Calculate ODE's right-hand side of Dee * dqe + Kee * qe = -Qc
 dqds = -F0Qc(7:end);
 
 

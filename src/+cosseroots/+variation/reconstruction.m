@@ -1,9 +1,9 @@
-function varargout = reconstruction(rod, t, xk, xe, vxk, vxe, options)%#codegen
+function varargout = reconstruction(rod, t, k, q, vk, vq, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE)
+% [S, Y] = RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, OPTIONS)
+% [S, Y] = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
 %
 % SOL = RECONSTRUCTION(___)
 %
@@ -14,22 +14,22 @@ function varargout = reconstruction(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %   T                       Scalar time at which to evaluate reconstruction
 %                           kinematics.
 %
-%   XK                      Kinematic structure with fields
+%   K                       Kinematic structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematics variation structure with fields
+%   VK                      Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -78,8 +78,8 @@ function varargout = reconstruction(rod, t, xk, xe, vxk, vxe, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE)
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
 narginchk(6, 7);
 
 % RECONSTRUCTION(___)
@@ -87,7 +87,7 @@ narginchk(6, 7);
 % [T, Y] = RECONSTRUCTION(___)
 nargoutchk(0, 2);
 
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -102,8 +102,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.reconstructio
 [varargout{1:nargout}] = fun( ...
     rod ...
   , t ...
-  , xk, xe ...
-  , vxk, vxe ...
+  , k, q ...
+  , vk, vq ...
   , options ...
 );
 

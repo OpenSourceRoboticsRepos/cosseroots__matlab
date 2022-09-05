@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
+function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Inverse dynamics model for spectral kinematics
 %
-% F0QA = IDM(ROD, T, XK, XE, F1)
+% F0QA = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
+% F0QA = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,12 +11,12 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -91,14 +91,14 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 
 %% Parse Arguments
 
-% IDM(ROD, T, XK, XE, F1)
-% IDM(ROD, T, XK, XE, F1, OPTIONS)
+% IDM(ROD, T, K, Q, F1)
+% IDM(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
 % F0QA = IDM(___)
 nargoutchk(0, 1);
 
-% IDM(ROD, T, XK, XE, F1)
+% IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -119,7 +119,7 @@ options = mergestructs( ...
 % Number of nodes
 nn = options.Nodes;
 % Number of elastic coordinates
-nqe = rod.NQe;
+nq = rod.NQ;
 
 % Path coordinates for forward and backward integration
 sspan_01 = [ 0.0 , 1.0 ];
@@ -139,7 +139,7 @@ p_.rod = rod;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout_01 ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
@@ -167,9 +167,9 @@ xk_01 = cosseroots.state.kinematics( ...
 
 % Initial state for integration
 xk_01_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
+    k.g(:,1) ...
+  , k.eta(:,1) ...
+  , k.etadot(:,1) ...
 );
 
 % Quaternion
@@ -223,13 +223,13 @@ xk_10 = cosseroots.state.kinematics( ...
 );
 xf_10 = cosseroots.state.effort( ...
     zeros(6, nn) ...
-  , zeros(nqe, nn) ...
+  , zeros(nq, nn) ...
 );
 
 % Initial state of backward efforts
 xf_10_0 = cosseroots.state.effort( ...
     F1 ...
-  , zeros(nqe, 1) ...
+  , zeros(nq, 1) ...
 );
 
 % Internal stresses
@@ -258,8 +258,8 @@ xf_10.qa = transpose(qa);
 F0Qa = [ ...
   -xf_10.f(:,end) ; ...
   -xf_10.qa(:,end)  + ...
-                    + rod.GeneralizedDampingMatrix   * xe.qdot + ...
-                    + rod.GeneralizedStiffnessMatrix * xe.q ; ...
+                    + rod.GeneralizedDampingMatrix   * q.qdot + ...
+                    + rod.GeneralizedStiffnessMatrix * q.q ; ...
 ];
 
 

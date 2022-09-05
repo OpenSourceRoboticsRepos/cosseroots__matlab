@@ -20,7 +20,7 @@ classdef Joint < robotics.body.Body ...
     NQddot (1, 1) double
     
     % Initial state of joint
-    Q0 (1, 1) struct
+    Q0 (:, 1)
     
   end
   

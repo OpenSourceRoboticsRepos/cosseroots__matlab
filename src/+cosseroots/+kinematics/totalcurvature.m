@@ -1,10 +1,10 @@
-function tc = totalcurvature(rod, qe, mode, varargin)
+function tc = totalcurvature(rod, q, mode, varargin)
 %% TOTALCURVATURE Calculate the total curvature of a deformed rod.
 %
-% TC = TOTALCURVATURE(ROD, QE) calculates total curvature TC for the given rod
-% ROD and its elastic coordinates QE.
+% TC = TOTALCURVATURE(ROD, Q) calculates total curvature TC for the given rod
+% ROD and its elastic coordinates Q.
 %
-% TOTALCURVATURE(ROD, QE, MODE) use integration mode MODE to calculate the total
+% TOTALCURVATURE(ROD, Q, MODE) use integration mode MODE to calculate the total
 % curvature integral.
 %
 % TOTALCURVATURE(___, Name, Value) passes additional name/vaue pairs to the
@@ -14,7 +14,7 @@ function tc = totalcurvature(rod, qe, mode, varargin)
 %
 %   ROD                     Rod object.
 % 
-%   QE                      Ex1 array of elastic coordinates of rod.
+%   Q                      Ex1 array of elastic coordinates of rod.
 %
 %   MODE                    Mode to calculate the total curvature. Can be one
 %                           of the following values (case-insensitive):
@@ -38,8 +38,8 @@ function tc = totalcurvature(rod, qe, mode, varargin)
 
 %% Parse arguments
 
-% TOTALCURVATURE(ROD, QE)
-% TOTALCURVATURE(ROD, QE, MODE)
+% TOTALCURVATURE(ROD, Q)
+% TOTALCURVATURE(ROD, Q, MODE)
 % TOTALCURVATURE(___, Name, Value, ...)
 narginchk(2, Inf);
 
@@ -47,7 +47,7 @@ narginchk(2, Inf);
 % TC = TOTALCURVATURE(___)
 nargoutchk(0, 1);
 
-% TOTALCURVATURE(ROD, QE)
+% TOTALCURVATURE(ROD, Q)
 % TOTALCURVATURE(___, Name, Value, ...)
 if nargin < 3 || isempty(mode)
   mode = 'ode';
@@ -61,7 +61,7 @@ switch lower(mode)
   case 'ode'
     % Solve integral over curvature numerically
     [~, tc] = ode45( ...
-        @(s, ~) ode_rhs(rod, s, qe) ...
+        @(s, ~) ode_rhs(rod, s, q) ...
       , [0, 1] ...
       , zeros(6, 1) ...
       , odeset(varargin{:}) ...
@@ -71,7 +71,7 @@ switch lower(mode)
   case 'integral'
     % Solve integral over curvature numerically
     tc = integral( ...
-        @(s) ode_rhs(rod, s, qe) ...
+        @(s) ode_rhs(rod, s, q) ...
       , 0, 1 ...
       , varargin{:} ...
       , 'ArrayValued', true ...
@@ -83,12 +83,12 @@ end
 end
 
 
-function dkds = ode_rhs(rod, s, qe)
+function dkds = ode_rhs(rod, s, q)
 %% ODE_RHS
 
 
 
-dkds = rod.Length * ( cosseroots.kinematics.strains(rod, s, qe) - rod.ReferenceStrain );
+dkds = rod.Length * ( cosseroots.kinematics.strains(rod, s, q) - rod.ReferenceStrain );
 
 end
 

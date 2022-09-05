@@ -1,9 +1,9 @@
-function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
+function vy = reconstruction(rod, t, k, q, vk, vq, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% VY = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
 %
-% VY = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S, OPTIONS)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
 %
 % Inputs:
 %
@@ -12,22 +12,22 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 %   T                       Scalar time at which to evaluate reconstruction
 %                           kinematics.
 %
-%   XK                      Kinematic structure with fields
+%   K                       Kinematic structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematics variation structure with fields
+%   VK                      Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -76,15 +76,15 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S)
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
 narginchk(7, 8);
 
 % RECONSTRUCTION(___)
 % VY = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
 if nargin < 8 || isempty(options)
   options = struct();
 end
@@ -109,10 +109,8 @@ options = mergestructs( ...
 
 % Number of nodes
 nn = options.Nodes;
-% Number of elastic coordinates of rod
-nqe = rod.NQe;
 % Number of variations we deal with
-nv = size(vxk.zeta, 2);
+nv = size(vk.zeta, 2);
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
@@ -143,7 +141,7 @@ z_6_nv_nn = zeros(6, nv, nn);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of strain coordinates
@@ -154,7 +152,7 @@ xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p_.rod ...
   , sout ...
-  , xe, vxe ...
+  , q, vq ...
 );
 
 % State vector of variations of strains
@@ -173,9 +171,9 @@ xk_ = cosseroots.state.kinematics( ...
 );
 % Initialize value of integration
 xk_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
+    k.g(:,1) ...
+  , k.eta(:,1) ...
+  , k.etadot(:,1) ...
 );
 
 % Quaternion
@@ -228,9 +226,9 @@ vxk_ = cosseroots.state.variation.kinematics( ...
 
 % Initial value of integration
 vxk_0 = cosseroots.state.variation.kinematics( ...
-    vxk.zeta ...
-  , vxk.eta ...
-  , vxk.etadot ...
+    vk.zeta ...
+  , vk.eta ...
+  , vk.etadot ...
 );
 
 % Variation of position

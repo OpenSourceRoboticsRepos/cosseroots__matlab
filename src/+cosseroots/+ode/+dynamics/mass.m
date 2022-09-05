@@ -1,7 +1,7 @@
-function M = mass(rod, t, xk, xe, p)%#codegen
+function M = mass(rod, t, k, q, p)%#codegen
 %% MASS 
 %
-% M = MASS(ROD, T, XK, XE, P)
+% M = MASS(ROD, T, K, Q, P)
 %
 % Inputs:
 %
@@ -9,12 +9,12 @@ function M = mass(rod, t, xk, xe, p)%#codegen
 %
 %   T                       Scalar time for which to calculate right hand side.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -80,7 +80,7 @@ function M = mass(rod, t, xk, xe, p)%#codegen
 
 %% Parse arguments
 
-% RHS(ROD, T, XK, XE, P)
+% RHS(ROD, T, K, Q, P)
 narginchk(5, 5);
 
 % MASS(___)
@@ -92,7 +92,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, M] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
+[~, ~, M] = cosseroots.dynamics.lagrangian(rod, t, k, q, p.F1);
 
 
 end

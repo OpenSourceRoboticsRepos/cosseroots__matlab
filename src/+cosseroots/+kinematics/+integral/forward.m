@@ -1,11 +1,11 @@
-function y1 = forward(rod, t, xk, xe, options)%#codegen
+function y1 = forward(rod, t, k, q, options)%#codegen
 %% FORWARD Perform forward integration of kinematic quantities
 %
-% Y1 = FORWARD(ROD, T, XK, XE)  integrates the forward ODE on the increasing
-% interval S = [ 0.0 , 1.0 ] for proximal state XK and elastic coordinates XE.
+% Y1 = FORWARD(ROD, T, K, Q)  integrates the forward ODE on the increasing
+% interval S = [ 0.0 , 1.0 ] for proximal state K and elastic coordinates Q.
 %
-% Y1 = FORWARD(ROD, T, XK, XE, OPTIONS) additionally passes options
-% structure to the underlying ODExy integrator.
+% Y1 = FORWARD(ROD, T, K, Q, OPTIONS) additionally passes options structure to
+% the underlying ODExy integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -17,12 +17,12 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 %
 %   T                       Scalar time at which to solve forward kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -102,15 +102,15 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE)
-% FORWARD(ROD, T, XK, XE, OPTIONS)
+% FORWARD(ROD, T, K, Q)
+% FORWARD(ROD, T, K, Q, OPTIONS)
 narginchk(4, 5);
 
 % FORWARD(___)
 % Y = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, K, Q)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -129,9 +129,9 @@ defaultopt = struct( ...
 
 % Initial state
 x0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
+  k.g(:,1) ; ...
+  k.eta(:,1) ; ...
+  k.etadot(:,1) ; ...
 ];
 % Parameter structure
 p_ = struct('rod', [], 'time', t);
@@ -146,7 +146,7 @@ xspan = [ 0.0 , 1.0 ];
   , xspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, p_ ...
+  , q, p_ ...
 );
 
 
@@ -160,16 +160,17 @@ y1 = transpose(yout(end,:));
 end
 
 
-function dxds = odewrapper(s, x, xe, p)
+function dkds = odewrapper(s, x, q, p)
 %% ODEWRAPPER
 %
 % Inputs:
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       19x1 array of states.
+%   X                       Kinematic state with values
+%                             [ G ; ETA ; ETADOT ]
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -180,25 +181,25 @@ function dxds = odewrapper(s, x, xe, p)
 %
 % Outputs:
 %
-%   DXDS                    19x1 array of change of states.
+%   DKDS                    19x1 array of change of states.
 
 
 
 % Turn array into rigid body structure
-xr = cosseroots.state.kinematics(x);
+k = cosseroots.state.kinematics(x);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot, xiddot);
+d = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.forward(s, xr, xd, p);
+dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
 
 
 end

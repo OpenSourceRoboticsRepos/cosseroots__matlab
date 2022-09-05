@@ -11,9 +11,9 @@ function dydt = rhs(rod, t, y, p)%#codegen
 % 
 %   Y                       State vector of forward dynamics Y = [ X , XDOT ]
 %                           where
-%                             X = [ Q0 , R0, QE ],
+%                             X = [ Q0 , R0, Q ],
 %                           and
-%                             XDOT = [ ETA0 , QEDOT ].
+%                             XDOT = [ ETA0 , QDOT ].
 % 
 %   P                       Additional parameters (tip forces and generalized
 %                           internal actuation forces) defined as
@@ -51,17 +51,17 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Number of states of elastic coordinates
-nqe = rod.NQe;
+nq = rod.NQ;
 
 % Split ODE state into its position and velocity components
-[g0, qe, eta0, qedot] = unbundle(y, 7, nqe, 6, nqe);
+[g0, q, eta0, qdot] = unbundle(y, 7, nq, 6, nq);
 
 % Create state structures for kinematic and joint variables
-xk = cosseroots.state.kinematics(g0, eta0);
-xe = cosseroots.state.joint(qe, qedot);
+k = cosseroots.state.kinematics(g0, eta0);
+q = cosseroots.state.joint(q, qdot);
 
 % Extract angular and linear velocity of the reference cross-section frame
-[O0, V0] = unbundle(xk.eta, 3, 3);
+[O0, V0] = unbundle(k.eta, 3, 3);
 
 % Calculate quaternion multiplication matrix of angular velocity
 [~, A] = quatmat([ 0 ; O0 ]);
@@ -69,11 +69,11 @@ xe = cosseroots.state.joint(qe, qedot);
 % Build vector of integrator-chain and dynamics ODE
 dydt = [ ...
   ... % ODE of velocities
-  0.5 * A * tform2quat(xk.g) ; ...
-  tform2rotm(xk.g) * V0 ; ...
-  qedot ; ...
+  0.5 * A * tform2quat(k.g) ; ...
+  tform2rotm(k.g) * V0 ; ...
+  qdot ; ...
   .... % ODE of accelerations
-  cosseroots.ode.dynamics.rhs(rod, t, xk, xe, p) ; ...
+  cosseroots.ode.dynamics.rhs(rod, t, k, q, p) ; ...
 ];
 
 

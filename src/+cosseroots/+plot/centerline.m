@@ -1,9 +1,9 @@
-function varargout = centerline(rod, s, xk, varargin)
+function varargout = centerline(rod, s, k, varargin)
 %% CENTERLINE
 %
-% CENTERLINE(ROD, S, XK)
+% CENTERLINE(ROD, S, K)
 %
-% CENTERLINE(ROD, S, XK, Name, Value, ...)
+% CENTERLINE(ROD, S, K, Name, Value, ...)
 %
 % CENTERLINE(AX, ___)
 %
@@ -13,7 +13,7 @@ function varargout = centerline(rod, s, xk, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7xS
 %                             eta     6xS
 %                             etadot  6xS
@@ -47,22 +47,22 @@ function varargout = centerline(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% CENTERLINE(ROD, S, XK)
-% CENTERLINE(ROD, S, XK, ___)
-% CENTERLINE(AX, ROD, S, XK)
-% CENTERLINE(AX, ROD, S, XK, ___)
+% CENTERLINE(ROD, S, K)
+% CENTERLINE(ROD, S, K, ___)
+% CENTERLINE(AX, ROD, S, K)
+% CENTERLINE(AX, ROD, S, K, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, k, varargin{:});
 
-% CENTERLINE(ROD, S, XK)
-% CENTERLINE(ROD, S, XK, Name, Value)
+% CENTERLINE(ROD, S, K)
+% CENTERLINE(ROD, S, K, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
   
-% CENTERLINE(AX, ROD, S, XK)
-% CENTERLINE(AX, ROD, S, XK, Name, Value)
+% CENTERLINE(AX, ROD, S, K)
+% CENTERLINE(AX, ROD, S, K, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -82,7 +82,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-xk = args{2};
+k = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -106,7 +106,7 @@ hold(ax, 'on');
 %% Plot
 
 % Extract centerline coordinates
-rs = tform2trans(xk.g);
+rs = tform2trans(k.g);
 
 % Plot centerline
 hg = plot3( ...

@@ -1,16 +1,15 @@
-function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
-% fsolve(rod, F1, qe0, xk, t, options)
+function varargout = fsolve(rod, F1, q0, k, t, options)%#codegen
 %% FSOLVE 
 %
-% QE = FSOLVE(ROD, F1, QE0)
+% Q = FSOLVE(ROD, F1, Q0)
 %
-% QE = FSOLVE(ROD, F1, QE0, XK)
+% Q = FSOLVE(ROD, F1, Q0, K)
 %
-% QE = FSOLVE(ROD, F1, QE0, XK, T)
+% Q = FSOLVE(ROD, F1, Q0, K, T)
 %
-% QE = FSOLVE(ROD, F1, QE0, XK, T, OPTIONS)
+% Q = FSOLVE(ROD, F1, Q0, K, T, OPTIONS)
 %
-% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
+% [Q, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 %
 % Inputs:
 %
@@ -18,9 +17,9 @@ function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
 %
 %   F1                      6x1 vector of distal force in body frame.
 %
-%   QE0                     Ex1 vector of initial values for statics solver.
+%   Q0                      Qx1 vector of initial values for statics solver.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -32,16 +31,16 @@ function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
 %
 % Outputs:
 %
-%   QE                      Ex1 vector of elastic positions.
+%   Q                       Qx1 vector of elastic positions.
 %
-%   FVAL                    Value of the objective function at the solution QE.
+%   FVAL                    Value of the objective function at the solution Q.
 %
 %   EXITFLAG                A flag that describes the exit condition of FSOLVE.
 %
 %   OUTPUT                  Structure with information about the optimization
 %                           process.
 %
-%   JACOBIAN                Jacobian of objective function at the solution QE.
+%   JACOBIAN                Jacobian of objective function at the solution Q.
 %
 % See also:
 %   COSSEROOTS.STATICS.ODE COSSEROOTS.ODE.STATICS.RHS FSOLVE
@@ -97,31 +96,31 @@ function varargout = fsolve(rod, F1, qe0, xk, t, options)%#codegen
 
 %% Parse arguments
 
-% FSOLVE(ROD, F1, QE0)
-% FSOLVE(ROD, F1, QE0, XK)
-% FSOLVE(ROD, F1, QE0, XK, T)
-% FSOLVE(ROD, F1, QE0, XK, T, OPTIONS)
+% FSOLVE(ROD, F1, Q0)
+% FSOLVE(ROD, F1, Q0, K)
+% FSOLVE(ROD, F1, Q0, K, T)
+% FSOLVE(ROD, F1, Q0, K, T, OPTIONS)
 narginchk(3, 6);
 
 % FSOLVE(___)
-% QE = FSOLVE(___)
-% [QE, FVAL] = FSOLVE(___)
-% [QE, FVAL, EXITFLAG] = FSOLVE(___)
-% [QE, FVAL, EXITFLAG, OUTPUT] = FSOLVE(___)
-% [QE, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
+% Q = FSOLVE(___)
+% [Q, FVAL] = FSOLVE(___)
+% [Q, FVAL, EXITFLAG] = FSOLVE(___)
+% [Q, FVAL, EXITFLAG, OUTPUT] = FSOLVE(___)
+% [Q, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = FSOLVE(___)
 nargoutchk(0, 5);
 
-% FSOLVE(ROD, F1, EQ0)
-if nargin < 4 || isempty(xk)
-  xk = cosseroots.state.kinematics(tformunit());
+% FSOLVE(ROD, F1, Q0)
+if nargin < 4 || isempty(k)
+  k = cosseroots.state.kinematics(tformunit());
 end
 
-% FSOLVE(ROD, F1, EQ0, XK)
+% FSOLVE(ROD, F1, Q0, K)
 if nargin < 5 || isempty(t)
   t = 0.0;
 end
 
-% FSOLVE(ROD, F1, EQ0, XK, T)
+% FSOLVE(ROD, F1, Q0, K, T)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -146,8 +145,8 @@ options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, 
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qek) cosseroots.ode.statics.rhs(rod, t, xk, cosseroots.state.joint(qek), F1) ...
-  , qe0 ...
+    @(qk) cosseroots.ode.statics.rhs(rod, t, k, cosseroots.state.joint(qk), F1) ...
+  , q0 ...
   , optimoptions('fsolve', options{:}) ...
 );
 

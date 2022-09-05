@@ -1,9 +1,9 @@
-function varargout = visualshape(rod, s, xk, varargin)
+function varargout = visualshape(rod, s, k, varargin)
 %% VISUALSHAPE
 %
-% VISUALSHAPE(ROD, S, XK)
+% VISUALSHAPE(ROD, S, K)
 %
-% VISUALSHAPE(ROD, S, XK, Name, Value, ...)
+% VISUALSHAPE(ROD, S, K, Name, Value, ...)
 %
 % VISUALSHAPE(AX, ___)
 %
@@ -13,7 +13,7 @@ function varargout = visualshape(rod, s, xk, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7xS
 %                             eta     6xS
 %                             etadot  6xS
@@ -48,22 +48,22 @@ function varargout = visualshape(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% VISUALSHAPE(ROD, S, XK)
-% VISUALSHAPE(ROD, S, XK, ___)
-% VISUALSHAPE(AX, ROD, S, XK)
-% VISUALSHAPE(AX, ROD, S, XK, ___)
+% VISUALSHAPE(ROD, S, K)
+% VISUALSHAPE(ROD, S, K, ___)
+% VISUALSHAPE(AX, ROD, S, K)
+% VISUALSHAPE(AX, ROD, S, K, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, k, varargin{:});
 
-% VISUALSHAPE(ROD, S, XK)
-% VISUALSHAPE(ROD, S, XK, Name, Value)
+% VISUALSHAPE(ROD, S, K)
+% VISUALSHAPE(ROD, S, K, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
 
-% VISUALSHAPE(AX, ROD, S, XK)
-% VISUALSHAPE(AX, ROD, S, XK, Name, Value)
+% VISUALSHAPE(AX, ROD, S, K)
+% VISUALSHAPE(AX, ROD, S, K, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -83,7 +83,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-xk = args{2};
+k = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -107,8 +107,8 @@ hold(ax, 'on');
 %% Plot
 
 % Extract geometric properties from solution
-R = tform2rotm(xk.g);
-r = tform2trans(xk.g);
+R = tform2rotm(k.g);
+r = tform2trans(k.g);
 
 % Sweep the cross section visual shape along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});

@@ -1,17 +1,17 @@
-function e = potential(rod, xk, xe, mode, options)
+function e = potential(rod, k, q, mode, options)
 %% POTENTIAL
 %
-% POTENTIAL(ROD, XK, XE)
+% POTENTIAL(ROD, K, Q)
 %
-% POTENTIAL(ROD, XK, XE, MODE)
+% POTENTIAL(ROD, K, Q, MODE)
 %
-% POTENTIAL(ROD, XK, XE, MODE, OPTIONS)
+% POTENTIAL(ROD, K, Q, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   Y                       Rod state as [ G0 , Q , ETA0 , QDOT ]
 %
 %   MODE                    Flag how to calculate the energy using either
 %                           MATLAB's ODE function or INTEGRAL function. Possible
@@ -46,21 +46,21 @@ function e = potential(rod, xk, xe, mode, options)
 
 %% Parse arguments
 
-% POTENTIAL(ROD, XK, XE)
-% POTENTIAL(ROD, XK, XE, MODE)
-% POTENTIAL(ROD, XK, XE, MODE, OPTIONS)
+% POTENTIAL(ROD, K, Q)
+% POTENTIAL(ROD, K, Q, MODE)
+% POTENTIAL(ROD, K, Q, MODE, OPTIONS)
 narginchk(3, 5);
 
 % POTENTIAL(___)
 % E = POTENTIAL(___)
 nargoutchk(0, 1);
 
-% POTENTIAL(ROD, XK, XE)
+% POTENTIAL(ROD, K, Q)
 if nargin < 4 || isempty(mode)
   mode = [];
 end
 
-% POTENTIAL(ROD, XK, XE, MODE)
+% POTENTIAL(ROD, K, Q, MODE)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -69,8 +69,8 @@ end
 
 %% Algorithm
 
-e = cosseroots.energy.internal(rod, xk, xe, mode, options) + ...
-    + cosseroots.energy.gravity(rod, xk, xe, mode, options);
+e =  cosseroots.energy.internal(rod, k, q, mode, options) + ...
+    + cosseroots.energy.gravity(rod, k, q, mode, options);
 
 
 end

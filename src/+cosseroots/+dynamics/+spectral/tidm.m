@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for spectral kinematics
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,24 +11,24 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 %
 %   T                       Scalar time at which to evaluate TIDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
-%   VXK                     Kinematic variation state structure with fields
+%   VK                      Kinematic variation state structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -108,14 +108,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 
 %% Parse Arguments
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% TIDM(ROD, T, X, Q, F1, VK, VQ, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 narginchk(8, 9);
 
 % [F0QA, VF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
   options = struct();
 end
@@ -138,7 +138,7 @@ nn = options.Nodes;
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of state variations
-nv = size(vxk.zeta, 2);
+nv = size(vk.zeta, 2);
 
 % Path coordinates for forward and backward integration
 sspan_01 = [ 0.0 , 1.0 ];
@@ -161,7 +161,7 @@ z_6_nv_nn = zeros(6, nv, nn);
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout_01 ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
@@ -173,7 +173,7 @@ xd_10 = cosseroots.state.deformation(flip(xi, 2), flip(xidot, 2), flip(xiddot, 2
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p_.rod ...
   , sout_01 ...
-  , xe, vxe ...
+  , q, vq ...
 );
 
 % State vector of variations of deformations
@@ -193,9 +193,9 @@ xk_01 = cosseroots.state.kinematics( ...
 );
 % Initial values of states on the forward abscissae
 xk_01_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
+    k.g(:,1) ...
+  , k.eta(:,1) ...
+  , k.etadot(:,1) ...
 );
 
 % Quaternion
@@ -314,9 +314,9 @@ vxk_01 = cosseroots.state.variation.kinematics( ...
 
 % State vector of initial variations
 vxk_01_0 = cosseroots.state.variation.kinematics( ...
-    vxk.zeta(:,:,1) ...
-  , vxk.eta(:,:,1) ...
-  , vxk.etadot(:,:,1) ...
+    vk.zeta(:,:,1) ...
+  , vk.eta(:,:,1) ...
+  , vk.etadot(:,:,1) ...
 );
 
 % Variation of position
@@ -424,16 +424,16 @@ vxf_10.qa = reshape(permute(vqa, [2, 1]), nqe, [], nn);
 F0Qa = [ ...
   -xf_10.f(:,end) ; ...
   -xf_10.qa(:,end)  + ...
-                    + rod.GeneralizedDampingMatrix   * xe.qdot + ...
-                    + rod.GeneralizedStiffnessMatrix * xe.q ; ...
+                    + rod.GeneralizedDampingMatrix   * q.qdot + ...
+                    + rod.GeneralizedStiffnessMatrix * q.q ; ...
 ];
 
 % Extract variation of proximal forces and generalized strains
 vF0Qa = [ ...
   -vxf_10.f(:,:,end) ; ...
   -vxf_10.qa(:,:,end) + ...
-                      + rod.GeneralizedDampingMatrix   * vxe.qdot + ...
-                      + rod.GeneralizedStiffnessMatrix * vxe.q ; ...
+                      + rod.GeneralizedDampingMatrix   * vq.qdot + ...
+                      + rod.GeneralizedStiffnessMatrix * vq.q ; ...
 ];
 
 

@@ -1,17 +1,17 @@
-function qe = ode(rod, F1, qe0, xk, t, n, options, solver)%#codegen
+function q = ode(rod, F1, q0, k, t, n, options, solver)%#codegen
 %% ODE 
 %
-% QE = ODE(ROD, F1, QE0)
+% Q = ODE(ROD, F1, Q0)
 %
-% QE = ODE(ROD, F1, QE0, XK)
+% Q = ODE(ROD, F1, Q0, K)
 %
-% QE = ODE(ROD, F1, QE0, XK, T)
+% Q = ODE(ROD, F1, Q0, K, T)
 %
-% QE = ODE(ROD, F1, QE0, XK, T, N)
+% Q = ODE(ROD, F1, Q0, K, T, N)
 %
-% QE = ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
+% Q = ODE(ROD, F1, Q0, K, T, N, OPTIONS)
 %
-% QE = ODE(ROD, F1, QE0, XK, T, N, OPTIONS, SOLVER)
+% Q = ODE(ROD, F1, Q0, K, T, N, OPTIONS, SOLVER)
 %
 % Inputs:
 %
@@ -19,9 +19,9 @@ function qe = ode(rod, F1, qe0, xk, t, n, options, solver)%#codegen
 %
 %   F1                      6x1 vector of distal force in body frame.
 %
-%   QE0                     Ex1 vector of initial values for statics solver.
+%   Q0                      Qx1 vector of initial values for statics solver.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -38,7 +38,7 @@ function qe = ode(rod, F1, qe0, xk, t, n, options, solver)%#codegen
 %
 % Outputs:
 %
-%   QE                      Ex1 vector of elastic positions.
+%   Q                       Qx1 vector of elastic positions.
 %
 % See also:
 %   ODE23TB COSSEROOTS.ODE.STATICS.RHS COSSEROOTS.ODE.STATICS.MASS
@@ -91,64 +91,39 @@ function qe = ode(rod, F1, qe0, xk, t, n, options, solver)%#codegen
 
 %% Parse arguments
 
-% ODE(ROD, F1, QE0)
-% ODE(ROD, F1, QE0, XK)
-% ODE(ROD, F1, QE0, XK, T)
-% ODE(ROD, F1, QE0, XK, T, N)
-% ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
-% ODE(ROD, F1, QE0, XK, T, N, OPTIONS, SOLVER)
-narginchk(1, 8);
+% ODE(ROD, F1, Q0)
+% ODE(ROD, F1, Q0, K)
+% ODE(ROD, F1, Q0, K, T)
+% ODE(ROD, F1, Q0, K, T, N)
+% ODE(ROD, F1, Q0, K, T, N, OPTIONS)
+% ODE(ROD, F1, Q0, K, T, N, OPTIONS, SOLVER)
+narginchk(3, 8);
 
 % ODE(___)
-% QE = ODE(___)
+% Q = ODE(___)
 nargoutchk(0, 1);
 
-% ODE(ROD)
-if nargin < 2 || isempty(t)
-  t = 0;
+% ODE(ROD, F1, Q0)
+if nargin < 4 || isempty(k)
+  k = robotics.state.kinematics();
 end
 
-% ODE(ROD, T)
-if nargin < 3 || isempty(g0)
-  g0 = tformunit();
-end
-
-% ODE(ROD, T, G0)
-if nargin < 4 || isempty(qe0)
-  qe0 = zeros(rod.NQe, 1);
-end
-
-% ODE(ROD, T, G0, QE0)
-if nargin < 5 || isempty(F1)
-  F1 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
-end
-
-% ODE(ROD, T, G0, QE0, F1)
-if nargin < 6 || isempty(n)
-  n = 10;
-end
-
-% ODE(ROD, F1, QE0)
-if nargin < 4 || isempty(xk)
-  xk = cosseroots.state.kinematics(tformunit());
-end
-
-% ODE(ROD, F1, QE0, XK)
+% ODE(ROD, F1, Q0, K)
 if nargin < 5 || isempty(t)
-  t = 0.0;
+   t = 0.0;
 end
 
-% ODE(ROD, F1, QE0, XK, T)
+% ODE(ROD, F1, Q0, K, T)
 if nargin < 6 || isempty(n)
   n = 10;
 end
 
-% ODE(ROD, F1, QE0, XK, T, N)
+% ODE(ROD, F1, Q0, K, T, N)
 if nargin < 7 || isempty(options)
   options = struct();
 end
 
-% ODE(ROD, F1, QE0, XK, T, N, OPTIONS)
+% ODE(ROD, F1, Q0, K, T, N, OPTIONS)
 if nargin < 8 || isempty(solver)
   solver = @ode15s;
 end
@@ -162,7 +137,7 @@ options = odeset(struct(), options);
 
 % Tracking of initial states
 y0seq = zeros(rod.NQe, n + 1);
-y0seq(:,1) = qe0;
+y0seq(:,1) = q0;
 
 % Total time of integration for each load case
 T = 5;
@@ -170,7 +145,7 @@ T = 5;
 dt = 1.00;
 
 % Mass matrix
-options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, xk, cosseroots.state.joint(y), F1);
+options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, k, cosseroots.state.joint(y), F1);
 
 % Integrate ODE until a static state is achieved
 for in = 0:n
@@ -182,7 +157,7 @@ for in = 0:n
       @(t_, y_) cosseroots.ode.statics.rhs( ...
         rod ...
       , t ...
-      , xk ...
+      , k ...
       , cosseroots.state.joint(y_) ...
       , ( 0 < in ) * ( (in - 1) + lerp(0, dt, t_) ) / n .* F1 ... % scaled force
     ) ...
@@ -197,7 +172,7 @@ for in = 0:n
 end
 
 % And take last value
-qe = y0seq(:,end);
+q = y0seq(:,end);
 
 
 end

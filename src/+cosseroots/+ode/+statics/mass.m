@@ -1,7 +1,7 @@
 function M = mass(rod, ~, ~, ~, ~)%#codegen
 %% MASS
 %
-% MASS(ROD, T, XK, XE, F1)
+% MASS(ROD, T, X, Q, F1)
 %
 % Inputs:
 %
@@ -9,12 +9,12 @@ function M = mass(rod, ~, ~, ~, ~)%#codegen
 %
 %   T                       Scalar time for which to calculate mass matrix.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -56,7 +56,7 @@ function M = mass(rod, ~, ~, ~, ~)%#codegen
 
 %% Parse arguments
 
-% MASS(ROD, T, XK, XE, F1)
+% MASS(ROD, T, K, Q, F1)
 narginchk(5, 5);
 
 % MASS(___)

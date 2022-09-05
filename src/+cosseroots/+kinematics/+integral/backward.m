@@ -1,12 +1,12 @@
-function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+function y0 = backward(rod, t, k, q, F1, options)%#codegen
 %% BACKWARD Perform backward integration of forces and generalized strains
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
-% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
-% XEa, and under distal load F1 in body coordinates.
+% Y0 = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
+% interval S = [ 1.0 , 0.0 ] for distal state K, elastic coordinates Q, and
+% under distal load F1 in body coordinates.
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
-% structure to the underlying ODExy integrator.
+% Y0 = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
+% to the underlying ODExy integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -19,12 +19,12 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -118,15 +118,15 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XE, F1)
-% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+% BACKWARD(ROD, T, K, Q, F1)
+% BACKWARD(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
 % BACKWARD(___)
 % Y = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -145,9 +145,9 @@ defaultopt = struct( ...
 
 % Initial state
 x0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
+  k.g(:,1) ; ...
+  k.eta(:,1) ; ...
+  k.etadot(:,1) ; ...
   F1(:,1) ; ...
   zeros(rod.NQe, 1) ; ...
 ];
@@ -165,7 +165,7 @@ xspan = [ 1.0 , 0.0 ];
   , xspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, p_ ...
+  , q, p_ ...
 );
 
 
@@ -176,23 +176,24 @@ xspan = [ 1.0 , 0.0 ];
 y0 = -transpose(yout(end,(19 + 1):end));
 % Add internal actuation to result
 y0(7:end) = y0(7:end) + ...
-                      + rod.GeneralizedDampingMatrix   * xe.qdot + ...
-                      + rod.GeneralizedStiffnessMatrix * xe.q;
+                      + rod.GeneralizedDampingMatrix   * q.qdot + ...
+                      + rod.GeneralizedStiffnessMatrix * q.q;
 
 
 end
 
 
-function dxds = odewrapper(s, x, xe, p)
+function dkds = odewrapper(s, x, q, p)
 %% ODEWRAPPER
 %
 % Inputs:
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       (25+E)x1 array of states.
+%   K                       Kinematic state with values
+%                             [ G ; ETA ; ETADOT ; LAMBDA ; QA ]
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -208,21 +209,21 @@ function dxds = odewrapper(s, x, xe, p)
 
 
 % Turn array into rigid body structure
-xk = cosseroots.state.kinematics(x(1:19));
-xf = cosseroots.state.effort(x((19 + 1):end));
+k = cosseroots.state.kinematics(x(1:19));
+f = cosseroots.state.effort(x((19 + 1):end));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot, xiddot);
+d = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.backward(s, xk, xd, xf, p);
+dkds = cosseroots.ode.kinematics.backward(s, k, d, f, p);
 
 
 end

@@ -1,9 +1,9 @@
-function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
+function vy = reconstruction(rod, t, k, q, vk, vq, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% VY = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
 %
-% VY = RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S, OPTIONS)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
 %
 % Inputs:
 %
@@ -12,22 +12,22 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 %   T                       Scalar time at which to evaluate reconstruction
 %                           kinematics.
 %
-%   XK                      Kinematic structure with fields
+%   K                       Kinematic structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematics variation structure with fields
+%   VK                      Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -111,15 +111,15 @@ function vy = reconstruction(rod, t, xk, xe, vxk, vxe, s, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S)
-% RECONSTRUCTION(ROD, T, XK, XE, VXK, VXE, S, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
 narginchk(7, 8);
 
 % RECONSTRUCTION(___)
 % VY = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, G0, QE, ETA0, QEDOT, S)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
 if nargin < 8 || isempty(options)
   options = struct();
 end
@@ -144,7 +144,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nqe = rod.NQe;
 % Number of variations
-nv  = size(vxk.zeta, 2);
+nv  = size(vk.zeta, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
@@ -156,16 +156,16 @@ p_.rod = rod;
 
 % Initialize state of integration
 xk_0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
+  k.g(:,1) ; ...
+  k.eta(:,1) ; ...
+  k.etadot(:,1) ; ...
 ];
 
 % State vector of initial variations
 vxk_0 = [ ...
-  vxk.zeta ; ...
-  vxk.eta ; ...
-  vxk.etadot ; ...
+  vk.zeta ; ...
+  vk.eta ; ...
+  vk.etadot ; ...
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
@@ -194,7 +194,7 @@ sol = solver( ...
   , sspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, vxe, p_ ...
+  , q, vq, p_ ...
 );
 
 
@@ -208,7 +208,7 @@ vy = reshape(deval(sol, s, (19 + 1):size(sol.y,1)), 18, nv, numel(s));
 end
 
 
-function dxds = odewrapper(s, x, xe, vxe, p)
+function dxds = odewrapper(s, x, q, vq, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -217,12 +217,12 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 %
 %   X                       (13+12*V)x1 array of states.
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -238,41 +238,41 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 
 
 % Reconstruction kinematics state structure
-xk = cosseroots.state.kinematics(x(1:19));
+k = cosseroots.state.kinematics(x(1:19));
 
 % Reconstruction variation state struture
-vxk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
+vk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , q.q, q.qdot, q.qddot ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot, xiddot);
+d = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p.rod ...
   , s ...
-  , xe, vxe ...
+  , q, vq ...
 );
 
 % Build state structure of deformation variation
 % 6 x V x N
-vxd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
 
 % Call ODE for reconstruction kinematics
-dxkds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
+dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
 % Call ODE for reconstruction  variation
-dvxkds = cosseroots.ode.variation.forward(s, xk, xd, vxk, vxd, p);
+dvkds = cosseroots.ode.variation.forward(s, k, d, vk, vd, p);
 
 % Build total change of state
 dxds = [ ...
-  dxkds(:) ; ...
-  dvxkds(:) ; ...
+  dkds(:) ; ...
+  dvkds(:) ; ...
 ];
 
 

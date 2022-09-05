@@ -1,11 +1,11 @@
-function [t, xk, xe, output] = nwmrkint(fun, tspan, xk0, xe0, options)
+function [t, k, q, output] = nwmrkint(fun, tspan, k0, q0, options)
 %% NWMRKINT
 %
-% [T, XK, XE] = NWMRKINT(FUN, TSPAN, XK0, XE0)
+% [T, K, Q] = NWMRKINT(FUN, TSPAN, K0, Q0)
 %
-% [T, XK, XE] = NWMRKINT(FUN, TSPAN, XK0, XE0, OPTIONS)
+% [T, K, Q] = NWMRKINT(FUN, TSPAN, K0, Q0, OPTIONS)
 %
-% [T, XK, XE, OUTPUT] = NWMRKINT(___)
+% [T, K, Q, OUTPUT] = NWMRKINT(___)
 %
 % Inputs:
 %
@@ -13,9 +13,9 @@ function [t, xk, xe, output] = nwmrkint(fun, tspan, xk0, xe0, options)
 % 
 %   TSPAN                   Description of argument TSPAN
 %
-%   XK0
+%   K0
 %
-%   XE0
+%   Q0
 % 
 %   OPTIONS                 Description of argument OPTIONS
 %
@@ -23,9 +23,9 @@ function [t, xk, xe, output] = nwmrkint(fun, tspan, xk0, xe0, options)
 %
 %   T                       Description of argument T
 % 
-%   XK
+%   K
 %
-%   XE
+%   Q
 % 
 %   OUTPUT                  Description of argument OUTPUT
 
@@ -49,7 +49,7 @@ function [t, xk, xe, output] = nwmrkint(fun, tspan, xk0, xe0, options)
 % NWMRKINT(FUN, TSPAN, XK0, XE0, OPTIONS)
 narginchk(4, 5);
 
-% [T, XK, XE, OUTPUT] = NWMRKINT(___)
+% [T, K, Q, OUTPUT] = NWMRKINT(___)
 nargoutchk(3, 4);
 
 % NWMRKINT(FUN, TSPAN, XK0, XE0)
@@ -62,13 +62,13 @@ end
 %% Algorithm
 
 % Convert initial state of rod into initial state of Newmark-Beta integrator
-[u0, udot0, uddot0] = cosseroots.ode.nwmrkprepare(xk0, xe0, options);
+[u0, udot0, uddot0] = cosseroots.ode.nwmrkprepare(k0, q0, options);
 
 % Newmark-Beta integration
 [t, u, udot, uddot, output] = nwmrkint(fun, tspan, u0, udot0, uddot0, options);
 
 % And convert solution of Newmark-Beta integration into rod state
-[xk, xe] = cosseroots.ode.nwmrkfinalize(u, udot, uddot, options);
+[k, q] = cosseroots.ode.nwmrkfinalize(u, udot, uddot, options);
 
 
 end

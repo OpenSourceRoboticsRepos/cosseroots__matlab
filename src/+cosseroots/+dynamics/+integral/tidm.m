@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codegen
+function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQs, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,24 +11,24 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 %
 %   T                       Scalar time at which to evaluate TIDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
-%   VXK                     Kinematic variation state structure with fields
+%   VK                      Kinematic variation state structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -89,14 +89,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 narginchk(8, 9);
 
 % [F0QA, VF0QA] = TIDM(___)
 nargoutchk(2, 2);
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
   options = struct();
 end

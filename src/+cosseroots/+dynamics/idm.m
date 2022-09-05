@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
+function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
-% F0QA = IDM(ROD, T, XK, XE, F1)
+% F0QA = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
+% F0QA = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,15 +11,15 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
-%                             q       Ex1
-%                             qd      Ex1
-%                             qddot   Ex1
+%   Q                       Joint state structure with fields
+%                             q       Qx1
+%                             qd      Qx1
+%                             qddot   Qx1
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
@@ -84,15 +84,15 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 
 %% Parse arguments
 
-% IDM(ROD, T, XK, XE, F1)
-% IDM(ROD, T, XK, XE, F1, OPTIONS)
+% IDM(ROD, T, K, Q, F1)
+% IDM(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
 % IDM(___)
 % F0QA = IDM(___)
 nargoutchk(0, 2);
 
-% IDM(ROD, T, XK, XE, F1)
+% IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -107,7 +107,7 @@ fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.idm']);
 F0Qa = fun( ...
     rod ...
   , t ...
-  , xk, xe ...
+  , k, q ...
   , f1 ...
   , options ...
 );
