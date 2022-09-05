@@ -2,7 +2,7 @@
 classdef Model < handle ...
     & matlab.mixin.SetGet ...
     & viz.Drawable ...
-    & viz.Animateable
+    & viz.Animatable
   %% MODEL
   
   
@@ -103,7 +103,7 @@ classdef Model < handle ...
       obj@handle();
       obj@matlab.mixin.SetGet();
       obj@viz.Drawable();
-      obj@viz.Animateable();
+      obj@viz.Animatable();
       
       % Set defaults
       set( ...

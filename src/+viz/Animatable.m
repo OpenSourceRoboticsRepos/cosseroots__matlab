@@ -1,13 +1,13 @@
-classdef ( Abstract ) Animateable < viz.Drawable
-  %% ANIMATEABLE
+classdef ( Abstract ) Animatable < viz.Drawable
+  %% ANIMATABLE
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Animateable()
-      %% ANIMATEABLE
+    function obj = Animatable()
+      %% ANIMATABLE
       
       
       
