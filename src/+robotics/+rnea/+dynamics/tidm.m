@@ -1,7 +1,7 @@
-function [F, vF] = tidm(body, t, x, vx)
+function [F, vF] = tidm(body, t, k, vk)
 %% TIDM Tangent of inverse dynamics model of a rigid body
 %
-% [F, VF] = IDM(BODY, T, X, VX)
+% [F, VF] = IDM(BODY, T, K, VK)
 %
 % Inputs:
 %
@@ -9,12 +9,12 @@ function [F, vF] = tidm(body, t, x, vx)
 %
 %   T                       Scalar time.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   VXK                     Kinematic variation state structure with fields
+%   VK                      Kinematic variation state structure with fields
 %                             zeta    6x6
 %                             eta     6x6
 %                             etadot  6x6
@@ -43,7 +43,7 @@ function [F, vF] = tidm(body, t, x, vx)
 
 %% Parse arguments
 
-% TIDM(BODY, T, X, VX)
+% TIDM(BODY, T, K, VK)
 narginchk(4, 4);
 
 % TIDM(___)
@@ -56,21 +56,21 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick access to some often used variables
-eta  = x.eta;
-veta = vx.eta;
+eta  = k.eta;
+veta = vk.eta;
 M    = body.SpatialInertiaMatrix;
 
 % External forces on body
-Fext  = value(body.ExternalForce, body, t, x);
-vFext = variation(body.ExternalForce, body, t, x, vx);
+Fext  = value(body.ExternalForce, body, t, k);
+vFext = variation(body.ExternalForce, body, t, k, vk);
 
 % Total force acting on the system
-F = M * x.etadot + ...
+F = M * k.etadot + ...
   - permute(ady(eta), [2, 1, 3]) * M * eta + ...
   - Fext;
 
 % Variation of total forces
-vF = pagemult(M, vx.etadot) + ...
+vF = pagemult(M, vk.etadot) + ...
     - pagemult(permute(ady(eta), [2, 1, 3]), pagemult(M, veta)) + ...
     + pagemult(adaty(M * eta), veta) + ...
     - vFext;

@@ -1,13 +1,13 @@
-function [x, j] = forward(mdl, t, q, options)
+function [k, j] = forward(mdl, t, q, options)
 %% FORWARD Forward kinematics projection of a kinematic tree.
 % 
-% X = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states X at
+% K = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states K at
 % time T given the system's joint states Q.
 %
-% X = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
+% K = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 % 
-% [X, J] = FOWARD(___) also returns each joint's local kinematic transformation
+% [K, J] = FOWARD(___) also returns each joint's local kinematic transformation
 % in J.
 %
 % Inputs:
@@ -26,7 +26,7 @@ function [x, j] = forward(mdl, t, q, options)
 %
 % Outputs:
 %
-%   X                       Structure array of joint kinematic states with
+%   K                       Structure array of joint kinematic states with
 %                           fields
 %                             g       6xN
 %                             eta     6xN
@@ -62,8 +62,8 @@ function [x, j] = forward(mdl, t, q, options)
 narginchk(3, 4);
 
 % FORWARD(___)
-% X = FORWARD(___)
-% [X, J] = FORWARD(___)
+% K = FORWARD(___)
+% [K, J] = FORWARD(___)
 nargoutchk(0, 2);
 
 % FORWARD(MLD, T, Q)
@@ -80,12 +80,12 @@ nt = numel(t);
 nj = mdl.NJoints;
 
 % World configuration
-xw = mdl.World.X0;
-x0 = robotics.state.kinematics(tformunit(nt));
+kw = mdl.World.X0;
+k0 = robotics.state.kinematics(tformunit(nt));
 
 % Structure array of joint kinematics states and body kinematics states
 j = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
-x = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
+k = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
 
 
 
@@ -104,11 +104,11 @@ for ij = 1:1:nj
   
   % Parent is another body
   if p ~= 0
-    xp = x(p);
+    kp = k(p);
   
   % Parent is world
   else
-    xp = xw;
+    kp = kw;
   
   end
   
@@ -118,7 +118,7 @@ for ij = 1:1:nj
       cosseroots.kinematics.forward( ...
           j_ ...
         , t ...
-        , x0, q(ij) ...
+        , k0, q(ij) ...
         , options ...
       ) ...
     );
@@ -129,7 +129,7 @@ for ij = 1:1:nj
       robotics.joint.kinematics.forward( ...
           j_ ...
         , t ...
-        , xp, q(ij) ...
+        , kp, q(ij) ...
         , options ...
       ) ...
     );
@@ -137,9 +137,9 @@ for ij = 1:1:nj
   end
   
   % Child body transformation
-  x(ij) = robotics.state.kinematics( ...
+  k(ij) = robotics.state.kinematics( ...
     robotics.rnea.kinematics.forward( ...
-        jt, xp, j(ij) ...
+        jt, kp, j(ij) ...
     ) ...
   );
 

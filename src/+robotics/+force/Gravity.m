@@ -28,10 +28,10 @@ classdef Gravity < robotics.force.Force
   %% EVALUATION METHODS
   methods
     
-    function F = value(obj, bdy, t, x)
+    function F = value(obj, bdy, t, k)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, T, X)
+      % F = VALUE(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -41,7 +41,7 @@ classdef Gravity < robotics.force.Force
       % 
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -52,15 +52,15 @@ classdef Gravity < robotics.force.Force
       
       
       
-      F = pagemult(permute(adg(quat2tform(tform2quat(x.g))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
+      F = pagemult(permute(adg(quat2tform(tform2quat(k.g))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
       
     end
     
     
-    function vF = variation(obj, bdy, t, x, vx)
+    function vF = variation(obj, bdy, t, k, vk)
       %% VARIATION
       %
-      % VF = VARIATION(OBJ, BODY, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -70,12 +70,12 @@ classdef Gravity < robotics.force.Force
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -87,7 +87,7 @@ classdef Gravity < robotics.force.Force
       
       
       % Variation of the gravitational force
-      vF = -adaty(value(obj, bdy, t, x)) * ang2twist(twist2ang(vx.zeta));
+      vF = -adaty(value(obj, bdy, t, k)) * ang2twist(twist2ang(vk.zeta));
       
     end
     

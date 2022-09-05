@@ -1,7 +1,7 @@
-function F = idm(bdy, t, x)
+function F = idm(bdy, t, k)
 %% IDM Inverse dynamics model of a rigid body
 %
-% F = IDM(BDY, t, X)
+% F = IDM(BDY, T, K)
 %
 % Inputs:
 %
@@ -9,7 +9,7 @@ function F = idm(bdy, t, x)
 %
 %   T                       Scalar time.
 %
-%   X                       Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -36,7 +36,7 @@ function F = idm(bdy, t, x)
 
 %% Parse arguments
 
-% IDM(BDY, T, X)
+% IDM(BDY, T, K)
 narginchk(3, 3);
 
 % IDM(___)
@@ -48,14 +48,14 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Quick access to some often used variables
-eta = x.eta;
+eta = k.eta;
 M   = bdy.SpatialInertiaMatrix;
 
 % External forces on body
-Fext = value(bdy.ExternalForce, bdy, t, x);
+Fext = value(bdy.ExternalForce, bdy, t, k);
 
 % Total force acting on the system
-F = M * x.etadot + ...
+F = M * k.etadot + ...
   - permute(ady(eta), [2, 1, 3]) * M * eta + ...
   - Fext;
 

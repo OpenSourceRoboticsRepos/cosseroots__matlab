@@ -1,9 +1,8 @@
-function ypj = forward(joint, t, xp, qj, options)
+function kj = forward(joint, t, kp, q, options)
 %% FORWARD Calculate the forward kinematic transformation of a Joint
 %
-% XPJ = FORWARD(JOINT, T, XP, QJ) calculates the kinematic forward
-% transformation XPJ of joint JOINT given its joint state QJ relative to the
-% parent body.
+% KR = FORWARD(JOINT, T, KP, Q) calculates the kinematic forward transformation
+% KR of joint JOINT given its joint state Q relative to the parent body.
 %
 % Inputs:
 %
@@ -11,13 +10,13 @@ function ypj = forward(joint, t, xp, qj, options)
 % 
 %   T                       Scalar time
 %
-%   XP                      Kinematic state structure with fields
+%   KP                      Kinematic state structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %                           of the joint's preceding body.
 %
-%   QJ                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       QxN
 %                             qdot    QxN
 %                             qddot   QxN
@@ -28,7 +27,7 @@ function ypj = forward(joint, t, xp, qj, options)
 %
 % Outputs:
 %
-%   XPJ                     Kinematic state structure with fields
+%   KJ                      Kinematic state structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -54,15 +53,15 @@ function ypj = forward(joint, t, xp, qj, options)
 
 %% Parse arguments
 
-% FORWARD(JOINT, T, XP, QJ)
-% FORWARD(JOINT, T, XP, QJ, OPTIONS)
+% FORWARD(JOINT, T, KP, Q)
+% FORWARD(JOINT, T, KP, Q, OPTIONS)
 narginchk(4, 5);
 
 % FORWARD(___)
 % YPJ = FORWARD(___)
 nargoutchk(0, 3);
 
-% FORWARD(JOINT, T, XP, QJ)
+% FORWARD(JOINT, T, KP, Q)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -76,21 +75,21 @@ S    = joint.S;
 Sdot = joint.Sdot;
 
 % Transformation of joint
-g = tform(joint, qj);
+g = tform(joint, q);
 
 % Joint twist
-eta    = S * qj.qdot;
+eta    = S * q.qdot;
 
 % Joint twist velocities
-etadot = Sdot * qj.qdot + ...
-        + S   * qj.qddot;
+etadot = Sdot * q.qdot + ...
+        + S   * q.qddot;
 
 
 
 %% Make Output
 
 % Build state vector of this transformation
-ypj = [ ...
+kj = [ ...
   g ; ...
   eta ; ...
   etadot ; ...

@@ -22,10 +22,10 @@ classdef Void < robotics.force.Force
   %% EVALUATION METHODS
   methods
     
-    function F = value(obj, bdy, t, x)
+    function F = value(obj, bdy, t, k)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, T, X)
+      % F = VALUE(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -35,7 +35,7 @@ classdef Void < robotics.force.Force
       % 
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -51,10 +51,10 @@ classdef Void < robotics.force.Force
     end
     
     
-    function vF = variation(obj, bdy, t, x, vx)
+    function vF = variation(obj, bdy, t, k, vk)
       %% VARIATION
       %
-      % VF = VARIATION(OBJ, BODY, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -64,12 +64,12 @@ classdef Void < robotics.force.Force
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV

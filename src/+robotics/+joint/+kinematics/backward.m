@@ -1,9 +1,9 @@
-function F0Qa = backward(joint, t, x, q, F, options)
+function F0Qa = backward(joint, t, k, q, F, options)
 %% BACKWARD Evaluate the kinematic backward transformation of a rigid joint
 %
-% F0QA = BACKWARD(JOINT, T, X, Q, F) calculates the kinematic backward
+% F0QA = BACKWARD(JOINT, T, K, Q, F) calculates the kinematic backward
 % transformation F0QA = [ F0 ; QA ] of joint JOINT given its joint state Q and
-% its child body's state X. The forces F acting on the joint are transformed
+% its child body's state K. The forces F acting on the joint are transformed
 % into the parent body's coordinate system yielding F0, as well as the internal
 % actuation QA;
 %
@@ -13,7 +13,7 @@ function F0Qa = backward(joint, t, x, q, F, options)
 % 
 %   T                       Scalar time
 %
-%   X                       Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -51,15 +51,15 @@ function F0Qa = backward(joint, t, x, q, F, options)
 
 %% Parse arguments
 
-% BACKWARD(JOINT, T, X, Q, F)
-% BACKWARD(JOINT, T, X, Q, F, OPTIONS)
+% BACKWARD(JOINT, T, K, Q, F)
+% BACKWARD(JOINT, T, K, Q, F, OPTIONS)
 narginchk(5, 6);
 
 % BACKWARD(___)
 % F0QA = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(JOINT, T XJ, QJ, FJ)
+% BACKWARD(JOINT, T K, Q, F)
 if nargin < 6 || isempty(options)
   options = struct();
 end

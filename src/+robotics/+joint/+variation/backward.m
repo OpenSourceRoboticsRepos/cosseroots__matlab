@@ -1,7 +1,7 @@
-function vF0Qa = backward(joint, t, x, q, F, vx, vq, vF, options)
+function vF0Qa = backward(joint, t, k, q, F, vk, vq, vF, options)
 %% BACKWARD
 %
-% VF0QA = BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
+% VF0QA = BACKWARD(JOINT, T, K, Q, F, VK, VQ, VF)
 %
 % VF0QA = BACKWARD(___, OPTIONS)
 %
@@ -11,7 +11,7 @@ function vF0Qa = backward(joint, t, x, q, F, vx, vq, vF, options)
 % 
 %   T                       Scalar time
 %
-%   X                       Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -24,7 +24,7 @@ function vF0Qa = backward(joint, t, x, q, F, vx, vq, vF, options)
 %
 %   F                       6x1 vector of forces on joint's succeeding body.
 %
-%   VX                      Kinematic variation state structure of body with
+%   VK                      Kinematic variation state structure of body with
 %                           fields
 %                             zeta    6xV
 %                             eta     6xV
@@ -54,15 +54,15 @@ function vF0Qa = backward(joint, t, x, q, F, vx, vq, vF, options)
 
 %% Parse arguments
 
-% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
-% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF, OPTIONS)
+% BACKWARD(JOINT, T, K, Q, F, VK, VQ, VF)
+% BACKWARD(JOINT, T, K, Q, F, VK, VQ, VF, OPTIONS)
 narginchk(8, 9);
 
 % BACKWARD(___)
 % VF0QA = BACKWARD(___)
 nargoutchk(0, 1);
 
-% BACKWARD(JOINT, T, X, Q, F, VX, VQ, VF)
+% BACKWARD(JOINT, T, K, Q, F, VK, VQ, VF)
 if nargin < 9 || isempty(options)
   options = struct();
 end
