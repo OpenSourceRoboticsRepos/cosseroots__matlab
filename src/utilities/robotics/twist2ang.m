@@ -15,8 +15,11 @@ function o = twist2ang(eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-05
+% Date: 2022-09-06
 % Changelog:
+%   2022-09-06
+%       * Remove persistent indices array in favor of faster inline colon
+%       operator
 %   2022-08-05
 %       * Use `HSLICE` in order to preserve array dimensionality
 %       * Comment code
@@ -37,16 +40,8 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Persistently store indices
-persistent ind
-
-% Populate indices
-if isempty(ind)
-  ind = [ 1 , 2 , 3 ];
-end
-
 % Extract
-o = hslice(eta, 1, ind);
+o = hslice(eta, 1, 1:3);
 
 
 end
