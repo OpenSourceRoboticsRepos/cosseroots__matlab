@@ -59,6 +59,9 @@ classdef Model < handle ...
     % Whether model is floating base or not
     FloatingBase (1, 1) logical
     
+    % Index of structs
+    Index (1, :) struct
+    
     % Number of bodies
     NBodies (1, 1) double
     
@@ -131,6 +134,24 @@ classdef Model < handle ...
       
       % Create array of initial joint values
       obj.Q0 = cellfun(@(j) j.Q0, obj.Joint, 'UniformOutput', false);
+      % Create indices of where the joint's statesare inside the state vecotr
+      obj.Index = repmat(struct('Q', [], 'Qdot', [], 'Qddot', []), 1, obj.NJoints);
+      off = [ 0 , obj.NQ , obj.NQ + obj.NQdot ];
+      % Loop over all joints: we will stack the states as [ Q , QDOT , QDDOT ]
+      % for all joints
+      for ij = 1:obj.NJoints
+        % Get joint
+        j_ = obj.Joint{ij};
+        
+        % Set its indices
+        obj.Index(ij).Q     = off(1) + (1:j_.NQ);
+        obj.Index(ij).Qdot  = off(2) + (1:j_.NQdot);
+        obj.Index(ij).Qddot = off(3) + (1:j_.NQddot);
+        
+        % And advance the offsets
+        off = off + [ j_.NQ , j_.NQdot , j_.NQddot ];
+        
+      end
       
       % Ensure world has right sized of variations
       obj.World.vX0 = robotics.state.variation.kinematics( ...
@@ -305,6 +326,8 @@ classdef Model < handle ...
         b_ = obj.Body{ij};
         p_ = jb_.Parent;
         j_ = obj.Joint{ij};
+        ind_ = obj.Index(ij);
+        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
         
         % Parent is world
         if p_ == 0
@@ -323,7 +346,7 @@ classdef Model < handle ...
           , ax ...
           , t ...
           , tformmult(k2tform(kp_), jb_.GTree) ...
-          , q(ij).q ...
+          , q_ ...
         );
         % Push joint graphics object into the list of all joints
         set(hj_, 'Parent', hj, 'Tag', sprintf('Joint%d', ij));
@@ -371,6 +394,8 @@ classdef Model < handle ...
         b_ = obj.Body{ij};
         p_ = jb_.Parent;
         j_ = obj.Joint{ij};
+        ind_ = obj.Index(ij);
+        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
         
         % Parent is world
         if p_ == 0
@@ -389,7 +414,7 @@ classdef Model < handle ...
           , findobj(hj, 'Tag', sprintf('Joint%d', ij)) ...
           , t ...
           , tformmult(k2tform(kp_), jb_.GTree) ...
-          , q(ij).q ...
+          , q_ ...
         );
       
         %%% Second, handle the body
