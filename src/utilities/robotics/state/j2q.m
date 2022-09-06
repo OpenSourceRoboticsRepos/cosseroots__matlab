@@ -40,7 +40,7 @@ nargoutchk(0, 1);
 m = size(j, 1) / 3;
 
 % And hyper slice to preserve higher dimensions
-q = hslice(j, 1, 1:floor(m));
+q = hslice(j, 1, 1:ceil(m));
 
 
 end
