@@ -82,8 +82,8 @@ vkw = mdl.World.vX0;
 vF0 = zeros(6, nv);
 
 % Unit kinematic state and unit kinematic variation
- kUnit = [ tformunit() ; twistzero() ; twistzero() ];
-vkUnit = [ twistzero(nv) ; twistzero(nv) ; twistzero(nv) ];
+ kUnit = makestate('Kinematics');
+vkUnit = makestate('KinematicsVariation', nv);
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
 kj = zeros(7 + 6 + 6, nj);
@@ -99,7 +99,7 @@ vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'Uni
 
 % Forces on joints F and internal joint actuation Qa;
  F  = zeros(6, nj);
- vF = zeros(6, nv, nj);
+vF  = zeros(6, nv, nj);
  Qa = cell(1, nj);
 vQa = cell(1, nj);
 
@@ -243,7 +243,7 @@ for ij = nj:-1:1
   % Split return value of backward kinematics into forces and actuation
    F_     = Fb_([1,2,3,4,5,6]);
    Qa{ij} = Fb_(7:end);
-   vF_    = vFb_([1,2,3,4,5,6],:,:);
+   vF_    = vFb_([1,2,3,4,5,6],:);
   vQa{ij} = vFb_(7:end,:,:);
   
   % RNEA Backward kinematics
