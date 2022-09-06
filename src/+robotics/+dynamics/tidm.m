@@ -94,7 +94,7 @@ vkj = zeros(6 + 6 + 6, nv, nj);
 vkl = zeros(6 + 6 + 6, nv, nj);
 
 % Split big joint state vector into smaller chunks per joint
- qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+ qj = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot  ])  , mdl.Index, 'UniformOutput', false);
 vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
