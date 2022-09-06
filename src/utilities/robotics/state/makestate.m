@@ -43,7 +43,7 @@ nargoutchk(0, 1);
 tp = char(lower(tp));
 
 % Initialize state
-xout = [];
+xout = -1;
 
 % Kinematic state
 if isequal(tp, 'kinematics')
@@ -188,7 +188,7 @@ elseif isequal(tp, 'actuationvariation')
 end
 
 % Default fallback if no result was defined
-if isempty(xout)
+if numel(xout) == 1 && xout == -1
   throw(MException('ROBOTIC:UTILITIES:MAKESTATE:InvalidStateType', 'Invalid state type %s given.', tp));
   
 end
