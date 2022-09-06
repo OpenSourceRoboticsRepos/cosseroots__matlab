@@ -65,18 +65,18 @@ nj = mdl.NJoints;
 % World configuration
 kw = mdl.World.X0;
 
-k0 = [ tformunit() ; twistzero() ; twistzero() ];
-F0 = zeros(6, 1);
+k0 = makestate('Kinematics');
+F0 = makestate('Effort');
 
 % Structure array of joint kinematics states and body kinematics states
-j = zeros(7 + 6 + 6, nj);
-k = zeros(7 + 6 + 6, nj);
+j = makestate('Kinematics', nj);
+k = makestate('Kinematics', nj);
 
 % Split big joint state vector into smaller chunks per joint
 qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
-F  = zeros(6, nj);
+ F = makestate('Effort', nj);
 Qa = cell(1, nj);
 
 

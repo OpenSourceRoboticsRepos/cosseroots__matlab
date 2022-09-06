@@ -67,7 +67,7 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = q0Impl(obj);
+      q = makestate('joint', q0Impl(obj));
       
     end
     
@@ -94,7 +94,7 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = robotics.state.joint(zeros(obj.NQ, 1), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
+      q = [ zeros(obj.NQ, 1) ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
       
     end
     

@@ -76,16 +76,15 @@ end
 %% Setup
 
 % Number of ...
-nt = numel(t);
 nj = mdl.NJoints;
 
 % World configuration
 kw = mdl.World.X0;
-k0 = [ tformunit() ; twistzero() ; twistzero() ];
+k0 = makestate('kinematics');
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
-kj = zeros(7 + 6 + 6, nj);
-kl = zeros(7 + 6 + 6, nj);
+kj = makestate('kinematics', nj);
+kl = makestate('kinematics', nj);
 
 % Split big joint state vector into smaller chunks per joint
 qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);

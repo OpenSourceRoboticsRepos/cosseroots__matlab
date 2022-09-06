@@ -83,20 +83,19 @@ nv = mdl.NV;
  kw = mdl.World.X0;
 vkw = mdl.World.vX0;
 
- k0 = [ tformunit() ; twistzero() ; twistzero() ];
-vk0 = [ twistzero(nv) ; twistzero(nv) ; twistzero(nv) ];
-
+ k0 = makestate('kinematics');
+vk0 = makestate('KinematicsVariation', nv);
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
- kj = zeros(7 + 6 + 6, nj);
- kl = zeros(7 + 6 + 6, nj);
+ kj = makestate('kinematics', nj);
+ kl = makestate('kinematics', nj);
 % Variations of each joint's kinematics state VKJ and of each joint's local
 % kinematic transformation VKL
-vkj = zeros(6 + 6 + 6, nv, nj);
-vkl = zeros(6 + 6 + 6, nv, nj);
+vkj = repmat(makestate('KinematicsVariation', nv), [ 1 , 1 , nj ]);
+vkl = repmat(makestate('KinematicsVariation', nv), [ 1 , 1 , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
- qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+ qj = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot ])   , mdl.Index, 'UniformOutput', false);
 vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 

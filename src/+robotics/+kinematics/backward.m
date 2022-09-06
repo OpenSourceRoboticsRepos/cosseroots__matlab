@@ -79,14 +79,11 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-F0 = zeros(6, 1);
+F0 = makestate('effort', nj);
 
 % Forces on joints F and internal joint actuation Qa;
-F  = zeros(6, nj);
+F  = makestate('effort', nj);
 Qa = cell(1, nj);
-
-% Efforts from joints onto their parents and internal efforts
-Fjp = zeros(6, nj);
 
 % Split big joint state vector into smaller chunks per joint
 qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
@@ -105,6 +102,7 @@ for ij = 1:1:nj
           ) ...
       ) ...
     ) * fext(:,ij);
+  
   % Forces on joint I from the "free-body" forces
   Fij_ = robotics.rnea.dynamics.idm( ...
       mdl.Body{ij} ...
