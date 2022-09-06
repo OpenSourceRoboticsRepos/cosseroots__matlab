@@ -171,7 +171,7 @@ for ij = 1:1:nj
   vkj(:,:,ij) = robotics.rnea.variation.forward( ...
       b_ ...
     ,  kp_,  kl(:,ij) ...
-    , vkp_, vkl(:,ij) ...
+    , vkp_, vkl(:,:,ij) ...
   );
   
   % External force on body from world frame into body frame
@@ -190,15 +190,6 @@ for ij = 1:1:nj
   );
   F(:,ij) = Fij_ - Fext_;
 
-end
-
-
-
-%% Forces on Joints
-
-% Calculate only body forces on joints
-for ij = 1:1:nj
-  
 end
 
 
