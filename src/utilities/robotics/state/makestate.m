@@ -63,7 +63,7 @@ if isequal(tp, 'kinematics')
 % Joint state
 elseif isequal(tp,  'joint')
   % MAKESTATE('joint', K = [ Q ; QDOT ; QDDOT ])
-  if narign < 2 || isempty(xin)
+  if nargin < 2 || isempty(xin)
     xin = zeros(0, 1);
   end
   
