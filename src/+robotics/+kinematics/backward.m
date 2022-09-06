@@ -126,9 +126,6 @@ for ij = nj:-1:1
   % Joint object
   j_ = mdl.Joint{ij};
   
-  % State of joint
-  q_ = qj{ij};
-  
   % Parent body's index
   p_ = b_.Parent;
   
@@ -137,7 +134,7 @@ for ij = nj:-1:1
     Fb_ = cosseroots.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      , k(:,ij), q_, -F(:,ij) ...
+      , k(:,ij), qj{ij}, -F(:,ij) ...
       , options ...
     );
   
@@ -146,14 +143,14 @@ for ij = nj:-1:1
     Fb_ = robotics.joint.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      , k(:,ij), q_, F(:,ij) ...
+      , k(:,ij), qj{ij}, F(:,ij) ...
       , options ...
     );
   
   end
   
   % Split return value of backward kinematics into forces and actuation
-  F_     = Fb_([1,2,3,4,5,6]);
+  F_     = Fb_(1:6);
   Qa{ij} = Fb_(7:end);
   
   % RNEA Backward kinematics
@@ -179,16 +176,8 @@ F0Qa = cat(1, Qa{:});
 if ~mdl.FloatingBase
   % Also append the base actuation
   F0Qa = cat(1, F0, F0Qa);
+  
 end
-
-%{
-% If the model is not a floating base, its first joint is a fixed joint so we
-% pop it off the internal joint actuation
-if ~mdl.FloatingBase
-  Qa{1} = [];
-end
-F0Qa = cat(1, Qa{:});
-%}
 
 
 end

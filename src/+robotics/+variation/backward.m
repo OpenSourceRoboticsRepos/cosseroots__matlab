@@ -85,17 +85,13 @@ nv = mdl.NV;
 vF0 = zeros(6, nv);
 
 % Forces on joints
-F = repmat(robotics.state.effort(), 1, nj);
 F = zeros(6, nj);
-Qa = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
  qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Variation of joint transmitted and, K, Q, FEXT, VK, VQ internal forces
-vF   = repmat(robotics.state.variation.effort(), 1, nj);
-vFjp = repmat(robotics.state.variation.effort(), 1, nj);
  vF = zeros(6, nv, nj);
 vQa = cell(1, nj);
 
@@ -119,7 +115,7 @@ for ij = 1:1:nj
   [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...
       mdl.Body{ij} ...
     , t ...
-    , k(:,ij) ...
+    ,  k(:,ij) ...
     , vk(:,:,ij) ...
   );
   
@@ -139,10 +135,6 @@ for ij = nj:-1:1
   % Joint object
   j_ = mdl.Joint{ij};
   
-  % State of joint
-   q_ =  qj{ij};
-  vq_ = vqj{ij};
-  
   % Parent body's index
   p_ = b_.Parent;
   
@@ -151,8 +143,8 @@ for ij = nj:-1:1
     vFb_ = cosseroots.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      ,  k(:,ij)  ,  q_,  -F(:,ij) ...
-      , vk(:,:,ij), vq_, -vF(:,:,ij) ...
+      ,  k(:,ij)  ,  qj{ij},  -F(:,ij) ...
+      , vk(:,:,ij), vqj{ij}, -vF(:,:,ij) ...
       , options ...
     );
   
@@ -161,15 +153,15 @@ for ij = nj:-1:1
     vFb_ = robotics.joint.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      ,  k(:,ij)  ,  q_,  F(:,ij) ...
-      , vk(:,:,ij), vq_, vF(:,:,ij) ...
+      ,  k(:,ij)  ,  qj{ij},  F(:,ij) ...
+      , vk(:,:,ij), vqj{ij}, vF(:,:,ij) ...
       , options ...
     );
   
   end
   
   % Split return value of backward kinematics into forces and actuation
-  vF_     = vFb_([1,2,3,4,5,6],:,:);
+  vF_     = vFb_(1:6,:,:);
   vQa{ij} = vFb_(7:end,:,:);
   
   % RNEA Backward kinematics
@@ -198,16 +190,6 @@ if ~mdl.FloatingBase
   vF0Qa = cat(1, vF0, vF0Qa);
   
 end
-
-% % Floating base: stack all internal joint actuations
-% if mdl.FloatingBase
-%   vF0Qa = cat(1, vFjp.qa);
-% 
-% % Fixed base: stack base forces and joint actuation forces
-% else
-%   vF0Qa = cat(1, vF0, vFjp.qa);
-%   
-% end
 
 
 end
