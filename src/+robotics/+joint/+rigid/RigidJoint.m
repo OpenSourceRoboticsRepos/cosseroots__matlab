@@ -58,7 +58,7 @@ classdef RigidJoint < robotics.joint.Joint
       
       
       % Call specific joint implementation to obtain its transformation matrix
-      g = tformImpl(obj, j2q(q));
+      g = tformImpl(obj, q);
       
     end
     

@@ -75,7 +75,7 @@ S    = joint.S;
 Sdot = joint.Sdot;
 
 % Transformation of joint
-g = tform(joint, q);
+g = tform(joint, j2q(q));
 
 % Joint twist
 eta    = S * j2qdot(q);
