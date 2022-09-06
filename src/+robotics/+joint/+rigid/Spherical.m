@@ -76,6 +76,16 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
     end
     
     
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = robotics.state.joint(quatunit(), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       

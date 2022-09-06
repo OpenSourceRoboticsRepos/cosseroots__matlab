@@ -65,6 +65,16 @@ classdef Free < robotics.joint.rigid.RigidJoint
     end
     
     
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = robotics.state.joint(tformzero(), twistzero(),twistzero());
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       

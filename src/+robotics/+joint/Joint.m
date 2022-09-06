@@ -59,6 +59,22 @@ classdef Joint < robotics.body.Body ...
   
   
   
+  %% PUBLIC METHODS
+  methods ( Sealed )
+    
+    function q = q0(obj)
+      %% Q0
+      
+      
+      
+      q = q0Impl(obj);
+      
+    end
+    
+  end
+  
+  
+  
   %% MIXIN METHODS
   methods ( Access = protected )
     
@@ -69,6 +85,16 @@ classdef Joint < robotics.body.Body ...
       
       % DRAW(OBJ, T, G, Q)
       n = 3;
+      
+    end
+    
+    
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = robotics.state.joint(zeros(obj.NQ, 1), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
       
     end
     
