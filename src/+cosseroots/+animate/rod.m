@@ -192,20 +192,9 @@ yf = nan(4 + 3, ns, nt);
 
 % Prepare all data
 parfor it = 1:nt
-  % Build state vector
-  x_ = x(:,it);
-  q_ = q(:,it);
-%   x_ = cosseroots.state.kinematics(x(:,it), x(:,it));
-%   q_ = cosseroots.state.joint(q.q(:,it), q.qdot(:,it));
-  
   % Reconstruct rod shape
-  xs = cosseroots.state.kinematics( ...
-    cosseroots.kinematics.reconstruction(rod, t(it), x_, q_, s) ...
-  );
+  yf(:,:,it) = k2tform(cosseroots.kinematics.reconstruction(rod, t(it), x(:,it), q(:,it), s));
   
-  % And stack data into array
-  yf(:,:,it) = k2tform(xs);
-
 end
 
 % Build user data of timer object
