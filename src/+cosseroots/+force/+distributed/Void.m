@@ -53,7 +53,7 @@ classdef Void < cosseroots.force.distributed.DistributedForce
     end
     
     
-    function vF = variation(obj, bdy, s, t, x, vx)
+    function vF = variation(obj, bdy, s, t, x, vk)
       %% VARIATION
       %
       % VF = VALUE(OBJ, BODY, S, T, X, VX)
@@ -83,7 +83,7 @@ classdef Void < cosseroots.force.distributed.DistributedForce
       
       
       
-      vF = zeros(6, size(vx.zeta, 2), numel(s));
+      vF = zeros(6, size(vk, 2), numel(s));
       
     end
     

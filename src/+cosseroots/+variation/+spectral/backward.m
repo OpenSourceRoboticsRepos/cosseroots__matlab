@@ -126,7 +126,7 @@ nn = options.Nodes;
 % Number of elastic coordinates of rod
 nq = rod.NQ;
 % Number of states variation
-nv = size(vk.zeta, 2);
+nv = size(vk, 2);
 
 % Path coordinate that goes out
 sspan = [ 1.0 , 0.0 ];
