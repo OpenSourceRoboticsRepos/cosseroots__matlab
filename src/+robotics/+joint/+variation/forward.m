@@ -68,17 +68,18 @@ end
 %% Algorithm
 
 % Get model information of joint
-[~, S, Sdot] = robotics.joint.model(joint, j2q(q));
+S    = joint.S;
+Sdot = joint.Sdot;
 
 % Variation of geometric transformation
-vzeta   = S * vj2q(q);
+vzeta   = S * vj2q(vq);
 
 % Joint twist
-veta    = S * vj2qdot(q);
+veta    = S * vj2qdot(vq);
 
 % Joint twist velocities
-vetadot = Sdot * vj2qdot(q) + ...
-        + S    * vj2qddot(q);
+vetadot = Sdot * vj2qdot(vq) + ...
+        + S    * vj2qddot(vq);
 
 
 

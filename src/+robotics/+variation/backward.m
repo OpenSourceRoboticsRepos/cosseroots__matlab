@@ -86,10 +86,18 @@ vF0 = zeros(6, nv);
 
 % Forces on joints
 F = repmat(robotics.state.effort(), 1, nj);
+F = zeros(6, nj);
+Qa = cell(1, nj);
+
+% Split big joint state vector into smaller chunks per joint
+ qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Variation of joint transmitted and, K, Q, FEXT, VK, VQ internal forces
 vF   = repmat(robotics.state.variation.effort(), 1, nj);
 vFjp = repmat(robotics.state.variation.effort(), 1, nj);
+ vF = zeros(6, nv, nj);
+vQa = cell(1, nj);
 
 
 
@@ -98,25 +106,25 @@ vFjp = repmat(robotics.state.variation.effort(), 1, nj);
 % Calculate only body forces on joints
 for ij = 1:1:nj
   % External force on body in body frame
-  Fext = transpose( ...
+  Fext_ = transpose( ...
       adg( ...
           quat2tform( ...
-              tform2quat(k2tform(k(ij))) ...
+              tform2quat(k2tform(k(:,ij))) ...
           ) ...
       ) ...
     ) * fext(:,ij);
-  vFext = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vk(ij)))), Fext);
+  vFext_ = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vk(:,:,ij)))), Fext_);
   
   % Force on joint
-  [Fij, vFij] = robotics.dynamics.tidm( ...
-      mdl.Body(ij) ...
+  [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...
+      mdl.Body{ij} ...
     , t ...
-    , k(ij) ...
-    , vk(ij) ...
+    , k(:,ij) ...
+    , vk(:,:,ij) ...
   );
   
-   F(ij) = robotics.state.effort(Fij - Fext);
-  vF(ij) = robotics.state.variation.effort(vFij - vFext);
+   F(:,ij)   =  Fij_ -  Fext_;
+  vF(:,:,ij) = vFij_ - vFext_;
   
 end
 
@@ -127,47 +135,51 @@ end
 % Backward variation
 for ij = nj:-1:1
   % Joint tree configuration
-  jt = mdl.Tree(ij);
+  b_ = mdl.Tree(ij);
   % Joint object
-  j_ = mdl.Joint(ij);
+  j_ = mdl.Joint{ij};
+  
+  % State of joint
+   q_ =  qj{ij};
+  vq_ = vqj{ij};
   
   % Parent body's index
-  p = jt.Parent;
+  p_ = b_.Parent;
   
   % Elastic joint transformation
   if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    vFjp(ij) = robotics.state.variation.effort( ...
-        cosseroots.variation.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  k(ij),  q(ij),  -F(ij).f ...
-        , vk(ij), vq(ij), -vF(ij).f ...
-        , options ...
-      ) ...
+    vFb_ = cosseroots.variation.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      ,  k(:,ij)  ,  q_,  -F(:,ij) ...
+      , vk(:,:,ij), vq_, -vF(:,:,ij) ...
+      , options ...
     );
   
   % Rigid joint transformation
   else
-    vFjp(ij) = robotics.state.variation.effort( ...
-      robotics.joint.variation.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  k(ij),  q(ij),  F(ij).f ...
-        , vk(ij), vq(ij), vF(ij).f ...
-        , options ...
-      ) ...
+    vFb_ = robotics.joint.variation.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      ,  k(:,ij)  ,  q_,  F(:,ij) ...
+      , vk(:,:,ij), vq_, vF(:,:,ij) ...
+      , options ...
     );
   
   end
   
-  % RNEA Backward kinematics
-  % If body has a parent, apply variation of force to parent's body
-  if p ~= 0
-    vF(p).f = robotics.rnea.kinematics.backward(vF(p).f, vFjp(ij).f);
+  % Split return value of backward kinematics into forces and actuation
+  vF_     = vFb_([1,2,3,4,5,6],:,:);
+  vQa{ij} = vFb_(7:end,:,:);
   
-  % Else, apply transmitted force to world
+  % RNEA Backward kinematics
+  % If body's parent is world, apply force to world
+  if p_ < 1
+    vF0 = vF0 + vF_;
+  
+  % Else if body has a parent, apply the joint's transmitted force to it
   else
-    vF0 = vF0 + vFjp(ij).f;
+    vF(:,:,p_) = robotics.rnea.kinematics.backward(vF(:,:,p_), vF_);
     
   end
   
@@ -178,15 +190,24 @@ end
 %% Make Output
 
 
-% Floating base: stack all internal joint actuations
-if mdl.FloatingBase
-  vF0Qa = cat(1, vFjp.qa);
-
-% Fixed base: stack base forces and joint actuation forces
-else
-  vF0Qa = cat(1, vF0, vFjp.qa);
+% Stack all internal joint actuations
+vF0Qa = cat(1, vQa{:});
+% If the system is fixed base
+if ~mdl.FloatingBase
+  % Also append the base actuation
+  vF0Qa = cat(1, vF0, vF0Qa);
   
 end
+
+% % Floating base: stack all internal joint actuations
+% if mdl.FloatingBase
+%   vF0Qa = cat(1, vFjp.qa);
+% 
+% % Fixed base: stack base forces and joint actuation forces
+% else
+%   vF0Qa = cat(1, vF0, vFjp.qa);
+%   
+% end
 
 
 end

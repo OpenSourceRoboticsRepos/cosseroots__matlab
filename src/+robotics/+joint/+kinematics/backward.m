@@ -69,7 +69,10 @@ end
 %% Algorithm
 
 % Get model information of joint
-[g, S] = robotics.joint.model(joint, q);
+S    = joint.S;
+
+% Transformation of joint
+g = tform(joint, j2q(q));
 
 
 

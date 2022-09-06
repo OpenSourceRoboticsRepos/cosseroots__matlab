@@ -72,14 +72,17 @@ end
 %% Algorithm 
 
 % Get model information of joint
-[g, S] = robotics.joint.model(joint, j2q(q));
+S     = joint.S;
+
+% Transformation of joint
+g     = tform(joint, j2q(q));
 
 % Variation of geometric transformation
 vzeta = S * vj2q(q);
 
 % Variation of force transmitted by joint
-vF0 = transpose(adginv(g)) * vF + ...
-    - adaty(transpose(adginv(g)) * F) * vzeta;
+vF0 =         transpose(adginv(g)) * vF + ...
+      - adaty(transpose(adginv(g)) * F) * vzeta;
 
 % Variation of internal actuation of joint
 vQa = transpose(S) * vF;

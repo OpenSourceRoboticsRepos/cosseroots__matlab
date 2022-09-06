@@ -1,14 +1,14 @@
-function [k, j] = forward(mdl, t, q, options)
+function [kj, kl] = forward(mdl, t, q, options)
 %% FORWARD Forward kinematics projection of a kinematic tree.
 % 
-% K = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states K at
+% KJ = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states K at
 % time T given the system's joint states Q.
 %
-% K = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
+% KJ = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 % 
-% [K, J] = FOWARD(___) also returns each joint's local kinematic transformation
-% in J.
+% [KJ, KL] = FOWARD(___) also returns each joint's local kinematic transformation
+% in L.
 %
 % Inputs:
 %
@@ -62,8 +62,8 @@ function [k, j] = forward(mdl, t, q, options)
 narginchk(3, 4);
 
 % FORWARD(___)
-% K = FORWARD(___)
-% [K, J] = FORWARD(___)
+% KJ = FORWARD(___)
+% [KJ, KL] = FORWARD(___)
 nargoutchk(0, 2);
 
 % FORWARD(MLD, T, Q)
@@ -83,12 +83,13 @@ nj = mdl.NJoints;
 kw = mdl.World.X0;
 k0 = robotics.state.kinematics(tformunit(nt));
 
-% Structure array of joint kinematics states and body kinematics states
-j = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
-k = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
+% Array of joint kinematics states KJ and of joint kinematic transformations KL
+kj = zeros(7 + 6 + 6, nj);
+kl = zeros(7 + 6 + 6, nj);
 
-j = cell(1, nj);
-k = cell(1, nj);
+% Split big joint state vector into smaller chunks per joint
+qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+
 
 
 %% Forward iteration
@@ -98,31 +99,28 @@ for ij = 1:1:nj
   % Joint object
   j_ = mdl.Joint{ij};
   
-  % Indices of joint's states
-  ind_ = mdl.Index(ij);
-  
   % State vector of joint
-  q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+  q_ = qj{ij};
   
-  % Joint tree configuration
-  jt = mdl.Tree(ij);
+  % Branch configuration
+  b_ = mdl.Tree(ij);
   
   % Parent body's index
-  p = jt.Parent;
-  
-  % Parent is another body
-  if p ~= 0
-    kp = k{p};
+  p_ = b_.Parent;
   
   % Parent is world
+  if p_ < 1
+    kp_ = kw;
+  
+  % Parent is another body
   else
-    kp = kw;
+    kp_ = kj(:,p_);
   
   end
   
   % Elastic joint transformation
   if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    j{ij} = robotics.state.kinematics( ...
+    kl(:,ij) = robotics.state.kinematics( ...
       cosseroots.kinematics.forward( ...
           j_ ...
         , t ...
@@ -133,11 +131,11 @@ for ij = 1:1:nj
   
   % Rigid joint transformation
   else
-    j{ij} = robotics.state.kinematics( ...
+    kl(:,ij) = robotics.state.kinematics( ...
       robotics.joint.kinematics.forward( ...
           j_ ...
         , t ...
-        , kp, q_ ...
+        , kp_, q_ ...
         , options ...
       ) ...
     );
@@ -145,9 +143,9 @@ for ij = 1:1:nj
   end
   
   % Child body transformation
-  k{ij} = robotics.state.kinematics( ...
+  kj(:,ij) = robotics.state.kinematics( ...
     robotics.rnea.kinematics.forward( ...
-        jt, kp, j{ij} ...
+        b_, kp_, kl(:,ij) ...
     ) ...
   );
 

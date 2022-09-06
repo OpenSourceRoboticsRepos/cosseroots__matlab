@@ -81,7 +81,7 @@ classdef Void < robotics.force.Force
       
       
       % Variation of the gravitational force
-      vF = zeros(6, size(vx.zeta, 2));
+      vF = zeros(6, size(vk, 2));
       
     end
     
