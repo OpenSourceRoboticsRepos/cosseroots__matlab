@@ -53,9 +53,6 @@ classdef Model < handle ...
     % Kinematic tree
     Tree (1, :) struct
     
-    % Initial state of all joints
-    Q0 (:, 1)
-    
     % Whether model is floating base or not
     FloatingBase (1, 1) logical
     
@@ -132,8 +129,6 @@ classdef Model < handle ...
       obj.NQddot = sum(cellfun(@(j) j.NQddot, obj.Joint));
       obj.NV = obj.NQddot;
       
-      % Create array of initial joint values
-      obj.Q0 = cellfun(@(j) j.Q0, obj.Joint, 'UniformOutput', false);
       % Create indices of where the joint's statesare inside the state vecotr
       obj.Index = repmat(struct('Q', [], 'Qdot', [], 'Qddot', []), 1, obj.NJoints);
       off = [ 0 , obj.NQ , obj.NQ + obj.NQdot ];
@@ -271,6 +266,31 @@ classdef Model < handle ...
       % And loop over each joint to get a random state for it
       for ij = 1:obj.NJoints
         q(ij).q = randQ(obj.Joint{ij});
+        
+      end
+      
+    end
+    
+    
+    function q = q0(obj)
+      %% Q0
+      
+      
+      
+      % Initialize state vector
+      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
+      
+      % Loop over each joint
+      for ij = 1:obj.NJoints
+        % Get the joint's initial state
+        q0_ = q0(obj.Joint{ij});
+        % Its indices in the global state vector
+        ind = obj.Index(ij);
+        
+        % And push data in
+        q(ind.Q)     = j2q(q0_);
+        q(ind.Qdot)  = j2qdot(q0_);
+        q(ind.Qddot) = j2qddot(q0_);
         
       end
       
