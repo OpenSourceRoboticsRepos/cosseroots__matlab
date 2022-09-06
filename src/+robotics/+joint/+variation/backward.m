@@ -78,7 +78,7 @@ S     = joint.S;
 g     = tform(joint, j2q(q));
 
 % Variation of geometric transformation
-vzeta = S * vj2q(q);
+vzeta = S * vj2q(vq);
 
 % Variation of force transmitted by joint
 vF0 =         transpose(adginv(g)) * vF + ...
