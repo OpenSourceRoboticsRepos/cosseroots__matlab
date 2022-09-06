@@ -130,8 +130,8 @@ classdef Model < handle ...
       obj.NV = obj.NQddot;
       
       % Create indices of where the joint's statesare inside the state vecotr
-      obj.Index = repmat(struct('Q', [], 'Qdot', [], 'Qddot', []), 1, obj.NJoints);
-      off = [ 0 , obj.NQ , obj.NQ + obj.NQdot ];
+      obj.Index = repmat(struct('Q', [], 'Qdot', [], 'Qddot', [], 'VQ', [], 'VQdot', [], 'VQddot', []), 1, obj.NJoints);
+      off = [ 0 , obj.NQ , obj.NQ + obj.NQdot , 0 * obj.NV , 1 * obj.NV , 2 * obj.NV ];
       % Loop over all joints: we will stack the states as [ Q , QDOT , QDDOT ]
       % for all joints
       for ij = 1:obj.NJoints
@@ -139,12 +139,15 @@ classdef Model < handle ...
         j_ = obj.Joint{ij};
         
         % Set its indices
-        obj.Index(ij).Q     = off(1) + (1:j_.NQ);
-        obj.Index(ij).Qdot  = off(2) + (1:j_.NQdot);
-        obj.Index(ij).Qddot = off(3) + (1:j_.NQddot);
+        obj.Index(ij).Q      = off(1) + (1:j_.NQ);
+        obj.Index(ij).Qdot   = off(2) + (1:j_.NQdot);
+        obj.Index(ij).Qddot  = off(3) + (1:j_.NQddot);
+        obj.Index(ij).VQ     = off(4) + (1:j_.NQddot);
+        obj.Index(ij).VQdot  = off(5) + (1:j_.NQddot);
+        obj.Index(ij).VQddot = off(6) + (1:j_.NQddot);
         
         % And advance the offsets
-        off = off + [ j_.NQ , j_.NQdot , j_.NQddot ];
+        off = off + [ j_.NQ , j_.NQdot , j_.NQddot , j_.NQddot , j_.NQddot , j_.NQddot ];
         
       end
       
