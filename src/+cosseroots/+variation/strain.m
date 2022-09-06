@@ -62,9 +62,9 @@ nargoutchk(0, 3);
 % Build state of variation of deformation coordinates
 % 6 x V x 1
 BPhi    = pagemult(rod.B, cosseroots.basis(rod, s));
-    vxi = pagemult(BPhi, vj2q(vxe));
- vxidot = pagemult(BPhi, vj2qdot(vxe));
-vxiddot = pagemult(BPhi, vj2qddot(vxe));
+    vxi = pagemult(BPhi, vj2q(vq));
+ vxidot = pagemult(BPhi, vj2qdot(vq));
+vxiddot = pagemult(BPhi, vj2qddot(vq));
 
 
 end
