@@ -152,7 +152,7 @@ classdef Model < handle ...
       end
       
       % Ensure world has right sized of variations
-      obj.World.vX0 = makestate('KinematicsVariation', obj.NV);
+      obj.World.vX0 = repmat(makestate('KinematicsVariation'), [ 1 , obj.NV ]);
       
       % Set floating base property based on type of first joint
       if obj.NJoints && isequal(char(obj.Joint{1}.Code), 'F')
@@ -470,7 +470,7 @@ classdef Model < handle ...
       for it = 1:nt
         % Loop over each joint
         for ij = nj:-1:1
-          qq_(ij) = robotics.state.joint(q(ij).q(:,it), zeros(j{ij}.NQdot, 1));
+          qq_(ij) = makestate('joint', q(ij).q(:,it), zeros(j{ij}.NQdot, 1));
         end
         % And append
         qq{it} = qq_;

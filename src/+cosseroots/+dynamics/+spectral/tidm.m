@@ -166,8 +166,8 @@ z_6_nv_nn = zeros(6, nv, nn);
 
 % Build state of deformation coordinates
 % 6 x N
-d_01 = cosseroots.state.deformation(xi, xidot, xiddot);
-d_10 = cosseroots.state.deformation(flip(xi, 2), flip(xidot, 2), flip(xiddot, 2));
+d_01 = makestate('deformation', xi, xidot, xiddot);
+d_10 = flip(d_01, 2);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -178,19 +178,15 @@ d_10 = cosseroots.state.deformation(flip(xi, 2), flip(xidot, 2), flip(xiddot, 2)
 
 % State vector of variations of deformations
 % 6 x V x N
-vd_01 = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
-vd_10 = cosseroots.state.variation.deformation(flip(vxi, 3), flip(vxidot, 3), flip(vxiddot, 3));
+vd_01 = makestate('DeformationVariation', vxi, vxidot, vxiddot);
+vd_10 = flip(vd_01, 3);
 
 
 
 %% Forward Projection
 
 % Initialization of states on the forward abscissae
-k_01 = cosseroots.state.kinematics( ...
-    tformunit(nn) ...
-  , twistzero(nn) ...
-  , twistzero(nn) ...
-);
+k_01 = makestate('kinematics', tformunit(nn), twistzero(nn), twistzero(nn));
 % Initial values of states on the forward abscissae
 k_01_0 = hslice(k, 2, 1);
 
@@ -255,13 +251,10 @@ F1 = transpose(adg(quat2tform(tform2quat(k2tform(k_01(:,end)))))) * f1(:,1);
 
 % State of backward kinematics and of backward efforts
 k_10 = flip(k_01, 2);
-f_10 = [ zeros(6, nn) ; zeros(nq, nn) ];
+f_10 = makestate('effort', zeros(6, nn), zeros(nq, nn));
 
 % Initial state of backward efforts
-e_10_0 = cosseroots.state.effort( ...
-    F1 ...
-  , zeros(nq, 1) ...
-);
+e_10_0 = makestate('effort', F1, zeros(nq, 1));
 
 % Stresses
 [~, lambda] = odespec( ...
@@ -295,11 +288,7 @@ f_10(6 + (1:nq),:) = transpose(qa);
 
 % Initialization of state of variations
 % 6 x V x N
-vk_01 = cosseroots.state.variation.kinematics( ...
-    z_6_nv_nn ...
-  , z_6_nv_nn ...
-  , z_6_nv_nn ...
-);
+vk_01 = makestate('KinematicsVariation', z_6_nv_nn, z_6_nv_nn, z_6_nv_nn);
 
 % State vector of initial variations
 vk_01_0 = hslice(vk, 3, 1);
@@ -358,16 +347,10 @@ vF1 = -pagemult(adaty(F1), ang2twist( twist2ang( vk2zeta(vk_01(:,:,end)) ) )) + 
 
 % State of backward projection
 vk_10 = flip(vk_01, 3);
-ve_10 = cosseroots.state.variation.effort( ...
-    zeros(6,   nv, nn) ...
-  , zeros(nq, nv, nn) ...
-);
+ve_10 = makestate('EffortVariation', zeros(6,   nv, nn), zeros(nq, nv, nn));
 
 % Initial state of backward projection
-ve_10_0 = cosseroots.state.variation.effort( ...
-    vF1 ...
-  , zeros(nq, nv) ...
-);
+ve_10_0 = makestate('EffortVariation', vF1, zeros(nq, nv));
 
 % Variation of stresses
 [~, vlambda] = odespec( ...

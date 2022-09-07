@@ -82,17 +82,17 @@ nj = mdl.NJoints;
 nv = mdl.NV;
 
 % World configuration
-vF0 = makestate('EffortVariation', nv);
+vF0 = repmat(makestate('EffortVariation'), [ 1 , nv ]);
 
 % Forces on joints
-F = makestate('effort', nj);
+F = repmat(makestate('effort'), [ 1 , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
  qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Variation of joint transmitted and internal forces
- vF = repmat(makestate('EffortVariation', nv), [ 1 , 1 , nj ]);
+ vF = repmat(makestate('EffortVariation'), [ 1 , nv , nj ]);
 vQa = cell(1, nj);
 
 

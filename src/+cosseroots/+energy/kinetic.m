@@ -109,8 +109,7 @@ if isempty(sel)
 end
 
 % Evaluate velocities at current path coordinate
-k = cosseroots.state.reconstruction(deval(sol, s));
-eta = k.eta;
+eta = k2eta(deval(sol, s));
 
 % And change of velocities
 deds = 0.5 .* transpose(eta) * rod.SpatialInertiaMatrix * eta;

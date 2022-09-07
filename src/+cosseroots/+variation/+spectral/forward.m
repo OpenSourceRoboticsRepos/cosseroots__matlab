@@ -137,7 +137,7 @@ z_6_nv_nn = zeros(6, nv, nn);
 
 % Build state of deformation coordinates
 % 6 x N
-d_ = cosseroots.state.deformation(xi, xidot, xiddot);
+d_ = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -148,18 +148,14 @@ d_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % State vector of variations of deformations
 % 6 x V x N
-vd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd_ = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 
 
 %% Forward kinematics
 
 % Initialize state of integration
-k_ = cosseroots.state.kinematics( ...
-    tformunit(nn) ...
-  , twistzero(nn) ...
-  , twistzero(nn) ...
-);
+k_ = repmat(makestate('kinematics'), [ 1 , nn ]);
 % Initial value of integration
 k_0 = hslice(k, 2, 1);
 
@@ -205,11 +201,7 @@ k_(13 + [1,2,3,4,5,6],:) = transpose(etadot);
 
 % Initialization of state of variations
 % 6 x V x N
-vk_ = cosseroots.state.variation.kinematics( ...
-    z_6_nv_nn ...
-  , z_6_nv_nn ...
-  , z_6_nv_nn ...
-);
+vk_ = repmat(makestate('KinematicsVariation', zeros(6, nv)), [ 1 , 1 , nn ]);
 % Initial value of integration
 vk_0 = hslice(vk, 3, 1);
 

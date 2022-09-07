@@ -154,7 +154,7 @@ z_nq_nv    = z_nq_nv_nn(:,:,1);
 
 % Build state of deformation coordinates
 % 6 x N
-d_ = cosseroots.state.deformation(xi, xidot, xiddot);
+d_ = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -165,18 +165,14 @@ d_ = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Build state structure of deformation variation
 % 6 x V x N
-vd_ = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd_ = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 
 
 %% Kinematics
 
 % State structure
-k_ = cosseroots.state.kinematics( ...
-    tformunit(nn) ...
-  , twistzero(nn) ...
-  , twistzero(nn) ...
-);
+k_ = repmat(makestate('kinematics'), [ 1 , nn ]);
 
 % Initial value of integration
 k_0 = hslice(k, 2, 1);
@@ -222,15 +218,9 @@ k_(13 + [1,2,3,4,5,6],:) = transpose(etadot);
 %% Forces/actuation
 
 % State structure
-e_ = cosseroots.state.effort( ...
-    zeros(6, nn) ...
-  , zeros(nq, nn) ...
-);
+e_ = repmat(makestate('effort', zeros(6, 1), zeros(nq, 1)), [ 1 , nn ]);
 % Initial value of intergration
-e_0 = cosseroots.state.effort( ...
-    F1(:,1) ...
-  , zeros(nq, 1) ...
-);
+e_0 = makestate('effort', F1(:,1), zeros(nq, 1));
 
 % Stresses
 [~, lambda] = odespec( ...
@@ -255,11 +245,7 @@ e_(6 + (1:nq),:) = transpose(qa);
 %% Variation of Kinematics
 
 % State structure of variation
-vk_ = cosseroots.state.variation.kinematics( ...
-    z_6_nv_nn ...
-  , z_6_nv_nn ...
-  , z_6_nv_nn ...
-);
+vk_ = repmat(makestate('KinematicsVariation', zeros(6, nv)), [ 1 , 1 , nn ]);
 
 % Initial value of variation of kinematics
 vk_0 = hslice(vk, 3, 1);
@@ -311,16 +297,10 @@ vk_(12 + [1,2,3,4,5,6],:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 %% Variation of Forces/Acutation
 
 % Initial value of variation of backward efforts
-ve_0 = cosseroots.state.variation.effort( ...
-    vF1 ...
-  , z_nq_nv ...
-);
+ve_0 = makestate('EffortVariation', vF1, z_nq_nv);
 
 % State of variation of backward projection
-ve_ = cosseroots.state.variation.effort( ...
-    z_6_nv_nn ...
-  , z_nq_nv_nn ...
-);
+ve_ = repmat(makestate('EffortVariation', zeros(6, nv), zeros(nq, nv)), [ 1 , 1 , nn ]);
 
 % Variation of stresses
 [~, vlambda] = odespec( ...

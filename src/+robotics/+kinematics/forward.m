@@ -83,8 +83,8 @@ kw = mdl.World.X0;
 k0 = makestate('kinematics');
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
-kj = makestate('kinematics', nj);
-kl = makestate('kinematics', nj);
+kj = repmat(makestate('kinematics'), [ 1 , nj ]);
+kl = repmat(makestate('kinematics'), [ 1 , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
 qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);

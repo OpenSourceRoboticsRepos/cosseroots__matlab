@@ -126,9 +126,7 @@ dargs = pop(kwargs, 'Directors', {});
 hg = hggroup('Parent', ax, 'Tag', gt);
 
 % Reconstruct shape of rod
-k = cosseroots.state.kinematics( ...
-  cosseroots.kinematics.reconstruction(rod, 0.0, x, q, s) ...
-);
+k = cosseroots.kinematics.reconstruction(rod, 0.0, x, q, s);
 
 % Centerline
 hc = cosseroots.plot.centerline(ax, rod, s, k, kwargs.Args{:}, cargs{:});

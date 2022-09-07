@@ -69,14 +69,14 @@ k0 = makestate('Kinematics');
 F0 = makestate('Effort');
 
 % Structure array of joint kinematics states and body kinematics states
-j = makestate('Kinematics', nj);
-k = makestate('Kinematics', nj);
+j = repmat(makestate('Kinematics'), [ 1 , nj ]);
+k = repmat(makestate('Kinematics'), [ 1 , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
 qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
- F = makestate('Effort', nj);
+ F = repmat(makestate('Effort'), [ 1 , nj ]);
 Qa = cell(1, nj);
 
 

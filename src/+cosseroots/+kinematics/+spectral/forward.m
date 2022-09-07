@@ -161,18 +161,14 @@ p_.rod = rod;
 );
 
 % Build state of strain coordinates
-d_ = cosseroots.state.deformation(xi, xidot, xiddot);
+d_ = makestate('deformation', xi, xidot, xiddot);
 
 
 
 %% Integration
 
 % Initialize state of integration
-k_ = cosseroots.state.kinematics( ...
-    tformunit(nn) ...
-  , twistzero(nn) ...
-  , twistzero(nn) ...
-);
+k_ = repmat(makestate('kinematics'), [1, nn]);
 % Initial value of integration
 k_0 = hslice(k, 2, 1);
 

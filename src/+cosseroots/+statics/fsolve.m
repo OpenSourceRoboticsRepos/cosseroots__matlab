@@ -112,7 +112,7 @@ nargoutchk(0, 5);
 
 % FSOLVE(ROD, F1, Q0)
 if nargin < 4 || isempty(k)
-  k = makestate('kinematics', tformzero());
+  k = makestate('kinematics');
 end
 
 % FSOLVE(ROD, F1, Q0, K)
@@ -145,7 +145,7 @@ options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, 
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qk) cosseroots.ode.statics.rhs(rod, t, k, robotics.state.joint(qk), F1) ...
+    @(qk) cosseroots.ode.statics.rhs(rod, t, k, makestate('joint', qk), F1) ...
   , q0 ...
   , optimoptions('fsolve', options{:}) ...
 );

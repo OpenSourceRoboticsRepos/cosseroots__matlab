@@ -166,14 +166,14 @@ p_.rod = rod;
 );
 
 % Build state of deformation coordinates
-d_ = cosseroots.state.deformation(xi, xidot, xiddot);
+d_ = makestate('deformation', xi, xidot, xiddot);
 
 
 
 %% Kinematic quantities
 
 % Initialize state of integration
-k_ = repmat([ tformzero() ; twistzero() ; twistzero() ] , [ 1 , nn ]);
+k_ = repmat(makestate('kinematics'), [ 1 , nn ]);
 % Initial value of integration
 k_0 = hslice(k, 2, 1);
 
@@ -218,12 +218,9 @@ k_(14:19,:) = transpose(etadot);
 %% Forces/actuation
 
 % Initialize state of integration
-e_ = zeros(6 + nq, nn);
+e_ = repmat(makestate('effort', zeros(6, 1), zeros(nq, 1)), [ 1 , nn ]);
 % Initial value of integration
-e_0 = [ ...
-  F1(:,1) ; ...
-  zeros(nq, 1) ; ...
-];
+e_0 = makestate('effort', F1(:,1), zeros(nq, 1));
 
 % Internal stresses
 [~, lambda] = odespec( ...

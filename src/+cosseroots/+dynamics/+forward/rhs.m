@@ -57,8 +57,8 @@ nq = rod.NQ;
 [g0, q_, eta0, qdot_] = unbundle(y, 7, nq, 6, nq);
 
 % Create state structures for kinematic and joint variables
-k = cosseroots.state.kinematics(g0, eta0);
-q = cosseroots.state.joint(q_, qdot_);
+k = makestate('kinematics', g0, eta0);
+q = makestate('joint', q_, qdot_);
 
 % Extract angular and linear velocity of the reference cross-section frame
 [O0, V0] = unbundle(k.eta, 3, 3);

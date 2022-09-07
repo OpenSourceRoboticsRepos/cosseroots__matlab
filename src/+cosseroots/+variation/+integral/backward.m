@@ -274,12 +274,12 @@ indX = 19 + nv;
 vx = reshape(x((indX + 1):end), 18 + nv, nv);
 
 % State structures of kinematics and efforts
-k = cosseroots.state.kinematics(x(1:19));
-f = cosseroots.state.effort(x((19 + 1):end));
+k = makestate('kinematics', x(1:19), []);
+f = makestate('effort', x((19 + 1):end), []);
 
 % State structure of variations of kinematics and of efforts
-vk = cosseroots.state.variation.kinematics(vx(1:18,:));
-vf = cosseroots.state.variation.effort(vx((18 + 1):end,:));
+vk = makestate('KinematicsVariation', vx(1:18,:), []);
+vf = makestate('EffortVariation', vx((18+1),:end,:), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -290,7 +290,7 @@ vf = cosseroots.state.variation.effort(vx((18 + 1):end,:));
 
 % Build state of deformation coordinates
 % 6 x N
-d = cosseroots.state.deformation(xi, xidot, xiddot);
+d = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -301,7 +301,7 @@ d = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Build state structure of deformation variation
 % 6 x V x N
-vd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
 dkds = cosseroots.ode.kinematics.backward(s, k, d, f, p);

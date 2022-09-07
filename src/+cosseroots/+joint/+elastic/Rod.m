@@ -183,11 +183,6 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       obj.NQ     = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
       obj.NQdot  = obj.NQ;
       obj.NQddot = obj.NQdot;
-      obj.Q0 = robotics.state.joint( ...
-          zeros(obj.NQ, 1) ...
-        , zeros(obj.NQdot, 1) ...
-        , zeros(obj.NQddot, 1) ...
-      );
       
       % Generalized stiffness and damping matrix for elastic coordinates
       obj.GeneralizedDampingMatrix   = cosseroots.generalized_damping(  obj, 'ode');
@@ -249,7 +244,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
-      kr = robotics.state.kinematics(cosseroots.kinematics.reconstruction(obj, t, robotics.state.kinematics(), q, s));
+      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
       [R, p] = tform2cart(k2tform(kr));
       
       % Sweep vertices along the path
@@ -309,8 +304,8 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
-      kr = robotics.state.kinematics(cosseroots.kinematics.reconstruction(obj, t, robotics.state.kinematics(), robotics.state.joint(q), s));
-      [R, p] = tform2cart(kr.g);
+      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      [R, p] = tform2cart(k2tform(kr));
       
       % Sweep vertices along the path
       xyz = sweep3(v, p, R);

@@ -105,7 +105,7 @@ nargoutchk(0, 1);
 
 % ODE(ROD, F1, Q0)
 if nargin < 4 || isempty(k)
-  k = robotics.state.kinematics();
+  k = makestate('kinematics');
 end
 
 % ODE(ROD, F1, Q0, K)
@@ -145,7 +145,7 @@ T = 5;
 dt = 1.00;
 
 % Mass matrix
-options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, k, cosseroots.state.joint(y), F1);
+options.Mass = @(t, y) cosseroots.ode.statics.mass(rod, t, k, makestate('joint', y), F1);
 
 % Integrate ODE until a static state is achieved
 for in = 0:n
@@ -158,7 +158,7 @@ for in = 0:n
         rod ...
       , t ...
       , k ...
-      , cosseroots.state.joint(y_) ...
+      , makestate('joint', y_) ...
       , ( 0 < in ) * ( (in - 1) + lerp(0, dt, t_) ) / n .* F1 ... % scaled force
     ) ...
     , [0 , T] ...

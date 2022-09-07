@@ -84,15 +84,15 @@ nv = mdl.NV;
 vkw = mdl.World.vX0;
 
  k0 = makestate('kinematics');
-vk0 = makestate('KinematicsVariation', nv);
+vk0 = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
- kj = makestate('kinematics', nj);
- kl = makestate('kinematics', nj);
+ kj = repmat(makestate('kinematics'), [ 1 , nj ]);
+ kl = repmat(makestate('kinematics'), [ 1 , nj ]);
 % Variations of each joint's kinematics state VKJ and of each joint's local
 % kinematic transformation VKL
-vkj = repmat(makestate('KinematicsVariation', nv), [ 1 , 1 , nj ]);
-vkl = repmat(makestate('KinematicsVariation', nv), [ 1 , 1 , nj ]);
+vkj = repmat(makestate('KinematicsVariation'), [ 1 , nv , nj ]);
+vkl = repmat(makestate('KinematicsVariation'), [ 1 , nv , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
  qj = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot ])   , mdl.Index, 'UniformOutput', false);

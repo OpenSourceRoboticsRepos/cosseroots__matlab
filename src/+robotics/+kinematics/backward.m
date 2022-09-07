@@ -79,10 +79,10 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-F0 = makestate('effort', nj);
+F0 = repmat(makestate('effort'), [ 1 , nj ]);
 
 % Forces on joints F and internal joint actuation Qa;
-F  = makestate('effort', nj);
+F  = repmat(makestate('effort'), [ 1 , nj ]);
 Qa = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint

@@ -83,23 +83,23 @@ vF0 = zeros(6, nv);
 
 % Unit kinematic state and unit kinematic variation
  kUnit = makestate('Kinematics');
-vkUnit = makestate('KinematicsVariation', nv);
+vkUnit = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
-kj = zeros(7 + 6 + 6, nj);
-kl = zeros(7 + 6 + 6, nj);
+kj = repmat(makestate('Kinematics'), [ 1 , nj ]);
+kl = repmat(makestate('Kinematics'), [ 1 , nj ]);
 % Variations of each joint's kinematics state VKJ and of each joint's local
 % kinematic transformation VKL
-vkj = zeros(6 + 6 + 6, nv, nj);
-vkl = zeros(6 + 6 + 6, nv, nj);
+vkj = repmat(makestate('KinematicsVariation'), [ 1 , nv , nj ]);
+vkl = repmat(makestate('KinematicsVariation'), [ 1 , nv , nj ]);
 
 % Split big joint state vector into smaller chunks per joint
  qj = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot  ])  , mdl.Index, 'UniformOutput', false);
 vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
- F  = zeros(6, nj);
-vF  = zeros(6, nv, nj);
+ F  = repmat(makestate('Effort'), [ 1 , nj ]);
+vF  = repmat(makestate('EffortVariation'), [ 1 , nv , nj ]);
  Qa = cell(1, nj);
 vQa = cell(1, nj);
 

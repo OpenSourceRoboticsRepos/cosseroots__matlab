@@ -238,10 +238,10 @@ function dxds = odewrapper(s, x, q, vq, p)
 
 
 % Reconstruction kinematics state structure
-k = cosseroots.state.kinematics(x(1:19));
+k = makestate('kinematics', x(1:19));
 
 % Reconstruction variation state struture
-vk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
+vk = makestate('KinematicsVariation', reshape(x((19 + 1):end), 18, p.nv), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
@@ -251,7 +251,7 @@ vk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
 );
 
 % Build state of deformation coordinates
-d = cosseroots.state.deformation(xi, xidot, xiddot);
+d = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -262,7 +262,7 @@ d = cosseroots.state.deformation(xi, xidot, xiddot);
 
 % Build state structure of deformation variation
 % 6 x V x N
-vd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 % Call ODE for reconstruction kinematics
 dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
