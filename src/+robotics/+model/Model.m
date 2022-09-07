@@ -55,6 +55,7 @@ classdef Model < handle ...
     
     % Whether model is floating base or not
     FloatingBase (1, 1) logical
+    FixedBase (1, 1) logical
     
     % Index of structs
     Index (1, :) struct
@@ -159,6 +160,9 @@ classdef Model < handle ...
         obj.FloatingBase = true;
         
       end
+      % Negate the property of being a floating base to get info about it being
+      % a fixed base
+      obj.FixedBase = ~obj.FloatingBase;
       
     end
     
