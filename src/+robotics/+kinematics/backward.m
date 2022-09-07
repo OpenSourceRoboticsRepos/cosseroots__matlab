@@ -79,7 +79,7 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-F0 = repmat(makestate('effort'), [ 1 , nj ]);
+F0 = makestate('effort');
 
 % Forces on joints F and internal joint actuation Qa;
 F  = repmat(makestate('effort'), [ 1 , nj ]);
@@ -152,12 +152,9 @@ for ij = nj:-1:1
   Qa{ij} = Fb_(7:end);
   
   % RNEA Backward kinematics
-  % If body's parent is world, apply force to world
-  if p_ < 1
-    F0 = F0 + F_;
-    
-  % Else if body has a parent, apply the joint's transmitted force to it
-  else
+  % If joint is attached to a parent body, apply its forces to the associated
+  % joint
+  if p_ > 0
     F(:,p_) = robotics.rnea.kinematics.backward(F(:,p_), F_);
     
   end
@@ -170,12 +167,6 @@ end
 
 % Stack all internal joint actuations
 F0Qa = cat(1, Qa{:});
-% If the system is fixed base
-if ~mdl.FloatingBase
-  % Also append the base actuation
-  F0Qa = cat(1, F0, F0Qa);
-  
-end
 
 
 end

@@ -64,9 +64,9 @@ nj = mdl.NJoints;
 
 % World configuration
 kw = mdl.World.X0;
+F0 = makestate('effort');
 
-k0 = makestate('Kinematics');
-F0 = makestate('Effort');
+kUnit = makestate('Kinematics');
 
 % Structure array of joint kinematics states and body kinematics states
 j = repmat(makestate('Kinematics'), [ 1 , nj ]);
@@ -109,7 +109,7 @@ for ij = 1:1:nj
     j(:,ij) = cosseroots.kinematics.forward( ...
         j_ ...
       , t ...
-      , k0, qj{ij} ...
+      , kUnit, qj{ij} ...
       , options ...
     );
   
@@ -186,12 +186,9 @@ for ij = nj:-1:1
   Qa{ij} = Fb_(7:end);
   
   % RNEA Backward kinematics
-  % If body's parent is world, apply force to world
-  if p_ < 1
-    F0 = F0 + Fjp_;
-    
-  % Else if body has a parent, apply the joint's transmitted force to it
-  else
+  % If joint is attached to a parent body, apply its forces to the associated
+  % joint
+  if p_ > 0
     F(:,p_) = robotics.rnea.kinematics.backward(F(:,p_), Fjp_);
     
   end
@@ -204,12 +201,6 @@ end
 
 % Stack all internal joint actuations
 F0Qa = cat(1, Qa{:});
-% If the system is fixed base
-if ~mdl.FloatingBase
-  % Also append the base actuation
-  F0Qa = cat(1, F0, F0Qa);
-  
-end
 
 
 end
