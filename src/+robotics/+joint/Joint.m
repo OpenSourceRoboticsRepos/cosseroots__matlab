@@ -19,9 +19,6 @@ classdef Joint < robotics.body.Body ...
     % Number of generalized acceleration coordinates
     NQddot (1, 1) double
     
-    % Initial state of joint
-    Q0 (:, 1)
-    
   end
   
   
@@ -45,7 +42,6 @@ classdef Joint < robotics.body.Body ...
         , 'NQ'    , 0 ...
         , 'NQdot' , 0 ...
         , 'NQddot', 0 ...
-        , 'Q0'    , robotics.state.joint() ...
       );
       
       % Set user-provided values
@@ -67,7 +63,7 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = makestate('joint', q0Impl(obj));
+      q = makestate('joint', q0Impl(obj), []);
       
     end
     
