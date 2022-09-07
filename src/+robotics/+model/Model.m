@@ -334,37 +334,35 @@ classdef Model < handle ...
       set(h, 'Matrix', tform2tmat(k2tform(kw)));
       
       % Reconstruct states of each joint
-      k = robotics.kinematics.forward(obj, t, q);
+      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
       
       % Loop over each body and plot it
       for ij = 1:nj
-        % Joint branch configuration
-        jb_ = obj.Tree(ij);
-        
         % Body object, its parent index, and the joint object
-        b_ = obj.Body{ij};
-        p_ = jb_.Parent;
-        j_ = obj.Joint{ij};
-        ind_ = obj.Index(ij);
+        jnt_   = obj.Joint{ij};
+        brnch_ = obj.Tree(ij);
+        prnt_  = brnch_.Parent;
+        bdy_   = obj.Body{ij};
+        ind_   = obj.Index(ij);
         q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
         
         % Parent is world
-        if p_ == 0
+        if prnt_ == 0
           kp_ = kw;
           
         % Parent is another body
         else
-          kp_ = k{p_};
+          kp_ = k{prnt_};
           
         end
         
         %%% First, handle the joint
         % Draw joint
         hj_ = draw( ...
-            j_ ...
+            jnt_ ...
           , ax ...
           , t ...
-          , tformmult(k2tform(kp_), jb_.GTree) ...
+          , tformmult(k2tform(kp_), brnch_.GTree) ...
           , q_ ...
         );
         % Push joint graphics object into the list of all joints
@@ -373,10 +371,10 @@ classdef Model < handle ...
         %%% Second, handle the body
         % Draw body
         hb_ = draw( ...
-            b_ ...
+            bdy_ ...
           , ax ...
           , t ...
-          , tformmult(k2tform(k{ij}), jb_.GBody) ...
+          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
         );
         % And assign body to its local transformation relative to the joint
         set(hb_, 'Parent', hb, 'Tag', sprintf('Body%d', ij));
@@ -402,47 +400,45 @@ classdef Model < handle ...
       kw = obj.World.X0;
       
       % Reconstruct states of each body
-      k = robotics.kinematics.forward(obj, t, q);
+      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
       
       % Loop over each body and plot it
       for ij = 1:nj
-        % Joint branch configuration
-        jb_ = obj.Tree(ij);
-        
         % Body object, its parent index, and the joint object
-        b_ = obj.Body{ij};
-        p_ = jb_.Parent;
-        j_ = obj.Joint{ij};
-        ind_ = obj.Index(ij);
+        jnt_   = obj.Joint{ij};
+        brnch_ = obj.Tree(ij);
+        prnt_  = brnch_.Parent;
+        bdy_   = obj.Body{ij};
+        ind_   = obj.Index(ij);
         q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
         
         % Parent is world
-        if p_ == 0
+        if prnt_ == 0
           kp_ = kw;
           
         % Parent is another body
         else
-          kp_ = k{p_};
+          kp_ = k{prnt_};
           
         end
         
         %%% First, handle the joint
         % Draw joint
         redraw( ...
-            j_ ...
+            jnt_ ...
           , findobj(hj, 'Tag', sprintf('Joint%d', ij)) ...
           , t ...
-          , tformmult(k2tform(kp_), jb_.GTree) ...
+          , tformmult(k2tform(kp_), brnch_.GTree) ...
           , q_ ...
         );
       
         %%% Second, handle the body
         % Draw body
         redraw( ...
-            b_ ...
+            bdy_ ...
           , findobj(hb, 'Tag', sprintf('Body%d', ij)) ...
           , t ...
-          , tformmult(k2tform(k{ij}), jb_.GBody) ...
+          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
         );
         
       end
