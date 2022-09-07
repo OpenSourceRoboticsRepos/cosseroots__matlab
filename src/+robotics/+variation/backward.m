@@ -1,4 +1,4 @@
-function vF0Qa = backward(mdl, t, k, q, fext, vk, vq, options)
+function vF0Qa = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
 %% BACKWARD Variation of backward projection of a kinematic tree
 %
 % VF0QA = BACKWARD(MDL, T, K, Q, FEXT, VK, VQ) calculates the variation of the
@@ -81,19 +81,23 @@ end
 nj = mdl.NJoints;
 nv = mdl.NV;
 
-% World configuration
-vF0 = repmat(makestate('effort'), [ 1 , nv ]);
-
 % Forces on joints
-F = repmat(makestate('effort'), [ 1 , nj ]);
+F_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
- qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
-vqj = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
+ q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+vq_ = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 % Variation of joint transmitted and internal forces
- vF = repmat(makestate('EffortVariation'), [ 1 , nv , nj ]);
-vQa = cell(1, nj);
+ vF_ = cell(1, nj);
+vQa_ = cell(1, nj);
+
+k_ = cell(1, nj);
+vk_ = cell(1, nj);
+for ij = 1:nj
+   k_{ij} =  k(:,ij);
+  vk_{ij} = vk(:,:,ij);
+end
 
 
 
@@ -105,22 +109,22 @@ for ij = 1:1:nj
   Fext_ = transpose( ...
       adg( ...
           quat2tform( ...
-              tform2quat(k2tform(k(:,ij))) ...
+              tform2quat(k2tform(k_{ij})) ...
           ) ...
       ) ...
     ) * fext(:,ij);
-  vFext_ = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vk(:,:,ij)))), Fext_);
+  vFext_ = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vk_{ij}))), Fext_);
   
   % Force on joint
   [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...
       mdl.Body{ij} ...
     , t ...
-    ,  k(:,ij) ...
-    , vk(:,:,ij) ...
+    ,  k_{ij} ...
+    , vk_{ij} ...
   );
   
-   F(:,ij)   =  Fij_ -  Fext_;
-  vF(:,:,ij) = vFij_ - vFext_;
+   F_{ij} =  Fij_ -  Fext_;
+  vF_{ij} = vFij_ - vFext_;
   
 end
 
@@ -130,21 +134,22 @@ end
 
 % Backward variation
 for ij = nj:-1:1
-  % Joint tree configuration
-  b_ = mdl.Tree(ij);
   % Joint object
-  j_ = mdl.Joint{ij};
+  jnt_ = mdl.Joint{ij};
+  
+  % Joint tree configuration
+  brnch_ = mdl.Tree(ij);
   
   % Parent body's index
-  p_ = b_.Parent;
+  prnt_ = brnch_.Parent;
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
     vFb_ = cosseroots.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      ,  k(:,ij)  ,  qj{ij},  -F(:,ij) ...
-      , vk(:,:,ij), vqj{ij}, -vF(:,:,ij) ...
+      ,  k_{ij}  ,  q_{ij},  -F_{ij} ...
+      , vk_{ij}, vq_{ij}, -vF_{ij} ...
       , options ...
     );
   
@@ -153,22 +158,22 @@ for ij = nj:-1:1
     vFb_ = robotics.joint.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      ,  k(:,ij)  ,  qj{ij},  F(:,ij) ...
-      , vk(:,:,ij), vqj{ij}, vF(:,:,ij) ...
+      ,  k_{ij}  ,  q_{ij},  F_{ij} ...
+      , vk_{ij}, vq_{ij}, vF_{ij} ...
       , options ...
     );
   
   end
   
   % Split return value of backward kinematics into forces and actuation
-  vF_     = vFb_(1:6,:);
-  vQa{ij} = vFb_(7:end,:);
+  vFj_     = vFb_(1:6,:);
+  vQa_{ij} = vFb_(7:end,:);
   
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
   % joint
-  if p_ > 0
-    vF(:,:,p_) = robotics.rnea.kinematics.backward(vF(:,:,p_), vF_);
+  if prnt_ > 0
+    vF_{prnt_} = robotics.rnea.kinematics.backward(vF_{prnt_}, vFj_);
     
   end
   
@@ -179,7 +184,7 @@ end
 %% Make Output
 
 % Stack all internal joint actuations
-vF0Qa = cat(1, vQa{:});
+vF0Qa = cat(1, vQa_{:});
 
 
 end

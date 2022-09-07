@@ -1,4 +1,4 @@
-function F0Qa = idm(mdl, t, q, fext, options)
+function F0Qa = idm(mdl, t, q, fext, options)%#codegen
 %% IDM Inverse dynamics model of a full SMMS
 %
 % IDM(MDL, T, Q, FEXT)
@@ -64,20 +64,19 @@ nj = mdl.NJoints;
 
 % World configuration
 kw = mdl.World.X0;
-F0 = makestate('effort');
 
 kUnit = makestate('Kinematics');
 
 % Structure array of joint kinematics states and body kinematics states
-j = repmat(makestate('Kinematics'), [ 1 , nj ]);
-k = repmat(makestate('Kinematics'), [ 1 , nj ]);
+kj_ = cell(1, nj);
+kl_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
-qj = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
- F = repmat(makestate('Effort'), [ 1 , nj ]);
-Qa = cell(1, nj);
+ F_ = cell(1, nj);
+Qa_ = cell(1, nj);
 
 
 
@@ -86,54 +85,54 @@ Qa = cell(1, nj);
 % Forward recursion
 for ij = 1:1:nj
   % Joint object
-  j_ = mdl.Joint{ij};
+  jnt_ = mdl.Joint{ij};
   
   % Branch configuration
-  b_ = mdl.Tree(ij);
+  brnch_ = mdl.Tree(ij);
   
   % Parent body's index
-  p_ = b_.Parent;
+  prnt_ = brnch_.Parent;
   
   % Parent is world
-  if p_ < 1
+  if prnt_ < 1
     kp_ = kw;
   
   % Parent is another body
   else
-    kp_ = k(:,p_);
+    kp_ = kl_{prnt_};
   
   end
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    j(:,ij) = cosseroots.kinematics.forward( ...
-        j_ ...
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+    kj_{ij} = cosseroots.kinematics.forward( ...
+        jnt_ ...
       , t ...
-      , kUnit, qj{ij} ...
+      , kUnit, q_{ij} ...
       , options ...
     );
   
   % Rigid joint transformation
   else
-    j(:,ij) = robotics.joint.kinematics.forward( ...
-        j_ ...
+    kj_{ij} = robotics.joint.kinematics.forward( ...
+        jnt_ ...
       , t ...
-      , kp_, qj{ij} ...
+      , kp_, q_{ij} ...
       , options ...
     );
     
   end
   
   % Child body transformation
-  k(:,ij) = robotics.rnea.kinematics.forward( ...
-      b_, kp_, j(:,ij) ...
+  kl_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kp_, kj_{ij} ...
   );
   
   % External force on body from world frame into body frame
   Fext_ = transpose( ...
       adg( ...
           quat2tform( ...
-              tform2quat(k2tform(k(:,ij))) ...
+              tform2quat(k2tform(kl_{ij})) ...
           ) ...
       ) ...
     ) * fext(:,ij);
@@ -141,9 +140,9 @@ for ij = 1:1:nj
   Fij_ = robotics.rnea.dynamics.idm( ...
       mdl.Body{ij} ...
     , t ...
-    , k(:,ij) ...
+    , kl_{ij} ...
   );
-  F(:,ij) = Fij_ - Fext_;
+  F_{ij} = Fij_ - Fext_;
 
 end
 
@@ -154,19 +153,19 @@ end
 % Backward recursion on body indices
 for ij = nj:-1:1
   % Joint tree configuration
-  b_ = mdl.Tree(ij);
+  brnch_ = mdl.Tree(ij);
   % Joint object
-  j_ = mdl.Joint{ij};
+  jnt_ = mdl.Joint{ij};
   
   % Parent body's index
-  p_ = b_.Parent;
+  prnt_ = brnch_.Parent;
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
     Fb_ = cosseroots.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      , k(:,ij), qj{ij}, -F(:,ij) ...
+      , kl_{ij}, q_{ij}, -F_{ij} ...
       , options ...
     );
   
@@ -175,21 +174,21 @@ for ij = nj:-1:1
     Fb_ = robotics.joint.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
-      , k(:,ij), qj{ij}, F(:,ij) ...
+      , kl_{ij}, q_{ij}, F_{ij} ...
       , options ...
     );
   
   end
   
   % Split return value of backward kinematics into forces and actuation
-  Fjp_   = Fb_(1:6);
-  Qa{ij} = Fb_(7:end);
+  Fjl_    = Fb_(1:6);
+  Qa_{ij} = Fb_(7:end);
   
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
   % joint
-  if p_ > 0
-    F(:,p_) = robotics.rnea.kinematics.backward(F(:,p_), Fjp_);
+  if prnt_ > 0
+    F_{prnt_} = robotics.rnea.kinematics.backward(F_{prnt_}, Fjl_);
     
   end
   
@@ -200,7 +199,7 @@ end
 %% Make Output
 
 % Stack all internal joint actuations
-F0Qa = cat(1, Qa{:});
+F0Qa = cat(1, Qa_{:});
 
 
 end
