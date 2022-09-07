@@ -173,7 +173,7 @@ d_ = cosseroots.state.deformation(xi, xidot, xiddot);
 %% Kinematic quantities
 
 % Initialize state of integration
-k_ = repmat([ tformzero() ; twistzero() ; twistzero() ] , [ 1, nn]);
+k_ = repmat([ tformzero() ; twistzero() ; twistzero() ] , [ 1 , nn ]);
 % Initial value of integration
 k_0 = hslice(k, 2, 1);
 
