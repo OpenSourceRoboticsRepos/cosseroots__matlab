@@ -449,38 +449,6 @@ classdef Model < handle ...
       
     end
     
-    
-    function [t, q] = prepareArgumentsImpl(obj, t, q)
-      %% PREPAREARGUMENTSIMPL
-      
-      
-      
-      % Loop over every argument and turn it into a cell array splitting it
-      % along its last dimension
-      t = num2cell(t, 1);
-      
-      % Numbers of
-      nt = numel(t);
-      nj = obj.NJoints;
-      j  = obj.Joint;
-      
-      % Initialize output
-      qq = cell(1, nt);
-      % Loop over all time values
-      for it = 1:nt
-        % Loop over each joint
-        for ij = nj:-1:1
-          qq_(ij) = makestate('joint', q(ij).q(:,it), zeros(j{ij}.NQdot, 1));
-        end
-        % And append
-        qq{it} = qq_;
-      end
-      
-      % Push output
-      q = qq;
-      
-    end
-    
   end
   
 end
