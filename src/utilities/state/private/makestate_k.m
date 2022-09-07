@@ -72,12 +72,12 @@ end
 k = cat(1, g, zeros(19 - size(g, 1), size(g, 2)));
 
 % MAKESTATE_K(G, ETA)
-if nargin > 1
+if nargin > 1 && ~isempty(eta)
   k(8:13,:) = eta;
 end
 
 % MAKESTATE_K(G, ETA, ETADOT)
-if nargin > 2
+if nargin > 2 && ~isempty(etadot)
   k(14:19,:) = etadot;
 end
 

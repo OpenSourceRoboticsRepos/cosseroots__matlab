@@ -73,13 +73,13 @@ end
 % Pad VK to be an 18xN array around the homogeneous transformation
 vk = cat(1, vzeta, zeros([ 18 - size(vzeta, 1) , size(vzeta, [ 2 , 3 ]) ]));
 
-% MAKESTATE_VK(ZETA, ETA)
-if nargin > 1
+% MAKESTATE_VK(ZETA, VETA)
+if nargin > 1 && ~isempty(veta)
   vk(7:12,:,:) = veta;
 end
 
-% MAKESTATE_VK(ZETA, ETA, ETADOT)
-if nargin > 2
+% MAKESTATE_VK(ZETA, VETA, VETADOT)
+if nargin > 2 && ~isempty(vetadot)
   vk(13:18,:,:) = vetadot;
 end
 
