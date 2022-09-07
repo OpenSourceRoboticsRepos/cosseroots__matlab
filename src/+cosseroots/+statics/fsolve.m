@@ -112,7 +112,7 @@ nargoutchk(0, 5);
 
 % FSOLVE(ROD, F1, Q0)
 if nargin < 4 || isempty(k)
-  k = cosseroots.state.kinematics(tformunit());
+  k = makestate('kinematics', tformzero());
 end
 
 % FSOLVE(ROD, F1, Q0, K)

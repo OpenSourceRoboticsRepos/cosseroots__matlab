@@ -34,7 +34,7 @@ classdef NPendulum < robotics.model.Model
         end
         
         % Transformation of joint WRT to parent's body
-        gt = tformunit();
+        gt = tformzero();
         
         % Transformation of joint to body
         gb = trans2tform( ...
