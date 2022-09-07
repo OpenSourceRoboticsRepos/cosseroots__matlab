@@ -1,9 +1,15 @@
-function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)%#codegen
+function [F0, Qa, vF0, vQa] = tidm(mdl, t, q, fext, vq, options)%#codegen
 %% TIDM Tangent of inverse dynamics model of a full SMMS
 %
-% [F0QA, VF0QA] = TIDM(MDL, T, Q, FEXT, VQ)
+% [QA, VQA] = TIDM(___) returns internal actuation forces QA, their variation
+% VQA for a fixed-based model.
 %
-% [F0QA, VF0QA] = TIDM(MDL, T, Q, FEXT, VQ, OPTIONS)
+% [F0, QA, VF0, VQA] = TIDM(___) returns the floating-base actuation forces F0,
+% their variations VF0, internal actuation forces QA, and their variation VQA.
+%
+% TIDM(MODEL, T, Q, FEXT, VQ)
+%
+% TIDM(MODEL, T, Q, FEXT, VQ, OPTIONS)
 %
 % Inputs:
 %
@@ -19,7 +25,7 @@ function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)%#codegen
 %   FEXT                    6xB array of external forces acting on the system's
 %                           B bodies in world coordinates.
 %
-%   Q                       Joint state structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       QxV
 %                             qdot    QxV
 %                             qddot   QxV
@@ -29,13 +35,17 @@ function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+Q)x1 vector F0QA = [ F0 ; QA ] of forces F0
-%                           acting on the floating base and QA of net internal
-%                           actuation forces on each joint.
+%   F0                      6x1 array of forces on base. Only available if model
+%                           is floating-base.
 %
-%   VF0QA                   (6+Q)xV array VF0QA = [ VF0 ; VQA ] of variation of
-%                           floating-base forces VF0 and of variation of joint
-%                           actuation forces VQA.
+%   QA                      Qx1 array of internal actuation forces QAJ of every
+%                           joint.
+%
+%   VF0                     6xV array of floating-base force variations. Only
+%                           available if model is floating-base.
+%
+%   VQA                     QxV array of internal actuation force variations
+%                           VQAJ of every joint.
 
 
 
@@ -57,8 +67,8 @@ function [F0Qa, vF0Qa] = tidm(mdl, t, q, fext, vq, options)%#codegen
 % TIDM(MDL, T, Q, FEXT, VQ, OPTIONS)
 narginchk(5, 6);
 
-% [F0QA, VF0QA] = TIDM(___)
-nargoutchk(2, 2);
+% [F0, QA, VF0, VQA] = TIDM(___)
+nargoutchk(4, 4);
 
 % TIDM(MDL, T, Q, FEXT, VQ)
 if nargin < 6 || isempty(options)
@@ -211,13 +221,13 @@ for ij = nj:-1:1
   
   % Elastic joint transformation
   if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
-    Fb_ = cosseroots.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = cosseroots.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kj_{ij}, q_{ij}, -F_{ij} ...
       , options ...
     );
-    vFb_ = cosseroots.variation.backward( ...
+    [vFj_, vQa_{ij}] = cosseroots.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
       ,  kj_{ij}  ,  q_{ij},  -F_{ij} ...
@@ -227,13 +237,13 @@ for ij = nj:-1:1
   
   % Rigid joint transformation
   else
-    Fb_ = robotics.joint.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = robotics.joint.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kj_{ij}, q_{ij}, F_{ij} ...
       , options ...
     );
-    vFb_ = robotics.joint.variation.backward( ...
+    [vFj_, vQa_{ij}] = robotics.joint.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
       ,  kj_{ij}  ,  q_{ij},  F_{ij} ...
@@ -243,18 +253,12 @@ for ij = nj:-1:1
   
   end
   
-  % Split return value of backward kinematics into forces and actuation
-   Fl_     = Fb_(1:6,:);
-   Qa_{ij} = Fb_(7:end,:);
-   vFl_    = vFb_(1:6,:);
-  vQa_{ij} = vFb_(7:end,:,:);
-  
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
   % joint
   if prnt_ > 0
-     F_{prnt_} = robotics.rnea.kinematics.backward( F_{prnt_},  Fl_);
-    vF_{prnt_} = robotics.rnea.kinematics.backward(vF_{prnt_}, vFl_);
+     F_{prnt_} = robotics.rnea.kinematics.backward( F_{prnt_},  Fj_);
+    vF_{prnt_} = robotics.rnea.kinematics.backward(vF_{prnt_}, vFj_);
     
   end
   
@@ -264,10 +268,21 @@ end
 
 %% Make Output
 
-% Stack all internal joint actuations
-F0Qa = cat(1, Qa_{:});
-% Stack all internal joint actuations
-vF0Qa = cat(1, vQa_{:});
+% [F0, QA, VF0, VQA] = BACKWARD(MDL.FLOATING)
+if mdl.FloatingBase
+  F0 = Qa_{1};
+  Qa = cat(1, Qa_{2:end});
+  vF0 = vQa_{1};
+  vQa = cat(1, vQa_{2:end});
+  
+% [QA, VQA] = BACKWARD(MDL.FIXED)
+else
+  % Internal actuations stacked
+  F0 = cat(1, Qa_{:});
+  % Internal actuations stacked
+  Qa = cat(1, vQa_{:});
+  
+end
 
 
 end

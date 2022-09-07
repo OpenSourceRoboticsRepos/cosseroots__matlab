@@ -1,11 +1,11 @@
-function y0 = backward(rod, t, k, q, F1, options)%#codegen
+function [F0, Qa] = backward(rod, t, k, q, F1, options)%#codegen
 %% BACKWARD Perform backward integration of forces and generalized strains
 %
-% Y0 = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
 % interval S = [ 1.0 , 0.0 ] for distal state K, elastic coordinates Q, and
 % under distal load F1 in body coordinates.
 %
-% Y0 = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
 % to the underlying ODExy integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
@@ -35,7 +35,8 @@ function y0 = backward(rod, t, k, q, F1, options)%#codegen
 %
 % Outputs:
 %
-%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.v
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
@@ -123,8 +124,8 @@ function y0 = backward(rod, t, k, q, F1, options)%#codegen
 narginchk(5, 6);
 
 % BACKWARD(___)
-% Y = BACKWARD(___)
-nargoutchk(0, 1);
+% [F0, QA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
@@ -170,13 +171,13 @@ xspan = [ 1.0 , 0.0 ];
 
 %% Make Outputs
 
-% Y0 = BACKWARD(___)
-y0 = -transpose(yout(end,(19 + 1):end));
-% Add internal actuation to result
-y0(7:end) = y0(7:end) + ...
-                      + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
-                      + rod.GeneralizedStiffnessMatrix * j2q(q);
+% Get result at the last point
+y0 = transpose(yout(end,(19 + 1):end));
 
+F0 = -y0(6:end);
+Qa = -y0(7:end) + ...
+                + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
+                + rod.GeneralizedStiffnessMatrix * j2q(q);
 
 end
 

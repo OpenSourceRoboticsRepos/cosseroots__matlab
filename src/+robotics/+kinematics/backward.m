@@ -1,11 +1,17 @@
-function F0Qa = backward(mdl, t, k, q, fext, options)%#codegen
+function [F0, Qa] = backward(mdl, t, k, q, fext, options)%#codegen
 %% BACKWARD Backward kinematics projection of a kinematic tree
-% 
-% F0QA = BACKWARD(MDL, T, K, Q, FEXT) returns the systems actuation forces and
-% moments F0QA = [ F0 ; QA ] at time T given the bodies' kinematic states K and
-% joint states Q, as well as external forces FEXT.
 %
-% F0QA = BACKWARD(___, OPTIONS) passes additional options to underlying
+% QA = BACKWARD(___) returns internal actuation forces QA for a fixed-based
+% model.
+%
+% [F0, QA] = BACKWARD(___) returns the floating-base actuation forces F0 and the
+% internal actuation forces QA.
+%
+% [F0, QA] = BACKWARD(MDL, T, K, Q, FEXT) returns the bases actuation forces F0
+% and the internal actuation forces QA time T given the bodies' kinematic states
+% K and joint states Q, as well as external forces FEXT.
+%
+% BACKWARD(___, OPTIONS) passes additional options to underlying
 % kinematics algorithms.
 %
 % Inputs:
@@ -31,9 +37,11 @@ function F0Qa = backward(mdl, t, k, q, fext, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    Qx1 array of internal joint forces QA of every joint
-%                           if MDL is fixed-based, otherwise a (6+Q)x1 array of
-%                           internal joint forces QA and of root forces F0.
+%   F0                      6x1 array of forces on base. Only available if model
+%                           is floating-base.
+%
+%   QA                      Qx1 array of internal actuation forces QAJ of every
+%                           joint.
 
 
 
@@ -56,10 +64,15 @@ function F0Qa = backward(mdl, t, k, q, fext, options)%#codegen
 % BACKWARD(MDL, T, K, Q, FEXT, OPTIONS)
 narginchk(5, 6);
 
-% BACKWARD(___)
-% F0QA = BACKWARD(___)
-% [F0QA, F] = BACKWARD(___)
-nargoutchk(0, 2);
+% QA = BACKWARD(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(0, 1);
+  
+% [F0, QA] = BACKWARD(MDL.FLOATING)
+else
+  nargoutchk(2, 2);
+  
+end
 
 % BACKWARD(MDL, T, K, Q, FEXT)
 if nargin < 6 || isempty(options)
@@ -128,7 +141,7 @@ for ij = nj:-1:1
   
   % Elastic joint transformation
   if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
-    Fb_ = cosseroots.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = cosseroots.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kj_{ij}, q_{ij}, -F_{ij} ...
@@ -137,7 +150,7 @@ for ij = nj:-1:1
   
   % Rigid joint transformation
   else
-    Fb_ = robotics.joint.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = robotics.joint.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kj_{ij}, q_{ij}, F_{ij} ...
@@ -145,10 +158,6 @@ for ij = nj:-1:1
     );
   
   end
-  
-  % Split return value of backward kinematics into forces and actuation
-   Fj_    = Fb_(1:6);
-  Qa_{ij} = Fb_(7:end);
   
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
@@ -164,8 +173,17 @@ end
 
 %% Make Outputs
 
-% Stack all internal joint actuations
-F0Qa = cat(1, Qa_{:});
+% [F0, QA] = BACKWARD(MDL.FLOATING)
+if mdl.FloatingBase
+  F0 = Qa_{1};
+  Qa = cat(1, Qa_{2:end});
+  
+% QA = BACKWARD(MDL.FIXED)
+else
+  % Internal actuations stacked
+  F0 = cat(1, Qa_{:});
+  
+end
 
 
 end

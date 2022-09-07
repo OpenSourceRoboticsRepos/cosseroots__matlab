@@ -1,11 +1,11 @@
-function y0 = backward(rod, t, k, q, F1, options)%#codegen
+function [F0, Qa] = backward(rod, t, k, q, F1, options)%#codegen
 %% BACKWARD Perform backward integration of forces and generalized strains
 %
-% Y0 = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the decreasing
 % interval S = [ 1.0 , 0.0 ] for distal state K, elastic coordinates Q, and
 % under distal load F1 in body coordinates.
 %
-% Y0 = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options structure
 % to the underlying spectral integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
@@ -34,7 +34,10 @@ function y0 = backward(rod, t, k, q, F1, options)%#codegen
 %
 % Outputs:
 %
-%   Y0                      (25+E)x1 array of rod's state at S = 0.0.
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
+%
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD
@@ -119,8 +122,8 @@ function y0 = backward(rod, t, k, q, F1, options)%#codegen
 narginchk(5, 6);
 
 % BACKWARD(___)
-% Y = BACKWARD(___)
-nargoutchk(0, 1);
+% [F0, QA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
@@ -244,14 +247,12 @@ e_(7:end,:) = transpose(qa);
 
 %% Make Outputs
 
-% Build output vectors
-% Y0 = BACKWARD(___)
-y0 = [ ...
-  -e_(1:6,end) ; ...
-  -e_(7:end,end)  + ...
-                  + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
-                  + rod.GeneralizedStiffnessMatrix * j2q(q) ; ...
-];
+% Proximal forces
+F0 = -e_(1:6,end);
+% Internal actuation forces
+Qa = -e_(7:end,end) + ...
+                    + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
+                    + rod.GeneralizedStiffnessMatrix * j2q(q) ; ...
 
 
 end

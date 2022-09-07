@@ -1,7 +1,7 @@
-function F0Qa = backward(joint, t, k, q, F, options)
+function [F0, Qa] = backward(joint, t, k, q, F, options)%#codegen
 %% BACKWARD Evaluate the kinematic backward transformation of a rigid joint
 %
-% F0QA = BACKWARD(JOINT, T, K, Q, F) calculates the kinematic backward
+% [F0, QA] = BACKWARD(JOINT, T, K, Q, F) calculates the kinematic backward
 % transformation F0QA = [ F0 ; QA ] of joint JOINT given its joint state Q and
 % its child body's state K. The forces F acting on the joint are transformed
 % into the parent body's coordinate system yielding F0, as well as the internal
@@ -29,10 +29,9 @@ function F0Qa = backward(joint, t, k, q, F, options)
 %
 % Outputs:
 %
-%   F0QA                    (6+Q)x1 vector F0QA = [ F0 ; QA ] of forces acting
-%                           through the joint on its parent body F0 in parent
-%                           body's coordinates and of internal actuation of the
-%                           joint QA.
+%   F0                      6x1 vector of forces on the left side of the joint.
+%
+%   QA                      Qx1 vector of joint internal actuation forces.
 
 
 
@@ -56,8 +55,8 @@ function F0Qa = backward(joint, t, k, q, F, options)
 narginchk(5, 6);
 
 % BACKWARD(___)
-% F0QA = BACKWARD(___)
-nargoutchk(0, 1);
+% [F0, QA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(JOINT, T K, Q, F)
 if nargin < 6 || isempty(options)
@@ -78,12 +77,8 @@ g = tform(joint, j2q(q));
 
 %% Make Output
 
-F0Qa = [ ...
-  ... % Force transmitted by joint
-  transpose(adginv(g)) * F ; ...
-  ... % Internal actuation of joint
-  transpose(S) * F ; ...
-];
+F0 = transpose(adginv(g)) * F;
+Qa = transpose(S) * F;
 
 
 end

@@ -1,13 +1,13 @@
-function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
+function [vF0, vQa] = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation of the
-% backwards projection for a given distal state K, elastic coordinates state Q,
-% the variation of kinematic quantities quantities VK, and of elastic
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation
+% of the backwards projection for a given distal state K, elastic coordinates
+% state Q, the variation of kinematic quantities quantities VK, and of elastic
 % coordinates VQ, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure OPTIONS
-% of additional solver options to the underlying ODExy integrator.
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure
+% OPTIONS of additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
 %
@@ -45,8 +45,11 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)xV array of variation of solution at
-%                           S = 0.0.
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 %
 % See also:
 %   ODE45 ODESET COSSEROOTS.VARIATION.BACKWARD
@@ -142,8 +145,8 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 narginchk(8, 9);
 
 % BACKWARD(___)
-% VY0 = BACKWARD(___)
-nargoutchk(0, 1);
+% [VF0, VQA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
@@ -179,13 +182,6 @@ z_nq_nv = zeros(nq, nv);
 %% Integration
 
 % Initialize state of integration
-xk_0 = [ ...
-  k.g(:,1) ; ...         % 7 x 1
-  k.eta(:,1) ; ...       % 6 x 1
-  k.etadot(:,1) ; ...    % 6 x 1
-  F1(:,1) ; ...           % 6 x 1
-  zeros(nq, 1) ; ...     % E x 1
-];
 k_0 = [ ...
   k ; ...
   F1 ; ...
@@ -193,19 +189,17 @@ k_0 = [ ...
 ];
 
 % State vector of initial variations
-vxk_0 = [ ...
-  vk.zeta ; ...    % 6xV
-  vk.eta ; ...     % 6xV
-  vk.etadot ; ...  % 6xV
-  vF1 ; ...         % 6xV
-  z_nq_nv ; ...    % ExV
+vk_0 = [ ...
+  vk ; ...      % 18xV
+  vF1 ; ...     % 6xV
+  z_nq_nv ; ... % ExV
 ];
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
 x_0 = [ ...
-   xk_0(:) ; ...
-  vxk_0(:) ; ...
+   k_0(:) ; ...
+  vk_0(:) ; ...
 ];
 
 % Span of integration
@@ -230,7 +224,13 @@ vy0_ = reshape(yout(end,(19 + nv + 1):end), [], nv);
 
 % Remove rows of the variation which correspond to [ G , ETA , ETADOT ] leaving
 % us with only [ VAR_LAMBDA , VAR_QA ] / [ ZETA , Q ]
-vy0 = -vy0_((18 + 1):end,:);
+vy0 = vy0_((18 + 1):end,:);
+
+% And create outputs
+vF0 = -vy0(1:6,:);
+vQa = -vy0(7:end,:) + ...
+                    + rod.GeneralizedDampingMatrix   * vj2qdot(vq) + ...
+                    + rod.GeneralizedStiffnessMatrix * vj2q(vq) ; ...
 
 
 end
@@ -279,7 +279,7 @@ f = makestate('effort', x((19 + 1):end), []);
 
 % State structure of variations of kinematics and of efforts
 vk = makestate('KinematicsVariation', vx(1:18,:), []);
-vf = makestate('EffortVariation', vx((18+1),:end,:), []);
+vf = makestate('EffortVariation', vx((18+1):end,:), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...

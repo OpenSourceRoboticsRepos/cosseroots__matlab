@@ -1,5 +1,11 @@
-function vF0Qa = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
+function [vF0, vQa] = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
 %% BACKWARD Variation of backward projection of a kinematic tree
+%
+% QA = BACKWARD(___) returns internal actuation forces variation VQA for a
+% fixed-based model.
+%
+% [F0, QA] = BACKWARD(___) returns the floating-base actuation force variations
+% VF0 and the internal actuation force variation VQA.
 %
 % VF0QA = BACKWARD(MDL, T, K, Q, FEXT, VK, VQ) calculates the variation of the
 % root forces F0 and internal actuation QA for a given model, its current
@@ -42,7 +48,11 @@ function vF0Qa = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
 %
 % Outputs:
 %
-%   VF0QA                   Description of argument VF0QA
+%   VF0                     6xV array of floating-base force variations. Only
+%                           available if model is floating-base.
+%
+%   VQA                     QxV array of internal actuation force variations
+%                           VQAJ of every joint.
 
 
 
@@ -63,9 +73,15 @@ function vF0Qa = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
 % BACKWARD(SYS, T, K, Q, FEXT, VK, VQ, OPTIONS)
 narginchk(7, 8);
 
-% BACKWARD(___)
-% VF0QA = BACKWARD(___)
-nargoutchk(0, 1);
+% VQA = BACKWARD(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(0, 1);
+  
+% [VF0, VQA] = BACKWARD(MDL.FLOATING)
+else
+  nargoutchk(2, 2);
+  
+end
 
 % BACKWARD(___)
 % VF0QA = BACKWARD(___)
@@ -145,7 +161,7 @@ for ij = nj:-1:1
   
   % Elastic joint transformation
   if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
-    vFb_ = cosseroots.variation.backward( ...
+    [vFj_, vQa_{ij}] = cosseroots.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
       ,  k_{ij}  ,  q_{ij},  -F_{ij} ...
@@ -155,7 +171,7 @@ for ij = nj:-1:1
   
   % Rigid joint transformation
   else
-    vFb_ = robotics.joint.variation.backward( ...
+    [vFj_, vQa_{ij}] = robotics.joint.variation.backward( ...
         mdl.Joint{ij} ...
       , t ...
       ,  k_{ij}  ,  q_{ij},  F_{ij} ...
@@ -164,10 +180,6 @@ for ij = nj:-1:1
     );
   
   end
-  
-  % Split return value of backward kinematics into forces and actuation
-  vFj_     = vFb_(1:6,:);
-  vQa_{ij} = vFb_(7:end,:);
   
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
@@ -183,8 +195,17 @@ end
 
 %% Make Output
 
-% Stack all internal joint actuations
-vF0Qa = cat(1, vQa_{:});
+% [VF0, VQA] = BACKWARD(MDL.FLOATING)
+if mdl.FloatingBase
+  vF0 = vQa_{1};
+  vQa = cat(1, vQa_{2:end});
+  
+% VQA = BACKWARD(MDL.FIXED)
+else
+  % Internal actuations stacked
+  vF0 = cat(1, vQa_{:});
+  
+end
 
 
 end

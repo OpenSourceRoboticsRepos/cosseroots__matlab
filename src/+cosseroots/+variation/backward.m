@@ -1,13 +1,13 @@
-function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
+function [vF0, vQa] = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation of the
-% backwards projection for a given distal state K, elastic coordinates state Q,
-% the variation of kinematic quantities quantities VK, and of elastic
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation
+% of the backwards projection for a given distal state K, elastic coordinates
+% state Q, the variation of kinematic quantities quantities VK, and of elastic
 % coordinates VQ, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure OPTIONS of
-% additional solver options to the underlying ODE integrator.
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure
+% OPTIONS of additional solver options to the underlying ODE integrator.
 %
 % Inputs:
 %
@@ -50,8 +50,11 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)xV array of variation of solution at
-%                           S = 0.0.
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 %
 % See also:
 %   ODE45 ODESPEC ODESET COSSEROOTS.VARIATION.FORWARD
@@ -93,8 +96,8 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 narginchk(8, 9);
 
 % BACKWARD(___)
-% VY0 = BACKWARD(___)
-nargoutchk(0, 1);
+% [VF0, VQA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
@@ -108,7 +111,7 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.backward']);
-vy0 = fun( ...
+[vF0, vQa] = fun( ...
     rod ...
   , t ...
   , k, q, F1 ...

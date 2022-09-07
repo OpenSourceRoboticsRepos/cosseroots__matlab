@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
+function [F0, Qa, vF0, vQA] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -45,11 +45,16 @@ function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal external forces
-%                             QA  Ex1 vector of generalized internal stresses
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
 %
-%   VF0QA                   (6+E)xV array of second variations of F0QA.
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
+%
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 % 
 %
 % See also:
@@ -94,8 +99,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 % TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 narginchk(8, 9);
 
-% [F0QA, JACF0QA] = TIDM(___)
-nargoutchk(2, 2);
+% [F0, QA, VF0, VQA] = TIDM(___)
+nargoutchk(4, 4);
 
 % TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
@@ -109,7 +114,7 @@ end
 % Evaluate IDM with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.tidm']);
-[F0Qa, vF0Qa] = fun( ...
+[F0, Qa, vF0, vQA] = fun( ...
     rod ...
   , t ...
   , k, q, f1 ...

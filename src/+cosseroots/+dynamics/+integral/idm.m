@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
+function [F0, Qa] = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Inverse dynamics model for integral kinematics
 %
-% F0QA = IDM(ROD, T, K, Q, F1)
+% [F0, QA] = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, K, Q, F1, OPTIONS)
+% [F0, QA] = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -27,9 +27,10 @@ function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal external forces
-%                             QA  Ex1 vector of generalized internal stresses
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
+%
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESET
@@ -104,8 +105,8 @@ function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 narginchk(5, 6);
 
 % IDM(___)
-% F0QA = IDM(___)
-nargoutchk(0, 1);
+% [F0, QA] = IDM(___)
+nargoutchk(2, 2);
 
 % IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
@@ -125,11 +126,7 @@ F1 = transpose(adg(quat2tform(tform2quat(k2tform(k1(:,end)))))) * f1;
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
-k0 = cosseroots.kinematics.integral.backward(rod, t, k1, q, F1, options);
-
-% Evaluate root wrench and generalized internal forces
-% Y0 = [ F0(6x1) , QA(Ex1) ]
-F0Qa = k0;
+[F0, Qa] = cosseroots.kinematics.integral.backward(rod, t, k1, q, F1, options);
 
 
 end

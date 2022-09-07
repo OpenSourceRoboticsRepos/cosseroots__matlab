@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
+function [F0, Qa, vF0, vQa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %% TIDM Tangent inverse dynamics model for integral kinematics
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, K, Q, F1, VK, VQs, VF1, OPTIONS)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQs, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -40,11 +40,16 @@ function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal cross section stresses
-%                             QA  Ex1 vector of generalized internal strains
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
 %
-%   VF0QA                   (6+E)xV array of second variation of F0QA.
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
+%
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 %
 % See also:
 %   COSSEROOTS.DYNAMICS.INTEGRAL.IDM COSSEROOTS.DYNAMICS.IDM
@@ -93,8 +98,8 @@ function [F0Qa, vF0Qa] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 % TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 narginchk(8, 9);
 
-% [F0QA, VF0QA] = TIDM(___)
-nargoutchk(2, 2);
+% [F0, QA, VF0, VQA] = TIDM(___)
+nargoutchk(4, 4);
 
 % TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)

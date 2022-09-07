@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
+function [F0, Qa] = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Inverse dynamics model for spectral kinematics
 %
-% F0QA = IDM(ROD, T, K, Q, F1)
+% [F0, QA] = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, K, Q, F1, OPTIONS)
+% [F0, QA] = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -27,9 +27,10 @@ function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal cross section stresses
-%                             QA  Ex1 vector of generalized internal strains
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
+%
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESPEC
@@ -95,8 +96,8 @@ function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 % IDM(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
-% F0QA = IDM(___)
-nargoutchk(0, 1);
+% [F0, QA] = IDM(___)
+nargoutchk(2, 2);
 
 % IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
@@ -228,13 +229,12 @@ e_10(6 + (1:nq),:) = transpose(qa);
 
 %% Obtain Outputs
 
-% Extract proximal forces and generalized strains
-F0Qa = [ ...
-  -e_10(0 + [1,2,3,4,5,6],end) ; ...
-  -e_10(6 + (1:nq),end)  + ...
-                    + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
-                    + rod.GeneralizedStiffnessMatrix * j2q(q) ; ...
-];
+% Proximal forces
+F0 = -e_10(1:6,end);
+% Internal actuation forces
+Qa = -e_10(7:end,end) + ...
+                      + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
+                      + rod.GeneralizedStiffnessMatrix * j2q(q) ; ...
 
 
 end

@@ -1,13 +1,13 @@
-function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
+function [vF0, vQa] = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %% BACKWARD Calculate the variation of the backwards projection
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation of the
-% backwards projection for a given distal state K, elastic coordinates state Q,
-% the variation of kinematic quantities quantities VK, and of elastic
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1) calculates the variation
+% of the backwards projection for a given distal state K, elastic coordinates
+% state Q, the variation of kinematic quantities quantities VK, and of elastic
 % coordinates VQ, as well as distal force F1 in body frame.
 %
-% BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure OPTIONS of
-% additional solver options to the underlying spectral integrator.
+% [VF0, VQA] = BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS) passes structure
+% OPTIONS of additional solver options to the underlying spectral integrator.
 %
 % Inputs:
 %
@@ -45,8 +45,11 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 %
 % Outputs:
 %
-%   VY0                     (6+E)xV array of variation of solution at
-%                           S = 0.0.
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 %
 % See also:
 %   ODESPEC ODESET COSSEROOTS.VARIATION.BACKWARD
@@ -100,8 +103,8 @@ function vy0 = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 narginchk(8, 9);
 
 % BACKWARD(___)
-% VY0 = BACKWARD(___)
-nargoutchk(0, 1);
+% [VF0, VQA] = BACKWARD(___)
+nargoutchk(2, 2);
 
 % BACKWARD(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
@@ -334,13 +337,10 @@ ve_(6 + (1:nq),:,:) = reshape(permute(vqa, [2, 1]), nq, [], nn);
 
 %% Make Outputs
 
-% VY0 = BACKWARD(___)
-vy0 = [ ...
-  -ve_(0 + [1,2,3,4,5,6],:,end) ; ...
-  -ve_(6 + (1:nq),:,end) + ...
-                    + rod.GeneralizedDampingMatrix   * vj2qdot(vq) + ...
-                    + rod.GeneralizedStiffnessMatrix * vj2q(vq) ; ...
-];
+vF0 = -ve_(1:6,:,end);
+vQa = -ve_(7:end,:,end) + ...
+                        + rod.GeneralizedDampingMatrix   * vj2qdot(vq) + ...
+                        + rod.GeneralizedStiffnessMatrix * vj2q(vq) ; ...
 
 
 end

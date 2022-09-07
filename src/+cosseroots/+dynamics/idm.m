@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
+function [F0, Qa] = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Solve the inverse dynamics model of a rod
 %
-% F0QA = IDM(ROD, T, K, Q, F1)
+% [F0, QA] = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, K, Q, F1, OPTIONS)
+% [F0, QA] = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -88,9 +88,8 @@ function F0Qa = idm(rod, t, k, q, f1, options)%#codegen
 % IDM(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
-% IDM(___)
-% F0QA = IDM(___)
-nargoutchk(0, 2);
+% [F0, QA] = IDM(___)
+nargoutchk(2, 2);
 
 % IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
@@ -104,7 +103,7 @@ end
 % Evaluate IDM with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.idm']);
-F0Qa = fun( ...
+[F0, Qa] = fun( ...
     rod ...
   , t ...
   , k, q ...

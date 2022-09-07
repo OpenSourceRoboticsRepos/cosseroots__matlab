@@ -1,5 +1,10 @@
-function F0Qa = idm(mdl, t, q, fext, options)%#codegen
+function [F0, Qa] = idm(mdl, t, q, fext, options)%#codegen
 %% IDM Inverse dynamics model of a full SMMS
+%
+% QA = IDM(___) returns internal actuation forces QA for a fixed-based model.
+%
+% [F0, QA] = IDM(___) returns the floating-base actuation forces F0 and the
+% internal actuation forces QA.
 %
 % IDM(MDL, T, Q, FEXT)
 %
@@ -24,8 +29,11 @@ function F0Qa = idm(mdl, t, q, fext, options)%#codegen
 %
 % Outputs:
 %
-%   F0                      6x1 vector of proximal forces on body 0 (left
-%                           drone).
+%   F0                      6x1 array of forces on base. Only available if model
+%                           is floating-base.
+%
+%   QA                      Qx1 array of internal actuation forces QAJ of every
+%                           joint.
 
 
 
@@ -47,8 +55,15 @@ function F0Qa = idm(mdl, t, q, fext, options)%#codegen
 % IDM(MDL, T, Q, FEXT, OPTIONS)
 narginchk(4, 5);
 
-% F0 = IDM(___)
-nargoutchk(0, 1);
+% F0 = IDM(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(0, 1);
+  
+% [F0, QA] = IDM(MDL.FLOATING)
+else
+  nargoutchk(2, 2);
+  
+end
 
 % IDM(MDL, T, Q, FEXT)
 if nargin < 5 || isempty(options)
@@ -162,7 +177,7 @@ for ij = nj:-1:1
   
   % Elastic joint transformation
   if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
-    Fb_ = cosseroots.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = cosseroots.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kl_{ij}, q_{ij}, -F_{ij} ...
@@ -171,7 +186,7 @@ for ij = nj:-1:1
   
   % Rigid joint transformation
   else
-    Fb_ = robotics.joint.kinematics.backward( ...
+    [Fj_, Qa_{ij}] = robotics.joint.kinematics.backward( ...
         mdl.Joint{ij} ...
       , t ...
       , kl_{ij}, q_{ij}, F_{ij} ...
@@ -180,15 +195,11 @@ for ij = nj:-1:1
   
   end
   
-  % Split return value of backward kinematics into forces and actuation
-  Fjl_    = Fb_(1:6);
-  Qa_{ij} = Fb_(7:end);
-  
   % RNEA Backward kinematics
   % If joint is attached to a parent body, apply its forces to the associated
   % joint
   if prnt_ > 0
-    F_{prnt_} = robotics.rnea.kinematics.backward(F_{prnt_}, Fjl_);
+    F_{prnt_} = robotics.rnea.kinematics.backward(F_{prnt_}, Fj_);
     
   end
   
@@ -198,8 +209,17 @@ end
 
 %% Make Output
 
-% Stack all internal joint actuations
-F0Qa = cat(1, Qa_{:});
+% [F0, QA] = BACKWARD(MDL.FLOATING)
+if mdl.FloatingBase
+  F0 = Qa_{1};
+  Qa = cat(1, Qa_{2:end});
+  
+% QA = BACKWARD(MDL.FIXED)
+else
+  % Internal actuations stacked
+  F0 = cat(1, Qa_{:});
+  
+end
 
 
 end
