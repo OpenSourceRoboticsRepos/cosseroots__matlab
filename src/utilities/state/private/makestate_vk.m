@@ -62,7 +62,7 @@ end
 
 % MAKESTATE_VK()
 if nargin < 1 || isempty(vzeta)
-  vzeta = tformzero();
+  vzeta = zeros(6, 1);
 end
 
 % Ensure ZETA is a column vector
