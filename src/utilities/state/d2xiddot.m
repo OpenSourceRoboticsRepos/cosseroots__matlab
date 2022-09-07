@@ -37,7 +37,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % And hyper slice to preserve higher dimensions
-xiddot = hslice(d, 1, [13,14,15,16,17,18]);
+xiddot = hslice(d, 1, 13:18);
 
 
 end

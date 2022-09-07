@@ -37,7 +37,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Hyper-slice to preserve higher dimensions
-veta = hslice(vk, 1, [7,8,9,10,11,12]);
+veta = hslice(vk, 1, 7:12);
 
 
 end

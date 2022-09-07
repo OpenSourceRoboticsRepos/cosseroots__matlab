@@ -37,7 +37,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Hyper-slice to preserve higher dimensions
-etadot = hslice(k, 1, [14,15,16,17,18,19]);
+etadot = hslice(k, 1, 14:19);
 
 
 end
