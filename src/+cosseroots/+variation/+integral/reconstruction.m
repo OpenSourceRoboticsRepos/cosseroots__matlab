@@ -141,38 +141,33 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Number of elastic coordinates of rod
+% Number of...
 nq = rod.NQ;
-% Number of variations
-nv  = size(vk.zeta, 2);
+nv = size(vk, 2);
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nq', nq, 'nv', nv);
-p_.rod = rod;
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+  , 'nv'   , nv ...
+);
 
 
 
 %% Integration
 
 % Initialize state of integration
-xk_0 = [ ...
-  k.g(:,1) ; ...
-  k.eta(:,1) ; ...
-  k.etadot(:,1) ; ...
-];
+k_0 = k(:,1);
 
 % State vector of initial variations
-vxk_0 = [ ...
-  vk.zeta ; ...
-  vk.eta ; ...
-  vk.etadot ; ...
-];
+vk_0 = hslice(vk, 3, 1);
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
 x0 = [ ...
-   xk_0(:) ; ...
-  vxk_0(:) ; ...
+   k_0(:) ; ...
+  vk_0(:) ; ...
 ];
 
 % Span of integration
@@ -202,7 +197,7 @@ sol = solver( ...
 %% Make Outputs
 
 % Evaluate states along path
-vy = reshape(deval(sol, s, (19 + 1):size(sol.y,1)), 18, nv, numel(s));
+vy = reshape(deval(sol, s, 20:size(sol.y,1)), 18, nv, numel(s));
 
 
 end
@@ -237,17 +232,17 @@ function dxds = odewrapper(s, x, q, vq, p)
 
 
 
-% Reconstruction kinematics state structure
-k = makestate('kinematics', x(1:19));
+% Forward kinematics state structure
+k = makestate('kinematics', x(1:19), []);
 
-% Reconstruction variation state struture
-vk = makestate('KinematicsVariation', reshape(x((19 + 1):end), 18, p.nv), []);
+% Forward variation state struture
+vk = makestate('KinematicsVariation', reshape(x(20:end), 18, p.nv), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , q.q, q.qdot, q.qddot ...
+  , j2q(q), j2qdot(q), j2qddot(q) ...
 );
 
 % Build state of deformation coordinates
@@ -264,9 +259,9 @@ d = makestate('deformation', xi, xidot, xiddot);
 % 6 x V x N
 vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
-% Call ODE for reconstruction kinematics
+% Call ODE for forward kinematics
 dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
-% Call ODE for reconstruction  variation
+% Call ODE for forward variation
 dvkds = cosseroots.ode.variation.forward(s, k, d, vk, vd, p);
 
 % Build total change of state

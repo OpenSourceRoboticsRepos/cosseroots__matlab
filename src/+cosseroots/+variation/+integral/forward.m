@@ -96,24 +96,27 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Number of elastic coordinates of rod
+% Number of...
 nq = rod.NQ;
-% Number of variations
-nv  = size(vk, 2);
+nv = size(vk, 2);
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nq', nq, 'nv', nv);
-p_.rod = rod;
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+  , 'nv'   , nv ...
+);
 
 
 
 %% Integration
 
 % Initialize state of integration
-k_0 = k(:,1);
+k_0 = hslice(k, 2, 1);
 
 % State vector of initial variations
-vk_0 = vk(:,:,1);
+vk_0 = hslice(vk, 3, 1);
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
@@ -139,7 +142,7 @@ sspan = [ 0.0 , 1.0 ];
 %% Make Outputs
 
 % Y = FORWARD(___)
-vy1 = reshape(yout(end,(19 + 1):end), 18, nv);
+vy1 = reshape(yout(end,20:end), 18, nv);
 
 
 end
@@ -178,7 +181,7 @@ function dxds = odewrapper(s, x, q, vq, p)
 k = makestate('kinematics', x(1:19), []);
 
 % Forward variation state struture
-vk = makestate('KinematicsVariation', reshape(x((19 + 1):end), 18, p.nv), []);
+vk = makestate('KinematicsVariation', reshape(x(20:end), 18, p.nv), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
