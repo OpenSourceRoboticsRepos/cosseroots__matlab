@@ -105,7 +105,7 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
   
   
   %% TEST METHODS
-  methods ( Test )
+  methods ( Test , ParameterCombination = 'pairwise' )
     
     function testForwardKinematics(obj, t)
       %% TESTFORWARDKINEMATICS
