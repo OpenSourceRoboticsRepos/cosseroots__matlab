@@ -174,7 +174,7 @@ xspan = [ 1.0 , 0.0 ];
 % Get result at the last point
 y0 = transpose(yout(end,(19 + 1):end));
 
-F0 = -y0(6:end);
+F0 = -y0(1:6);
 Qa = -y0(7:end) + ...
                 + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
                 + rod.GeneralizedStiffnessMatrix * j2q(q);
