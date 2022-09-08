@@ -35,12 +35,7 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Calculate a third of states so we can infer number of position and
-% velocity/acceleration states
-m = size(j, 1) / 3;
-
-% And hyper slice to preserve higher dimensions
-q = hslice(j, 1, 1:ceil(m));
+q = state2pos(j);
 
 
 end

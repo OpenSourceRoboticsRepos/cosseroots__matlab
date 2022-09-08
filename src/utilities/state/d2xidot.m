@@ -37,7 +37,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % And hyper slice to preserve higher dimensions
-xidot = hslice(d, 1, 7:12);
+xidot = state2vel(d);
 
 
 end

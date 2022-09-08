@@ -36,7 +36,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % And hyper slice to preserve higher dimensions
-xi = hslice(d, 1, 1:6);
+xi = state2pos(d);
 
 
 end

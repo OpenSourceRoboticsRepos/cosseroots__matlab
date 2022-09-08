@@ -35,8 +35,7 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Hyper-slice to preserve higher dimensions
-eta = hslice(k, 1, 8:13);
+eta = state2vel(k);
 
 
 end

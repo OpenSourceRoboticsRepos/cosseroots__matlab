@@ -1,4 +1,4 @@
-function q = j2qddot(j)%#codegen
+function qddot = j2qddot(j)%#codegen
 %% J2QDDOT Extract joint velocities from joint state vector
 %
 % QDDOT = J2QDDOT(J) extracts joint accelerations QDDOT from joint state vector J.
@@ -35,12 +35,7 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Calculate a third of states so we can infer number of position and
-% velocity/acceleration states
-m = size(j, 1) / 3;
-
-% And hyper slice to preserve higher dimensions
-q = hslice(j, 1, ceil(m) + floor(m) + (1:floor(m)));
+qddot = state2acc(j);
 
 
 end
