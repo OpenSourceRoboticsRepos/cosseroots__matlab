@@ -11,6 +11,8 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       
       
       
+      prepareAxes(obj);
+      
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
@@ -26,6 +28,8 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       
       
       
+      prepareAxes(obj);
+      
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
@@ -40,6 +44,8 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       %% DRAWUNITCUBOIWITHSTYLE
       
       
+      
+      prepareAxes(obj);
       
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
