@@ -83,7 +83,7 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       cax.Title.String = fhTitle(t(it));
       
       % Loop for animation
-      while ~isdone
+      while ~isdone && isvalid(cax)
         % Redraw everything
         redraw(obj, hh, rargs{it,:});
         
