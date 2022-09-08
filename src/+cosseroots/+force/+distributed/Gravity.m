@@ -20,12 +20,12 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
   
   
   %% EVALUATION METHODS
-  methods
+  methods ( Access = protected )
     
-    function F = value(obj, bdy, s, t, k)
-      %% VALUE
+    function F = valueImpl(obj, bdy, s, t, k)
+      %% VALUEIMPL
       %
-      % F = VALUE(OBJ, BODY, S, T, K)
+      % F = VALUEIMPL(OBJ, BODY, S, T, K)
       %
       % Inputs:
       %
@@ -33,18 +33,18 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       %
       %   BODY              Body object.
       % 
-      %   S                 1xN array of path coordinates.
+      %   S                 1xS array of path coordinates.
       %
-      %   T                 Scalar time.
+      %   T                 1xT array of time values.
       %
       %   K                 Kinematic state with fields
-      %                       g       7x1
-      %                       eta     6x1
-      %                       etadot  6x1
+      %                       g       7xT
+      %                       eta     6xT
+      %                       etadot  6xT
       %
       % Outputs:
       %
-      %   F                 6xN array of forces along path.
+      %   F                 6xSxT array of forces along path.
       
       
       
@@ -68,38 +68,40 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
     end
     
     
-    function vF = variation(obj, bdy, s, t, k, vk)
-      %% VARIATION
+    function vF = variationImpl(obj, bdy, s, t, k, vk)
+      %% VARIATIONIMPL
       %
-      % VF = VARIATION(OBJ, BODY, S, T, K, VK)
+      % VF = VARIATIONIMPL(OBJ, BODY, S, T, K, VK)
+      %
+      % Inputs:
       %
       %   OBJ               Force object.
       %
       %   BODY              Body object.
       % 
-      %   S                 1xN array of path coordinates.
+      %   S                 1xS array of path coordinates.
       %
-      %   T                 Scalar time.
+      %   T                 1xT array of times values.
       %
       %   K                 Kinematic state with fields
-      %                       g       7x1
-      %                       eta     6x1
-      %                       etadot  6x1
+      %                       g       7xT
+      %                       eta     6xT
+      %                       etadot  6xT
       %
       %   VK                State of kinematic variation with fields
-      %                       zeta    6xV
-      %                       eta     6xV
-      %                       etadot  6xV
+      %                       zeta    6xVxT
+      %                       eta     6xVxT
+      %                       etadot  6xVxT
       %
       % Outputs:
       %
-      %   VF                6xVxN variation of force for V variations along
+      %   VF                6xVxSxT variation of force for V variations along
       %                     path.
       
       
       
-      vF = -1 * pagemult( ...
-          adaty( value(obj, bdy, s, t, k) ) ...
+      vF = pagemult( ...
+          -adaty( value(obj, bdy, s, t, k) ) ...
         , ang2twist( twist2ang( vk2zeta(vk) ) ) ...
       );
       
