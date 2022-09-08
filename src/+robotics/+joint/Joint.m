@@ -67,6 +67,16 @@ classdef Joint < robotics.body.Body ...
       
     end
     
+    
+    function q = randQ(obj)
+      %% RANDQ
+      
+      
+      
+      q = makestate('joint', randQImpl(obj), []);
+      
+    end
+    
   end
   
   
@@ -87,6 +97,16 @@ classdef Joint < robotics.body.Body ...
     
     function q = q0Impl(obj)
       %% Q0IMPL
+      
+      
+      
+      q = [ zeros(obj.NQ, 1) ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      
+    end
+    
+    
+    function q = randQImpl(obj)
+      %% RANDQIMPL
       
       
       

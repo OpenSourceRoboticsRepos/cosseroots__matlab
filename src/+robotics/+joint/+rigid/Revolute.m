@@ -67,7 +67,7 @@ classdef Revolute < robotics.joint.rigid.RigidJoint
       
       
       
-      q = randbnd([ -pi , +pi ], 1);
+      q = randbnd([ -pi , +pi ], [3, 1]);
       
     end
     

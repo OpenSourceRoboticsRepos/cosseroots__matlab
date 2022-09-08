@@ -71,7 +71,7 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       
-      q = randbnd([ -pi , +pi ], [ 1 , 1 ]);
+      q = randbnd([ -pi , +pi ], [ 3 , 1 ]);
       
     end
     

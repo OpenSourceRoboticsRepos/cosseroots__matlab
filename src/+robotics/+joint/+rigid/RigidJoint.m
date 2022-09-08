@@ -62,16 +62,6 @@ classdef RigidJoint < robotics.joint.Joint
       
     end
     
-    
-    function q = randQ(obj)
-      %% RANDQ
-      
-      
-      
-      q = randQImpl(obj);
-      
-    end
-    
   end
   
   
@@ -85,16 +75,6 @@ classdef RigidJoint < robotics.joint.Joint
       
       
       g = tformzero();
-      
-    end
-    
-    
-    function q = randQImpl(obj)
-      %% RANDQIMPL
-      
-      
-      
-      q = rand(obj.NQ, 1) - 0.5;
       
     end
     

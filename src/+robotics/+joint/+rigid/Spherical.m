@@ -70,7 +70,7 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
       
       
       
-      q = quatrand();
+      q = [ quatrand() ; twistrand() ; twistrand() ];
       
     end
     

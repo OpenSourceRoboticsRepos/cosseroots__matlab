@@ -59,7 +59,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
       
       
       
-      q = tformrand();
+      q = [ tformrand() ; twistrand() ; twistrand() ];
       
     end
     

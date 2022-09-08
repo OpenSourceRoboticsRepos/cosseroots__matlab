@@ -67,7 +67,7 @@ classdef Prismatic < robotics.joint.rigid.RigidJoint
       
       
       
-      q = randbnd([ -1.0 , +1.0 ], [ 1 , 1 ]);
+      q = randbnd([ -1.0 , +1.0 ], [ 3 , 1 ]);
       
     end
     
