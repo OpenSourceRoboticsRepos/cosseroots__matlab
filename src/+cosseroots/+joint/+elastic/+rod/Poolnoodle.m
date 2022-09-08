@@ -17,8 +17,8 @@ classdef Poolnoodle < cosseroots.joint.elastic.Rod
       
       % Geometric properties
       Length = 1.60;
-      Radius = 0.07;
-      VisualShape = viz.body.Circle('Radius', Radius);
+      Diameter = 0.07;
+      VisualShape = viz.body.Circle('Diameter', Diameter);
       CrossSectionArea = area(VisualShape);
       [PlanarMomentOfArea, PolarMomentOfArea] = momentofarea(VisualShape);
       MomentOfArea = blkdiag(PolarMomentOfArea, PlanarMomentOfArea);
