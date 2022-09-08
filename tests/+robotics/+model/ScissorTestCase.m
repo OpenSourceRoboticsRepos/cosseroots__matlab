@@ -13,7 +13,7 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = m.Q0;
+      q = q0(m);
       
       draw(m, t, q);
       
@@ -41,7 +41,7 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = m.Q0;
+      q = q0(m);
       
       h = draw(m, t, q);
       

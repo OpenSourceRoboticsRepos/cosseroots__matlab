@@ -11,9 +11,11 @@ classdef NPendulumTestCase < robotics.model.ModelTestCase
       
       
       
+      
+      
       m = robotics.model.NPendulum(4);
       t = 0.0;
-      q = m.Q0;
+      q = q0(m);
       
       draw(m, t, q);
       
