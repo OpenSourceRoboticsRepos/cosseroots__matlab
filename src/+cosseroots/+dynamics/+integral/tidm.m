@@ -110,7 +110,7 @@ end
 
 %% Algorithm
 
-raise(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
+throw(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
 
 
 end
