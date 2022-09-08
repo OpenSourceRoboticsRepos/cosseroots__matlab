@@ -125,6 +125,25 @@ classdef RigidBody < robotics.body.Body ...
   
   
   
+  %% SETTERS
+  methods
+    
+    function set.ExternalForce(obj, v)
+      %% EXTERNALFORCE
+      
+      
+      if ~isempty(v)
+        v.Parent = obj;
+      end
+      
+      obj.ExternalForce = v;
+      
+    end
+    
+  end
+  
+  
+  
   %% VISUALIZATION METHODS
   methods ( Access = protected )
     

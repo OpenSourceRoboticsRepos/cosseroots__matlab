@@ -22,7 +22,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
   %% EVALUATION METHODS
   methods ( Access = protected )
     
-    function F = valueImpl(obj, bdy, s, t, k)
+    function F = valueImpl(obj, ~, s, t, k)
       %% VALUEIMPL
       %
       % F = VALUEIMPL(OBJ, BODY, S, T, K)
@@ -48,6 +48,9 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       
       
       
+      % Get associated body i.e., parent
+      bdy = obj.Parent;
+      
       F = permute( ...
           pagemult( ...
               permute( ...
@@ -68,7 +71,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
     end
     
     
-    function vF = variationImpl(obj, bdy, s, t, k, vk)
+    function vF = variationImpl(obj, ~, s, t, k, vk)
       %% VARIATIONIMPL
       %
       % VF = VARIATIONIMPL(OBJ, BODY, S, T, K, VK)
@@ -101,7 +104,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       
       
       vF = pagemult( ...
-          -adaty( value(obj, bdy, s, t, k) ) ...
+          -adaty( value(obj, [], s, t, k) ) ...
         , ang2twist( twist2ang( vk2zeta(vk) ) ) ...
       );
       

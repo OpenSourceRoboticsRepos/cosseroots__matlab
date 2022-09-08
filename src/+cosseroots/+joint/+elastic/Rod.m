@@ -222,6 +222,22 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
     end
     
+    
+    function set.DistributedForces(obj, v)
+      %% SET.DISTRIBUTEDFORCES
+      
+      
+      
+      % Give the force a parent object
+      if ~isempty(v)
+        v.Parent = obj;
+      end
+      
+      % And assign it finally
+      obj.DistributedForces = v;
+      
+    end
+    
   end
   
   

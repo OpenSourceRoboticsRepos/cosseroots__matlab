@@ -4,6 +4,15 @@ classdef Force < handle ...
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Parent (1, :)
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -12,8 +21,15 @@ classdef Force < handle ...
       
       
       
+      % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Parent', [] ...
+      );
       
     end
     

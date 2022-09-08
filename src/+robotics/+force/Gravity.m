@@ -28,7 +28,7 @@ classdef Gravity < robotics.force.Force
   %% EVALUATION METHODS
   methods ( Access = protected )
     
-    function F = valueImpl(obj, bdy, t, k)
+    function F = valueImpl(obj, ~, t, k)
       %% VALUEIMPL
       %
       % F = VALUEIMPL(OBJ, BODY, T, K)
@@ -51,13 +51,14 @@ classdef Gravity < robotics.force.Force
       %   F                 6x1 array of forces on body.
       
       
+      bdy = obj.Parent;
       
       F = pagemult(permute(adg(quat2tform(tform2quat(k2tform(k)))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
       
     end
     
     
-    function vF = variationImpl(obj, bdy, t, k, vk)
+    function vF = variationImpl(obj, ~, t, k, vk)
       %% VARIATIONIMPL
       %
       % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
@@ -87,7 +88,7 @@ classdef Gravity < robotics.force.Force
       
       
       % Variation of the gravitational force
-      vF = -adaty(value(obj, bdy, t, k)) * ang2twist(twist2ang(vk2zeta(vk)));
+      vF = -adaty(value(obj, [], t, k)) * ang2twist(twist2ang(vk2zeta(vk)));
       
     end
     
