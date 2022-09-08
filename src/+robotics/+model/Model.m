@@ -263,12 +263,20 @@ classdef Model < handle ...
       
       
       
-      % Initialize state structure
-      q = obj.Q0;
+      % Initialize state vector
+      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
       
-      % And loop over each joint to get a random state for it
+      % Loop over each joint
       for ij = 1:obj.NJoints
-        q(ij).q = randQ(obj.Joint{ij});
+        % Get the joint's initial state
+        qr_ = randQ(obj.Joint{ij});
+        % Its indices in the global state vector
+        ind = obj.Index(ij);
+        
+        % And push data in
+        q(ind.Q)     = j2q(qr_);
+        q(ind.Qdot)  = j2qdot(qr_);
+        q(ind.Qddot) = j2qddot(qr_);
         
       end
       
