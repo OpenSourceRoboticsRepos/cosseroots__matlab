@@ -80,25 +80,6 @@ j = cat(1, q, qdot, qddot);
 
 end
 
-
-function [fflag, args, nargs] = flagcheck(varargin)
-%% FLAGCHECK
-
-
-fflag = false;
-
-args = varargin;
-nargs = nargin();
-
-if nargs > 1 && islogical(args{1})
-  fflag = args{1};
-  args(1) = [];
-  nargs = nargs - 1;
-end
-
-
-end
-
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
