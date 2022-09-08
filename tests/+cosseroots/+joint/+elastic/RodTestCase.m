@@ -1,4 +1,5 @@
-classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase
+classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
+    & cosseroots.joint.elastc.ElasticJointTestCase
   %% RODTESTCASE
   
   
