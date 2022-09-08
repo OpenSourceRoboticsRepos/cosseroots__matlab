@@ -47,21 +47,11 @@ classdef NPendulum < robotics.model.Model
           
         % Other bodies
         else
-          if rand() > 0.5
-            joints{in} = robotics.joint.rigid.RevoluteZ();
-            % Transformation of joint to parent's body
-            gt = trans2tform( ...
-                1.0 * diag([ bodies{p}.VisualShape.Width , bodies{p}.VisualShape.Depth , bodies{p}.VisualShape.Height ]) * egt ...
-            );
-            
-          else
-            joints{in} = robotics.joint.rigid.RevoluteY();
-            % Transformation of joint to parent's body
-            gt = trans2tform( ...
-                1.0 * diag([ bodies{p}.VisualShape.Width , bodies{p}.VisualShape.Depth , bodies{p}.VisualShape.Height ]) * egt ...
-            );
-            
-          end
+          joints{in} = robotics.joint.rigid.RevoluteY();
+          % Transformation of joint to parent's body
+          gt = trans2tform( ...
+              1.0 * diag([ bodies{p}.VisualShape.Width , bodies{p}.VisualShape.Depth , bodies{p}.VisualShape.Height ]) * egt ...
+          );
           
         end
         
