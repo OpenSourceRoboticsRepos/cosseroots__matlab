@@ -55,14 +55,16 @@ ax_.Label.String      = ['$' , name , ' / \mathrm{m}$'];
 ax_.Label.FontSize    = 12;
 
 % Limits
-axl       = [ floor(ax_.Limits(1) * 10) / 10 , ceil(ax_.Limits(2) * 10) / 10 ];
+axl        = [ floor(ax_.Limits(1) * 10) / 10 , ceil(ax_.Limits(2) * 10) / 10 ];
 ax_.Limits = axl;
 
 % Ticks
 ax_.TickLabelInterpreter = 'latex';
-ax_.TickValues           = axl(1):1.0:axl(2);
+ax_.TickValues           = floor(axl(1)):1.00:ceil(axl(2));
+ax_.TickValuesMode       = 'auto';
 ax_.MinorTick            = 'on';
-ax_.MinorTickValues      = setdiff(axl(1):0.25:axl(2), ax_.TickValues);
+ax_.MinorTickValues      = setdiff(floor(axl(1)):0.25:ceil(axl(2)), ax_.TickValues);
+ax_.MinorTickValuesMode  = 'auto';
 
 
 end
