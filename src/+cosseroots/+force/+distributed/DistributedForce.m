@@ -1,4 +1,4 @@
-classdef DistributedForce < cosseroots.force.Force
+classdef DistributedForce < robotics.force.Force
   %% DISTRIBUTEDFORCE
   
   
@@ -11,7 +11,7 @@ classdef DistributedForce < cosseroots.force.Force
       
       
       
-      obj@cosseroots.force.Force();
+      obj@robotics.force.Force();
       
     end
     
@@ -22,10 +22,10 @@ classdef DistributedForce < cosseroots.force.Force
   %% EVALUATION METHODS
   methods
     
-    function F = value(obj, bdy, s, t, x)
+    function F = value(obj, bdy, s, t, k)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, S, T, X)
+      % F = VALUE(OBJ, BODY, S, T, K)
       %
       % Inputs:
       %
@@ -37,7 +37,7 @@ classdef DistributedForce < cosseroots.force.Force
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -53,10 +53,10 @@ classdef DistributedForce < cosseroots.force.Force
     end
     
     
-    function vF = variation(obj, bdy, s, t, x, vx)
+    function vF = variation(obj, bdy, s, t, k, vk)
       %% VARIATION
       %
-      % VF = VARIATION(OBJ, BODY, S, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, S, T, K, VK)
       %
       % Inputs:
       %
@@ -68,12 +68,12 @@ classdef DistributedForce < cosseroots.force.Force
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -85,7 +85,7 @@ classdef DistributedForce < cosseroots.force.Force
       
       
       
-      vF = zeros(6, size(vx. zeta, 2));
+      vF = zeros(6, size(vk, 2));
       
     end
     

@@ -22,10 +22,10 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
   %% EVALUATION METHODS
   methods
     
-    function F = value(obj, bdy, s, t, x)
+    function F = value(obj, bdy, s, t, k)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, S, T, X)
+      % F = VALUE(OBJ, BODY, S, T, K)
       %
       % Inputs:
       %
@@ -37,7 +37,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -51,7 +51,7 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       F = permute( ...
           pagemult( ...
               permute( ...
-                  adg(quat2tform(tform2quat(k2tform(x)))) ...
+                  adg(quat2tform(tform2quat(k2tform(k)))) ...
                 , [2, 1, 3] ...
                 ) ...
               , permute( ...
@@ -68,10 +68,10 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
     end
     
     
-    function vF = variation(obj, bdy, s, t, x, vx)
+    function vF = variation(obj, bdy, s, t, k, vk)
       %% VARIATION
       %
-      % VF = VARIATION(OBJ, BODY, S, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, S, T, K, VK)
       %
       %   OBJ               Force object.
       %
@@ -81,12 +81,12 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -99,8 +99,8 @@ classdef Gravity < cosseroots.force.distributed.DistributedForce
       
       
       vF = -1 * pagemult( ...
-          adaty( value(obj, bdy, s, t, x) ) ...
-        , ang2twist( twist2ang( vk2zeta(vx) ) ) ...
+          adaty( value(obj, bdy, s, t, k) ) ...
+        , ang2twist( twist2ang( vk2zeta(vk) ) ) ...
       );
       
     end

@@ -22,10 +22,10 @@ classdef Void < cosseroots.force.distributed.DistributedForce
   %% EVALUATION METHODS
   methods
     
-    function F = value(obj, bdy, s, t, x)
+    function F = value(obj, bdy, s, t, k)
       %% VALUE
       %
-      % F = VARIATION(OBJ, BODY, S, T, X)
+      % F = VARIATION(OBJ, BODY, S, T, K)
       %
       % Inputs:
       %
@@ -37,7 +37,7 @@ classdef Void < cosseroots.force.distributed.DistributedForce
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -53,10 +53,10 @@ classdef Void < cosseroots.force.distributed.DistributedForce
     end
     
     
-    function vF = variation(obj, bdy, s, t, x, vk)
+    function vF = variation(obj, bdy, s, t, k, vk)
       %% VARIATION
       %
-      % VF = VALUE(OBJ, BODY, S, T, X, VX)
+      % VF = VALUE(OBJ, BODY, S, T, K, VK)
       %
       %   OBJ               Force object.
       %
@@ -66,12 +66,12 @@ classdef Void < cosseroots.force.distributed.DistributedForce
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
