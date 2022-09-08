@@ -82,7 +82,7 @@ classdef Force < handle ...
       
       
       
-      vF = zeros(6, size(vk.zeta, 2));
+      vF = zeros(6, size(vk, 2));
       
     end
     

@@ -95,10 +95,10 @@ options = parse_options(options);
 
 % Initial state of simulation
 y0 = [ ...
-  k0.g(:,1) ; ...      % 7 x 1
-  q0.q(:,1) ; ...      % E x 1
-  k0.eta(:,1) ; ...    % 6 x 1
-  q0.qdot(:,1) ; ...   % E x 1
+  k2tform(k0(:,1)) ; ...  % 7 x 1
+  j2q(q0(:,1))     ; ...  % E x 1
+  k2eta(k0(:,1))   ; ...  % 6 x 1
+  j2qdot(q0(:,1)   ; ...  % E x 1
 ];
 
 % Ensure proximal and distal force are function callbacks
