@@ -242,9 +242,14 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       nf = obj.VisualShape.NFaces;
       ns = 10;
       
+      % Ensure Q passed to the kinematics function is a proper joint state
+      if size(q, 1) == obj.NQ
+        q = makestate('joint', q);
+      end
+      
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
-      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), makestate('joint', q), s);
       [R, p] = tform2cart(k2tform(kr));
       
       % Sweep vertices along the path
@@ -301,6 +306,11 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Get number of faces and number of slices
       nf = obj.VisualShape.NFaces;
       ns = 10;
+      
+      % Ensure Q passed to the kinematics function is a proper joint state
+      if size(q, 1) == obj.NQ
+        q = makestate('joint', q);
+      end
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
