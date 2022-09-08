@@ -67,8 +67,15 @@ function [F0, Qa, vF0, vQa] = tidm(mdl, t, q, fext, vq, options)%#codegen
 % TIDM(MDL, T, Q, FEXT, VQ, OPTIONS)
 narginchk(5, 6);
 
-% [F0, QA, VF0, VQA] = TIDM(___)
-nargoutchk(4, 4);
+% [QA, VQA] = IDM(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(2, 2);
+  
+% [F0, QA, VF0, VQA] = IDM(MDL.FLOATING)
+else
+  nargoutchk(4, 4);
+  
+end
 
 % TIDM(MDL, T, Q, FEXT, VQ)
 if nargin < 6 || isempty(options)

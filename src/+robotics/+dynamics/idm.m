@@ -55,7 +55,7 @@ function [F0, Qa] = idm(mdl, t, q, fext, options)%#codegen
 % IDM(MDL, T, Q, FEXT, OPTIONS)
 narginchk(4, 5);
 
-% F0 = IDM(MDL.FIXED)
+% QA = IDM(MDL.FIXED)
 if mdl.FixedBase
   nargoutchk(0, 1);
   
