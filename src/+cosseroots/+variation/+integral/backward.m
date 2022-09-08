@@ -168,7 +168,7 @@ defaultopt = struct( ...
 % Number of elastic coordinates of rod
 nq = rod.NQ;
 % Number of variations
-nv  = size(vk.zeta, 2);
+nv  = size(vk, 2);
 
 % Parameter structure
 p_ = struct('rod', [], 'time', t, 'nq', nq, 'nv', nv);
@@ -267,29 +267,30 @@ function dxds = odewrapper(s, x, q, vq, p)
 
 % Number of *
 nv = p.nv;
+nq = p.nq;
 
 % Split state into projection and variation
-indX = 19 + nv;
- x = x(1:indX);
-vx = reshape(x((indX + 1):end), 18 + nv, nv);
+indX = 25 + nq;
+ x_ = x(1:indX);
+vx_ = reshape(x((indX + 1):end), 18 + nv, nv);
 
 % State structures of kinematics and efforts
-k = makestate('kinematics', x(1:19), []);
-f = makestate('effort', x((19 + 1):end), []);
+k = makestate('kinematics', x_(1:19), []);
+e = makestate('effort', x_((19 + 1):end), []);
 
 % State structure of variations of kinematics and of efforts
-vk = makestate('KinematicsVariation', vx(1:18,:), []);
-vf = makestate('EffortVariation', vx((18+1):end,:), []);
+vk = makestate('KinematicsVariation', vx_(1:18,:), []);
+ve = makestate('EffortVariation', vx_((18+1):end,:), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , q.q, q.qdot, q.qddot ...
+  , j2q(q), j2qdot(q), j2qddot(q) ...
 );
 
 % Build state of deformation coordinates
-% 6 x N
+% 18 x N
 d = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
@@ -300,13 +301,13 @@ d = makestate('deformation', xi, xidot, xiddot);
 );
 
 % Build state structure of deformation variation
-% 6 x V x N
+% 18 x V x N
 vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
-dkds = cosseroots.ode.kinematics.backward(s, k, d, f, p);
+dkds = cosseroots.ode.kinematics.backward(s, k, d, e, p);
 % Call ODE for backward kinematics variation
-dvkds = cosseroots.ode.variation.backward(s, k, d, f, vk, vd, vf, p);
+dvkds = cosseroots.ode.variation.backward(s, k, d, e, vk, vd, ve, p);
 
 % Build total change of state
 dxds = [ ...
