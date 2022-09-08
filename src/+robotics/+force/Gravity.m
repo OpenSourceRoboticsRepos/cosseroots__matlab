@@ -26,12 +26,12 @@ classdef Gravity < robotics.force.Force
   
   
   %% EVALUATION METHODS
-  methods
+  methods ( Access = protected )
     
-    function F = value(obj, bdy, t, k)
-      %% VALUE
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
       %
-      % F = VALUE(OBJ, BODY, T, K)
+      % F = VALUEIMPL(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -57,10 +57,10 @@ classdef Gravity < robotics.force.Force
     end
     
     
-    function vF = variation(obj, bdy, t, k, vk)
-      %% VARIATION
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
       %
-      % VF = VARIATION(OBJ, BODY, T, K, VK)
+      % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %

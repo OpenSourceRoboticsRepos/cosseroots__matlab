@@ -22,9 +22,9 @@ classdef Force < handle ...
   
   
   %% GENERAL METHODS
-  methods
+  methods ( Sealed )
     
-    function F = value(obj, bdy, t, k)
+    function F = value(obj, varargin)
       %% VALUE
       %
       % F = VALUE(OBJ, BODY, T, K)
@@ -48,12 +48,12 @@ classdef Force < handle ...
       
       
       
-      F = zeros(6, 1);
+      F = valueImpl(obj, varargin{:});
       
     end
     
     
-    function vF = variation(obj, bdy, t, k, vk)
+    function vF = variation(obj, varargin)
       %% VARIATION
       %
       % VF = VARIATION(OBJ, BODY, T, K, VK)
@@ -82,7 +82,33 @@ classdef Force < handle ...
       
       
       
-      vF = zeros(6, size(vk, 2));
+      vF = variationImpl(obj, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL IMPLEMENTATION METHODS
+  methods ( Access = protected )
+    
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
+      
+      
+      
+      F = zeros(6, numel(t));
+      
+    end
+    
+    
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
+      
+      
+      
+      vF = zeros(6, size(vk, 2), numel(t));
       
     end
     

@@ -20,12 +20,12 @@ classdef Void < robotics.force.Force
   
   
   %% EVALUATION METHODS
-  methods
+  methods ( Access = protected )
     
-    function F = value(obj, bdy, t, k)
-      %% VALUE
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
       %
-      % F = VALUE(OBJ, BODY, T, K)
+      % F = VALUEIMPL(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -46,15 +46,15 @@ classdef Void < robotics.force.Force
       
       
       
-      F = zeros(6, 1);
+      F = zeros(6, numel(t));
       
     end
     
     
-    function vF = variation(obj, bdy, t, k, vk)
-      %% VARIATION
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
       %
-      % VF = VARIATION(OBJ, BODY, T, K, VK)
+      % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -81,7 +81,7 @@ classdef Void < robotics.force.Force
       
       
       % Variation of the gravitational force
-      vF = zeros(6, size(vk, 2));
+      vF = zeros(6, size(vk, 2), numel(t));
       
     end
     
