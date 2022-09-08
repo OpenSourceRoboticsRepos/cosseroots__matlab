@@ -12,6 +12,16 @@ classdef ( Abstract ) ElasticJointTestCase < robotics.joint.JointTestCase ...
       
       
       
+      % If the axes has not been plotted into...
+      if isempty(obj.Axes.Children)
+        % Remove the axes from the figure
+        delete(obj.Axes);
+        
+        % And bail out
+        return
+        
+      end
+      
       set( ...
         	obj.Axes ...
         , 'XLimSpec'          , 'padded' ...
