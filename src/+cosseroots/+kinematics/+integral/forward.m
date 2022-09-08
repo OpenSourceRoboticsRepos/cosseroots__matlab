@@ -127,11 +127,22 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
+% Number of...
+nq = rod.NQ;
+
+% Parameter structure
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+);
+
+
+
+%% Integration
+
 % Initial state
 x0 = k(:,1);
-% Parameter structure
-p_ = struct('rod', [], 'time', t);
-p_.rod = rod;
 
 % Span of integration
 xspan = [ 0.0 , 1.0 ];

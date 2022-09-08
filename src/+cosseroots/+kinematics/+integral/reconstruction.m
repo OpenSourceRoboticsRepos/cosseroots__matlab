@@ -124,11 +124,22 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Initial state
-x0 = k(:,1);
+% Number of...
+nq = rod.NQ;
+
 % Parameter structure
-p_ = struct('rod', [], 'time', t);
-p_.rod = rod;
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+);
+
+
+
+%% Integration
+
+% Initial state
+x0 = hslice(k, 2, 1);
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
