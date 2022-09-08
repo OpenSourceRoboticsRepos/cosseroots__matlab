@@ -110,7 +110,7 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = [ zeros(obj.NQ, 1) ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      q = [ rand(obj.NQ, 1) ; rand(obj.NQdot, 1) ; rand(obj.NQddot, 1) ] - 0.5;
       
     end
     
