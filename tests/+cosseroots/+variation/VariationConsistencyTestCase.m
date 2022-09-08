@@ -201,6 +201,37 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       
     end
     
+    
+    function testReconstructionVariation(obj, t)
+      %% TESTRECONSTRUCTIONVARIATION
+      
+      
+      
+      nq_ = obj.rod_.NQ;
+      nv_ = 6 + nq_;
+      
+      ns_   = 31;
+      sspan = linspace(0, 1, ns_);
+      
+      vks = cosseroots.variation.spectral.reconstruction(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_, sspan);
+      vki = cosseroots.variation.integral.reconstruction(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_, sspan);
+      
+      % Assert
+      import matlab.unittest.constraints.HasSize;
+      import matlab.unittest.constraints.IsEqualTo;
+      import matlab.unittest.constraints.AbsoluteTolerance
+      import matlab.unittest.constraints.RelativeTolerance
+      
+      assertThat(obj, vks, HasSize([18, nv_, ns_]));
+      assertThat(obj, vki, HasSize([18, nv_, ns_]));
+      
+      assertThat(obj, vk2zeta(vks)  , IsEqualTo(vk2zeta(vki)  , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, vk2eta(vks)   , IsEqualTo(vk2eta(vki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, vk2etadot(vks), IsEqualTo(vk2etadot(vki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      
+    end
+    
+    
   end
   
 end

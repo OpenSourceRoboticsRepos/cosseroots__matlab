@@ -158,6 +158,33 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
     end
     
+    
+    function testReconstructionKinematics(obj, t)
+      %% TESTRECONSTRUCTIONKINEMATICS
+      
+      
+      
+      ns_   = 31;
+      sspan = linspace(0.0, 1.0, ns_);
+      
+      ks = cosseroots.kinematics.spectral.reconstruction(obj.rod_, t, obj.k_, obj.q_, sspan);
+      ki = cosseroots.kinematics.integral.reconstruction(obj.rod_, t, obj.k_, obj.q_, sspan);
+      
+      % Assert
+      import matlab.unittest.constraints.HasSize;
+      import matlab.unittest.constraints.IsEqualTo;
+      import matlab.unittest.constraints.AbsoluteTolerance
+      import matlab.unittest.constraints.RelativeTolerance
+      
+      assertThat(obj, ks, HasSize([19, ns_]));
+      assertThat(obj, ki, HasSize([19, ns_]));
+      
+      assertThat(obj, k2tform(ks) , IsEqualTo(k2tform(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, k2eta(ks)   , IsEqualTo(k2eta(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, k2etadot(ks), IsEqualTo(k2etadot(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      
+    end
+    
   end
   
 end
