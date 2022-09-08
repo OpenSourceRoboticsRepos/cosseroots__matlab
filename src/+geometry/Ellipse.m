@@ -13,6 +13,10 @@ classdef Ellipse < geometry.Geometry ...
     
     MinorRadius (1, 1) double
     
+    MajorDiameter (1, 1) double
+    
+    MinorDiameter (1, 1) double
+    
   end
   
   
@@ -72,6 +76,26 @@ classdef Ellipse < geometry.Geometry ...
       
     end
     
+    
+    function v = get.MajorDiameter(obj)
+      %% GET.MAJORDIAMETER
+      
+      
+      
+      v = 2 * obj.MajorRadius;
+      
+    end
+    
+    
+    function v = get.MinorDiameter(obj)
+      %% GET.MINORDIAMETER
+      
+      
+      
+      v = 2 * obj.MinorRadius;
+      
+    end
+    
   end
   
   
@@ -94,7 +118,27 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      obj.Dimensions(2) = v;
+      obj.Dimensions(2) = v
+      
+    end
+    
+    
+    function set.MajorDiameter(obj, v)
+      %% SET.MINORDIAMETER
+      
+      
+      
+      obj.MajorRadius = v / 2;
+      
+    end
+    
+    
+    function set.MinorDiameter(obj, v)
+      %% SET.MINORRADIUS
+      
+      
+      
+      obj.MinorRadius = v / 2;
       
     end
     

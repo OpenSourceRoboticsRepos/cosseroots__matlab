@@ -8,6 +8,8 @@ classdef Circle < geometry.Ellipse
     
     Radius (1, 1) double
     
+    Diameter (1, 1) double
+    
   end
   
   
@@ -56,6 +58,16 @@ classdef Circle < geometry.Ellipse
       
     end
     
+    
+    function v = get.Diameter(obj)
+      %% GET.DIAMETER
+      
+      
+      
+      v = 2 * obj.Radius;
+      
+    end
+    
   end
   
   
@@ -69,6 +81,16 @@ classdef Circle < geometry.Ellipse
       
       
       obj.Dimensions = v .* ones(1, 2);
+      
+    end
+    
+    
+    function set.Diameter(obj, v)
+      %% SET.DIAMETER
+      
+      
+      
+      obj.Radius = v / 2;
       
     end
     
