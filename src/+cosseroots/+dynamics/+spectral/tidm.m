@@ -344,18 +344,25 @@ vk_01(12 + [1,2,3,4,5,6],:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 %% Variation of Backward Projection
 
+% More readable access to variables of distal transformation and variation of
+% distal transformation
+g_      = quat2tform(tform2quat(k2tform(k_01(:,end))));
+vkzeta_ = ang2twist(twist2ang(vk2zeta(vk_01(:,:,end))));
+
+% Transform global force into local frame as well as its global variation
+ F1 = permute(adg(g_), [2, 1, 3]) *  f1;
+vF1 = permute(adg(g_), [2, 1, 3]) * vf1;
+
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame
-vF1 = -pagemult(adaty(F1), ang2twist( twist2ang( vk2zeta(vk_01(:,:,end)) ) )) + ...
-    ... % Transformation of variation into local frame
-    + transpose(adg(quat2tform(tform2quat(k2tform(k_01(:,end)))))) * vf1;
+vF1_0 = -adaty(F1) * vkzeta_ + vF1;
 
 % State of backward projection
 vk_10 = flip(vk_01, 3);
 ve_10 = makestate('EffortVariation', zeros(6,   nv, nn), zeros(nq, nv, nn));
 
 % Initial state of backward projection
-ve_10_0 = makestate('EffortVariation', vF1, zeros(nq, nv));
+ve_10_0 = makestate('EffortVariation', vF1_0, zeros(nq, nv));
 
 % Variation of stresses
 [~, vlambda] = odespec( ...
