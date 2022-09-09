@@ -87,6 +87,13 @@ classdef Drawable < handle
       sargs = defaultstyle(obj);
       style(obj, hh, sargs{:}, kvargs{:});
       
+      % Put axes into foreground
+      cax.Visible = 'on';
+      set(cax, 'Layer', 'top');
+      
+      % Enable rotation on axes
+      rotate3d(cax);
+      
       % H = DRAW(OBJ, ___)
       if nargout > 0
         h = hh;
