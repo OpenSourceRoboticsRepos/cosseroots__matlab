@@ -1,4 +1,5 @@
-classdef LocomotorTestCase < cosseroots.model.ModelTestCase
+classdef LocomotorTestCase < cosseroots.model.ModelTestCase ...
+    & matlab.unittest.RandomClassTestCase
   %% LOCOMOTORTESTCASE
   
   
@@ -96,6 +97,23 @@ classdef LocomotorTestCase < cosseroots.model.ModelTestCase
   properties ( TestParameter )
     
     f1 = { zeros(6, 1) , rand(6, 1) };
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = LocomotorTestCase()
+      %% LOCOMOTORTESTCASE
+      
+      
+      
+      obj@cosseroots.model.ModelTestCase();
+      obj@matlab.unittest.RandomClassTestCase(4, 'twister');
+      
+    end
     
   end
   
