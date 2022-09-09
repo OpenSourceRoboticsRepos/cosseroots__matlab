@@ -88,11 +88,11 @@ eta    = k2eta(k);
 etadot = k2etadot(k);
 xi     = d2xi(d);
 xidot  = d2xidot(d);
-xiddot = d2xiddot(d);
+% xiddot = d2xiddot(d);
 % f      = e2f(e);
 % qa     = e2qa(e);
 
-vzeta   = vk2zeta(vk);
+% vzeta   = vk2zeta(vk);
 veta    = vk2eta(vk);
 vetadot = vk2etadot(vk);
 vxi     = vd2xi(vd);
