@@ -227,19 +227,13 @@ sol.extdata.odefun = { ...
 sol.extdata.options = specopts;
 sol.extdata.varargin = {};
 
-% Build output state vector
-yout = flip(transpose(k_), 1);
-
-% Create the correct output structure for ODESPEC
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
+% Assign X and Y of ODE to solution structure
+sol.x = sout;
+sol.y = k_;
 
 % Y = RECONSTRUCTION(___)
 % Evaluate solution along the desired path coordinates
-y = deval(solver_output{1}, s);
+y = deval(sol, s);
 
 
 end

@@ -268,19 +268,13 @@ sol.extdata.odefun = { ...
 sol.extdata.options = specopts;
 sol.extdata.varargin = {};
 
-% Build output state vector
-yout = flip(transpose(permute(reshape(vk_, [], 1, nn), [1, 3, 2])), 1);
-
-% Finalize result
-solver_output = odespec_finalize( ...
-    sout ...
-  , yout ...
-  , sol ...
-);
+% Assign X and Y of ODE to solution structure
+sol.x = sout;
+sol.y = reshape(vk_, [], nn, 1);
 
 % VY = RECONSTRUCTION(___)
 % Evaluate solution along the desired path coordinates
-vy = reshape(deval(solver_output{1}, s), 18, nv, numel(s));
+vy = reshape(deval(sol, s), 18, nv, numel(s));
 
 
 end
