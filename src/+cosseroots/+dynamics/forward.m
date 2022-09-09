@@ -90,9 +90,6 @@ end
 
 %% Algorithm
 
-% Parse options
-options = parse_options(options);
-
 % Initial state of simulation
 y0 = [ ...
   k2tform(k0(:,1)) ; ...  % 7 x 1
@@ -142,25 +139,6 @@ switch isfunction(func)
     fun = @(t) func;
     
 end
-
-
-end
-
-
-
-function options = parse_options(options)
-%% PARSE_OPTIONS
-%
-% [OPTIONS, SOLVER] = PARSE_OPTIONS(OPTIONS) parses options structure OPTIONS
-% i.e., merges with defaults and extracts the solver field from it
-
-
-
-% No defaults as such
-defaults = struct();
-
-% Merge defaults with user-provided options
-options = mergestructs(defaults, options);
 
 
 end

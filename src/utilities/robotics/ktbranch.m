@@ -63,7 +63,8 @@ b = struct( ...
 
 % Merge with user proivded data
 if nargin > 0
-  b = mergestructs(b, cell2struct(varargin(2:2:end), varargin(1:2:end), 2));
+  b = b * cell2struct(varargin(2:2:end), varargin(1:2:end), 2);
+  
 end
 
 

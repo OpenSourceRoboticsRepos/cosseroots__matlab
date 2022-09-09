@@ -140,7 +140,7 @@ defaultopt = struct( ...
 );
 
 % Get combined options
-options = mergestructs(defaultopt, options);
+options = defaultopt * options;
 options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, []);
 
 % Find generalized strains for load case
