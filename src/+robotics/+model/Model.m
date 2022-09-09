@@ -353,7 +353,8 @@ classdef Model < handle ...
       set(h, 'Matrix', tform2tmat(k2tform(kw)));
       
       % Reconstruct states of each joint
-      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
+      k  = num2cell(kk, 1);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -400,6 +401,9 @@ classdef Model < handle ...
         
       end
       
+      % Adjust axes limits according to data
+      adjust_limits(obj, ax, tform2trans(k2tform(kb)));
+      
     end
     
     
@@ -419,7 +423,8 @@ classdef Model < handle ...
       kw = obj.World.X0;
       
       % Reconstruct states of each body
-      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
+      k  = num2cell(kk, 1);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -461,6 +466,37 @@ classdef Model < handle ...
         );
         
       end
+      
+      % Adjust axes limits according to data
+      adjust_limits(obj, ancestor(h, 'axes'), tform2trans(k2tform(kb)));
+      
+    end
+    
+    
+    function adjust_limits(obj, ax, data)
+      %% ADJUST_LIMITS
+      
+      
+      
+      % Minimum, maximum of data, and their mid-point
+      mind = min(data, [], 2);
+      maxd = max(data, [], 2);
+      midd = ( maxd + mind ) ./ 2;
+      
+      % Data range
+      dr = maxd - mind;
+      % New data limits with 7% margin
+      axl = midd + 1.10 * [ -dr , +dr ] / 2;
+      
+      % Get all axes extrema
+      xl = [ ax.XAxis.Limits , axl(1,:) ];
+      yl = [ ax.YAxis.Limits , axl(2,:) ];
+      zl = [ ax.ZAxis.Limits , axl(3,:) ];
+      
+      % And update axes limits to new minumum and maximum levels
+      ax.XAxis.Limits = minmax(xl);
+      ax.YAxis.Limits = minmax(yl);
+      ax.ZAxis.Limits = minmax(zl);
       
     end
     
