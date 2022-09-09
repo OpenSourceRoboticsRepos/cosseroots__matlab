@@ -76,6 +76,9 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       cax.Visible = 'on';
       set(cax, 'Layer', 'top');
       
+      % Enable rotation on axes
+      rotate3d(cax);
+      
       % Initialize axes title
       tmax = sprintf('%.3f', t(end));
       fhTitle = @(t) sprintf(['%.3f / ' , tmax], t);
