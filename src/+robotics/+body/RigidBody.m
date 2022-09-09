@@ -194,10 +194,7 @@ classdef RigidBody < robotics.body.Body ...
       
       
       
-      if nargin > 2
-        style(obj.VisualShape, h.Children, varargin{:});
-        
-      end
+      style(obj.VisualShape, h.Children, varargin{:});
       
     end
     
