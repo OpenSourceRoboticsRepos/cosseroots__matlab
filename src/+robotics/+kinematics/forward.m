@@ -1,4 +1,4 @@
-function [kj, kl] = forward(mdl, t, q, options)%#codegen
+function [kj, kl, kb] = forward(mdl, t, q, options)%#codegen
 %% FORWARD Forward kinematics projection of a kinematic tree.
 % 
 % KJ = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states K at
@@ -64,7 +64,8 @@ narginchk(3, 4);
 % FORWARD(___)
 % KJ = FORWARD(___)
 % [KJ, KL] = FORWARD(___)
-nargoutchk(0, 2);
+% [KJ, KL, KB] = FORWARD(___)
+nargoutchk(0, 3);
 
 % FORWARD(MLD, T, Q)
 if nargin < 5 || isempty(options)
@@ -85,6 +86,7 @@ k0 = makestate('kinematics');
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
 kj_ = cell(1, nj);
 kl_ = cell(1, nj);
+kb_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
 q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
@@ -138,6 +140,10 @@ for ij = 1:1:nj
   kj_{ij} = robotics.rnea.kinematics.forward( ...
       brnch_, kp_, kl_{ij} ...
   );
+  
+  kb_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kj_{ij}, makestate('kinematics', brnch_.GBody) ...
+  );
 
 end
 
@@ -151,6 +157,12 @@ kj = cat(2, kj_{:});
 % [KJ, KL] = FORWARD(___)
 if nargout > 1
   kl = cat(2, kl_{:});
+  
+end
+
+% [KJ, KL, KB] = FORWARD(___)
+if nargout > 2
+  kb = cat(2, kb_{:});
   
 end
 
