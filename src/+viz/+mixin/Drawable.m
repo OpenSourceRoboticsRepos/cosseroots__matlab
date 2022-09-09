@@ -3,6 +3,15 @@ classdef Drawable < handle
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Styling (1, :) cell
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -111,8 +120,9 @@ classdef Drawable < handle
       
       
       
-      % Simply apply the styles
-      styleImpl(obj, h, varargin{:});
+      % Call the underlying style implementation in order to let developers have
+      % some freedom over how to process the style arguments
+      styleImpl(obj, h, obj.Styling{:}, varargin{:});
       
     end
     
