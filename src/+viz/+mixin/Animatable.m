@@ -78,6 +78,13 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       cax.Title.Interpreter = 'latex';
       cax.Title.String = fhTitle(t(it));
       
+      % Put axes into foreground
+      cax.Visible = 'on';
+      set(cax, 'Layer', 'top');
+      
+      % Enable rotation on axes
+      rotate3d(cax);
+      
       % Loop for animation
       while ~isdone && isvalid(cax)
         % Redraw everything
