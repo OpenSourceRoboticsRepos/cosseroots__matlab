@@ -330,6 +330,13 @@ classdef Model < handle ...
       
       
       
+      % Ensure axes is marked as initialized when drawing a model
+      if ~isfield(ax.UserData, 'Initialized') || ~ax.UserData.Initialized
+        ax.DataAspectRatio    = [ 1 , 1 , 1 ];
+        ax.PlotBoxAspectRatio = [ 1 , 1 , 1 ];
+        ax.UserData.Initialized = true;
+      end
+      
       % Group for the whole model
       h = hgtransform(ax, 'Tag', 'Model');
       
