@@ -73,8 +73,8 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       nt = numel(t);
       
       % Initialize axes title
-      tmax = sprintf('%.3f', t(end));
-      fhTitle = @(t) sprintf(['%.3f / ' , tmax], t);
+      thstr = [ '%.3f / ' , sprintf('%.3f', t(end)) ];
+      fhTitle = @(t) sprintf(thstr, t);
       cax.Title.Interpreter = 'latex';
       cax.Title.String = fhTitle(t(it));
       
