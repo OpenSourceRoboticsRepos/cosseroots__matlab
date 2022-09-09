@@ -500,6 +500,31 @@ classdef Model < handle ...
       
     end
     
+    
+    function styleImpl(obj, h, varargin)
+      %% STYLEIMPL
+      
+      
+      
+      % Group for all bodies and all joints
+      hb = findobj(h, 'Tag', 'Body');
+      hj = findobj(h, 'Tag', 'Joint');
+      
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % Loop over each joint and body and style them
+      for ij = 1:nj
+        % Style joint
+        style(obj.Joint{ij}, findobj(hj, 'Tag', sprintf('Joint%d', ij)));
+        
+        % Style body
+        style(obj.Body{ij}, findobj(hb, 'Tag', sprintf('Body%d', ij)));
+        
+      end
+      
+    end
+    
   end
   
 end
