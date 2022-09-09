@@ -1,5 +1,8 @@
 function adat = adaty(Y)%#codegen
 %% ADATY "Anti"-matrix to transpose adjoint of 6-D vector
+% 
+% This function comes in handy when calculating `ady(Y)^T * V` in case Y is a
+% matrix. Then, we can rewrite this as `-adaty(V) * Y` yielding the same result
 %
 % ADA = ADATY(Y) calculates the anti-matrix of the transpose adjoint matrix ADT
 % of vector Y.
