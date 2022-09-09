@@ -16,6 +16,15 @@ classdef ManipulatorTestCase < cosseroots.model.ModelTestCase
   
   
   
+  %% SETUP PARAMETERS FOR EACH CLASS
+  properties ( ClassSetupParameter )
+    
+    dg = { zeros(6, 1) , -delta(6, 6) }
+    
+  end
+  
+  
+  
   %% SETUP PARAMETERS FOR EACH METHOD
   properties ( TestParameter )
     
@@ -65,13 +74,13 @@ classdef ManipulatorTestCase < cosseroots.model.ModelTestCase
   %% SETUP OF EACH TEST CLASS
   methods ( TestClassSetup)
     
-    function makeModel(obj)
+    function makeModel(obj, dg)
       %% MAKEMODEL
       
       
       
       obj.mdl_ = cosseroots.model.Manipulator( ...
-          'GravityConstant', 0 ...
+          'Gravity', dg ...
       );
       
     end
