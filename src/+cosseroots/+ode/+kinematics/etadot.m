@@ -1,7 +1,7 @@
-function [A, b] = etadot(s, xk, xd, p)%#codegen
+function [A, b] = etadot(s, k, d, p)%#codegen
 %% ETADOT Differential equation of accelerations with respect to path coordinate
 %
-% DETADOTDS = ETADOT(S, XK, XD, P)
+% DETADOTDS = ETADOT(S, K, D, P)
 %
 % [A, B] = ETADOT(___)
 %
@@ -9,15 +9,15 @@ function [A, b] = etadot(s, xk, xd, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
-%                             xi      ExN
-%                             xidot   ExN
-%                             xiddot  ExN
+%   D                       Deformation state structure with fields
+%                             xi      6xN
+%                             xidot   6xN
+%                             xiddot  6xN
 %
 %   P                       Parameter structure with fields
 %                             rod     1x1
@@ -36,8 +36,10 @@ function [A, b] = etadot(s, xk, xd, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
@@ -78,7 +80,7 @@ function [A, b] = etadot(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% ETADOT(S, XK, XD, P)
+% ETADOT(S, K, D, P)
 narginchk(4, 4);
 
 % ETADOT(___)
@@ -93,10 +95,18 @@ nargoutchk(0, 2);
 % Quick variables
 L = p.rod.Length;
 
+% Extract variables from states
+% g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+xidot  = d2xidot(d);
+xiddot = d2xiddot(d);
+
 % Build matrices for linear ODE
-A = -ady(xd.xi);
-b = permute(pagemult(-ady(xd.xidot), permute(xk.eta, [1, 3, 2])), [1, 3, 2]) + ...
-    + xd.xiddot;
+A = -ady(xi);
+b = permute(pagemult(-ady(xidot), permute(eta, [1, 3, 2])), [1, 3, 2]) + ...
+    + xiddot;
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -105,7 +115,7 @@ b = L * b;
 % DETADOTDS = ETADOT(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xk.etadot, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(etadot, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

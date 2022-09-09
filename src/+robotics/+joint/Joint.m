@@ -1,5 +1,5 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.body.Body ...
-    & matlab.mixin.Drawable
+classdef Joint < robotics.body.Body ...
+    & viz.mixin.Drawable
   %% JOINT
   
   
@@ -19,9 +19,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
     % Number of generalized acceleration coordinates
     NQddot (1, 1) double
     
-    % Initial state of joint
-    Q0 (1, 1) struct
-    
   end
   
   
@@ -36,7 +33,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
       
       % Construct object
       obj@robotics.body.Body();
-      obj@matlab.mixin.Drawable();
+      obj@viz.mixin.Drawable();
       
       % Set defaults
       set( ...
@@ -45,7 +42,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
         , 'NQ'    , 0 ...
         , 'NQdot' , 0 ...
         , 'NQddot', 0 ...
-        , 'Q0'    , robotics.state.joint() ...
       );
       
       % Set user-provided values
@@ -59,21 +55,63 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Joint < robotics.bod
   
   
   
-  %% MIXIN METHODS
-  methods ( Access = protected )
+  %% PUBLIC METHODS
+  methods ( Sealed )
     
-    function hp = drawImpl(obj, ax, g, q, varargin)
-      %% DRAWIMPL
+    function q = q0(obj)
+      %% Q0
       
       
       
-      hp = gobjects(1, 0);
+      q = makestate('joint', q0Impl(obj), []);
       
     end
     
     
-    function redrawImpl(obj, hp, g, q, varargin)
-      %% REDRAWIMPL
+    function q = randQ(obj)
+      %% RANDQ
+      
+      
+      
+      q = makestate('joint', randQImpl(obj), []);
+      
+    end
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T, G, Q)
+      n = 3;
+      
+    end
+    
+    
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = [ zeros(obj.NQ, 1) ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      
+    end
+    
+    
+    function q = randQImpl(obj)
+      %% RANDQIMPL
+      
+      
+      
+      q = [ rand(obj.NQ, 1) ; rand(obj.NQdot, 1) ; rand(obj.NQddot, 1) ] - 0.5;
+      
     end
     
   end

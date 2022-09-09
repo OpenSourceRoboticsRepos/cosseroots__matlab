@@ -1,21 +1,21 @@
-function dxds = reconstruction(s, xk, xd, p)%#codegen
+function dkds = reconstruction(s, k, d, p)%#codegen
 %% RECONSTRUCTION Right-hand side of the path-forward ODE
 %
-% DXDS = RECONSTRUCTION(S, XK, XD, P)
+% DKDS = RECONSTRUCTION(S, K, D, P)
 %
 % Inputs:
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
-%                             xi      ExN
-%                             xidot   ExN
-%                             xiddot  ExN
+%   D                       Deformation state structure with fields
+%                             xi      QxN
+%                             xidot   QxN
+%                             xiddot  QxN
 %
 %   P                       Parameter structure with fields
 %                             rod     1x1
@@ -23,15 +23,17 @@ function dxds = reconstruction(s, xk, xd, p)%#codegen
 %
 % Outputs:
 %
-%   DXDS                    13xN array of changes of state of reconstruction
+%   DKDS                    13xN array of changes of state of reconstruction
 %                           ODE.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-05-02
@@ -75,11 +77,11 @@ function dxds = reconstruction(s, xk, xd, p)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(S, XK, XD, P)
+% RECONSTRUCTION(S, K, D, P)
 narginchk(4, 4);
 
 % RECONSTRUCTION(___)
-% DXDS = RECONSTRUCTION(___)
+% DKDS = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
 
@@ -87,9 +89,9 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Change of state
-dxds = [ ...
-    cosseroots.ode.kinematics.g(s, xk, xd, p) ; ...
-  cosseroots.ode.kinematics.eta(s, xk, xd, p) ; ...
+dkds = [ ...
+    cosseroots.ode.kinematics.g(s, k, d, p) ; ...
+  cosseroots.ode.kinematics.eta(s, k, d, p) ; ...
 ];
 
 

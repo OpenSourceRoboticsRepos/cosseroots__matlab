@@ -1,12 +1,12 @@
-function [vx, vj] = forward(mdl, t, q, vq, options)
+function [vkj, vkl] = forward(mdl, t, q, vq, options)%#codegen
 %% FORWARD Variation of forward projection of a kinematic tree
 %
-% VX = FORWARD(MDL, T, Q, VQ)
+% VJ = FORWARD(MDL, T, Q, VQ)
 %
-% VX = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
+% VJ = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 %
-% [VX, VJ] = FORWARD(___) also returns the variation of each joint's kinematic
+% [VJ, VL] = FORWARD(___) also returns the variation of each joint's kinematic
 % transformation.
 %
 % Inputs:
@@ -30,13 +30,13 @@ function [vx, vj] = forward(mdl, t, q, vq, options)
 %
 % Outputs:
 %
-%   VX                      Structure array of kinematic variations of bodies
+%   VKJ                     Structure array of kinematic variations of bodies
 %                           with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
 %
-%   VJ                      Structure array of kinematics variations of joints
+%   VKL                     Structure array of kinematics variations of joints
 %                           with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
@@ -62,8 +62,8 @@ function [vx, vj] = forward(mdl, t, q, vq, options)
 narginchk(4, 5);
 
 % FORWARD(___)
-% VX = FORWARD(___)
-% [VX, VJ] = FORWARD(___)
+% VKJ = FORWARD(___)
+% [VKJ, VKL] = FORWARD(___)
 nargoutchk(0, 2);
 
 % FORWARD(MDL, T, Q, VQ)
@@ -79,81 +79,111 @@ end
 nj = mdl.NJoints;
 nv = mdl.NV;
 
-% World object
- xw = mdl.World.X0;
-vxw = mdl.World.vX0;
-% Unit states
- x0 = robotics.state.kinematics();
-vx0 = robotics.state.variation.kinematics(zeros(6, nv));
+% World configuration
+ kw = mdl.World.X0;
+vkw = mdl.World.vX0;
 
-% Variation of each body
-vx = repmat(robotics.state.variation.kinematics(), 1, nj);
-vj = repmat(robotics.state.variation.kinematics(), 1, nj);
+ kUnit = makestate('kinematics');
+vkUnit = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
+
+% Array of joint kinematics states KJ and of joint kinematic transformations KL
+kj_ = cell(1, nj);
+kl_ = cell(1, nj);
+% Variations of each joint's kinematics state VKJ and of each joint's local
+% kinematic transformation VKL
+vkj_ = cell(1, nj);
+vkl_ = cell(1, nj);
+
+% Split big joint state vector into smaller chunks per joint
+ q_ = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot ])   , mdl.Index, 'UniformOutput', false);
+vq_ = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
 
 
 
-%% Algorithm
-
-% Forward projection
-[x, j] = robotics.kinematics.forward(mdl, t, q, options);
+%% Forward iteration
 
 % Forward recursion
 for ij = 1:1:nj
   % Joint object
-  j_ = mdl.Joint(ij);
+  jnt_ = mdl.Joint{ij};
   
-  % Joint tree configuration
-  jt = mdl.Tree(ij);
+  % Branch configuration
+  brnch_ = mdl.Tree(ij);
   
   % Parent body's index
-  p = jt.Parent;
-  
-  % Parent is another body
-  if p ~= 0
-     xp =  x(p);
-    vxp = vx(p);
+  prnt_ = brnch_.Parent;
   
   % Parent is world
+  if prnt_ < 1
+     kp_ =  kw;
+    vkp_ = vkw;
+  
+  % Parent is another body
   else
-     xp =  xw;
-    vxp = vxw;
+     kp_ =  kj_{prnt_};
+    vkp_ = vkj_{prnt_};
   
   end
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    vj(ij) = robotics.state.variation.kinematics( ...
-      cosseroots.variation.forward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  x0,  q(ij) ...
-        , vx0, vq(ij) ...
-        , options ...
-      ) ...
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+     kl_{ij}   = cosseroots.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , kUnit, q_{ij} ...
+      , options ...
     );
-    
+    vkl_{ij} = cosseroots.variation.forward( ...
+        jnt_ ...
+      , t ...
+      ,  kUnit,  q_{ij} ...
+      , vkUnit, vq_{ij} ...
+      , options ...
+    );
+  
   % Rigid joint transformation
   else
-    vj(ij) = robotics.state.variation.kinematics( ...
-      robotics.joint.variation.forward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  xp,  q(ij) ...
-        , vxp, vq(ij) ...
-        , options ...
-      ) ...
+     kl_{ij}   = robotics.joint.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , kp_, q_{ij} ...
+      , options ...
+    );
+    vkl_{ij} = robotics.joint.variation.forward( ...
+        jnt_ ...
+      , t ...
+      ,  kp_,  q_{ij} ...
+      , vkp_, vq_{ij} ...
+      , options ...
     );
     
   end
   
   % Child body transformation
-  vx(ij) = robotics.state.variation.kinematics( ...
-    robotics.rnea.variation.forward( ...
-         xp,  j(ij) ...
-      , vxp, vj(ij) ...
-    ) ...
+  kj_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kp_, kl_{ij} ...
   );
 
+  % Variation of joint kinematic state
+  vkj_{ij} = robotics.rnea.variation.forward( ...
+      brnch_ ...
+    ,  kp_,  kl_{ij} ...
+    , vkp_, vkl_{ij} ...
+  );
+  
+end
+
+
+
+%% Make Outputs
+
+% VKJ = FORWARD(___)
+vkj = cat(3, vkj_{:});
+
+% [VKJ, VKL] = FORWARD(___)
+if nargout > 1
+  vkl = cat(3, vkl_{:});
+  
 end
 
 

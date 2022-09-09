@@ -1,17 +1,17 @@
-function e = angular_strain(rod, xk, xe, mode, options)
+function e = angular_strain(rod, k, q, mode, options)
 %% ANGULAR_STRAIN
 %
-% ANGULAR_STRAIN(ROD, XK, XE)
+% ANGULAR_STRAIN(ROD, K, Q)
 %
-% ANGULAR_STRAIN(ROD, XK, XE, MODE)
+% ANGULAR_STRAIN(ROD, K, Q, MODE)
 %
-% ANGULAR_STRAIN(ROD, XK, XE, MODE, OPTIONS)
+% ANGULAR_STRAIN(ROD, K, Q, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   Y                       Rod state as [ G0 , Q , ETA0 , QDOT ]
 %
 %   MODE                    Flag how to calculate the energy using either
 %                           MATLAB's ODE function or INTEGRAL function. Possible
@@ -48,21 +48,21 @@ function e = angular_strain(rod, xk, xe, mode, options)
 
 %% Parse arguments
 
-% ANGULAR_STRAIN(ROD, XK, XE)
-% ANGULAR_STRAIN(ROD, XK, XE, MODE)
-% ANGULAR_STRAIN(ROD, XK, XE, MODE, OPTIONS)
+% ANGULAR_STRAIN(ROD, K, Q)
+% ANGULAR_STRAIN(ROD, K, Q, MODE)
+% ANGULAR_STRAIN(ROD, K, Q, MODE, OPTIONS)
 narginchk(3, 5);
 
 % ANGULAR_STRAIN(___)
 % E = ANGULAR_STRAIN(___)
 nargoutchk(0, 1);
 
-% ANGULAR_STRAIN(ROD, XK, XE)
+% ANGULAR_STRAIN(ROD, K, Q)
 if nargin < 4 || isempty(mode)
   mode = [];
 end
 
-% ANGULAR_STRAIN(ROD, XK, XE, MODE)
+% ANGULAR_STRAIN(ROD, K, Q, MODE)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -73,7 +73,7 @@ end
 
 % Dispatch to private method
 e = integrate_energy( ...
-    @(s, ~) ode_rhs(rod, s, xk, xe) ...
+    @(s, ~) ode_rhs(rod, s, k, q) ...
   , 0 ...
   , mode ...
   , options ...
@@ -84,7 +84,7 @@ e = integrate_energy( ...
 end
 
 
-function deds = ode_rhs(rod, s, xk, xe)
+function deds = ode_rhs(rod, s, k, q)
 %% ODE_RHS
 
 
@@ -95,7 +95,7 @@ if isempty(sel)
 end
 
 % Calculate strains
-xi = cosseroots.kinematics.strains(rod, s, xe.q);
+xi = cosseroots.kinematics.strains(rod, s, q.q);
 
 % And change of strains
 deds = 0.5 .* sel * transpose(xi) * rod.ReducedHookeanMatrix * xi;

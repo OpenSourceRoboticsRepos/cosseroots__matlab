@@ -1,10 +1,16 @@
-function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
+function [vF0, vQa] = backward(mdl, t, k, q, fext, vk, vq, options)%#codegen
 %% BACKWARD Variation of backward projection of a kinematic tree
 %
-% VF0QA = BACKWARD(MDL, T, X, Q, FEXT, VX, VQ) calculates the variation of the
+% QA = BACKWARD(___) returns internal actuation forces variation VQA for a
+% fixed-based model.
+%
+% [F0, QA] = BACKWARD(___) returns the floating-base actuation force variations
+% VF0 and the internal actuation force variation VQA.
+%
+% VF0QA = BACKWARD(MDL, T, K, Q, FEXT, VK, VQ) calculates the variation of the
 % root forces F0 and internal actuation QA for a given model, its current
-% kinematic and joint states X and Q, respectively, under the variations of
-% kinematics VX and variation of joints VQ.
+% kinematic and joint states K and Q, respectively, under the variations of
+% kinematics VK and variation of joints VQ.
 %
 % VF0QA = BACKWARD(___, OPTIONS) passes additional options to underlying
 % kinematics algorithms.
@@ -15,7 +21,7 @@ function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
 % 
 %   T                       1xN array of time values.
 % 
-%   X                       Structure array of body kinematics with fields
+%   K                       Structure array of body kinematics with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -27,7 +33,7 @@ function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
 % 
 %   FEXT                    6xB array of external forces on each body.
 %
-%   VX                      Structure array of kinematic variations with fields
+%   VK                      Structure array of kinematic variations with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
@@ -42,7 +48,11 @@ function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
 %
 % Outputs:
 %
-%   VF0QA                   Description of argument VF0QA
+%   VF0                     6xV array of floating-base force variations. Only
+%                           available if model is floating-base.
+%
+%   VQA                     QxV array of internal actuation force variations
+%                           VQAJ of every joint.
 
 
 
@@ -59,13 +69,19 @@ function vF0Qa = backward(mdl, t, x, q, fext, vx, vq, options)
 
 %% Parse arguments
 
-% BACKWARD(SYS, T, X, Q, F, VX, VQ)
-% BACKWARD(SYS, T, X, Q, F, VX, VQ, OPTIONS)
+% BACKWARD(SYS, T, K, Q, FEXT, VK, VQ)
+% BACKWARD(SYS, T, K, Q, FEXT, VK, VQ, OPTIONS)
 narginchk(7, 8);
 
-% BACKWARD(___)
-% VF0QA = BACKWARD(___)
-nargoutchk(0, 1);
+% VQA = BACKWARD(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(0, 1);
+  
+% [VF0, VQA] = BACKWARD(MDL.FLOATING)
+else
+  nargoutchk(2, 2);
+  
+end
 
 % BACKWARD(___)
 % VF0QA = BACKWARD(___)
@@ -81,15 +97,23 @@ end
 nj = mdl.NJoints;
 nv = mdl.NV;
 
-% World configuration
-vF0 = zeros(6, nv);
-
 % Forces on joints
-F = repmat(robotics.state.effort(), 1, nj);
+F_ = cell(1, nj);
 
-% Variation of joint transmitted and, X, Q, F, VX, VQ internal forces
-vF   = repmat(robotics.state.variation.effort(), 1, nj);
-vFjp = repmat(robotics.state.variation.effort(), 1, nj);
+% Split big joint state vector into smaller chunks per joint
+ q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+vq_ = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
+
+% Variation of joint transmitted and internal forces
+ vF_ = cell(1, nj);
+vQa_ = cell(1, nj);
+
+k_ = cell(1, nj);
+vk_ = cell(1, nj);
+for ij = 1:nj
+   k_{ij} =  k(:,ij);
+  vk_{ij} = vk(:,:,ij);
+end
 
 
 
@@ -98,25 +122,25 @@ vFjp = repmat(robotics.state.variation.effort(), 1, nj);
 % Calculate only body forces on joints
 for ij = 1:1:nj
   % External force on body in body frame
-  Fext = transpose( ...
+  Fext_ = transpose( ...
       adg( ...
           quat2tform( ...
-              tform2quat(x(ij).g) ...
+              tform2quat(k2tform(k_{ij})) ...
           ) ...
       ) ...
     ) * fext(:,ij);
-  vFext = robotics.force.variation(ang2twist(twist2ang(vx(ij).zeta)), Fext);
+  vFext_ = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vk_{ij}))), Fext_);
   
   % Force on joint
-  [Fij, vFij] = robotics.dynamics.tidm( ...
-      mdl.Body(ij) ...
+  [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...
+      mdl.Body{ij} ...
     , t ...
-    , x(ij) ...
-    , vx(ij) ...
+    ,  k_{ij} ...
+    , vk_{ij} ...
   );
   
-   F(ij) = robotics.state.effort(Fij - Fext);
-  vF(ij) = robotics.state.variation.effort(vFij - vFext);
+   F_{ij} =  Fij_ -  Fext_;
+  vF_{ij} = vFij_ - vFext_;
   
 end
 
@@ -126,48 +150,42 @@ end
 
 % Backward variation
 for ij = nj:-1:1
-  % Joint tree configuration
-  jt = mdl.Tree(ij);
   % Joint object
-  j_ = mdl.Joint(ij);
+  jnt_ = mdl.Joint{ij};
+  
+  % Joint tree configuration
+  brnch_ = mdl.Tree(ij);
   
   % Parent body's index
-  p = jt.Parent;
+  prnt_ = brnch_.Parent;
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    vFjp(ij) = robotics.state.variation.effort( ...
-        cosseroots.variation.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  x(ij),  q(ij),  -F(ij).f ...
-        , vx(ij), vq(ij), -vF(ij).f ...
-        , options ...
-      ) ...
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+    [vFj_, vQa_{ij}] = cosseroots.variation.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      ,  k_{ij}  ,  q_{ij},  -F_{ij} ...
+      , vk_{ij}, vq_{ij}, -vF_{ij} ...
+      , options ...
     );
   
   % Rigid joint transformation
   else
-    vFjp(ij) = robotics.state.variation.effort( ...
-      robotics.joint.variation.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        ,  x(ij),  q(ij),  F(ij).f ...
-        , vx(ij), vq(ij), vF(ij).f ...
-        , options ...
-      ) ...
+    [vFj_, vQa_{ij}] = robotics.joint.variation.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      ,  k_{ij}  ,  q_{ij},  F_{ij} ...
+      , vk_{ij}, vq_{ij}, vF_{ij} ...
+      , options ...
     );
   
   end
   
   % RNEA Backward kinematics
-  % If body has a parent, apply variation of force to parent's body
-  if p ~= 0
-    vF(p).f = robotics.rnea.kinematics.backward(vF(p).f, vFjp(ij).f);
-  
-  % Else, apply transmitted force to world
-  else
-    vF0 = vF0 + vFjp(ij).f;
+  % If joint is attached to a parent body, apply its forces to the associated
+  % joint
+  if prnt_ > 0
+    vF_{prnt_} = robotics.rnea.kinematics.backward(vF_{prnt_}, vFj_);
     
   end
   
@@ -177,14 +195,15 @@ end
 
 %% Make Output
 
-
-% Floating base: stack all internal joint actuations
+% [VF0, VQA] = BACKWARD(MDL.FLOATING)
 if mdl.FloatingBase
-  vF0Qa = cat(1, vFjp.qa);
-
-% Fixed base: stack base forces and joint actuation forces
+  vF0 = vQa_{1};
+  vQa = cat(1, vQa_{2:end});
+  
+% VQA = BACKWARD(MDL.FIXED)
 else
-  vF0Qa = cat(1, vF0, vFjp.qa);
+  % Internal actuations stacked
+  vF0 = cat(1, vQa_{:});
   
 end
 

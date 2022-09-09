@@ -1,11 +1,11 @@
-function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
+function [F0, Qa] = backward(rod, t, k, q, F1, options)%#codegen
 %% BACKWARD Perform backward integration of forces and generalized strains
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1) integrates the backward ODE on the
-% decreasing interval S = [ 1.0 , 0.0 ] for distal state XK, elastic coordinates
-% XEa, and under distal load F1 in body coordinates.
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1) integrates the backward ODE on the
+% decreasing interval S = [ 1.0 , 0.0 ] for distal state K, elastic coordinates
+% Q, and under distal load F1 in body coordinates.
 %
-% Y0 = BACKWARD(ROD, T, XK, XE, F1, OPTIONS) additionally passes options
+% [F0, QA] = BACKWARD(ROD, T, K, Q, F1, OPTIONS) additionally passes options
 % structure to the underlying integrator. Depending on the rod body's
 % configuration, this is either ODESPEC or ODE45.
 %
@@ -20,12 +20,12 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 %   T                       Scalar time at which to evaluate backward
 %                           kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -41,7 +41,10 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 %
 % Outputs:
 %
-%   Y0                      (25+E)x1 array of rod's state at S = 0.0;
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
+%
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
@@ -98,15 +101,14 @@ function y0 = backward(rod, t, xk, xe, F1, options)%#codegen
 
 %% Parse arguments
 
-% BACKWARD(ROD, T, XK, XE, F1)
-% BACKWARD(ROD, T, XK, XE, F1, OPTIONS)
+% BACKWARD(ROD, T, K, Q, F1)
+% BACKWARD(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
-% BACKWARD(___)
-% Y0 = BACKWARD(___)
-nargoutchk(0, 1);
+% [F0, QA] = BACKWARD(___)
+nargoutchk(2, 2);
 
-% BACKWARD(ROD, T, XK, XE, F1)
+% BACKWARD(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -118,11 +120,11 @@ end
 % Evaluate forward kinematics with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.backward']);
-y0 = fun( ...
+[F0, Qa] = fun( ...
     rod ...
   , t ...
-  , xk ...
-  , xe ...
+  , k ...
+  , q ...
   , F1 ...
   , options ...
 );

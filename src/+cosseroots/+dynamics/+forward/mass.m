@@ -45,20 +45,20 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Number of states of elastic coordinates
-nqe = rod.NQe;
+nq = rod.NQ;
 
 % Split ODE state into its position and velocity components
-[g0, qe, eta0, qedot] = unbundle(y, 7, nqe, 6, nqe);
+[g0, q_, eta0, qdot_] = unbundle(y, 7, nq, 6, nq);
 
 % Create state structures for kinematic and joint variables
-xk = cosseroots.state.kinematics(g0, eta0);
-xe = cosseroots.state.joint(qe, qedot);
+k = makestate('kinematics', g0, eta0);
+q = makestate('joint', q_, qdot_);
 
 % Call the inverse NE algorithm to calculate the system's mass matrix
-[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
+[~, ~, m_] = cosseroots.dynamics.lagrangian(rod, t, k, q, p.F1);
 
 % Mass matrix padded with integrator chain
-m = blkdiag(eye(7 + nqe), m_);
+m = blkdiag(eye(7 + nq), m_);
 
 
 end

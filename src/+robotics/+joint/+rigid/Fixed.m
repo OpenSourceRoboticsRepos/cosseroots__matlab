@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joint.rigid.RigidJoint
+classdef Fixed < robotics.joint.rigid.RigidJoint
   %% FIXED
   
   
@@ -16,7 +16,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
         , 'NQ'    , 0 + 0 ...
         , 'NQdot' , 0 + 0 ...
         , 'NQddot', 0 + 0 ...
-        , 'Q0'    , robotics.state.joint(zeros(0, 1), zeros(0, 1), zeros(0, 1)) ...
       );
       
     end
@@ -28,28 +27,28 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Fixed < robotics.joi
   %% PUBLIC METHODS
   methods ( Access = protected )
     
-    function g = tform(obj, q)
+    function g = tformImpl(obj, q)
       %% TFORMIMPL
       
       
       
-      g = tformunit();
+      g = tformzero();
       
     end
     
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      obj.Canvas = gobjects(1, 0);
-      
-    end
-    
-    
-    function drawImpl(obj, g, q, varargin)
+    function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
+      
+      
+      
+      h = hggroup(ax, 'Tag', obj.Code);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
       
       
       

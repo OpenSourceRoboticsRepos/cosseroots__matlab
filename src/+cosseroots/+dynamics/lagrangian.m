@@ -1,7 +1,7 @@
-function [FcQc, FvQv, M] = lagrangian(rod, t, xk, xe, F1)%#codegen
+function [FcQc, FvQv, M] = lagrangian(rod, t, k, q, F1)%#codegen
 %% LAGRANGIAN Calculate components of the Lagrangian moel of a rod
 %
-% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, XK, XE, F1)
+% [FCQC, FVQV, M] = LAGRANGIAN(ROD, T, K, Q, F1)
 %
 % FCQC = LAGRANGIAN(____) only returns the configuration dependent generalized
 % forces.
@@ -15,12 +15,12 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, xk, xe, F1)%#codegen
 %
 %   T                       Scalar time at which to calculate Lagrangian.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -77,7 +77,7 @@ function [FcQc, FvQv, M] = lagrangian(rod, t, xk, xe, F1)%#codegen
 
 %% Parse arguments
 
-% LAGRANGIAN(ROD, T, XK, XE, F1)
+% LAGRANGIAN(ROD, T, K, Q, F1)
 narginchk(5, 5);
 
 % LAGRANGIAN(___)
@@ -91,7 +91,14 @@ nargoutchk(0, 3);
 %% Algorithm
 
 % Number of generalized coordinates
-nqe = rod.NQe;
+nq = rod.NQ;
+
+% Local variables for often access values
+g_   = k2tform(k);
+eta_ = k2tform(k);
+
+q_    = j2q(q);
+qdot_ = j2qdot(q);
 
 % FCQC = LAGRANGIAN(____)
 % [FCQC, FVQV] = LAGRANGIAN(____)
@@ -100,8 +107,8 @@ nqe = rod.NQe;
 FcQc = cosseroots.dynamics.idm( ...
     rod ...
   , t ...             # T
-  , cosseroots.state.kinematics(xk.g) ...
-  , cosseroots.state.joint(xe.q) ...
+  , makestate('Kinematics', g) ...
+  , makestate('Joint', q_) ...
   , F1 ...            # F1
 );
 
@@ -112,8 +119,8 @@ if nargout > 1
   FvQv = cosseroots.dynamics.idm( ...
       rod ...
     , t ...             % T
-    , cosseroots.state.kinematics(xk.g, xk.eta) ...
-    , cosseroots.state.joint(xe.q, xe.qdot) ...
+    , makestate('Kinematics', g_, eta_) ...
+    , makestate('Joint', q_, qdot_) ...
     , F1 ...            # F1
   ) - FcQc;
   
@@ -122,28 +129,27 @@ end
 % [FCQC, FVQV, M] = LAGRANGIAN(____)
 % Columns of mass matrix of reference frame
 if nargout > 2
-  M = zeros(6 + nqe, 6 + nqe);
+  M = zeros(6 + nq, 6 + nq);
   Dqr = eye(6, 6);
-  for iqr = [1,2,3,4,5,6]
+  for iqr = 1:6
     M(:,iqr) = cosseroots.dynamics.idm( ...
         rod ...
       , t ...             # T
-      , cosseroots.state.kinematics(xk.g, [], Dqr(:,iqr)) ...
-      , cosseroots.state.joint(xe.q) ...
+      , makestate('Kinematics', g_, [], Dqr(:,iqr)) ...
+      , makestate('Joint', q_) ...
       , F1 ...            # F1
     ) - FcQc;
 
   end
 
   % Columns of mass matrix of generalized strain coordinates
-  Dqe = eye(nqe, nqe);
-  dax = 1:nqe;
-  for iqe = dax
+  Dqe = eye(nq, nq);
+  for iqe = 1:nq
     M(:,6 + iqe) = cosseroots.dynamics.idm( ...
         rod ...
       , t ...             # T
-      , cosseroots.state.kinematics(xk.g) ...
-      , cosseroots.state.joint(xe.q, [], Dqe(:,iqe)) ...
+      , makestate('Kinematics', g) ...
+      , makestate('Joint', q_, [], Dqe(:,iqe)) ...
       , F1 ...            # F1
     ) - FcQc;
   

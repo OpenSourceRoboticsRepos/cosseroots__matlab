@@ -1,9 +1,9 @@
-function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
+function [F0, Qa] = idm(rod, t, k, q, f1, options)%#codegen
 %% IDM Inverse dynamics model for integral kinematics
 %
-% F0QA = IDM(ROD, T, XK, XE, F1)
+% [F0, QA] = IDM(ROD, T, K, Q, F1)
 %
-% F0QA = IDM(ROD, T, XK, XE, F1, OPTIONS)
+% [F0, QA] = IDM(ROD, T, K, Q, F1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,12 +11,12 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate IDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -27,9 +27,10 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal external forces
-%                             QA  Ex1 vector of generalized internal stresses
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
+%
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
 %
 % See also:
 %   COSSEROOTS.KINEMATICS.FORWARD COSSEROOTS.KINEMATICS.BACKWARD ODESET
@@ -99,15 +100,15 @@ function F0Qa = idm(rod, t, xk, xe, f1, options)%#codegen
 
 %% Parse arguments
 
-% IDM(ROD, T, XK, XE, F1)
-% IDM(ROD, T, XK, XE, F1, OPTIONS)
+% IDM(ROD, T, K, Q, F1)
+% IDM(ROD, T, K, Q, F1, OPTIONS)
 narginchk(5, 6);
 
 % IDM(___)
-% F0QA = IDM(___)
-nargoutchk(0, 1);
+% [F0, QA] = IDM(___)
+nargoutchk(2, 2);
 
-% IDM(ROD, T, XK, XE, F1)
+% IDM(ROD, T, K, Q, F1)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -118,19 +119,14 @@ end
 
 % Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
 % solution at distal end (s = 1)
-y1    = cosseroots.kinematics.integral.forward(rod, t, xk, xe, options);
-xk_01 = cosseroots.state.kinematics(y1);
+k1   = cosseroots.kinematics.integral.forward(rod, t, k, q, options);
 
 % Transform force at distal end from world frame into body frame
-F1 = transpose(adg(quat2tform(tform2quat(xk_01.g(:,end))))) * f1;
+F1 = transpose(adg(quat2tform(tform2quat(k2tform(k1(:,end)))))) * f1;
 
 % Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
 % Note that s_0(1) == 1 and s_0(end) = 0
-y0 = cosseroots.kinematics.integral.backward(rod, t, xk_01, xe, F1, options);
-
-% Evaluate root wrench and generalized internal forces
-% Y0 = [ F0(6x1) , QA(Ex1) ]
-F0Qa = y0;
+[F0, Qa] = cosseroots.kinematics.integral.backward(rod, t, k1, q, F1, options);
 
 
 end

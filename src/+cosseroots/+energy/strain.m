@@ -1,17 +1,17 @@
-function e = strain(rod, xk, xe, mode, options)
+function e = strain(rod, k, q, mode, options)
 %% STRAIN
 %
-% STRAIN(ROD, XK, XE)
+% STRAIN(ROD, K, Q)
 %
-% STRAIN(ROD, XK, XE, MODE)
+% STRAIN(ROD, K, Q, MODE)
 %
-% STRAIN(ROD, XK, XE, MODE, OPTIONS)
+% STRAIN(ROD, K, Q, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   Y                       Rod state as [ G0 , Q , ETA0 , QDOT ]
 %
 %   MODE                    Flag how to calculate the energy using either
 %                           MATLAB's ODE function or INTEGRAL function. Possible
@@ -46,21 +46,21 @@ function e = strain(rod, xk, xe, mode, options)
 
 %% Parse arguments
 
-% STRAIN(ROD, XK, XE)
-% STRAIN(ROD, XK, XE, MODE)
-% STRAIN(ROD, XK, XE, MODE, OPTIONS)
+% STRAIN(ROD, K, Q)
+% STRAIN(ROD, K, Q, MODE)
+% STRAIN(ROD, K, Q, MODE, OPTIONS)
 narginchk(3, 5);
 
 % STRAIN(___)
 % E = STRAIN(___)
 nargoutchk(0, 1);
 
-% STRAIN(ROD, XK, XE)
+% STRAIN(ROD, K, Q)
 if nargin < 4 || isempty(mode)
   mode = [];
 end
 
-% STRAIN(ROD, XK, XE, MODE)
+% STRAIN(ROD, K, Q, MODE)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -69,8 +69,8 @@ end
 
 %% Algorithm
 
-e = cosseroots.energy.linear_strain(rod, xk, xe, mode, options) + ...
-    + cosseroots.energy.angular_strain(rod, xk, xe, mode, options);
+e =    cosseroots.energy.linear_strain(rod, k, q, mode, options) + ...
+    + cosseroots.energy.angular_strain(rod, k, q, mode, options);
 
 
 end

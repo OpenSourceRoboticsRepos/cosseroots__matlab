@@ -73,7 +73,7 @@ end
 %% Calculate
 
 % Number of generalized coordinates needed for reshaping
-nqe = rod.NQe;
+nq = rod.NQ;
 
 switch lower(mode)
   case 'ode'
@@ -81,7 +81,7 @@ switch lower(mode)
     [~, Kee] = ode45( ...
         @(s, ~) ode_rhs(rod, s) ...
       , [0, 1] ...
-      , zeros(nqe * nqe, 1) ...
+      , zeros(nq * nq, 1) ...
       , odeset(varargin{:}) ...
     );
     Kee = permute(Kee(end,:), [2, 1]);
@@ -98,7 +98,7 @@ switch lower(mode)
 end
 
 % Reshape into proper square matrix form
-Kee = reshape(Kee, nqe, nqe);
+Kee = reshape(Kee, nq, nq);
 
 
 end

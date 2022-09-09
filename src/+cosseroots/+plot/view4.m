@@ -1,7 +1,7 @@
-function varargout = view4(rod, s, xk, varargin)
+function varargout = view4(rod, s, k, varargin)
 %% VIEW4 Plot rod in a 4-viewport figure
 %
-% VIEW4(ROD, S, Y) uses path coordinate S and state Y instead of solution object
+% VIEW4(ROD, S, K) uses path coordinate S and state Y instead of solution object
 % SOL.
 %
 % VIEW4(FIG, ___) plots into figure identified by FIG instead of a new figure.
@@ -15,7 +15,7 @@ function varargout = view4(rod, s, xk, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7xS
 %                             eta     6xS
 %                             etadot  6xS
@@ -42,20 +42,22 @@ function varargout = view4(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% VIEW4(ROD, ...)
-% VIEW4(AX, ...)
+% VIEW4(ROD, S, K)
+% VIEW4(ROD, S, K, ___)
+% VIEW4(AX, ROD, S, K)
+% VIEW4(AX, ROD, S, K, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[hf, args, nargs] = figcheck(rod, s, xk, varargin{:});
+[hf, args, nargs] = figcheck(rod, s, k, varargin{:});
 
-% VIEW4(ROD, S, XK)
-% VIEW4(ROD, S, XK, Name, Value)
+% VIEW4(ROD, S, K)
+% VIEW4(ROD, S, K, Name, Value)
 if isempty(hf)
   narginchk(3, Inf);
 
-% VIEW4(FIG, ROD, S, XK)
-% VIEW4(FIG, ROD, S, XK, Name, Value)
+% VIEW4(FIG, ROD, S, K)
+% VIEW4(FIG, ROD, S, K, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -75,7 +77,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-xk = args{2};
+k = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -103,28 +105,28 @@ fargs = pop(kwargs, 'Top', {});
 
 % Plot center-line: ISO view
 hax = nexttile(ht);
-cosseroots.plot.rod(hax, rod, s, xk, kwargs.Args{:}, isoargs{:});
+cosseroots.plot.rod(hax, rod, s, k, kwargs.Args{:}, isoargs{:});
 viewiso(hax);
 cosseroots.plot.pretty(hax);
 hax.Title.String = 'ISO view';
 
 % Plot center-line: top view
 hax = nexttile(ht);
-cosseroots.plot.rod(hax, rod, s, xk, kwargs.Args{:}, targs{:});
+cosseroots.plot.rod(hax, rod, s, k, kwargs.Args{:}, targs{:});
 viewtop(hax);
 cosseroots.plot.pretty(hax);
 hax.Title.String = 'Top view';
 
 % Plot center-line: left view
 hax = nexttile(ht);
-cosseroots.plot.rod(hax, rod, s, xk, kwargs.Args{:}, largs{:});
+cosseroots.plot.rod(hax, rod, s, k, kwargs.Args{:}, largs{:});
 viewleft(hax);
 cosseroots.plot.pretty(hax);
 hax.Title.String = 'Left view';
 
 % Plot center-line: front view
 hax = nexttile(ht);
-cosseroots.plot.rod(hax, rod, s, xk, kwargs.Args{:}, fargs{:});
+cosseroots.plot.rod(hax, rod, s, k, kwargs.Args{:}, fargs{:});
 viewfront(hax);
 cosseroots.plot.pretty(hax);
 hax.Title.String = 'Front view';

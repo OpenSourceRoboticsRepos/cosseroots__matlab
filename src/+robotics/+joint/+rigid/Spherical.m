@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics.joint.rigid.RigidJoint
+classdef Spherical < robotics.joint.rigid.RigidJoint
   %% SPHERICAL
   
   
@@ -16,7 +16,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics
         , 'NQ'    , 4 + 0 ...
         , 'NQdot' , 3 + 0 ...
         , 'NQddot', 3 + 0 ...
-        , 'Q0'    , robotics.state.joint(quatunit(), zeros(3, 1), zeros(3, 1)) ...
+        , 'VisualShape', struct( ...  
+            'Pin'     , viz.body.Ball('Radius', 0.10) ...
+          , 'Bearing' , viz.body.Ball('Radius', 0.15) ...
+        ) ...
         , 'S', [ ...
             1 , 0 , 0 ; ...
             0 , 1 , 0 ; ...
@@ -62,43 +65,56 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Spherical < robotics
     end
     
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
+    function q = randQImpl(obj)
+      %% RANDQIMPL
       
       
       
-      % Deformation line of joint
-      obj.Canvas = plot3( ...
-          ax ...
-        , NaN, NaN, NaN ...
-        , 'LineStyle', '-' ...
-        , 'Color', [ 0.333 , 0.333 , 0.333 ] ...
-        , 'LineWidth', 3.5 ...
-      );
+      q = [ quatrand() ; twistrand() ; twistrand() ];
       
     end
     
     
-    function drawImpl(obj, g, q, varargin)
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = [ quatunit() ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       
       
       
-      [Rl, pl] = tform2cart(g);
-      [Rr, pr] = tform2cart(tformmult(g, tform(obj, q)));
+      % Group for joint's components
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
       
-      % Corner points of axis
-      Xa = [ pl(1,:) , pr(1,:) ];
-      Ya = [ pl(2,:) , pr(2,:) ];
-      Za = [ pl(3,:) , pr(3,:) ];
+      % Get transformation of right side
+      gj = tform(obj, q);
       
-      % Set axis of joint
-      set( ...
-          obj.Canvas ...
-        , 'XData', Xa ...
-        , 'YData', Ya ...
-        , 'ZData', Za ...
-      );
+      % Draw pin
+      hp = draw(obj.VisualShape.Pin, ax, 'Tag', 'Pin');
+      set(hp, 'Parent', h);
+      
+      % Draw bearing
+      hbr = hgtransform(ax, 'Tag', 'BearingTransformation', 'Parent', h, 'Matrix', tform2tmat(gj));
+      hb = draw(obj.VisualShape.Bearing, ax, 'Tag', 'Bearing');
+      set(hb, 'Parent', hbr);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
+      
+      
+      
+      set(h, 'Matrix', tform2tmat(g));
+      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, q)));
       
     end
     

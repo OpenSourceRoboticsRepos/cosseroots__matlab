@@ -1,13 +1,13 @@
-function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
+function vy1 = forward(rod, t, k, q, vk, vq, options)%#codegen
 %% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, VXK, VXE) calculates the variation of the backwards
-% projection for a given distal state XK, elastic coordinates state XE, the
-% variation of kinematic quantities quantities VXK, and of elastic coordinates
-% VXE.
+% FORWARD(ROD, T, K, Q, VK, VQ) calculates the variation of the backwards
+% projection for a given distal state K, elastic coordinates state Q, the
+% variation of kinematic quantities quantities VK, and of elastic coordinates
+% VQ.
 %
-% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS) passes structure OPTIONS of
-% additional solver options to the underlying ODE integrator.
+% FORWARD(ROD, T, K, Q, VK, VQ, OPTIONS) passes structure OPTIONS of additional
+% solver options to the underlying ODE integrator.
 %
 % Inputs:
 %
@@ -15,22 +15,22 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   XK                      Kinematic structure with fields
+%   K                       Kinematic structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematics variation structure with fields
+%   VK                      Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -78,15 +78,15 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE, VXK, VXE)
-% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS)
+% FORWARD(ROD, T, K, Q, VK, VQ)
+% FORWARD(ROD, T, K, Q, VK, VQ, OPTIONS)
 narginchk(6, 7);
 
 % FORWARD(___)
 % VY1 = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE, VXK, VXE)
+% FORWARD(ROD, T, K, Q, VK, VQ)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -101,8 +101,8 @@ fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.forward']);
 vy1 = fun( ...
     rod ...
   , t ...
-  , xk, xe ...
-  , vxk, vxe ...
+  , k, q ...
+  , vk, vq ...
   , options ...
 );
 

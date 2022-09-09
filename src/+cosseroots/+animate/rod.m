@@ -163,12 +163,8 @@ tt = fps2t(fps, t(1), t(end));
 
 % Reduce time and state vector to only the values matching the timer's times
 t = t(indt);
-x.g      = x.g(:,indt);
-x.eta    = x.eta(:,indt);
-x.etadot = x.etadot(:,indt);
-q.q     = q.q(:,indt);
-q.qdot  = q.qdot(:,indt);
-q.qddot = q.qddot(:,indt);
+x = x(:,indt);
+q = q(:,indt);
 nt = numel(t);
 
 
@@ -196,18 +192,9 @@ yf = nan(4 + 3, ns, nt);
 
 % Prepare all data
 parfor it = 1:nt
-  % Build state vector
-  x_ = cosseroots.state.kinematics(x.g(:,it), x.eta(:,it));
-  q_ = cosseroots.state.joint(q.q(:,it), q.qdot(:,it));
-  
   % Reconstruct rod shape
-  xs = cosseroots.state.kinematics( ...
-    cosseroots.kinematics.reconstruction(rod, t(it), x_, q_, s) ...
-  );
+  yf(:,:,it) = k2tform(cosseroots.kinematics.reconstruction(rod, t(it), x(:,it), q(:,it), s));
   
-  % And stack data into array
-  yf(:,:,it) = xs.g;
-
 end
 
 % Build user data of timer object

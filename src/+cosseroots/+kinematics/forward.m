@@ -1,12 +1,12 @@
-function y1 = forward(rod, t, xk, xe, options)%#codegen
+function y1 = forward(rod, t, k, q, options)%#codegen
 %% FORWARD Perform forward integration of kinematic quantities
 %
-% Y1 = FORWARD(ROD, T, XK, XE)  integrates the forward ODE on the increasing
-% interval S = [ 0.0 , 1.0 ] for proximal state XK and elastic coordinates XE.
+% Y1 = FORWARD(ROD, T, K, Q)  integrates the forward ODE on the increasing
+% interval S = [ 0.0 , 1.0 ] for proximal state K and elastic coordinates Q.
 %
-% Y1 = FORWARD(ROD, T, XK, XE, OPTIONS) additionally passes options
-% structure to the underlying integrator. Depending on the rod body's
-% configuration, this is either ODESPEC or ODE45.
+% Y1 = FORWARD(ROD, T, K, Q, OPTIONS) additionally passes options structure to
+% the underlying integrator. Depending on the rod body's configuration, this is
+% either ODESPEC or ODE45.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -18,12 +18,12 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -100,15 +100,15 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE)
-% FORWARD(ROD, T, XK, XE, OPTIONS)
+% FORWARD(ROD, T, K, Q)
+% FORWARD(ROD, T, K, Q, OPTIONS)
 narginchk(4, 5);
 
 % FORWARD(___)
 % Y = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, K, Q)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -123,8 +123,8 @@ fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']);
 y1 = fun( ...
     rod ...
   , t ...
-  , xk ...
-  , xe ...
+  , k ...
+  , q ...
   , options ...
 );
 

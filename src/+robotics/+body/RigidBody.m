@@ -1,5 +1,5 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics.body.Body ...
-    & matlab.mixin.Drawable
+classdef RigidBody < robotics.body.Body ...
+    & viz.mixin.Drawable
   %% RIGIDBODY
   % 
   %   ExternalForce
@@ -26,9 +26,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
-    
-    % Visual shape object
-    VisualShape (1, 1)
     
     % Spatial inertia matrix
     SpatialInertiaMatrix (6, 6) double
@@ -70,14 +67,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
       
       % Construct object
       obj@robotics.body.Body();
-      obj@matlab.mixin.Drawable();
+      obj@viz.mixin.Drawable();
       
       % Set defaults
+      vs = viz.body.PointMass();
       set( ...
           obj ...
         , 'ExternalForce'         , robotics.force.Void() ...
-        , 'VisualShape'           , visualization.shape.PointMass() ...
-        , 'SpatialInertiaMatrix'  , eye(6, 6) ...
+        , 'VisualShape'           , vs ...
+        , 'SpatialInertiaMatrix'  , spatialinertiamatrix(vs, 1) ...
       );
       
       % Set user-defined properties
@@ -85,41 +83,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
         set(obj, varargin{:});
       end
     
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CONSTRUCTORS
-  methods ( Static )
-    
-    function obj = massless(varargin)
-      %% MASSLESS
-      
-      
-      
-      obj = robotics.body.RigidBody( ...
-          'SpatialInertiaMatrix', zeros(6, 6) ...
-        , varargin{:} ...
-      );
-      
-    end
-    
-    
-    function obj = unitcuboid(varargin)
-      %% UNITCUBOID
-      
-      
-      
-      g = visualization.shape.Cuboid.cube(1.0);
-      
-      obj = robotics.body.RigidBody( ...
-          'VisualShape'           , g ...
-        , 'SpatialInertiaMatrix'  , blkdiag(eye(3, 3), g.InertiaTensor) ...
-        , varargin{:} ...
-      );
-      
     end
     
   end
@@ -162,63 +125,77 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidBody < robotics
   
   
   
-  %% MIXIN METHODS
+  %% SETTERS
+  methods
+    
+    function set.ExternalForce(obj, v)
+      %% EXTERNALFORCE
+      
+      
+      if ~isempty(v)
+        v.Parent = obj;
+      end
+      
+      obj.ExternalForce = v;
+      
+    end
+    
+  end
+  
+  
+  
+  %% VISUALIZATION METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
+    function n = narginImpl(obj)
+      %% NARGINIMPL
       
       
       
-      % Default value for canvas
-      hc = gobjects(1, 0);
-      
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Create canvas for visual shape
-        canvas(obj.VisualShape, ax, varargin{:});
-        
-        % Append canvas
-        hc = [ hc , obj.VisualShape.Canvas ];
-        
-      end
-      
-      % If body has an external force
-      if ~isempty(obj.ExternalForce)
-        % Create canvas for external force
-        canvas(obj.ExternalForce, ax, varargin{:});
-        
-        % Append canvas
-        hc = [ hc , obj.ExternalForce.Canvas ];
-        
-      end
-      
-      % Set body's canvas to the visual shape's canvas
-      obj.Canvas = hggroup();
-      set(hc, 'Parent', obj.Canvas);
+      % DRAW(BDY, T, G)
+      n = 2;
       
     end
     
     
-    function drawImpl(obj, t, g, varargin)
+    function h = drawImpl(obj, ax, t, g)
       %% DRAWIMPL
       
       
       
-      % Convert geometric transformation into position and rotation
-      [R, p] = tform2cart(g);
+      % Create a hg transform object to draw into
+      h = hgtransform(ax);
       
-      % If body has a visual shape defined
-      if ~isempty(obj.VisualShape)
-        % Draw visual shape
-        draw(obj.VisualShape, p, R, varargin{:});
-        
-      end
+      % Draw the visual shape
+      hh = draw(obj.VisualShape, ax);
       
-      % If body has an external force
-      if ~isempty(obj.ExternalForce)
-        % Draw external force
-        draw(obj.ExternalForce, obj, t, robotics.state.kinematics(g), varargin{:});
+      % Link visual shape to the transformation object
+      set(hh, 'Parent', h);
+      
+      % Translate visual shape to its position
+      set(h, 'Matrix', tform2tmat(g));
+      
+    end
+    
+    
+    function h = redrawImpl(obj, h, t, g)
+      %% REDRAWIMPL
+      
+      
+      
+      % Translate visual shape to the center of the body
+      set(h, 'Matrix', tform2tmat(g));
+      
+    end
+    
+    
+    function styleImpl(obj, h, varargin)
+      %% STYLEIMPL
+      
+      
+      
+      if nargin > 2
+        style(obj.VisualShape, h.Children, varargin{:});
         
       end
       

@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.joint.rigid.RigidJoint
+classdef Free < robotics.joint.rigid.RigidJoint
   %% FREE
   
   
@@ -16,7 +16,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
         , 'NQ'    , 4 + 3 ...
         , 'NQdot' , 3 + 3 ...
         , 'NQddot', 3 + 3 ...
-        , 'Q0'    , robotics.state.joint(tformunit(), twistzero(), twistzero()) ...
         , 'S', [ ...
             1 , 0 , 0 , 0 , 0 , 0 ; ...
             0 , 1 , 0 , 0 , 0 , 0 ; ...
@@ -55,18 +54,38 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Free < robotics.join
     end
     
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
+    function q = randQImpl(obj)
+      %% RANDQIMPL
       
       
       
-      obj.Canvas = gobjects(1, 0);
+      q = [ tformrand() ; twistrand() ; twistrand() ];
       
     end
     
     
-    function drawImpl(obj, g, q, varargin)
+    function q = q0Impl(obj)
+      %% Q0IMPL
+      
+      
+      
+      q = [ tformzero() ; twistzero() ; twistzero() ];
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
+      
+      
+      
+      h = hggroup(ax, 'Tag', obj.Code);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
       
       
       

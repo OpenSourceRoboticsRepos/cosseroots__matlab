@@ -1,12 +1,12 @@
-function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
+function vy1 = forward(rod, t, k, q, vk, vq, options)%#codegen
 %% FORWARD Calculate the variation of the forward projection
 %
-% FORWARD(ROD, T, XK, XE, VXK, VXE) calculates the variation of the backwards
-% projection for a given distal state XK, elastic coordinates state XE, the
-% variation of kinematic quantities quantities VXK, and of elastic coordinates
-% VXE.
+% FORWARD(ROD, T, K, Q, VK, VQ) calculates the variation of the backwards
+% projection for a given distal state K, elastic coordinates state Q, the
+% variation of kinematic quantities quantities VK, and of elastic coordinates
+% VQ.
 %
-% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS) passes structure OPTIONS of
+% FORWARD(ROD, T, K, Q, VK, VQ, OPTIONS) passes structure OPTIONS of
 % additional solver options to the underlying ODExy integrator.
 %
 % Inputs:
@@ -15,22 +15,22 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 %
 %   T                       Scalar time at which to evaluate forward kinematics.
 %
-%   XK                      Kinematic structure with fields
+%   K                       Kinematic structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXK                     Kinematics variation structure with fields
+%   VK                      Kinematics variation structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -71,15 +71,15 @@ function vy1 = forward(rod, t, xk, xe, vxk, vxe, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE, VXK, VXE)
-% FORWARD(ROD, T, XK, XE, VXK, VXE, OPTIONS)
+% FORWARD(ROD, T, K, Q, VK, VQ)
+% FORWARD(ROD, T, K, Q, VK, VQ, OPTIONS)
 narginchk(6, 7);
 
 % FORWARD(___)
 % VY1 = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE, VXK, VXE)
+% FORWARD(ROD, T, K, Q, VK, VQ)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -96,38 +96,33 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Number of elastic coordinates of rod
-nqe = rod.NQe;
-% Number of variations
-nv  = size(vxk.zeta, 2);
+% Number of...
+nq = rod.NQ;
+nv = size(vk, 2);
 
 % Parameter structure
-p_ = struct('rod', [], 'time', t, 'nqe', rod.NQe, 'nv', nv);
-p_.rod = rod;
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+  , 'nv'   , nv ...
+);
 
 
 
 %% Integration
 
 % Initialize state of integration
-xk_0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
-];
+k_0 = hslice(k, 2, 1);
 
 % State vector of initial variations
-vxk_0 = [ ...
-  vxk.zeta ; ...
-  vxk.eta ; ...
-  vxk.etadot ; ...
-];
+vk_0 = hslice(vk, 3, 1);
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
 x0 = [ ...
-   xk_0(:) ; ...
-  vxk_0(:) ; ...
+   k_0(:) ; ...
+  vk_0(:) ; ...
 ];
 
 % Span of integration
@@ -139,7 +134,7 @@ sspan = [ 0.0 , 1.0 ];
   , sspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, vxe, p_ ...
+  , q, vq, p_ ...
 );
 
 
@@ -147,13 +142,13 @@ sspan = [ 0.0 , 1.0 ];
 %% Make Outputs
 
 % Y = FORWARD(___)
-vy1 = reshape(yout(end,(19 + 1):end), 18, nv);
+vy1 = reshape(yout(end,20:end), 18, nv);
 
 
 end
 
 
-function dxds = odewrapper(s, x, xe, vxe, p)
+function dxds = odewrapper(s, x, q, vq, p)
 %% ODEWRAPPER
 %
 % Inputs:
@@ -162,12 +157,12 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 %
 %   X                      (19*(7+E))x1 array of states.
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                     Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -183,41 +178,41 @@ function dxds = odewrapper(s, x, xe, vxe, p)
 
 
 % Forward kinematics state structure
-xk = cosseroots.state.kinematics(x(1:19));
+k = makestate('kinematics', x(1:19), []);
 
 % Forward variation state struture
-vxk = cosseroots.state.variation.kinematics(reshape(x((19 + 1):end), 18, p.nv));
+vk = makestate('KinematicsVariation', reshape(x(20:end), 18, p.nv), []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , j2q(q), j2qdot(q), j2qddot(q) ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot, xiddot);
+d = makestate('deformation', xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
     p.rod ...
   , s ...
-  , xe, vxe ...
+  , q, vq ...
 );
 
 % Build state structure of deformation variation
 % 6 x V x N
-vxd = cosseroots.state.variation.deformation(vxi, vxidot, vxiddot);
+vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
 
 % Call ODE for forward kinematics
-dxkds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
+dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
 % Call ODE for forward variation
-dvxkds = cosseroots.ode.variation.forward(s, xk, xd, vxk, vxd, p);
+dvkds = cosseroots.ode.variation.forward(s, k, d, vk, vd, p);
 
 % Build total change of state
 dxds = [ ...
-  dxkds(:) ; ...
-  dvxkds(:) ; ...
+  dkds(:) ; ...
+  dvkds(:) ; ...
 ];
 
 

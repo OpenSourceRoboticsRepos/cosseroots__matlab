@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.force.Force
+classdef Gravity < robotics.force.Force
   %% GRAVITY
   
   
@@ -26,12 +26,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.f
   
   
   %% EVALUATION METHODS
-  methods
+  methods ( Access = protected )
     
-    function F = value(obj, bdy, t, x)
-      %% VALUE
+    function F = valueImpl(obj, ~, t, k)
+      %% VALUEIMPL
       %
-      % F = VALUE(OBJ, BODY, T, X)
+      % F = VALUEIMPL(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -41,7 +41,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.f
       % 
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -51,16 +51,17 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.f
       %   F                 6x1 array of forces on body.
       
       
+      bdy = obj.Parent;
       
-      F = pagemult(permute(adg(quat2tform(tform2quat(x.g))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
+      F = pagemult(permute(adg(quat2tform(tform2quat(k2tform(k)))), [2, 1, 3]), bdy.SpatialInertiaMatrix * bdy.Gravity);
       
     end
     
     
-    function vF = variation(obj, bdy, t, x, vx)
-      %% VARIATION
+    function vF = variationImpl(obj, ~, t, k, vk)
+      %% VARIATIONIMPL
       %
-      % VF = VARIATION(OBJ, BODY, T, X, VX)
+      % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -70,12 +71,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.f
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -87,7 +88,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Gravity < robotics.f
       
       
       % Variation of the gravitational force
-      vF = -adaty(value(obj, bdy, t, x)) * ang2twist(twist2ang(vx.zeta));
+      vF = -adaty(value(obj, [], t, k)) * ang2twist(twist2ang(vk2zeta(vk)));
       
     end
     

@@ -1,14 +1,14 @@
-function [x, j] = forward(mdl, t, q, options)
+function [kj, kl] = forward(mdl, t, q, options)%#codegen
 %% FORWARD Forward kinematics projection of a kinematic tree.
 % 
-% X = FORWARD(MDL, T, Q) returns the bodies' absolute kinematics states X at
-% time T given the joint states Q.
+% KJ = FORWARD(MDL, T, Q) returns the joints' absolute kinematics states K at
+% time T given the system's joint states Q.
 %
-% X = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
+% KJ = FORWARD(___, OPTIONS) passes additional options to underlying kinematics
 % algorithms.
 % 
-% [X, J] = FOWARD(___) also returns each joint's kinematic transformation state
-% in J.
+% [KJ, KL] = FOWARD(___) also returns each joint's local kinematic transformation
+% in L.
 %
 % Inputs:
 %
@@ -26,12 +26,14 @@ function [x, j] = forward(mdl, t, q, options)
 %
 % Outputs:
 %
-%   X                       Structure array of body kinematics with fields
+%   KJ                      Structure array of joint kinematic states with
+%                           fields
 %                             g       6xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   J                       Structure array of joint kinematics with fields
+%   KL                      Structure array of joints' local kinematics with
+%                           fields
 %                             g       6xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -40,8 +42,10 @@ function [x, j] = forward(mdl, t, q, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-23
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Update H1 documentation to be more concise about notation
 %   2022-08-23
 %       * Update H1 documentation
 %   2022-08-10
@@ -58,8 +62,8 @@ function [x, j] = forward(mdl, t, q, options)
 narginchk(3, 4);
 
 % FORWARD(___)
-% X = FORWARD(___)
-% [X, J] = FORWARD(___)
+% KJ = FORWARD(___)
+% [KJ, KL] = FORWARD(___)
 nargoutchk(0, 2);
 
 % FORWARD(MLD, T, Q)
@@ -72,16 +76,18 @@ end
 %% Setup
 
 % Number of ...
-nt = numel(t);
 nj = mdl.NJoints;
 
 % World configuration
-xw = mdl.World.X0;
-x0 = robotics.state.kinematics(tformunit(nt));
+kw = mdl.World.X0;
+k0 = makestate('kinematics');
 
-% Structure array of joint kinematics states and body kinematics states
-j = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
-x = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
+% Array of joint kinematics states KJ and of joint kinematic transformations KL
+kj_ = cell(1, nj);
+kl_ = cell(1, nj);
+
+% Split big joint state vector into smaller chunks per joint
+q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 
 
 
@@ -90,55 +96,62 @@ x = repmat(robotics.state.kinematics(tformunit(nt)), 1, nj);
 % Forward recursion
 for ij = 1:1:nj
   % Joint object
-  j_ = mdl.Joint{ij};
+  jnt_ = mdl.Joint{ij};
   
-  % Joint tree configuration
-  jt = mdl.Tree(ij);
+  % Branch configuration
+  brnch_ = mdl.Tree(ij);
   
   % Parent body's index
-  p = jt.Parent;
-  
-  % Parent is another body
-  if p ~= 0
-    xp = x(p);
+  prnt_ = brnch_.Parent;
   
   % Parent is world
+  if prnt_ < 1
+    kp_ = kw;
+  
+  % Parent is another body
   else
-    xp = xw;
+    kp_ = kj_{prnt_};
   
   end
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    j(ij) = robotics.state.kinematics( ...
-      cosseroots.kinematics.forward( ...
-          j_ ...
-        , t ...
-        , x0, q(ij) ...
-        , options ...
-      ) ...
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+    kl_{ij} = cosseroots.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , k0, q_{ij} ...
+      , options ...
     );
   
   % Rigid joint transformation
   else
-    j(ij) = robotics.state.kinematics( ...
-      robotics.joint.kinematics.forward( ...
-          j_ ...
-        , t ...
-        , xp, q(ij) ...
-        , options ...
-      ) ...
+    kl_{ij} = robotics.joint.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , kp_, q_{ij} ...
+      , options ...
     );
     
   end
   
   % Child body transformation
-  x(ij) = robotics.state.kinematics( ...
-    robotics.rnea.kinematics.forward( ...
-        jt, xp, j(ij) ...
-    ) ...
+  kj_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kp_, kl_{ij} ...
   );
 
+end
+
+
+
+%% Make outputs
+
+% KJ = FORWARD(___)
+kj = cat(2, kj_{:});
+
+% [KJ, KL] = FORWARD(___)
+if nargout > 1
+  kl = cat(2, kl_{:});
+  
 end
 
 

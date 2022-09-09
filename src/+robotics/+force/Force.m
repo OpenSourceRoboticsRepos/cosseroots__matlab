@@ -1,7 +1,15 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
-    & matlab.mixin.SetGet ...
-    & matlab.mixin.Drawable
+classdef Force < handle ...
+    & matlab.mixin.SetGet
   %% FORCE
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Parent (1, :)
+    
+  end
   
   
   
@@ -13,9 +21,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
       
       
       
+      % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
-      obj@matlab.mixin.Drawable();
+      
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Parent', [] ...
+      );
       
     end
     
@@ -24,12 +38,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
   
   
   %% GENERAL METHODS
-  methods
+  methods ( Sealed )
     
-    function F = value(obj, bdy, t, x)
+    function F = value(obj, varargin)
       %% VALUE
       %
-      % F = VALUE(OBJ, BODY, T, X)
+      % F = VALUE(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -39,7 +53,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
       % 
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -50,15 +64,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
       
       
       
-      F = zeros(6, 1);
+      F = valueImpl(obj, varargin{:});
       
     end
     
     
-    function vF = variation(obj, bdy, t, x, vx)
+    function vF = variation(obj, varargin)
       %% VARIATION
       %
-      % VF = VARIATION(OBJ, BODY, T, X, VX)
+      % VF = VARIATION(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -68,12 +82,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -84,7 +98,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
       
       
       
-      vF = zeros(6, size(vx.zeta, 2));
+      vF = variationImpl(obj, varargin{:});
       
     end
     
@@ -92,85 +106,25 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Force < handle ...
   
   
   
-  %% MIXIN METHODS
+  %% INTERNAL IMPLEMENTATION METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
       
       
       
-      % Create canvas
-      obj.Canvas = [ ...
-        quiver3( ...
-            ax ...
-          , NaN, NaN, NaN ...
-          , NaN, NaN, NaN ...
-          , 'LineStyle', '-' ...
-          , 'Color', [ 0.301 , 0.745 , 0.933 ] ...
-          , 'MaxHeadSize', 0.6 ...
-          , 'AutoScale', 'off' ...
-          , 'Tag', 'Moment' ...
-        ) ...
-        quiver3( ...
-            ax ...
-          , NaN, NaN, NaN ...
-          , NaN, NaN, NaN ...
-          , 'LineStyle', '-' ...
-          , 'Color', [ 0.850 , 0.325 , 0.098 ] ...
-          , 'MaxHeadSize', 0.8 ...
-          , 'AutoScale', 'off' ...
-          , 'Tag', 'Force' ...
-        ) ...
-      ];
+      F = zeros(6, numel(t));
       
     end
     
     
-    function drawImpl(obj, bdy, t, x, varargin)
-      %% DRAWIMPL
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
       
       
       
-      % Get value of force in body coordinates
-      F = transpose(adg(quat2tform(tform2quat(x.g)))) * value(obj, bdy, t, x);
-      
-      % Get rotation and position
-      p = tform2trans(x.g);
-      
-      % Indices of forces
-      ind = [ ...
-          [ 1 ; 2 ; 3 ] ...
-        , [ 4 ; 5 ; 6 ] ...
-      ];
-      
-      % Loop over both couples
-      for ic = 1:2
-        % Get indices of couple
-        ind_ = ind(:,ic);
-        
-        % Get force
-        F_ = F(ind_);
-        % Magnitude of force
-        mF_ = norm(F_);
-        if isclose(mF_, 0)
-          mF_ = 1.0;
-        end
-        % Normalize the force
-        F_ = F_ ./ mF_;
-        
-        % Update couple
-        set( ...
-            obj.Canvas(ic) ...
-          , 'XData', p(1) - F_(1) ...
-          , 'YData', p(2) - F_(2) ...
-          , 'ZData', p(3) - F_(3) ...
-          , 'UData', F_(1) ...
-          , 'VData', F_(2) ...
-          , 'WData', F_(3) ...
-          , 'LineWidth', 1.5 + log(sqrt(mF_)) ...
-        );
-      end
+      vF = zeros(6, size(vk, 2), numel(t));
       
     end
     

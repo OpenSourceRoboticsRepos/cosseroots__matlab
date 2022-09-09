@@ -1,22 +1,22 @@
-function e = kinetic(rod, xk, xe, mode, options)
+function e = kinetic(rod, k, q, mode, options)
 %% KINETIC
 %
-% KINETIC(ROD, XK, XE)
+% KINETIC(ROD, K, Q)
 %
-% KINETIC(ROD, XK, XE, MODE)
+% KINETIC(ROD, K, Q, MODE)
 %
-% KINETIC(ROD, XK, XE, MODE, OPTIONS)
+% KINETIC(ROD, K, Q, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   XK                      Kinematic state structure with fields
+%   K                      Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                      Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -56,21 +56,21 @@ function e = kinetic(rod, xk, xe, mode, options)
 
 %% Parse arguments
 
-% KINETIC(ROD, XK, XE)
-% KINETIC(ROD, XK, XE, MODE)
-% KINETIC(ROD, XK, XE, MODE, OPTIONS)
+% KINETIC(ROD, K, Q)
+% KINETIC(ROD, K, Q, MODE)
+% KINETIC(ROD, K, Q, MODE, OPTIONS)
 narginchk(3, 5);
 
 % KINETIC(___)
 % E = KINETIC(___)
 nargoutchk(0, 1);
 
-% KINETIC(ROD, XK, XE)
+% KINETIC(ROD, K, Q)
 if nargin < 4 || isempty(mode)
   mode = [];
 end
 
-% KINETIC(ROD, XK, XE, MODE)
+% KINETIC(ROD, K, Q, MODE)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -83,7 +83,7 @@ end
 % cross-section of the rod i.e., we need to get the solution of ETA at every S.
 % Thus, we reconstruct the rod's state for the given configuration and then
 % calculate the kinetic energy
-sol = cosseroots.kinematics.reconstruction(rod, xk, xe);
+sol = cosseroots.kinematics.reconstruction(rod, k, q);
 
 % Dispatch to private method
 e = integrate_energy( ...
@@ -109,8 +109,7 @@ if isempty(sel)
 end
 
 % Evaluate velocities at current path coordinate
-xk = cosseroots.state.reconstruction(deval(sol, s));
-eta = xk.eta;
+eta = k2eta(deval(sol, s));
 
 % And change of velocities
 deds = 0.5 .* transpose(eta) * rod.SpatialInertiaMatrix * eta;

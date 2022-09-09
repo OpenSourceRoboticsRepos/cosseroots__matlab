@@ -1,7 +1,7 @@
-function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
+function ddxdt = rhs(rod, t, k, q, p)%#codegen
 %% RHS Right-hand side of first-order ODE of rod forward dynamics
 %
-% DDXDT = RHS(ROD, T, XK, XE, P) calculates the right-hand side of the
+% DDXDT = RHS(ROD, T, K, Q, P) calculates the right-hand side of the
 % second-order ODE of forward dynamics.
 %
 % Inputs:
@@ -10,12 +10,12 @@ function ddxdt = rhs(rod, t, xk, xe, p)%#codegen
 %
 %   T                       Scalar time for which to calculate right hand side.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -102,7 +102,7 @@ if isempty(z6)
   z6 = [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ];
 end
 
-% RHS(ROD, T, XK, XE, P)
+% RHS(ROD, T, K, Q, P)
 narginchk(5, 5);
 
 % RHS(___)
@@ -115,13 +115,13 @@ nargoutchk(0, 1);
 
 % Vector of generalized external acceleration forces
 F0Qa = [ ...
-  transpose(adg(quat2tform(tform2quat(xk.g)))) * p.F0 ; ...
+  transpose(adg(quat2tform(tform2quat(k.g)))) * p.F0 ; ...
   p.Qad ; ...
 ];
 
 % Call the inverse NE algorithm to calculate constant and velocity-dependent
 % forces
-[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, xk, xe, p.F1);
+[FcQc, FvQv] = cosseroots.dynamics.lagrangian(rod, t, k, q, p.F1);
 
 % Calculate right-hand side
 ddxdt = F0Qa + ...

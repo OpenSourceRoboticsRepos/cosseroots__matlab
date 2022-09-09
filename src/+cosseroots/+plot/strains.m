@@ -53,13 +53,13 @@ narginchk(1, Inf);
 % Get axes handle, if exists
 [ax, args, nargs] = axescheck(rod, s, xe, varargin{:});
 
-% STRAINS(ROD, S, QE)
-% STRAINS(ROD, S, QE, Name, Value)
+% STRAINS(ROD, S, Q)
+% STRAINS(ROD, S, Q, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
 
-% STRAINS(AX, ROD, S, QE)
-% STRAINS(AX, ROD, S, QE, Name, Value)
+% STRAINS(AX, ROD, S, Q)
+% STRAINS(AX, ROD, S, Q, Name, Value)
 else
   narginchk(4, Inf);
   

@@ -1,6 +1,7 @@
 %#ok<*MCSUP>
 classdef Model < handle ...
-    & matlab.mixin.SetGet
+    & matlab.mixin.SetGet ...
+    & viz.mixin.Animatable
   %% MODEL
   
   
@@ -52,11 +53,12 @@ classdef Model < handle ...
     % Kinematic tree
     Tree (1, :) struct
     
-    % Initial state of all joints
-    Q0 (1, :) struct
-    
     % Whether model is floating base or not
     FloatingBase (1, 1) logical
+    FixedBase (1, 1) logical
+    
+    % Index of structs
+    Index (1, :) struct
     
     % Number of bodies
     NBodies (1, 1) double
@@ -100,6 +102,7 @@ classdef Model < handle ...
       % Construct object
       obj@handle();
       obj@matlab.mixin.SetGet();
+      obj@viz.mixin.Animatable();
       
       % Set defaults
       set( ...
@@ -127,21 +130,39 @@ classdef Model < handle ...
       obj.NQddot = sum(cellfun(@(j) j.NQddot, obj.Joint));
       obj.NV = obj.NQddot;
       
-      % Create array of initial joint values
-      obj.Q0 = cellfun(@(j) j.Q0, obj.Joint);
+      % Create indices of where the joint's statesare inside the state vecotr
+      obj.Index = repmat(struct('Q', [], 'Qdot', [], 'Qddot', [], 'VQ', [], 'VQdot', [], 'VQddot', []), 1, obj.NJoints);
+      off = [ 0 , obj.NQ , obj.NQ + obj.NQdot , 0 * obj.NV , 1 * obj.NV , 2 * obj.NV ];
+      % Loop over all joints: we will stack the states as [ Q , QDOT , QDDOT ]
+      % for all joints
+      for ij = 1:obj.NJoints
+        % Get joint
+        j_ = obj.Joint{ij};
+        
+        % Set its indices
+        obj.Index(ij).Q      = off(1) + (1:j_.NQ);
+        obj.Index(ij).Qdot   = off(2) + (1:j_.NQdot);
+        obj.Index(ij).Qddot  = off(3) + (1:j_.NQddot);
+        obj.Index(ij).VQ     = off(4) + (1:j_.NQddot);
+        obj.Index(ij).VQdot  = off(5) + (1:j_.NQddot);
+        obj.Index(ij).VQddot = off(6) + (1:j_.NQddot);
+        
+        % And advance the offsets
+        off = off + [ j_.NQ , j_.NQdot , j_.NQddot , j_.NQddot , j_.NQddot , j_.NQddot ];
+        
+      end
       
       % Ensure world has right sized of variations
-      obj.World.vX0 = robotics.state.variation.kinematics( ...
-          zeros(6, obj.NV) ...
-        , zeros(6, obj.NV) ...
-        , zeros(6, obj.NV) ...
-      );
+      obj.World.vX0 = repmat(makestate('KinematicsVariation'), [ 1 , obj.NV ]);
       
       % Set floating base property based on type of first joint
       if obj.NJoints && isequal(char(obj.Joint{1}.Code), 'F')
         obj.FloatingBase = true;
         
       end
+      % Negate the property of being a floating base to get info about it being
+      % a fixed base
+      obj.FixedBase = ~obj.FloatingBase;
       
     end
     
@@ -161,12 +182,6 @@ classdef Model < handle ...
       
     end
     
-  end
-  
-  
-  
-  %% GETTERS
-  methods
     
     function v = get.GravityDirection(obj)
       %% GET.GRAVITYDIRECTION
@@ -233,6 +248,212 @@ classdef Model < handle ...
       % Ensure gravity points in the original direction but with a different
       % scale
       obj.Gravity = gc .* obj.GravityDirection;
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function q = randQ(obj)
+      %% RANDQ
+      
+      
+      
+      % Initialize state vector
+      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
+      
+      % Loop over each joint
+      for ij = 1:obj.NJoints
+        % Get the joint's initial state
+        qr_ = randQ(obj.Joint{ij});
+        % Its indices in the global state vector
+        ind = obj.Index(ij);
+        
+        % And push data in
+        q(ind.Q)     = j2q(qr_);
+        q(ind.Qdot)  = j2qdot(qr_);
+        q(ind.Qddot) = j2qddot(qr_);
+        
+      end
+      
+    end
+    
+    
+    function q = q0(obj)
+      %% Q0
+      
+      
+      
+      % Initialize state vector
+      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
+      
+      % Loop over each joint
+      for ij = 1:obj.NJoints
+        % Get the joint's initial state
+        q0_ = q0(obj.Joint{ij});
+        % Its indices in the global state vector
+        ind = obj.Index(ij);
+        
+        % And push data in
+        q(ind.Q)     = j2q(q0_);
+        q(ind.Qdot)  = j2qdot(q0_);
+        q(ind.Qddot) = j2qddot(q0_);
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% MIXIN METHODS
+  methods ( Access = protected )
+    
+    function n = narginImpl(obj)
+      %% NARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T, Q)
+      n = 2;
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, t, q)
+      %% DRAWIMPL
+      
+      
+      
+      % Group for the whole model
+      h = hgtransform(ax, 'Tag', 'Model');
+      
+      % Group for all bodies and all joints
+      hb = hggroup(ax, 'Parent', h, 'Tag', 'Body');
+      hj = hggroup(ax, 'Parent', h, 'Tag', 'Joint');
+      
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % World configuration
+      kw = obj.World.X0;
+      % Set world transformation
+      set(h, 'Matrix', tform2tmat(k2tform(kw)));
+      
+      % Reconstruct states of each joint
+      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
+      
+      % Loop over each body and plot it
+      for ij = 1:nj
+        % Body object, its parent index, and the joint object
+        jnt_   = obj.Joint{ij};
+        brnch_ = obj.Tree(ij);
+        prnt_  = brnch_.Parent;
+        bdy_   = obj.Body{ij};
+        ind_   = obj.Index(ij);
+        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        
+        % Parent is world
+        if prnt_ == 0
+          kp_ = kw;
+          
+        % Parent is another body
+        else
+          kp_ = k{prnt_};
+          
+        end
+        
+        %%% First, handle the joint
+        % Draw joint
+        hj_ = draw( ...
+            jnt_ ...
+          , ax ...
+          , t ...
+          , tformmult(k2tform(kp_), brnch_.GTree) ...
+          , q_ ...
+        );
+        % Push joint graphics object into the list of all joints
+        set(hj_, 'Parent', hj, 'Tag', sprintf('Joint%d', ij));
+      
+        %%% Second, handle the body
+        % Draw body
+        hb_ = draw( ...
+            bdy_ ...
+          , ax ...
+          , t ...
+          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
+        );
+        % And assign body to its local transformation relative to the joint
+        set(hb_, 'Parent', hb, 'Tag', sprintf('Body%d', ij));
+        
+      end
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, q)
+      %% REDRAWIMPL
+      
+      
+      
+      % Group for all bodies and all joints
+      hb = findobj(h, 'Tag', 'Body');
+      hj = findobj(h, 'Tag', 'Joint');
+      
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % World configuration
+      kw = obj.World.X0;
+      
+      % Reconstruct states of each body
+      k = num2cell(robotics.kinematics.forward(obj, t, q), 1);
+      
+      % Loop over each body and plot it
+      for ij = 1:nj
+        % Body object, its parent index, and the joint object
+        jnt_   = obj.Joint{ij};
+        brnch_ = obj.Tree(ij);
+        prnt_  = brnch_.Parent;
+        bdy_   = obj.Body{ij};
+        ind_   = obj.Index(ij);
+        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        
+        % Parent is world
+        if prnt_ == 0
+          kp_ = kw;
+          
+        % Parent is another body
+        else
+          kp_ = k{prnt_};
+          
+        end
+        
+        %%% First, handle the joint
+        % Draw joint
+        redraw( ...
+            jnt_ ...
+          , findobj(hj, 'Tag', sprintf('Joint%d', ij)) ...
+          , t ...
+          , tformmult(k2tform(kp_), brnch_.GTree) ...
+          , q_ ...
+        );
+      
+        %%% Second, handle the body
+        % Draw body
+        redraw( ...
+            bdy_ ...
+          , findobj(hb, 'Tag', sprintf('Body%d', ij)) ...
+          , t ...
+          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
+        );
+        
+      end
       
     end
     

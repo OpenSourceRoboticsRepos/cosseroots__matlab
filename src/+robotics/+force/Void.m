@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.force.Force
+classdef Void < robotics.force.Force
   %% VOID
   
   
@@ -20,12 +20,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.forc
   
   
   %% EVALUATION METHODS
-  methods
+  methods ( Access = protected )
     
-    function F = value(obj, bdy, t, x)
-      %% VALUE
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
       %
-      % F = VALUE(OBJ, BODY, T, X)
+      % F = VALUEIMPL(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -35,7 +35,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.forc
       % 
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
@@ -46,15 +46,15 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.forc
       
       
       
-      F = zeros(6, 1);
+      F = zeros(6, numel(t));
       
     end
     
     
-    function vF = variation(obj, bdy, t, x, vx)
-      %% VARIATION
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
       %
-      % VF = VARIATION(OBJ, BODY, T, X, VX)
+      % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -64,12 +64,12 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.forc
       %
       %   T                 Scalar time.
       %
-      %   X                 Kinematic state with fields
+      %   K                 Kinematic state with fields
       %                       g       7x1
       %                       eta     6x1
       %                       etadot  6x1
       %
-      %   VX                State of kinematic variation with fields
+      %   VK                State of kinematic variation with fields
       %                       zeta    6xV
       %                       eta     6xV
       %                       etadot  6xV
@@ -81,7 +81,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Void < robotics.forc
       
       
       % Variation of the gravitational force
-      vF = zeros(6, size(vx.zeta, 2));
+      vF = zeros(6, size(vk, 2), numel(t));
       
     end
     

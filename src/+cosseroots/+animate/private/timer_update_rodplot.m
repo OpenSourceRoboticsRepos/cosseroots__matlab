@@ -59,9 +59,9 @@ hax = tmr.UserData.Axes;
 yf_ = yf(:,:,it);
 
 % Extract position and orientation
-Q = quatnormalized(yf_(0 + [1,2,3,4],:));
+H = quatnormalized(yf_(0 + [1,2,3,4],:));
 r = yf_(4 + [1,2,3],:);
-D = permute(quat2rotm(Q), [1, 3, 2]);
+D = permute(quat2rotm(H), [1, 3, 2]);
 
 % Pot rod centerline by updating the PLOT3 data
 set( ...

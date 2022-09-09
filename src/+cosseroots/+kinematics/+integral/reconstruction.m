@@ -1,9 +1,9 @@
-function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
+function y = reconstruction(rod, t, k, q, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% Y = RECONSTRUCTION(ROD, T, XK, XE, S)
+% Y = RECONSTRUCTION(ROD, T, K, Q, S)
 %
-% Y = RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+% Y = RECONSTRUCTION(ROD, T, K, Q, S, OPTIONS)
 %
 % Inputs:
 %
@@ -11,12 +11,12 @@ function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 %
 %   T                       Scalar time at which to solve reconstruction
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -94,15 +94,15 @@ function y = reconstruction(rod, t, xk, xe, s, options)%#codegen
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, XK, XE, S)
-% RECONSTRUCTION(ROD, T, XK, XE, S, OPTIONS)
+% RECONSTRUCTION(ROD, T, K, Q, S)
+% RECONSTRUCTION(ROD, T, K, Q, S, OPTIONS)
 narginchk(5, 6);
 
 % RECONSTRUCTION(___)
 % Y = RECONSTRUCTION(___)
 nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, XK, XE, S)
+% RECONSTRUCTION(ROD, T, K, Q, S)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -124,15 +124,22 @@ defaultopt = struct( ...
 );
 [options, solver, config] = cosseroots.ode.arguments(mergestructs(defaultopt, options));
 
-% Initial state
-x0 = [ ...
-  xk.g(:,1) ; ...
-  xk.eta(:,1) ; ...
-  xk.etadot(:,1) ; ...
-];
+% Number of...
+nq = rod.NQ;
+
 % Parameter structure
-p_ = struct('rod', [], 'time', t);
-p_.rod = rod;
+p_ = struct( ...
+    'rod'  , rod ...
+  , 'time' , t ...
+  , 'nq'   , nq ...
+);
+
+
+
+%% Integration
+
+% Initial state
+x0 = hslice(k, 2, 1);
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
@@ -153,7 +160,7 @@ sol = solver( ...
   , sspan ...
   , x0 ...
   , odeset(options) ...
-  , xe, p_ ...
+  , q, p_ ...
 );
 
 
@@ -168,16 +175,17 @@ y = deval(sol, s);
 end
 
 
-function dxds = odewrapper(s, x, xe, p)
+function dkds = odewrapper(s, x, q, p)
 %% ODEWRAPPER
 %
 % Inputs:
 %
 %   S                       Scalar path coordinate.
 %
-%   X                       19x1 array of states.
+%   X                       Kinematic state with values
+%                             [ G ; ETA ; ETADOT ]
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -188,25 +196,25 @@ function dxds = odewrapper(s, x, xe, p)
 %
 % Outputs:
 %
-%   DXDS                    19x1 array of change of states.
+%   DKDS                    19x1 array of change of states.
 
 
 
 % Turn array into rigid body structure
-xk = cosseroots.state.kinematics(x);
+k = makestate('kinematics', x, []);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p.rod ...
   , s ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , j2q(q), j2qdot(q), j2qddot(q) ...
 );
 
 % Build state of deformation coordinates
-xd = cosseroots.state.deformation(xi, xidot, xiddot);
+d = makestate('deformation', xi, xidot, xiddot);
 
 % Call ODE
-dxds = cosseroots.ode.kinematics.forward(s, xk, xd, p);
+dkds = cosseroots.ode.kinematics.forward(s, k, d, p);
 
 
 end

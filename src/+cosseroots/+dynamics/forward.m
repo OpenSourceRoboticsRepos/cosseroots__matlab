@@ -1,7 +1,7 @@
-function varargout = forward(rod, tspan, xk0, xe0, F0, F1, options, solver)%#codegen
+function varargout = forward(rod, tspan, k0, q0, F0, F1, options, solver)%#codegen
 %% FORWARD Perform forward dynamics simulation of a rod
 %
-% [T, Y] = FORWARD(ROD, TSPAN, XK0, XE0, F1) returns the solution
+% [T, Y] = FORWARD(ROD, TSPAN, K0, Q0, F1) returns the solution
 % of forward dynamics of a single rod.
 %
 % FORWARD(___, OPTIONS) passes additional options to the underlying ODE call.
@@ -67,21 +67,21 @@ function varargout = forward(rod, tspan, xk0, xe0, F0, F1, options, solver)%#cod
 
 %% Parse arguments
 
-% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1)
-% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS)
-% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS, SOLVER)
+% FORWARD(ROD, TSPAN, K0, Q0, F0, F1)
+% FORWARD(ROD, TSPAN, K0, Q0, F0, F1, OPTIONS)
+% FORWARD(ROD, TSPAN, K0, Q0, F0, F1, OPTIONS, SOLVER)
 narginchk(6, 8)
 
 % SOL = FORWARD(___)
 % [T, Y] = FORWARD(___)
 nargoutchk(0, 2);
 
-% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1)
+% FORWARD(ROD, TSPAN, K0, Q0, F0, F1)
 if nargin < 7 || isempty(options)
   options = struct();
 end
 
-% FORWARD(ROD, TSPAN, XK0, XE0, F0, F1, OPTIONS)
+% FORWARD(ROD, TSPAN, K0, Q0, F0, F1, OPTIONS)
 if nargin < 8 || isempty(solver)
   solver = @ode15s;
 end
@@ -95,16 +95,17 @@ options = parse_options(options);
 
 % Initial state of simulation
 y0 = [ ...
-  xk0.g(:,1) ; ...      % 7 x 1
-  xe0.q(:,1) ; ...      % E x 1
-  xk0.eta(:,1) ; ...    % 6 x 1
-  xe0.qdot(:,1) ; ...   % E x 1
+  k2tform(k0(:,1)) ; ...  % 7 x 1
+  j2q(q0(:,1))     ; ...  % E x 1
+  k2eta(k0(:,1))   ; ...  % 6 x 1
+  j2qdot(q0(:,1)   ; ...  % E x 1
 ];
 
 % Ensure proximal and distal force are function callbacks
 F0 = parse_fun(F0);
 F1 = parse_fun(F1);
-Qad = parse_fun(@(t) zeros(rod.NQe, 1));
+nq = rod.NQ;
+Qad = parse_fun(@(t) zeros(nq, 1));
 
 % Add mass matrix to ODE options
 options.Mass = @(t, y) cosseroots.dynamics.forward.mass(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t)));

@@ -1,17 +1,17 @@
-function e = gravity(rod, xk, xe, mode, options)
+function e = gravity(rod, k, q, mode, options)
 %% GRAVITY
 %
-% GRAVITY((ROD, XK, XE)
+% GRAVITY(ROD, K, Q)
 %
-% GRAVITY((ROD, XK, XE, MODE)
+% GRAVITY(ROD, K, Q, MODE)
 %
-% GRAVITY(ROD, XK, XE, MODE, OPTIONS)
+% GRAVITY(ROD, K, Q, MODE, OPTIONS)
 %
 % Inputs:
 %
 %   ROD                     Rod object.
 %
-%   Y                       Rod state as [ G0 , QE , ETA0 , QEDOT ]
+%   Y                       Rod state as [ G0 , Q , ETA0 , QDOT ]
 %
 %   MODE                    Flag how to calculate the energy using either
 %                           MATLAB's ODE function or INTEGRAL function. Possible
@@ -46,21 +46,21 @@ function e = gravity(rod, xk, xe, mode, options)
 
 %% Parse arguments
 
-% GRAVITY(ROD, XK, XE)
-% GRAVITY(ROD, XK, XE, MODE)
-% GRAVITY(ROD, XK, XE, MODE, OPTIONS)
+% GRAVITY(ROD, K, Q)
+% GRAVITY(ROD, K, Q, MODE)
+% GRAVITY(ROD, K, Q, MODE, OPTIONS)
 narginchk(3, 5);
 
 % GRAVITY(___)
 % E = GRAVITY(___)
 nargoutchk(0, 1);
 
-% GRAVITY(ROD, XK, XE)
+% GRAVITY(ROD, K, Q)
 if nargin < 4 || isempty(mode)
   mode = [];
 end
 
-% GRAVITY(ROD, XK, XE, MODE)
+% GRAVITY(ROD, K, Q, MODE)
 if nargin < 5 || isempty(options)
   options = struct();
 end

@@ -1,15 +1,18 @@
-function [F0Qa, F] = backward(mdl, t, x, q, fext, options)
+function [F0, Qa] = backward(mdl, t, k, q, fext, options)%#codegen
 %% BACKWARD Backward kinematics projection of a kinematic tree
-% 
-% F0QA = BACKWARD(MDL, T, X, Q, FEXT) returns the systems actuation forces and
-% moments F0QA = [ F0 ; QA ] X at time T given the bodies' kinematic states X
-% and joint states Q, as well as external forces FEXT.
 %
-% F0QA = BACKWARD(___, OPTIONS) passes additional options to underlying
+% QA = BACKWARD(___) returns internal actuation forces QA for a fixed-based
+% model.
+%
+% [F0, QA] = BACKWARD(___) returns the floating-base actuation forces F0 and the
+% internal actuation forces QA.
+%
+% [F0, QA] = BACKWARD(MDL, T, K, Q, FEXT) returns the bases actuation forces F0
+% and the internal actuation forces QA time T given the bodies' kinematic states
+% K and joint states Q, as well as external forces FEXT.
+%
+% BACKWARD(___, OPTIONS) passes additional options to underlying
 % kinematics algorithms.
-%
-% [F0QA, F] = BACKWARD(___) also returns the forces and efforts F inside each
-% joint.
 %
 % Inputs:
 %
@@ -17,7 +20,7 @@ function [F0Qa, F] = backward(mdl, t, x, q, fext, options)
 % 
 %   T                       1xN array of time values.
 % 
-%   X                       Structure array of body kinematics with fields
+%   K                       Structure array of joint kinematics with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
@@ -34,11 +37,11 @@ function [F0Qa, F] = backward(mdl, t, x, q, fext, options)
 %
 % Outputs:
 %
-%   F0QA                    Qx1 array of internal joint forces QA of every joint
-%                           if MDL is fixed-based, otherwise a (6+Q)x1 array of
-%                           internal joint forces QA and of root forces F0.
+%   F0                      6x1 array of forces on base. Only available if model
+%                           is floating-base.
 %
-%   F                       Structure array of effort states of each joint.
+%   QA                      Qx1 array of internal actuation forces QAJ of every
+%                           joint.
 
 
 
@@ -57,16 +60,21 @@ function [F0Qa, F] = backward(mdl, t, x, q, fext, options)
 
 %% Parse arguments
 
-% BACKWARD(MDL, T, X, Q, FEXT)
-% BACKWARD(MDL, T, X, Q, FEXT, OPTIONS)
+% BACKWARD(MDL, T, K, Q, FEXT)
+% BACKWARD(MDL, T, K, Q, FEXT, OPTIONS)
 narginchk(5, 6);
 
-% BACKWARD(___)
-% F0QA = BACKWARD(___)
-% [F0QA, F] = BACKWARD(___)
-nargoutchk(0, 2);
+% QA = BACKWARD(MDL.FIXED)
+if mdl.FixedBase
+  nargoutchk(0, 1);
+  
+% [F0, QA] = BACKWARD(MDL.FLOATING)
+else
+  nargoutchk(2, 2);
+  
+end
 
-% BACKWARD(MDL, T, X, Q, FEXT)
+% BACKWARD(MDL, T, K, Q, FEXT)
 if nargin < 6 || isempty(options)
   options = struct();
 end
@@ -78,13 +86,18 @@ end
 % Number of joints/bodies
 nj = mdl.NJoints;
 
-% World configuration
-F0 = zeros(6, 1);
+% Forces on joints F and internal joint actuation Qa;
+ F_ = cell(1, nj);
+Qa_ = cell(1, nj);
 
-% Forces on joints
-F   = repmat(robotics.state.effort(), 1, nj);
-% Efforts from joints onto their parents and internal efforts
-Fjp = repmat(robotics.state.effort(), 1, nj);
+% Split big joint state vector into smaller chunks per joint
+q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+
+if ~iscell(k)
+  kj_ = num2cell(k, 1);
+else
+  kj_ = k;
+end
 
 
 
@@ -93,20 +106,21 @@ Fjp = repmat(robotics.state.effort(), 1, nj);
 % Calculate only body forces on joints
 for ij = 1:1:nj
   % External force on body from world frame into body frame
-  Fext = transpose( ...
+  Fext_ = transpose( ...
       adg( ...
           quat2tform( ...
-              tform2quat(x(ij).g) ...
+              tform2quat(k2tform(kj_{ij})) ...
           ) ...
       ) ...
     ) * fext(:,ij);
+  
   % Forces on joint I from the "free-body" forces
-  Fij = robotics.dynamics.idm( ...
-      mdl.Body(ij) ...
+  Fij_ = robotics.rnea.dynamics.idm( ...
+      mdl.Body{ij} ...
     , t ...
-    , x(ij) ...
+    , kj_{ij} ...
   );
-  F(ij) = robotics.state.effort(Fij - Fext);
+  F_{ij} = Fij_ - Fext_;
   
 end
 
@@ -116,46 +130,40 @@ end
 
 % Backward recursion on body indices
 for ij = nj:-1:1
-  % Joint tree configuration
-  jt = mdl.Tree(ij);
   % Joint object
-  j_ = mdl.Joint(ij);
+  jnt_ = mdl.Joint{ij};
+  
+  % Joint tree configuration
+  brnch = mdl.Tree(ij);
   
   % Parent body's index
-  p = jt.Parent;
+  prnt_ = brnch.Parent;
   
   % Elastic joint transformation
-  if isa(j_, 'robotics.joint.elastic.ElasticJoint')
-    Fjp(ij) = robotics.state.effort( ...
-        cosseroots.kinematics.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        , x(ij), q(ij), -F(ij).f ...
-        , options ...
-      ) ...
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+    [Fj_, Qa_{ij}] = cosseroots.kinematics.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      , kj_{ij}, q_{ij}, -F_{ij} ...
+      , options ...
     );
   
   % Rigid joint transformation
   else
-    Fjp(ij) = robotics.state.effort( ...
-      robotics.joint.kinematics.backward( ...
-          mdl.Joint(ij) ...
-        , t ...
-        , x(ij), q(ij), F(ij).f ...
-        , options ...
-      ) ...
+    [Fj_, Qa_{ij}] = robotics.joint.kinematics.backward( ...
+        mdl.Joint{ij} ...
+      , t ...
+      , kj_{ij}, q_{ij}, F_{ij} ...
+      , options ...
     );
   
   end
   
   % RNEA Backward kinematics
-  % If body has a parent, apply force to parent's body
-  if p ~= 0
-    F(p).f = robotics.rnea.kinematics.backward(F(p).f, Fjp(ij).f);
-    
-  % Else, apply transmitted force to world
-  else
-    F0 = F0 + Fjp(ij).f;
+  % If joint is attached to a parent body, apply its forces to the associated
+  % joint
+  if prnt_ > 0
+    F_{prnt_} = robotics.rnea.kinematics.backward(F_{prnt_}, Fj_);
     
   end
   
@@ -163,15 +171,17 @@ end
 
 
 
-%% Make Output
+%% Make Outputs
 
-% Floating base: stack all internal joint actuations
+% [F0, QA] = BACKWARD(MDL.FLOATING)
 if mdl.FloatingBase
-  F0Qa = cat(1, Fjp.qa);
-
-% Fixed base: stack base forces and joint actuation forces
+  F0 = Qa_{1};
+  Qa = cat(1, Qa_{2:end});
+  
+% QA = BACKWARD(MDL.FIXED)
 else
-  F0Qa = cat(1, F0, Fjp.qa);
+  % Internal actuations stacked
+  F0 = cat(1, Qa_{:});
   
 end
 

@@ -1,11 +1,11 @@
-function y1 = forward(rod, t, xk, xe, options)%#codegen
+function y1 = forward(rod, t, k, q, options)%#codegen
 %% FORWARD Perform forward integration of kinematic quantities
 %
-% Y1 = FORWARD(ROD, T, XK, XE)  integrates the forward ODE on the increasing
-% interval S = [ 0.0 , 1.0 ] for proximal state XK and elastic coordinates XE.
+% Y1 = FORWARD(ROD, T, K, Q)  integrates the forward ODE on the increasing
+% interval S = [ 0.0 , 1.0 ] for proximal state K and elastic coordinates Q.
 %
-% Y1 = FORWARD(ROD, T, XK, XE, OPTIONS) additionally passes options
-% structure to the underlying spectral integrator.
+% Y1 = FORWARD(ROD, T, K, Q, OPTIONS) additionally passes options structure to
+% the underlying spectral integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -17,12 +17,12 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 %
 %   T                       Scalar time at which to solve forward kinematics.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
@@ -93,7 +93,7 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 %   2022-02-01
 %       * Fix implementation of spectral integration method
 %       * Unify function interface with `COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD`
-%       * Set default number of nodes to 31XIDOT)
+%       * Set default number of nodes to 31
 %       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
@@ -112,15 +112,15 @@ function y1 = forward(rod, t, xk, xe, options)%#codegen
 
 %% Parse arguments
 
-% FORWARD(ROD, T, XK, XE)
-% FORWARD(ROD, T, XK, XE, OPTIONS)
+% FORWARD(ROD, T, K, Q)
+% FORWARD(ROD, T, K, Q, OPTIONS)
 narginchk(4, 5);
 
 % FORWARD(___)
 % Y = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(ROD, T, XK, XE)
+% FORWARD(ROD, T, K, Q)
 if nargin < 5 || isempty(options)
   options = struct();
 end
@@ -157,75 +157,63 @@ p_.rod = rod;
 [xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
     p_.rod ...
   , sout ...
-  , xe.q, xe.qdot, xe.qddot ...
+  , j2q(q), j2qdot(q), j2qddot(q) ...
 );
 
 % Build state of strain coordinates
-xd_ = cosseroots.state.deformation(xi, xidot, xiddot);
+d_ = makestate('deformation', xi, xidot, xiddot);
 
 
 
 %% Integration
 
 % Initialize state of integration
-xk_ = cosseroots.state.kinematics( ...
-    tformunit(nn) ...
-  , twistzero(nn) ...
-  , twistzero(nn) ...
-);
+k_ = repmat(makestate('kinematics'), [1, nn]);
 % Initial value of integration
-xk_0 = cosseroots.state.kinematics( ...
-    xk.g(:,1) ...
-  , xk.eta(:,1) ...
-  , xk.etadot(:,1) ...
-);
+k_0 = hslice(k, 2, 1);
 
 % Quaternion
 [~, Q] = odespec( ...
-    @(s) cosseroots.ode.kinematics.q(sout, xk_, xd_, p_) ...
+    @(s) cosseroots.ode.kinematics.q(sout, k_, d_, p_) ...
   , sspan ...
-  , tform2quat(xk_0.g) ...
+  , tform2quat(k2tform(k_0)) ...
   , options ...
 );
-xk_.g(0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
+k_( 0 + [1,2,3,4],:) = quatnormalized(transpose(Q));
 
 % Positions
 [~, r] = odespec( ...
-    @(s) cosseroots.ode.kinematics.r(sout, xk_, xd_, p_) ...
+    @(s) cosseroots.ode.kinematics.r(sout, k_, d_, p_) ...
   , sspan ...
-  , tform2trans(xk_0.g) ...
+  , tform2trans(k2tform(k_0)) ...
   , options ...
 );
-xk_.g(4 + [1,2,3],:) = transpose(r);
+k_( 4 + [1,2,3],:) = transpose(r);
 
 % Twists
 [~, eta] = odespec( ...
-  @(s) cosseroots.ode.kinematics.eta(sout, xk_, xd_, p_) ...
+  @(s) cosseroots.ode.kinematics.eta(sout, k_, d_, p_) ...
   , sspan ...
-  , xk_0.eta ...
+  , k2eta(k_0) ...
   , options ...
 );
-xk_.eta = transpose(eta);
+k_( 7 + [1,2,3,4,5,6],:) = transpose(eta);
 
 % Accelerations
 [~, etadot] = odespec( ...
-  @(s) cosseroots.ode.kinematics.etadot(sout, xk_, xd_, p_) ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, k_, d_, p_) ...
   , sspan ...
-  , xk_0.etadot ...
+  , k2etadot(k_0) ...
   , options ...
 );
-xk_.etadot = transpose(etadot);
+k_(13 + [1,2,3,4,5,6],:) = transpose(etadot);
 
 
 
 %% Make Outputs
 
 % Build output vector
-y1 = [ ...
-  xk_.g(:,end) ; ...
-  xk_.eta(:,end) ; ...
-  xk_.etadot(:,end) ; ...
-];
+y1 = k_(:,end);
 
 
 end

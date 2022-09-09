@@ -1,7 +1,7 @@
-function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
+function [A, b] = lambda(s, k, d, e, p)%#codegen
 %% LAMBDA Differential equation of internal stresses with respect to path coordinate
 %
-% DLAMBDADS = LAMBDA(S, XK, XD, XF, P)
+% DLAMBDADS = LAMBDA(S, K, D, E, P)
 %
 % [A, B] = LAMBDA(___)
 %
@@ -9,17 +9,17 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Kinematics structure with fields
+%   K                       Kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation structure with fields
+%   D                       Deformation structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
 %
-%   XF                      Effort structure with fields
+%   E                       Effort structure with fields
 %                             f       6xN
 %                             qa      ExN
 %
@@ -40,8 +40,10 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-29
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-29
 %       * Update H1 documentation with missing dimensions of structure fields
 %   2022-08-05
@@ -108,7 +110,7 @@ function [A, b] = lambda(s, xk, xd, xf, p)%#codegen
 
 %% Parse arguments
 
-% LAMBDA(S, XK, XF, XD, P)
+% LAMBDA(S, K, D, E, P)
 narginchk(5, 5);
 
 % LAMBDA(___)
@@ -124,14 +126,23 @@ nargoutchk(0, 2);
 rod = p.rod;
 L = rod.Length;
 M = rod.SpatialInertiaMatrix;
-eta = xk.eta;
+
+% Extract variables from states
+% g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+% xidot  = d2xidot(d);
+% xiddot = d2xiddot(d);
+f      = e2f(e);
+% qa     = e2qa(e);
 
 % Distributed forces along rod in body frame
-fd = value(rod.DistributedForces, rod, s, p.time, xk);
+fd = value(rod.DistributedForces, rod, s, p.time, k);
 
 % Build matrices for linear ODE
-A = permute(ady(xd.xi), [2, 1, 3]);
-b = M * xk.etadot + ...
+A = permute(ady(xi), [2, 1, 3]);
+b = M * etadot + ...
   - permute( ...
       pagemult( ...
           permute( ...
@@ -154,7 +165,7 @@ b = L * b;
 % DLAMBDADS = LAMBDA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(xf.f, [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(f, [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

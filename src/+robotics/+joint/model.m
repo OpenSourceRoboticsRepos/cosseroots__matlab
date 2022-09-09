@@ -454,7 +454,7 @@ switch joint.Code
   
   ... # Fixed
   otherwise
-    g = tformunit();
+    g = tformzero();
     S = zeros(6, 0);
     Sdot = zeros(6, 0);
     T = [ ...

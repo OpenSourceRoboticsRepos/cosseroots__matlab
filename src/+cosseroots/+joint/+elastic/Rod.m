@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint.elastic.ElasticJoint
+classdef Rod < robotics.joint.elastic.ElasticJoint
   %% ROD
   %
   % ROD(Name, Value, ...)
@@ -25,17 +25,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
   %
   % See also
   %   ROBOTICS.JOINT.ELASTIC.ELASTICJOINT
-  
-  
-  
-  %% PUBLIC PROPERTIES
-  properties
-    
-    % Object representing the shape of the cross-section. Mostly just used in
-    % visualization
-    VisualShape (1, 1)
-    
-  end
   
   
   
@@ -153,7 +142,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
         , 'Code'                , 'ER' ...
         , 'DampingMatrix'       , zeros(6, 6) ...
         , 'DistributedForces'   , cosseroots.force.distributed.Void() ...
-        , 'VisualShape'         , visualization.shape.Ellipse.circle(0.1) ...
+        , 'VisualShape'         , viz.body.Circle('Radius', 0.1) ...
         , 'HookeanMatrix'       , eye(6, 6) ....
         , 'KinematicsSolver'    , 'spectral' ...
         , 'Length'              , 1.0 ...
@@ -194,210 +183,10 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       obj.NQ     = obj.ShapeFunction.DegreesOfFreedom * obj.NS;
       obj.NQdot  = obj.NQ;
       obj.NQddot = obj.NQdot;
-      obj.Q0 = robotics.state.joint( ...
-          zeros(obj.NQ, 1) ...
-        , zeros(obj.NQdot, 1) ...
-        , zeros(obj.NQddot, 1) ...
-      );
       
       % Generalized stiffness and damping matrix for elastic coordinates
       obj.GeneralizedDampingMatrix   = cosseroots.generalized_damping(  obj, 'ode');
       obj.GeneralizedStiffnessMatrix = cosseroots.generalized_stiffness(obj, 'ode');
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC METHODS
-  methods ( Static )
-    
-    function r = sample1(varargin)
-      %% ROD1
-      
-      
-      
-      % General properties
-      ShapeFunction = fem.LegendrePolynomial(2);
-      AllowedStrain = model2allowedstrains('inextensible', 'kirchhoff');
-      
-      % Geometric properties
-      Length = 10.0;
-      VisualShape = visualization.shape.Ellipse.circle(0.0176);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
-      
-      % Mechanical properties
-      YoungsModulus = 2.1 * 1e11;
-      ShearModulus  = 4.1 * 1e7;
-      
-      % Inertial properties
-      Density = 7800;
-      HookeanMatrix = blkdiag( ...
-          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
-        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
-      );
-      DampingMatrix = zeros(6, 6);
-      SpatialInertiaMatrix = blkdiag( ...
-          Density .* MomentOfArea ...
-        , Density .* CrossSectionArea .* eye(3, 3) ...
-      );
-      
-      % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
-          'AllowedStrain'         , AllowedStrain ...
-         , 'DampingMatrix'        , DampingMatrix ...
-         , 'VisualShape'          , VisualShape ...
-         , 'HookeanMatrix'        , HookeanMatrix ...
-         , 'Length'               , Length ...
-         , 'ShapeFunction'        , ShapeFunction ...
-         , 'SpatialInertiaMatrix' , SpatialInertiaMatrix ...
-         , varargin{:} ...
-      );
-      
-    end
-    
-    
-    function r = boyerprimault(varargin)
-      %% BOYERPRIMAULT
-      
-      
-      
-      % General properties
-      ShapeFunction = fem.LegendrePolynomial(2);
-      AllowedStrain = model2allowedstrains('inextensible', 'kirchhoff');
-      
-      % Geometric properties
-      Length = 10.0;
-      VisualShape = visualization.shape.Ellipse.circle(0.01);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
-      
-      % Inertial properties
-      Density = 7800;
-      HookeanMatrix = [ 79 , 103 , 103 , 1.64 * 1e7 , 6.34 * 1e6, 6.34 * 1e6 ];
-      DampingMatrix = zeros(6, 6);
-      SpatialInertiaMatrix = blkdiag( ...
-          Density .* MomentOfArea ...
-        , Density .* CrossSectionArea .* eye(3, 3) ...
-      );
-      
-      % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
-          'AllowedStrain'         , AllowedStrain ...
-         , 'DampingMatrix'        , DampingMatrix ...
-         , 'VisualShape'          , VisualShape ...
-         , 'HookeanMatrix'        , HookeanMatrix ...
-         , 'Length'               , Length ...
-         , 'ShapeFunction'        , ShapeFunction ...
-         , 'SpatialInertiaMatrix' , SpatialInertiaMatrix ...
-         , varargin{:} ...
-      );
-      
-    end
-    
-    
-    function r = poolnoodle(varargin)
-      %% POOLNOODLE
-      
-      
-      
-      % General properties
-      ShapeFunction = fem.LegendrePolynomial(2);
-      AllowedStrain = cosseroots.model2allowedstrains('inextensible', 'kirchhoff');
-      
-      % Geometric properties
-      Length = 1.6;
-      VisualShape = visualization.shape.Ellipse.circle(0.07);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          VisualShape.PolarSecondMomentOfArea ...
-        , VisualShape.PlanarSecondMomentOfArea ...
-      );
-      
-      % Mechanical properties
-      YoungsModulus = 0.001 * 1e9;
-      ShearModulus  = shearmodulus(YoungsModulus, 1 / 4);
-      
-      % Inertial properties
-      Density = 950;
-      HookeanMatrix = blkdiag( ...
-          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
-        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
-      );
-      DampingMatrix = zeros(6, 6);
-      SpatialInertiaMatrix = blkdiag( ...
-          Density .* MomentOfArea ...
-        , Density .* CrossSectionArea .* eye(3, 3) ...
-      );
-      
-      % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
-          'AllowedStrain'         , AllowedStrain ...
-         , 'DampingMatrix'        , DampingMatrix ...
-         , 'VisualShape'          , VisualShape ...
-         , 'HookeanMatrix'        , HookeanMatrix ...
-         , 'Length'               , Length ...
-         , 'ShapeFunction'        , ShapeFunction ...
-         , 'SpatialInertiaMatrix' , SpatialInertiaMatrix ...
-         , varargin{:} ...
-      );
-      
-    end
-    
-    
-    function r = gotelli(varargin)
-      %% GOTELLI
-      
-      
-      
-      % General properties
-      ShapeFunction = fem.LegendrePolynomial(2);
-      AllowedStrain = [ 0 , 1 , 0 , 0 , 0 , 0 ];
-      
-      % Geometric properties
-      Length = 1.0;
-      VisualShape = visualization.shape.Ellipse.circle(1e-3);
-      CrossSectionArea = area(VisualShape);
-      MomentOfArea = blkdiag( ...
-          gem.PolarSecondMomentOfArea ...
-        , gem.PlanarSecondMomentOfArea ...
-      );
-      
-      % Mechanical properties
-      YoungsModulus = 21 * 1e4 * 1e6;
-      ShearModulus  =  1       * 1e6;
-      
-      % Inertial properties
-      Density = 7800;
-      HookeanMatrix = blkdiag( ...
-          diag([ ShearModulus  , YoungsModulus , YoungsModulus ]) .* MomentOfArea ...
-        , diag([ YoungsModulus , ShearModulus  , ShearModulus  ]) .* CrossSectionArea ...
-      );
-      DampingMatrix = zeros(6, 6);
-      SpatialInertiaMatrix = blkdiag( ...
-          Density .* MomentOfArea ...
-        , Density .* CrossSectionArea .* eye(3, 3) ...
-      );
-      
-      % Construct object
-      r = cosseroots.joint.elastic.Rod( ...
-          'AllowedStrain'         , AllowedStrain ...
-         , 'DampingMatrix'        , DampingMatrix ...
-         , 'VisualShape'          , VisualShape ...
-         , 'HookeanMatrix'        , HookeanMatrix ...
-         , 'Length'               , Length ...
-         , 'ShapeFunction'        , ShapeFunction ...
-         , 'SpatialInertiaMatrix' , SpatialInertiaMatrix ...
-         , varargin{:} ...
-      );
       
     end
     
@@ -433,69 +222,124 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) Rod < robotics.joint
       
     end
     
+    
+    function set.DistributedForces(obj, v)
+      %% SET.DISTRIBUTEDFORCES
+      
+      
+      
+      % Give the force a parent object
+      if ~isempty(v)
+        v.Parent = obj;
+      end
+      
+      % And assign it finally
+      obj.DistributedForces = v;
+      
+    end
+    
   end
   
   
   
-  %% MIXIN METHODS
+  %% CONCRETE MIXIN METHODS
   methods ( Access = protected )
     
-    function canvasImpl(obj, ax, varargin)
-      %% CANVASIMPL
-      
-      
-      
-      obj.Canvas = surf( ...
-          ax ...
-        , NaN(2, 2) ...
-        , 'Tag', 'Surface' ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-      );
-    
-    end
-    
-    
-    function drawImpl(obj, g, q, varargin)
+    function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       
       
       
-      % Reconstruct shape
-      ns = 7;
-      rspan = linspace(0.0, 1.0, ns);
-      x = robotics.state.kinematics( ...
-          cosseroots.kinematics.reconstruction( ...
-              obj ...
-            , 0.0 ...
-            , robotics.state.kinematics(g) ...
-            , robotics.state.joint(q) ...
-            , rspan ...
-          ) ...
-        );
+      % Get cross section such that they are in the YZ plane
+      v = circshift(vertices(obj.VisualShape), 1, 2);
+      f = faces(obj.VisualShape);
       
-      % Get directors and positions
-      [R, p] = tform2cart(x.g);
-      % Swept surface is in the XY plane but we must move it into the YZ plane.
-      % Thus, we will pre-transform every orientation by roty(-pi/2) before
-      % sweeping the surface
-      Rxy = [ ...
-         0 ,  0 , -1  ; ...
-         0 , +1 ,  0 ; ...
-        +1 ,  0 ,  0 ; ...
+      % Get number of faces and number of slices
+      nf = obj.VisualShape.NFaces;
+      ns = 10;
+      
+      % Ensure Q passed to the kinematics function is a proper joint state
+      if size(q, 1) == obj.NQ
+        q = makestate('joint', q);
+      end
+      
+      % Reconstruct path of rod
+      s = linspace(0.00, 1.00, ns + 1);
+      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      [R, p] = tform2cart(k2tform(kr));
+      
+      % Sweep vertices along the path
+      xyz = sweep3(v, p, R);
+      
+      % Reconstruct vertices from the XYZ surface coordinates
+      v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
+      
+      % Pre-calculate some faces values
+      fn = reshape(1:nf, [], 1);
+      fnn = fn + nf;
+      
+      % Put all faces together
+      f = [ ...
+        ... % Bottom face
+        f ; ...
+        ... % Side faces
+        [ ...
+            reshape(permute([ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ] + permute(nf * (0:(ns - 1)), [3, 1, 2]), [1, 3, 2]), [], 4) ...
+          , NaN(nf * ns, size(f, 2) - 4) ...
+        ] ; ...
+        ... % Top faces
+        f + nf * ns;
       ];
-      R = pagemult(R, Rxy);
       
-      % Sweep visual shape along path
-      XYZ = sweep3(obj.VisualShape, p, R);
-      
-      % Set coordinates of the joint's surface
-      set( ...
-          obj.Canvas ...
-        , 'XData', XYZ(:,:,1) ...
-        , 'YData', XYZ(:,:,2) ...
-        , 'ZData', XYZ(:,:,3) ...
+      % Now plot
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
+      hs = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', v ...
+        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+        , 'Tag', 'Surface' ...
       );
+      
+      set(hs, 'Parent', h);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, t, g, q)
+      %% REDRAWIMPL
+      
+      
+      
+      % Set matrix of the overall transformation
+      set(h, 'Matrix', tform2tmat(g));
+      
+      
+      % Get cross section such that they are in the YZ plane
+      v = circshift(vertices(obj.VisualShape), 1, 2);
+      
+      % Get number of faces and number of slices
+      nf = obj.VisualShape.NFaces;
+      ns = 10;
+      
+      % Ensure Q passed to the kinematics function is a proper joint state
+      if size(q, 1) == obj.NQ
+        q = makestate('joint', q);
+      end
+      
+      % Reconstruct path of rod
+      s = linspace(0.00, 1.00, ns + 1);
+      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      [R, p] = tform2cart(k2tform(kr));
+      
+      % Sweep vertices along the path
+      xyz = sweep3(v, p, R);
+      
+      % Reconstruct vertices from the XYZ surface coordinates
+      v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
+      
+      set(findobj(h, 'Tag', 'Surface'), 'Vertices', v);
       
     end
     

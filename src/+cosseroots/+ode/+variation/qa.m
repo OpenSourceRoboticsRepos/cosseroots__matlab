@@ -1,7 +1,7 @@
-function [A, b] = qa(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
+function [A, b] = qa(s, k, d, e, vk, vd, ve, p)%#codegen
 %% QA
 %
-% DVQADS = QA(S, XK, XD, XF, VXK, VXD, VXF, P)
+% DVQADS = QA(S, K, D, E, VK, VD, VE, P)
 %
 % [A, B] = QA(___)
 %
@@ -9,31 +9,31 @@ function [A, b] = qa(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 %
 %   S                       1xN array of path coordinates.
 %
-%   XK                      Backward kinematics structure with fields
+%   K                       Backward kinematics structure with fields
 %                             g       7xN
 %                             eta     6xN
 %                             etadot  6xN
 %
-%   XD                      Deformation state structure with fields
+%   D                       Deformation state structure with fields
 %                             xi      ExN
 %                             xidot   ExN
 %                             xiddot  ExN
 %
-%   XF                      Efforts structure with fields
+%   E                       Efforts structure with fields
 %                             f       6xN
 %                             qa      6xN
 %
-%   VXK                     Backward kinematics variation structure with fields
+%   VK                      Backward kinematics variation structure with fields
 %                             zeta    6xVxN
 %                             eta     6xVxN
 %                             etadot  6xVxN
 %
-%   VXD                     Deformation variation structure with fields
+%   VD                      Deformation variation structure with fields
 %                             xi      ExVxN
 %                             xidot   ExVxN
 %                             xiddot  ExVxN
 %
-%   VXF                     Efforts variation structure with fields
+%   VE                      Efforts variation structure with fields
 %                             f       6xVxN
 %                             qa      6xVxN
 %
@@ -53,8 +53,10 @@ function [A, b] = qa(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-09-05
 % Changelog:
+%   2022-09-05
+%       * Simplify variable names of arguments passed
 %   2022-08-04
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
 %   2022-07-27
@@ -71,7 +73,7 @@ function [A, b] = qa(s, xk, xd, xf, vxk, vxd, vxf, p)%#codegen
 
 %% Parse arguments
 
-% QA(S, XK, XD, XF, VXK, VXD, VXF, P)
+% QA(S, K, D, E, VK, VD, VE, P)
 narginchk(8, 8);
 
 % QA(___)
@@ -86,10 +88,29 @@ nargoutchk(0, 2);
 % Quick variables
 rod = p.rod;
 L   = rod.Length;
-nqe = rod.NQe;
+nq  = rod.NQ;
+
+% Extract variables from states
+g      = k2tform(k);
+eta    = k2eta(k);
+etadot = k2etadot(k);
+xi     = d2xi(d);
+xidot  = d2xidot(d);
+xiddot = d2xiddot(d);
+f      = e2f(e);
+qa     = e2qa(e);
+
+vzeta   = vk2zeta(vk);
+veta    = vk2eta(vk);
+vetadot = vk2etadot(vk);
+vxi     = vd2xi(vd);
+vxidot  = vd2xidot(vd);
+vxiddot = vd2xiddot(vd);
+vf      = ve2f(ve);
+vqa     = ve2qa(ve);
 
 % Build matrices for linear ODE
-A = zeros(nqe, nqe, numel(s));
+A = zeros(nq, nq, numel(s));
 b = pagemult( ...
     permute( ...
         pagemult( ...
@@ -98,7 +119,7 @@ b = pagemult( ...
         ) ...
       , [2, 1, 3] ...
     ) ...
-  , vxf.f ...
+  , vf ...
 );
 
 % Scaling to take ODE boundary and rod length into account
@@ -108,7 +129,7 @@ b = L * b;
 % DVQADS = QA(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = pagemult(A, vxf.qa) + b;
+  A = pagemult(A, vqa) + b;
 
 end
 

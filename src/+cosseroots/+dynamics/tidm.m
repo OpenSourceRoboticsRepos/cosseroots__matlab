@@ -1,9 +1,9 @@
-function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codegen
+function [F0, Qa, vF0, vQA] = tidm(rod, t, k, q, f1, vk, vq, vf1, options)%#codegen
 %% TIDM Sovle the tangent inverse dynamics model of a rod
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 %
-% [F0QA, VF0QA] = TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% [F0, QA, VF0, VQA] = TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 %
 % Inputs:
 %
@@ -11,24 +11,24 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 %
 %   T                       Time at which to evaluate TIDM.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   XE                      Joint state structure with fields
+%   Q                       Joint state structure with fields
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
 %
 %   F1                      6x1 vector of distal force in world frame.
 %
-%   VXK                     Kinematic variation state structure with fields
+%   VK                      Kinematic variation state structure with fields
 %                             zeta    6xV
 %                             eta     6xV
 %                             etadot  6xV
 %
-%   VXE                     Joint state variation structure with fields
+%   VQ                      Joint state variation structure with fields
 %                             q       ExV
 %                             qdot    ExV
 %                             qddot   ExV
@@ -45,11 +45,16 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 %
 % Outputs:
 %
-%   F0QA                    (6+E)x1 vector of [ F0 ; Qa ] with
-%                             F0  6x1 vector of proximal external forces
-%                             QA  Ex1 vector of generalized internal stresses
+%   F0                      6x1 vector of actuation forces at proximal cross
+%                           section s == 0.
 %
-%   VF0QA                   (6+E)xV array of second variations of F0QA.
+%   QA                      Qx1 vector of internal actuation forces at s == 0.
+%
+%   VF0                     6xV array of variation of actuation forces at
+%                           proximal cross section s == 0.
+%
+%   VQA                     QxV array of variation of internal actuation forces
+%                           at s == 0.
 % 
 %
 % See also:
@@ -90,14 +95,14 @@ function [F0Qa, vF0Qa] = tidm(rod, t, xk, xe, f1, vxk, vxe, vf1, options)%#codeg
 
 %% Parse arguments
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1, OPTIONS)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1, OPTIONS)
 narginchk(8, 9);
 
-% [F0QA, JACF0QA] = TIDM(___)
-nargoutchk(2, 2);
+% [F0, QA, VF0, VQA] = TIDM(___)
+nargoutchk(4, 4);
 
-% TIDM(ROD, T, XK, XE, F1, VXK, VXE, VF1)
+% TIDM(ROD, T, K, Q, F1, VK, VQ, VF1)
 if nargin < 9 || isempty(options)
   options = struct();
 end
@@ -109,11 +114,11 @@ end
 % Evaluate IDM with the correct callback depending on the rod's kinematics
 % solver property
 fun = str2func(['cosseroots.dynamics.' , rod.KinematicsSolver , '.tidm']);
-[F0Qa, vF0Qa] = fun( ...
+[F0, Qa, vF0, vQA] = fun( ...
     rod ...
   , t ...
-  , xk, xe, f1 ...
-  , vxk, vxe, vf1 ...
+  , k, q, f1 ...
+  , vk, vq, vf1 ...
   , options ...
 );
 

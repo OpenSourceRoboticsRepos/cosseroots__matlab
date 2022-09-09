@@ -1,7 +1,7 @@
-function y = forward(joint, t, x, q, vx, vq, options)
+function y = forward(joint, t, k, q, vk, vq, options)
 %% FORWARD Variation of the joint forward transformation
 %
-% Y = FORWARD(JOINT, T, X, Q, VX, VQ)
+% Y = FORWARD(JOINT, T, K, Q, VK, VQ)
 %
 % Y = FORWARD(___, OPTIONS)
 %
@@ -11,7 +11,7 @@ function y = forward(joint, t, x, q, vx, vq, options)
 % 
 %   T                       Scalar time
 %
-%   X                      Kinematic state structure with fields
+%   K                      Kinematic state structure with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -22,7 +22,7 @@ function y = forward(joint, t, x, q, vx, vq, options)
 %                             qd      Qx1
 %                             qddot   Qx1
 %
-%   VX                      Kinematic variation state structure with fields
+%   VK                      Kinematic variation state structure with fields
 %                             zeta    6x1
 %                             eta     6x1
 %                             etadot  6x1
@@ -50,15 +50,15 @@ function y = forward(joint, t, x, q, vx, vq, options)
 
 %% Parse arguments
 
-% FORWARD(JOINT, T, X, Q, VX, VQ)
-% FORWARD(JOINT, T, X, Q, VX, VQ, OPTIONS)
+% FORWARD(JOINT, T, K, Q, VK, VQ)
+% FORWARD(JOINT, T, K, Q, VK, VQ, OPTIONS)
 narginchk(6, 7);
 
 % FORWARD(___)
 % Y = FORWARD(___)
 nargoutchk(0, 1);
 
-% FORWARD(JOINT, T, X, Q, VX, VQ)
+% FORWARD(JOINT, T, K, Q, VK, VQ)
 if nargin < 7 || isempty(options)
   options = struct();
 end
@@ -68,17 +68,18 @@ end
 %% Algorithm
 
 % Get model information of joint
-[~, S, Sdot] = robotics.joint.model(joint, q);
+S    = joint.S;
+Sdot = joint.Sdot;
 
 % Variation of geometric transformation
-vzeta   = S * vq.q;
+vzeta   = S * vj2q(vq);
 
 % Joint twist
-veta    = S * vq.qdot;
+veta    = S * vj2qdot(vq);
 
 % Joint twist velocities
-vetadot = Sdot * vq.qdot + ...
-        + S    * vq.qddot;
+vetadot = Sdot * vj2qdot(vq) + ...
+        + S    * vj2qddot(vq);
 
 
 

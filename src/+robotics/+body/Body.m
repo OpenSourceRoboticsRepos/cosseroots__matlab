@@ -35,6 +35,16 @@ classdef ( Abstract ) Body < handle ...
   
   
   
+  %% READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    % Visual shape object
+    VisualShape (1, :)
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR
   methods
     
@@ -54,6 +64,7 @@ classdef ( Abstract ) Body < handle ...
       set( ...
           obj ...
         , 'Gravity', 0.0 * [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
+        , 'VisualShape', [] ...
       );
       
       % Set user-provided values

@@ -1,0 +1,149 @@
+classdef ( Abstract ) Animatable < viz.mixin.Drawable
+  %% ANIMATABLE
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = Animatable()
+      %% ANIMATABLE
+      
+      
+      
+      obj@viz.mixin.Drawable();
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function animate(obj, t, varargin)
+      %% ANIMATE
+      
+      
+      
+      % Require at least one argument
+      narginchk(1, Inf);
+      
+      % Get an axes object
+      [cax, args] = axescheck(t, varargin{:});
+      
+      % Prepare an axes object if none given
+      if isempty(cax) || ishghandle(cax, 'axes')
+        cax = newplot(cax);
+        pax = cax;
+      else
+        pax = cax;
+        cax = ancestor(cax, 'Axes');
+      end
+      
+      % Get time vector
+      t = args{1};
+      
+      % Validate inputs
+      [rargs, kvargs] = validateInputs(obj, args{:});
+      
+      % Prepare required arguments to be suitable for animation
+      rargs = deal(prepareArguments(obj, rargs{:}));
+      
+      % Add to current axes
+      if ~ishold(cax)
+        coHold = onCleanup(@() hold(cax, 'off'));
+      end
+      hold(cax, 'on');
+      
+      % Draw the graphics object
+      hh = draw(obj, pax, rargs{1,:});
+      
+      % Set parent of graphics object to be the axes object
+      set(hh, 'Parent', pax);
+      
+      % Style the graphics object
+      sargs = defaultstyle(obj);
+      style(obj, hh, sargs{:}, kvargs{:});
+      
+      % Initialize loop variables
+      isdone = false;
+      it = 1;
+      nt = numel(t);
+      
+      % Put axes into foreground
+      cax.Visible = 'on';
+      set(cax, 'Layer', 'top');
+      
+      % Initialize axes title
+      tmax = sprintf('%.3f', t(end));
+      fhTitle = @(t) sprintf(['%.3f / ' , tmax], t);
+      cax.Title.Interpreter = 'latex';
+      cax.Title.String = fhTitle(t(it));
+      
+      % Loop for animation
+      while ~isdone && isvalid(cax)
+        % Redraw everything
+        redraw(obj, hh, rargs{it,:});
+        
+        % Update axes title
+        cax.Title.String = fhTitle(t(it));
+        
+        % Update drawing
+        drawnow('limitrate');
+        
+        % Advance counter
+        it = it + 1;
+        % And check if we are done animating
+        isdone = it > nt;
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL METHODS
+  methods ( Access = protected )
+    
+    function rargs = prepareArguments(obj, varargin)
+      %% PREPAREARGUMENTS
+      
+      
+      args = cell(1, nargin(obj));
+      
+      [args{1:end}] = prepareArgumentsImpl(obj, varargin{:});
+      
+      rargs = cat(1, args{:}).';
+      
+    end
+    
+  end
+  
+  
+  
+  %% ABSTRACT INTERNAL IMPLEMENTATION METHODS
+  methods ( Access = protected )
+    
+    function varargout = prepareArgumentsImpl(obj, varargin)
+      %% PREPAREARGUMENTSIMPL
+      
+      
+      
+      % Loop over every argument and turn it into a cell array splitting it
+      % along its last dimension
+      nargs = nargin - 1;
+      varargout = cell(1, nargs);
+      for iarg = 1:nargs
+        varargout{iarg} = num2cell(varargin{iarg}, 1);
+        
+      end
+      
+    end
+    
+  end
+  
+end

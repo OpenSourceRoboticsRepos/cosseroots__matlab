@@ -1,4 +1,4 @@
-classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotics.joint.Joint
+classdef RigidJoint < robotics.joint.Joint
   %% RIGIDJOINT
   
   
@@ -57,11 +57,6 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotic
       
       
       
-      % Backwards compatability
-      if isstruct(q)
-        q = q.q;
-      end
-      
       % Call specific joint implementation to obtain its transformation matrix
       g = tformImpl(obj, q);
       
@@ -79,7 +74,7 @@ classdef ( InferiorClasses = {?matlab.graphics.axis.Axes} ) RigidJoint < robotic
       
       
       
-      g = tformunit();
+      g = tformzero();
       
     end
     

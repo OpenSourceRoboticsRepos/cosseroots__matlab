@@ -50,10 +50,10 @@ nargoutchk(0, 1);
 
 % Number of parametrized strains
 ns = rod.NS;
-nqe = rod.NQe;
+nq = rod.NQ;
 % Some magic trickery to quickly expand a 1xDxK array (the shape function
 % evaluated over path S with a degree of D) into an NxMxK array.
-b = kron(eye(ns, ns), ones(1, nqe / ns)) .* repmat(permute(evaluate(rod.ShapeFunction, s, [0, 1]), [3, 1, 2]), ns, ns, 1);
+b = kron(eye(ns, ns), ones(1, nq / ns)) .* repmat(permute(evaluate(rod.ShapeFunction, s, [0, 1]), [3, 1, 2]), ns, ns, 1);
 
 
 end

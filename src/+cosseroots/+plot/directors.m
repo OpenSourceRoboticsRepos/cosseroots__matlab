@@ -1,9 +1,9 @@
-function varargout = directors(rod, s, xk, varargin)
+function varargout = directors(rod, s, k, varargin)
 %% DIRECTORS
 %
-% DIRECTORS(ROD, S, XK)
+% DIRECTORS(ROD, S, K)
 %
-% DIRECTORS(ROD, S, XK, Name, Value, ...)
+% DIRECTORS(ROD, S, K, Name, Value, ...)
 %
 % DIRECTORS(AX, ___)
 %
@@ -13,7 +13,7 @@ function varargout = directors(rod, s, xk, varargin)
 %
 %   S                       Nx1 array of path coordinates.
 %
-%   XK                      Kinematic state structure with fields
+%   K                       Kinematic state structure with fields
 %                             g       7xS
 %                             eta     6xS
 %                             etadot  6xS
@@ -49,20 +49,20 @@ function varargout = directors(rod, s, xk, varargin)
 
 %% Parse arguments
 
-% DIRECTORS(ROD, S, Y, ___)
-% DIRECTORS(AX, ROD, S, Y, ___)
+% DIRECTORS(ROD, S, K, ___)
+% DIRECTORS(AX, ROD, S, K, ___)
 narginchk(3, Inf);
 
 % Get axes handle, if exists
-[ax, args, nargs] = axescheck(rod, s, xk, varargin{:});
+[ax, args, nargs] = axescheck(rod, s, k, varargin{:});
 
-% DIRECTORS(ROD, S, Y)
-% DIRECTORS(ROD, S, Y, Name, Value)
+% DIRECTORS(ROD, S, K)
+% DIRECTORS(ROD, S, K, Name, Value)
 if isempty(ax)
   narginchk(3, Inf);
   
-% DIRECTORS(AX, ROD, S, Y)
-% DIRECTORS(AX, ROD, S, Y, Name, Value)
+% DIRECTORS(AX, ROD, S, K)
+% DIRECTORS(AX, ROD, S, K, Name, Value)
 else
   narginchk(4, Inf);
   
@@ -82,7 +82,7 @@ args(1) = [];
 
 % Extract argument of path and state
 s = args{1};
-xk = args{2};
+k = args{2};
 args([1,2]) = [];
 
 % Parse variable argument list
@@ -105,12 +105,15 @@ hold(ax, 'on');
 
 %% Plot
 
+% Homogeneous transformations along path
+g = k2tform(k);
+
 % Count path coordinates
-ns = size(xk.g, 2);
+ns = size(g, 2);
 
 % Extract geometric properties from state
-R = tform2rotm(xk.g);
-r = tform2trans(xk.g);
+R = tform2rotm(g);
+r = tform2trans(g);
 
 % Number of directors
 nd   = pop(kwargs, 'NDirectors', 7);

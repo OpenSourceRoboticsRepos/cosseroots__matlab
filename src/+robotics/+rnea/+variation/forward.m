@@ -1,10 +1,10 @@
-function vxc = forward(b, x, j, vx, vj)
+function vk = forward(b, kp, kj, vkp, vkj)
 %% FORWARD Variation of forward kinematics of the RNEA to calculate child variation
 %
-% VXC = FORWARD(B, X, J, VX, VJ) calculates the variation of the kinematic state
-% VXC of body C given its parent kinematic state X, its parent kinematic
-% variation state VX, the joint kinematic state J, and the joint kinematic
-% variation state VJ.
+% VK = FORWARD(B, KP, KJ, VKP, VKJ) calculates the variation of the kinematic
+% state VK of the joint's right side parent kinematic state KP, its parent
+% kinematic variation state VKP, the joint kinematic state KJ, and the joint
+% kinematic variation state VKJ.
 %
 % Inputs:
 %
@@ -12,23 +12,23 @@ function vxc = forward(b, x, j, vx, vj)
 %                             Parent    1x1
 %                             Child     1x1
 %
-%   X                       Kinematic state structure of parent body with fields
+%   KP                      Kinematic state structure of parent body with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   J                       Kinematic state structure of joint with fields
+%   KJ                      Kinematic state structure of joint with fields
 %                             g       7x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   VX                      Variation of kinematic state structure of parent
+%   VKP                     Variation of kinematic state structure of parent
 %                           body with fields
 %                             zeta    6x1
 %                             eta     6x1
 %                             etadot  6x1
 %
-%   VJ                      Variation of kinematic state structure of joint with
+%   VKJ                     Variation of kinematic state structure of joint with
 %                           fields
 %                             zeta    6x1
 %                             eta     6x1
@@ -36,7 +36,8 @@ function vxc = forward(b, x, j, vx, vj)
 %
 % Outputs:
 %
-%   Y                       Variation of kinematic state of body defined as
+%   VK                      Variation of kinematic state of joint's right side
+%                           defined as
 %                             Y = [ ZETA ; ETA ; ETADOT ]
 
 
@@ -54,11 +55,11 @@ function vxc = forward(b, x, j, vx, vj)
 
 %% Parse arguments
 
-% FORWARD(B, X, J, VX, VJ)
+% FORWARD(B, KP, KJ, VKP, VKJ)
 narginchk(5, 5);
 
 % FORWARD(___)
-% Y = FORWARD(___)
+% VK = FORWARD(___)
 nargoutchk(0, 1);
 
 
@@ -66,24 +67,24 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Variation of position
-vzeta   = adginv(j.g) * vx.zeta + ...
-          + vj.zeta;
+vzeta   = adginv(k2tform(kj)) * vk2zeta(vkp) + ...
+          + vk2zeta(vkj);
 
 % Variation of twists
-veta = ady(adginv(j.g) * x.eta) * vj.zeta + ...
-        + adginv(j.g) * vx.eta + ...
-        + vj.eta;
+veta = ady(adginv(k2tform(kj)) * k2eta(kp)) * vk2zeta(vkj) + ...
+        + adginv(k2tform(kj)) * vk2eta(vkp) + ...
+        + vk2eta(vkj);
 
 % Variation of twist velocities
-vetadot = ady(adginv(j.g) * x.etadot) * vj.zeta + adginv(j.g) * vx.etadot + ...
-          - ady(j.eta) * veta + ady( adginv(j.g) * x.eta + j.eta ) * vj.eta + ...
-          + vj.etadot;
+vetadot = ady(adginv(k2tform(kj)) * k2etadot(kp)) * vk2zeta(vkj) + adginv(k2tform(kj)) * vk2etadot(vkp) + ...
+          - ady(k2eta(kj)) * veta + ady( adginv(k2tform(kj)) * k2eta(kp) + k2eta(kj) ) * vk2eta(vkj) + ...
+          + vk2etadot(vkj);
 
 
 %% Make Output
 
 % Stack state vector
-vxc = [ ...
+vk = [ ...
   vzeta ; ...
   veta ; ...
   vetadot ; ...
