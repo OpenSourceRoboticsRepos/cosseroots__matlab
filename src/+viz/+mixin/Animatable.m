@@ -48,6 +48,9 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       % Validate inputs
       [rargs, kvargs] = validateInputs(obj, args{:});
       
+      % Get options for animation
+      [opts, kvargs] = parseOptions(obj, kvargs);
+      
       % Prepare required arguments to be suitable for animation
       rargs = deal(prepareArguments(obj, rargs{:}));
       
@@ -85,6 +88,9 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       % Enable rotation on axes
       rotate3d(cax);
       
+      % Run start function
+      feval(opts.StartFcn, cax, t(it));
+      
       % Loop for animation
       while ~isdone && isvalid(cax)
         % Redraw everything
@@ -95,6 +101,9 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
         
         % Update drawing
         drawnow('limitrate');
+      
+        % Run update function
+        feval(opts.UpdateFcn, cax, t(it));
         
         % Advance counter
         it = it + 1;
@@ -102,6 +111,9 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
         isdone = it > nt;
         
       end
+      
+      % Run stop function
+      feval(opts.StopFcn, cax, t(end));
       
     end
     
@@ -116,11 +128,34 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       %% PREPAREARGUMENTS
       
       
+      
       args = cell(1, nargin(obj));
       
       [args{1:end}] = prepareArgumentsImpl(obj, varargin{:});
       
       rargs = cat(1, args{:}).';
+      
+    end
+    
+    
+    function [opts, kvargs] = parseOptions(obj, kvargs)
+      %% PARSEOPTIONS
+      
+      
+      
+      animopts = struct( ...
+          'StartFcn'  , @noop ...
+        , 'StopFcn'   , @noop ...
+        , 'UpdateFcn' , @noop ...
+      );
+      
+      kvargs_ = cell2struct(kvargs(2:2:end), kvargs(1:2:end), 2);
+      
+      opts   = animopts * kvargs_;
+      kvargs_ = kvargs_ - opts;
+      
+      kvargs = transpose([ fieldnames(kvargs_) , struct2cell(kvargs_) ]);
+      kvargs = transpose(cat(1, kvargs(:)));
       
     end
     
