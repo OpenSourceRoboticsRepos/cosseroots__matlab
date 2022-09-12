@@ -42,7 +42,7 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
       
       
       
-      obj.rod_ = cosseroots.joint.elastic.rod.Poolnoodle();
+      obj.rod_ = cosseroots.joint.elastic.Poolnoodle();
       
     end
     

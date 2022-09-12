@@ -77,7 +77,7 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
       
       
-      obj.rod_ = cosseroots.joint.elastic.rod.Poolnoodle();
+      obj.rod_ = cosseroots.joint.elastic.Poolnoodle();
       
     end
     

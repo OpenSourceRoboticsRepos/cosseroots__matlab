@@ -78,7 +78,7 @@ classdef IDMConsistencyTestCase < cosseroots.dynamics.CosserootsDynamicsTestCase
       
       
       
-      obj.rod_ = cosseroots.joint.elastic.rod.Poolnoodle();
+      obj.rod_ = cosseroots.joint.elastic.Poolnoodle();
       
     end
     

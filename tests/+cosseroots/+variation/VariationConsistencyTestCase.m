@@ -111,7 +111,7 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       
       
       
-      obj.rod_ = cosseroots.joint.elastic.rod.Poolnoodle();
+      obj.rod_ = cosseroots.joint.elastic.Poolnoodle();
       
     end
     
