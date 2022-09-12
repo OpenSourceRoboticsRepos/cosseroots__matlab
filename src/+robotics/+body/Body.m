@@ -1,14 +1,6 @@
 classdef ( Abstract ) Body < handle ...
     & matlab.mixin.SetGet
   %% BODY
-  %
-  % BODY(NAME, VALUE, ...)
-  %
-  % Name/value input arguments
-  %
-  %   GravityConstant
-  %
-  %   GravityDirection
   
   
   
@@ -17,6 +9,19 @@ classdef ( Abstract ) Body < handle ...
     
     % Global gravity vector
     Gravity (6, 1) double
+    
+    % Function handle to evaluate external forces
+    ExternalForce (1, 1)
+    
+  end
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    % Spatial inertia matrix
+    SpatialInertiaMatrix (6, 6) double
     
   end
   
@@ -30,6 +35,15 @@ classdef ( Abstract ) Body < handle ...
     
     % Constant of gravity
     GravityConstant (1, 1) double
+    
+    % Linear mass
+    Mass (1, 1) double
+    
+    % Linear mass matrix
+    MassMatrix (3, 3) double
+    
+    % Rotation moment of inertia matrix
+    MomentOfInertia (3, 3) double
     
   end
   
@@ -64,6 +78,7 @@ classdef ( Abstract ) Body < handle ...
       set( ...
           obj ...
         , 'Gravity', 0.0 * [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
+        , 'SpatialInertiaMatrix', zeros(6, 6) ...
         , 'VisualShape', [] ...
       );
       
@@ -108,6 +123,36 @@ classdef ( Abstract ) Body < handle ...
       
     end
     
+    
+    function v = get.Mass(obj)
+      %% MASS
+      
+      
+      
+      v = obj.SpatialInertiaMatrix(6,6);
+      
+    end
+    
+    
+    function v = get.MassMatrix(obj)
+      %% GET.MASSMATRIX
+      
+      
+      
+      v = obj.SpatialInertiaMatrix([4,5,6],[4,5,6]);
+      
+    end
+    
+    
+    function v = get.MomentOfInertia(obj)
+      %% GET.MOMENTOFINERTIA
+      
+      
+      
+      v = obj.SpatialInertiaMatrix([1,2,3],[1,2,3]);
+      
+    end
+    
   end
   
   
@@ -132,6 +177,21 @@ classdef ( Abstract ) Body < handle ...
       
       
       obj.Gravity = gc .* obj.GravityDirection;
+      
+    end
+    
+    
+    function set.ExternalForce(obj, v)
+      %% EXTERNALFORCE
+      
+      
+      
+      % Set parent on external force if the force exists and has that property
+      if ~isempty(v) && isprop(v, 'Parent')
+        v.Parent = obj;
+      end
+      
+      obj.ExternalForce = v;
       
     end
     

@@ -64,9 +64,6 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
     % Shape function object used to evaluate $\Phi$
     ShapeFunction (1, 1)
     
-    % 6x6 global mass matrix of system
-    SpatialInertiaMatrix (6, 6) double
-    
   end
   
   
