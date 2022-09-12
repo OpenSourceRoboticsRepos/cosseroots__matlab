@@ -1,6 +1,6 @@
 classdef ( Abstract ) BodyTestCase < robotics.RoboticsTestCase ...
     & matlab.unittest.FigureResultTestCase ...
-    & matlab.unittest.Figure3DResultTestCase
+    & matlab.unittest.FigureResult3DTestCase
   %% BODYTESTCASE
   
   
