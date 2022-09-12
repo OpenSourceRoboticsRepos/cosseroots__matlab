@@ -6,6 +6,7 @@ classdef Drawable < handle
   %% PUBLIC PROPERTIES
   properties
     
+    % Cell array of styling options used during drawing
     Styling (1, :) cell
     
   end
