@@ -78,7 +78,7 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-kw = mdl.World.X0;
+kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
 
 kUnit = makestate('Kinematics');
 

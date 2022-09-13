@@ -80,7 +80,7 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-kw = mdl.World.X0;
+kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
 k0 = makestate('kinematics');
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL

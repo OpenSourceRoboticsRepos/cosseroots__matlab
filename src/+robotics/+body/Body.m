@@ -7,11 +7,8 @@ classdef ( Abstract ) Body < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    % Global gravity vector
-    Gravity (6, 1) double
-    
     % Function handle to evaluate external forces
-    ExternalForce (1, 1)
+    ExternalForce (1, :)
     
   end
   
@@ -29,12 +26,6 @@ classdef ( Abstract ) Body < handle ...
   
   %% DEPENDENT PROPERTIES
   properties ( Dependent , Hidden )
-    
-    % Spatial vector of direction of gravity
-    GravityDirection (6, 1) double
-    
-    % Constant of gravity
-    GravityConstant (1, 1) double
     
     % Linear mass
     Mass (1, 1) double
@@ -77,7 +68,7 @@ classdef ( Abstract ) Body < handle ...
       % Set defaults
       set( ...
           obj ...
-        , 'Gravity'              , [ 0.0 ; 0.0 ; 0.0 ; 0.0 ; 0.0 ; -1.0 ] ...
+        , 'ExternalForce'        , robotics.force.discrete.DiscreteForce() ...
         , 'SpatialInertiaMatrix' , zeros(6, 6) ...
         , 'VisualShape'          , [] ...
       );
@@ -95,34 +86,6 @@ classdef ( Abstract ) Body < handle ...
   
   %% GETTERS
   methods
-    
-    function v = get.GravityDirection(obj)
-      %% GET.GRAVITYDIRECTION
-      
-      
-      
-      gc = obj.GravityConstant;
-      
-      if ~isclose(gc, 0)
-        v = obj.Gravity ./ gc;
-        
-      else
-        v = zeros(6, 1);
-        
-      end
-      
-    end
-    
-    
-    function v = get.GravityConstant(obj)
-      %% GET.GRAVITYCONSTANT
-      
-      
-      
-      v = norm(obj.Gravity);
-      
-    end
-    
     
     function v = get.Mass(obj)
       %% MASS
@@ -159,27 +122,6 @@ classdef ( Abstract ) Body < handle ...
   
   %% SETTERS
   methods
-    
-    function set.GravityDirection(obj, gd)
-      %% SET.GRAVITYDIRECTION
-      
-      
-      
-      % Ensure gravity direction is normalized
-      obj.Gravity = obj.GravityConstant .* ( gd ./ norm(gd) );
-      
-    end
-    
-    
-    function set.GravityConstant(obj, gc)
-      %% SET.GRAVITYCONSTANT
-      
-      
-      
-      obj.Gravity = gc .* obj.GravityDirection;
-      
-    end
-    
     
     function set.ExternalForce(obj, v)
       %% EXTERNALFORCE

@@ -9,10 +9,10 @@ classdef Model < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    % Scaled Gravity vector
+    % Absolute vector of gravity of normalized direction and gravity constant
     Gravity (6, 1) double
     
-    % Kinematic transformation of world
+    % World object defining i.a., world transformation
     World (1, 1)
     
     % Body controllers
@@ -153,7 +153,7 @@ classdef Model < handle ...
       end
       
       % Ensure world has right sized of variations
-      obj.World.vX0 = repmat(makestate('KinematicsVariation'), [ 1 , obj.NV ]);
+      obj.World.vG0 = zeros(7, obj.NV);
       
       % Set floating base property based on type of first joint
       if obj.NJoints && isequal(char(obj.Joint{1}.Code), 'F')
@@ -216,18 +216,6 @@ classdef Model < handle ...
   
   %% SETTERS
   methods
-    
-    function set.Gravity(obj, g)
-      %% SET.GRAVITY
-      
-      
-      obj.Gravity = g;
-      
-      cellfun(@(b) set(b, 'Gravity', g), obj.Body);
-      cellfun(@(j) set(j, 'Gravity', g), obj.Joint);
-      
-    end
-    
     
     function set.GravityDirection(obj, gd)
       %% SET.GRAVITYDIRECTION
@@ -348,9 +336,10 @@ classdef Model < handle ...
       nj = obj.NJoints;
       
       % World configuration
-      kw = obj.World.X0;
+      gw = obj.World.G0;
+      kw = makestate('kinematics', gw);
       % Set world transformation
-      set(h, 'Matrix', tform2tmat(k2tform(kw)));
+      set(h, 'Matrix', tform2tmat(gw));
       
       % Reconstruct states of each joint
       [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
@@ -420,7 +409,8 @@ classdef Model < handle ...
       nj = obj.NJoints;
       
       % World configuration
-      kw = obj.World.X0;
+      gw = obj.World.G0;
+      kw = makestate('kinematics', gw);
       
       % Reconstruct states of each body
       [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);

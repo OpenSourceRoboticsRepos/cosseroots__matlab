@@ -1,4 +1,4 @@
-function [F0, Qa] = backward(mdl, t, k, q, fext, options)%#codegen
+function [F0, Qa] = backward(mdl, t, ~, q, fext, options)%#codegen
 %% BACKWARD Backward kinematics projection of a kinematic tree
 %
 % QA = BACKWARD(___) returns internal actuation forces QA for a fixed-based
@@ -86,6 +86,10 @@ end
 % Number of joints/bodies
 nj = mdl.NJoints;
 
+% World configuration
+kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
+k0 = makestate('kinematics');
+
 % Forces on joints F and internal joint actuation Qa;
  F_ = cell(1, nj);
 Qa_ = cell(1, nj);
@@ -93,10 +97,66 @@ Qa_ = cell(1, nj);
 % Split big joint state vector into smaller chunks per joint
 q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
 
-if ~iscell(k)
-  kj_ = num2cell(k, 1);
-else
-  kj_ = k;
+% Array of joint kinematics states KJ and of joint kinematic transformations KL
+kj_ = cell(1, nj);
+kl_ = cell(1, nj);
+kb_ = cell(1, nj);
+
+
+
+%% Forward iteration
+
+% Forward recursion
+for ij = 1:1:nj
+  % Joint object
+  jnt_ = mdl.Joint{ij};
+  
+  % Branch configuration
+  brnch_ = mdl.Tree(ij);
+  
+  % Parent body's index
+  prnt_ = brnch_.Parent;
+  
+  % Parent is world
+  if prnt_ < 1
+    kp_ = kw;
+  
+  % Parent is another body
+  else
+    kp_ = kj_{prnt_};
+  
+  end
+  
+  % Elastic joint transformation
+  if isa(jnt_, 'robotics.joint.elastic.ElasticJoint')
+    kl_{ij} = cosseroots.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , k0, q_{ij} ...
+      , options ...
+    );
+  
+  % Rigid joint transformation
+  else
+    kl_{ij} = robotics.joint.kinematics.forward( ...
+        jnt_ ...
+      , t ...
+      , kp_, q_{ij} ...
+      , options ...
+    );
+    
+  end
+  
+  % State of joint transformation
+  kj_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kp_, kl_{ij} ...
+  );
+  
+  % State of body
+  kb_{ij} = robotics.rnea.kinematics.forward( ...
+      brnch_, kj_{ij}, makestate('kinematics', brnch_.GBody) ...
+  );
+
 end
 
 

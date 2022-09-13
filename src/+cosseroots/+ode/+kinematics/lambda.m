@@ -138,7 +138,7 @@ f      = e2f(e);
 % qa     = e2qa(e);
 
 % Distributed forces along rod in body frame
-fd = value(rod.DistributedForces, rod, s, p.time, k);
+fd = value(rod.DistributedForces, s, p.time, k);
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

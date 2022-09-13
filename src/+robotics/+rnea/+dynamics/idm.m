@@ -53,7 +53,7 @@ etadot = k2etadot(k);
 M      = bdy.SpatialInertiaMatrix;
 
 % External forces on body
-Fext = value(bdy.ExternalForce, bdy, t, k);
+Fext = value(bdy.ExternalForce, t, k);
 
 % Total force acting on the system
 F = M * etadot + ...

@@ -91,8 +91,8 @@ nj = mdl.NJoints;
 nv = mdl.NV;
 
 % World configuration
- kw = mdl.World.X0;
-vkw = mdl.World.vX0;
+ kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
+vkw = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
 
 % Unit kinematic state and unit kinematic variation
  kUnit = makestate('Kinematics');

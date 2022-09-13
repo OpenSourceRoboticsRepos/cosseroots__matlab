@@ -63,8 +63,8 @@ vetadot = vk2etadot(vk);
 M       = body.SpatialInertiaMatrix;
 
 % External forces on body
-Fext  = value(body.ExternalForce, body, t, k);
-vFext = variation(body.ExternalForce, body, t, k, vk);
+Fext  = value(body.ExternalForce, t, k);
+vFext = variation(body.ExternalForce, t, k, vk);
 
 % Total force acting on the system
 F = M * etadot + ...
