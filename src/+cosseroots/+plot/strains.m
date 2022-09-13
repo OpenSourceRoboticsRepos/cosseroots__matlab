@@ -103,7 +103,7 @@ hold(ax, 'on');
 %% Plot
 
 % Calculate strains
-xi = cosseroots.kinematics.strain(rod, s, j2q(xe));
+xi = cosseroots.kinematics.strain(rod, s, xe);
 
 % Indices for markers of plots
 idxM = fix(linspace(1, numel(s), 11));

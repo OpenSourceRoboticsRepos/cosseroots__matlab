@@ -1,11 +1,11 @@
-function [xi, xidot, xiddot] = strain(rod, s, q, qdot, qddot)
+function [xi, xidot, xiddot] = strain(rod, s, q)%#codegen
 %% STRAIN Evaluate strain along the path
 %
 % XI = STRAIN(ROD, S, Q)
 %
-% [XI, XIDOT] = STRAIN(ROD, S, Q, QDOT)
+% [XI, XIDOT] = STRAIN(___)
 %
-% [XI, XIDOT, XIDDOT] = STRAIN(ROD, S, Q, QDOT, QDDOT)
+% [XI, XIDOT, XIDDOT] = STRAIN(___)
 % 
 % Inputs:
 %
@@ -13,11 +13,8 @@ function [xi, xidot, xiddot] = strain(rod, s, q, qdot, qddot)
 %
 %   S                       1xN array of abscissae at which to evaluate strains.
 %
-%   Q                       ExK array of generalized strain positions.
-%
-%   QDOT                    ExK array of generalized strain velocities.
-%
-%   QDDOT                   ExK array of generalized strain accelerations.
+%   Q                       3ExK array of generalized strain variables given as
+%                           [ Q ; QDOT ; QDDOT ]
 %
 % Outputs:
 %
@@ -34,6 +31,7 @@ function [xi, xidot, xiddot] = strain(rod, s, q, qdot, qddot)
 % Date: 2022-09-13
 % Changelog:
 %   2022-09-13
+%       * Rename to `KINEMATICS.STRAIN`
 %   2022-05-02
 %       * Remove outputs of strain Jacobians (@todo move into tits own function)
 %   2022-03-11
@@ -73,37 +71,21 @@ function [xi, xidot, xiddot] = strain(rod, s, q, qdot, qddot)
 %% Parse arguments
 
 % STRAIN(ROD, S, Q)
-% STRAIN(ROD, S, Q, QDOT)
-% STRAIN(ROD, S, Q, QDOT, QDDOT)
-% We calculate the number of input arguments by the number of output arguments:
-%                       STRAIN(ROD, S, Q)              => [3, 5]
-%  XI                 = STRAIN(ROD, S, Q)              => [3, 5]
-% [XI, XIDOT]         = STRAIN(ROD, S, Q, QDOT)        => [4, 5]
-% [XI, XIDOT, XIDDOT] = STRAIN(ROD, S, Q, QDOT, QDDOT) => [5, 5]
-narginchk(3, 5);
+narginchk(3, 3);
 
 % XI = STRAIN(___)
 % [XI, XIDOT] = STRAIN(___)
 % [XI, XIDOT, XIDDOT] = STRAIN(___)
 nargoutchk(0, 3);
 
-% Number of elastic coordinates needed to set default values for QEDOT and
-% QDDOT
-nq = rod.NQ;
-
-% STRAIN(ROD, S, Q)
-if nargin < 4 || isempty(qdot)
-  qdot = zeros(nq, 0);
-end
-
-% STRAIN(ROD, S, Q, QDOT)
-if nargin < 5 || isempty(qddot)
-  qddot = zeros(nq, 0);
-end
-
 
 
 %% Calculate strains
+
+% Extract components of staet
+q_     = state2pos(q);
+qdot_  = state2pos(q);
+qddot_ = state2pos(q);
 
 % Count length of path coordinate
 ns = numel(s);
@@ -126,17 +108,17 @@ xi_a0 = rod.ReferenceStrainAllowed;
 xi_c  = rod.ReferenceStrainConstrained;
 
 % Strains
-xi = pagemult(B, permute(sum(phi .* permute(q, [3, 1, 4, 2]), 2), [1, 3, 4, 2]) + xi_a0) + Bbar * xi_c;
+xi = pagemult(B, permute(sum(phi .* permute(q_, [3, 1, 4, 2]), 2), [1, 3, 4, 2]) + xi_a0) + Bbar * xi_c;
 
 % Strain rates
-if ~isempty(qdot)
-  xidot = pagemult(B, permute(sum(phi .* permute(qdot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
+if ~isempty(qdot_)
+  xidot = pagemult(B, permute(sum(phi .* permute(qdot_, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
   
 end
 
 % Strain accelerations
-if ~isempty(qddot)
-  xiddot = pagemult(B, permute(sum(phi .* permute(qddot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
+if ~isempty(qddot_)
+  xiddot = pagemult(B, permute(sum(phi .* permute(qddot_, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
   
 end
 
