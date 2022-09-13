@@ -1,4 +1,4 @@
-function dqds = rhs(rod, t, k, q, F1, options)%#codegen
+function dqds = rhs(rod, t, k, q, f1, options)%#codegen
 %% RHS
 %
 % DQDS = RHS(ROD, T, K, Q, F1)
@@ -98,14 +98,14 @@ end
 
 % Calculate generalized strain forces Qc
 % IDM(ROD, T, K, Q, F1, OPTIONS)
-F0Qc = cosseroots.dynamics.idm( ...
+[~, Qc] = cosseroots.dynamics.idm( ...
     rod ...
   , t ...
   , k, q ...
-  , F1 ...
+  , f1 ...
 );
 
-dqds = -F0Qc(7:end);
+dqds = -Qc;
 
 
 end

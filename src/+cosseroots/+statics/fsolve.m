@@ -1,4 +1,4 @@
-function varargout = fsolve(rod, F1, q0, k, t, options)%#codegen
+function varargout = fsolve(rod, f1, q0, k, t, options)%#codegen
 %% FSOLVE 
 %
 % Q = FSOLVE(ROD, F1, Q0)
@@ -15,7 +15,7 @@ function varargout = fsolve(rod, F1, q0, k, t, options)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   F1                      6x1 vector of distal force in body frame.
+%   F1                      6x1 vector of distal force in world frame.
 %
 %   Q0                      Qx1 vector of initial values for statics solver.
 %
@@ -145,7 +145,7 @@ options = reshape(transpose([ fieldnames(options) , struct2cell(options) ]), 1, 
 
 % Find generalized strains for load case
 [varargout{1:nargout}] = fsolve( ...
-    @(qk) cosseroots.ode.statics.rhs(rod, t, k, makestate('joint', qk), F1) ...
+    @(qk) cosseroots.ode.statics.rhs(rod, t, k, makestate('joint', qk), f1) ...
   , q0 ...
   , optimoptions('fsolve', options{:}) ...
 );
