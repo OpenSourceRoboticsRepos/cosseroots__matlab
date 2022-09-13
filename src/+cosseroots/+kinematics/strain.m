@@ -1,11 +1,11 @@
-function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
-%% STRAINS 
+function [xi, xidot, xiddot] = strain(rod, s, q, qdot, qddot)
+%% STRAIN Evaluate strain along the path
 %
-% XI = STRAINS(ROD, S, Q)
+% XI = STRAIN(ROD, S, Q)
 %
-% [XI, XIDOT] = STRAINS(ROD, S, Q, QDOT)
+% [XI, XIDOT] = STRAIN(ROD, S, Q, QDOT)
 %
-% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT)
+% [XI, XIDOT, XIDDOT] = STRAIN(ROD, S, Q, QDOT, QDDOT)
 % 
 % Inputs:
 %
@@ -31,8 +31,9 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-05-02
+% Date: 2022-09-13
 % Changelog:
+%   2022-09-13
 %   2022-05-02
 %       * Remove outputs of strain Jacobians (@todo move into tits own function)
 %   2022-03-11
@@ -71,31 +72,31 @@ function [xi, xidot, xiddot] = strains(rod, s, q, qdot, qddot)
 
 %% Parse arguments
 
-% STRAINS(ROD, S, Q)
-% STRAINS(ROD, S, Q, QDOT)
-% STRAINS(ROD, S, Q, QDOT, QDDOT)
+% STRAIN(ROD, S, Q)
+% STRAIN(ROD, S, Q, QDOT)
+% STRAIN(ROD, S, Q, QDOT, QDDOT)
 % We calculate the number of input arguments by the number of output arguments:
-%                       STRAINS(ROD, S, Q)              => [3, 5]
-%  XI                 = STRAINS(ROD, S, Q)              => [3, 5]
-% [XI, XIDOT]         = STRAINS(ROD, S, Q, QDOT)        => [4, 5]
-% [XI, XIDOT, XIDDOT] = STRAINS(ROD, S, Q, QDOT, QDDOT) => [5, 5]
+%                       STRAIN(ROD, S, Q)              => [3, 5]
+%  XI                 = STRAIN(ROD, S, Q)              => [3, 5]
+% [XI, XIDOT]         = STRAIN(ROD, S, Q, QDOT)        => [4, 5]
+% [XI, XIDOT, XIDDOT] = STRAIN(ROD, S, Q, QDOT, QDDOT) => [5, 5]
 narginchk(3, 5);
 
-% XI = STRAINS(___)
-% [XI, XIDOT] = STRAINS(___)
-% [XI, XIDOT, XIDDOT] = STRAINS(___)
+% XI = STRAIN(___)
+% [XI, XIDOT] = STRAIN(___)
+% [XI, XIDOT, XIDDOT] = STRAIN(___)
 nargoutchk(0, 3);
 
 % Number of elastic coordinates needed to set default values for QEDOT and
 % QDDOT
 nq = rod.NQ;
 
-% STRAINS(ROD, S, Q)
+% STRAIN(ROD, S, Q)
 if nargin < 4 || isempty(qdot)
   qdot = zeros(nq, 0);
 end
 
-% STRAINS(ROD, S, Q, QDOT)
+% STRAIN(ROD, S, Q, QDOT)
 if nargin < 5 || isempty(qddot)
   qddot = zeros(nq, 0);
 end

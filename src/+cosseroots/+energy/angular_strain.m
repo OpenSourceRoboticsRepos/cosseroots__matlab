@@ -95,7 +95,7 @@ if isempty(sel)
 end
 
 % Calculate strains
-xi = cosseroots.kinematics.strains(rod, s, q.q);
+xi = cosseroots.kinematics.strain(rod, s, q.q);
 
 % And change of strains
 deds = 0.5 .* sel * transpose(xi) * rod.ReducedHookeanMatrix * xi;

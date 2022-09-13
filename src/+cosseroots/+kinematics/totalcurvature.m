@@ -88,7 +88,7 @@ function dkds = ode_rhs(rod, s, q)
 
 
 
-dkds = rod.Length * ( cosseroots.kinematics.strains(rod, s, q) - rod.ReferenceStrain );
+dkds = rod.Length * ( cosseroots.kinematics.strain(rod, s, q) - rod.ReferenceStrain );
 
 end
 
