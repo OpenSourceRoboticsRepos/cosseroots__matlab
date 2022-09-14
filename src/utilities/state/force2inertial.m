@@ -1,15 +1,15 @@
-function eta = k2eta(k)%#codegen
-%% K2ETA Extract body velocities from kinematics state
+function f = force2inertial(e)%#codegen
+%% FORCE2INERTIAL Extract inertial from generalized force state
 %
-% ETA = K2ETA(K) extracts body velocities ETA from kinematics state K.
+% F = FORCE2INERTIAL(E) extracts inertial forces F from force state E.
 %
 % Inputs:
 %
-%   K                       13xN or 19xN vector of kinematic states.
+%   E                       (6+M)xN array of generalized forces.
 %
 % Outputs:
 %
-%   ETA                     7xN array of body velocities.
+%   F                       6xN array of inertial forces.
 
 
 
@@ -24,18 +24,19 @@ function eta = k2eta(k)%#codegen
 
 %% Parse arguments
 
-% K2ETA(K)
+% FORCE2INERTIAL(E)
 narginchk(1, 1);
 
-% K2ETA(___)
-% ETA = K2ETA(___)
+% FORCE2INERTIAL(___)
+% F = FORCE2INERTIAL(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-eta = state2vel(k);
+% And hyper slice to preserve higher dimensions
+f = hslice(e, 1, 1:6);
 
 
 end

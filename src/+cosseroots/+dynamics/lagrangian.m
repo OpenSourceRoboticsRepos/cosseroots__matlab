@@ -94,11 +94,11 @@ nargoutchk(0, 3);
 nq = rod.NQ;
 
 % Local variables for often access values
-g_   = k2tform(k);
-eta_ = k2tform(k);
+g_   = kin2pos(k);
+eta_ = kin2pos(k);
 
-q_    = j2q(q);
-qdot_ = j2qdot(q);
+q_    = kin2pos(q);
+qdot_ = kin2vel(q);
 
 % FCQC = LAGRANGIAN(____)
 % [FCQC, FVQV] = LAGRANGIAN(____)

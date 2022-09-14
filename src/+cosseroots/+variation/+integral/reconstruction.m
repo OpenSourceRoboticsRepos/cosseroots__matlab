@@ -161,14 +161,11 @@ p_ = struct( ...
 k_0 = k(:,1);
 
 % State vector of initial variations
-vk_0 = hslice(vk, 3, 1);
+vk_0 = vk(:,:,1);
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
-x0 = [ ...
-   k_0(:) ; ...
-  vk_0(:) ; ...
-];
+x0 = cat(1, reshape(k_0, [], 1), reshape(vk_0, [], 1));
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
@@ -233,10 +230,10 @@ function dxds = odewrapper(s, x, q, vq, p)
 
 
 % Forward kinematics state structure
-k = makestate('kinematics', x(1:19), []);
+k = x(1:19);
 
 % Forward variation state struture
-vk = makestate('KinematicsVariation', reshape(x(20:end), 18, p.nv), []);
+vk = reshape(x(20:end), 18, p.nv);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
@@ -246,7 +243,7 @@ vk = makestate('KinematicsVariation', reshape(x(20:end), 18, p.nv), []);
 );
 
 % Build state of deformation coordinates
-d = makestate('deformation', xi, xidot, xiddot);
+d = cat(1, xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -256,8 +253,8 @@ d = makestate('deformation', xi, xidot, xiddot);
 );
 
 % Build state structure of deformation variation
-% 6 x V x N
-vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
+% 18 x V x N
+vd = cat(1, vxi, vxidot, vxiddot);
 
 % Call ODE for forward kinematics
 dkds = cosseroots.ode.kinematics.forward(s, k, d, p);

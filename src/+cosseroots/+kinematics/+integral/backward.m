@@ -159,11 +159,7 @@ p_ = struct( ...
 %% Integration
 
 % Initial state
-x0 = [ ...
-  k(:,1) ; ...
-  F1(:,1) ; ...
-  zeros(rod.NQ, 1) ; ...
-];
+x0 = cat(1, k(:,1), F1(:,1), zeros(nq, 1));
 
 % Span of integration
 xspan = [ 1.0 , 0.0 ];
@@ -182,12 +178,12 @@ xspan = [ 1.0 , 0.0 ];
 %% Make Outputs
 
 % Get result at the last point
-y0 = transpose(yout(end,(19 + 1):end));
+y0 = transpose(yout(end,20:end));
 
 F0 = -y0(1:6);
 Qa = -y0(7:end) + ...
-                + rod.GeneralizedDampingMatrix   * j2qdot(q) + ...
-                + rod.GeneralizedStiffnessMatrix * j2q(q);
+                + rod.GeneralizedDampingMatrix   * kin2vel(q) + ...
+                + rod.GeneralizedStiffnessMatrix * kin2pos(q);
 
 end
 
@@ -218,8 +214,8 @@ function dkds = odewrapper(s, x, q, p)
 
 
 % Turn array into rigid body structure
-k = makestate('kinematics', x(1:19), []);
-e = makestate('effort', x((19 + 1):end), []);
+k = x(1:19);
+e = x(20:end);
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
@@ -229,7 +225,7 @@ e = makestate('effort', x((19 + 1):end), []);
 );
 
 % Build state of deformation coordinates
-d = makestate('deformation', xi, xidot, xiddot);
+d = cat(1, xi, xidot, xiddot);
 
 % Call ODE
 dkds = cosseroots.ode.kinematics.backward(s, k, d, e, p);

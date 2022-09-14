@@ -92,10 +92,10 @@ end
 
 % Initial state of simulation
 y0 = [ ...
-  k2tform(k0(:,1)) ; ...  % 7 x 1
-  j2q(q0(:,1))     ; ...  % E x 1
-  k2eta(k0(:,1))   ; ...  % 6 x 1
-  j2qdot(q0(:,1)   ; ...  % E x 1
+  kin2pos(k0(:,1)) ; ...  % 7 x 1
+  kin2pos(q0(:,1))     ; ...  % E x 1
+  kin2vel(k0(:,1))   ; ...  % 6 x 1
+  kin2vel(q0(:,1)   ; ...  % E x 1
 ];
 
 % Ensure proximal and distal force are function callbacks

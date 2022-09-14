@@ -83,9 +83,9 @@ nargoutchk(0, 3);
 %% Calculate strains
 
 % Extract components of staet
-q_     = state2pos(q);
-qdot_  = state2pos(q);
-qddot_ = state2pos(q);
+q_     = kin2pos(q);
+qdot_  = kin2vel(q);
+qddot_ = kin2acc(q);
 
 % Count length of path coordinate
 ns = numel(s);

@@ -101,14 +101,14 @@ L   = rod.Length;
 nq  = rod.NQ;
 
 % Extract variables from states
-% g      = k2tform(k);
-% eta    = k2eta(k);
-% etadot = k2etadot(k);
-% xi     = d2xi(d);
-% xidot  = d2xidot(d);
-% xiddot = d2xiddot(d);
-f      = e2f(e);
-qa     = e2qa(e);
+% g      = kin2pos(k);
+% eta    = kin2vel(k);
+% etadot = kin2acc(k);
+% xi     = kin2pos(d);
+% xidot  = kin2vel(d);
+% xiddot = kin2acc(d);
+f      = force2inertial(e);
+qa     = force2actuation(e);
 
 % Build matrices for linear ODE
 A = zeros(nq, nq, numel(s));

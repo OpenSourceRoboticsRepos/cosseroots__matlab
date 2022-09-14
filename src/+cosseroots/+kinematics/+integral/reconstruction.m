@@ -139,7 +139,7 @@ p_ = struct( ...
 %% Integration
 
 % Initial state
-x0 = hslice(k, 2, 1);
+x0 = k(:,1);
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
@@ -201,7 +201,7 @@ function dkds = odewrapper(s, x, q, p)
 
 
 % Turn array into rigid body structure
-k = makestate('kinematics', x, []);
+k = x;
 
 % Evaluate strains
 [xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
@@ -211,7 +211,7 @@ k = makestate('kinematics', x, []);
 );
 
 % Build state of deformation coordinates
-d = makestate('deformation', xi, xidot, xiddot);
+d = cat(1, xi, xidot, xiddot);
 
 % Call ODE
 dkds = cosseroots.ode.kinematics.forward(s, k, d, p);

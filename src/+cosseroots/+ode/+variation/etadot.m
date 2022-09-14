@@ -83,23 +83,23 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Extract variables from states
-g      = k2tform(k);
-eta    = k2eta(k);
-etadot = k2etadot(k);
-xi     = d2xi(d);
-xidot  = d2xidot(d);
-% xiddot = d2xiddot(d);
-% f      = e2f(e);
-% qa     = e2qa(e);
+g      = kin2pos(k);
+eta    = kin2vel(k);
+etadot = kin2acc(k);
+xi     = kin2pos(d);
+xidot  = kin2vel(d);
+% xiddot = kin2acc(d);
+% f      = force2inertial(e);
+% qa     = force2actuation(e);
 
-% vzeta   = vk2zeta(vk);
-veta    = vk2eta(vk);
-vetadot = vk2etadot(vk);
-vxi     = vd2xi(vd);
-vxidot  = vd2xidot(vd);
-vxiddot = vd2xiddot(vd);
-% vf      = ve2f(ve);
-% vqa     = ve2qa(ve);
+% vzeta   = kin2pos(vk);
+veta    = kin2vel(vk);
+vetadot = kin2acc(vk);
+vxi     = kin2pos(vd);
+vxidot  = kin2vel(vd);
+vxiddot = kin2acc(vd);
+% vf      = force2inertial(ve);
+% vqa     = force2actuation(ve);
 
 % Build matrices for linear ODE
 A = -ady(xi);

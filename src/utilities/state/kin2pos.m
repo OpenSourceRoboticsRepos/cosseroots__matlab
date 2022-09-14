@@ -1,5 +1,5 @@
-function v = state2vel(x)%#codegen
-%% STATE2VEL
+function p = kin2pos(x)%#codegen
+%% KIN2POS
 %
 % Inputs:
 %
@@ -22,11 +22,11 @@ function v = state2vel(x)%#codegen
 
 %% Parse arguments
 
-% STATE2VEL(X)
+% KIN2POS(X)
 narginchk(1, 1);
 
-% STATE2VEL(___)
-% V = STATE2VEL(___)
+% KIN2POS(___)
+% P = KIN2POS(___)
 nargoutchk(0, 1);
 
 
@@ -34,11 +34,8 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Calculate a third of states so we can infer number of position and
-% velocity/acceleration states
-m = size(x, 1) / 3;
-
-% And hyper slice to preserve higher dimensions
-v = hslice(x, 1, ceil(m) + (1:floor(m)));
+% velocity/acceleration states. Then, hyper slice to preserve higher dimensions
+p = hslice(x, 1, 1:ceil(size(x, 1)/3));
 
 
 end

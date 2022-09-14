@@ -106,7 +106,7 @@ hold(ax, 'on');
 %% Plot
 
 % Homogeneous transformations along path
-g = k2tform(k);
+g = kin2pos(k);
 
 % Count path coordinates
 ns = size(g, 2);

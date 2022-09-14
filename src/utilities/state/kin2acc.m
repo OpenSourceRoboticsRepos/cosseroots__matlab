@@ -1,41 +1,44 @@
-function g = k2tform(k)%#codegen
-%% K2TFORM Extract homogeneous transformation from kinematics state
-%
-% G = K2TFORM(K) extracts homogeneous transformation G from kinematics state K.
+function a = kin2acc(x)%#codegen
+%% KIN2ACC
 %
 % Inputs:
 %
-%   K                       13xN or 19xN vector of kinematic states.
+%   X                       Description of argument X
 %
 % Outputs:
 %
-%   G                       7xN array of homogeneous transformations.
+%   P                       Description of argument P
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-05
+% Date: 2022-09-08
 % Changelog:
-%   2022-09-05
+%   2022-09-08
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% K2TFORM(K)
+% KIN2ACC(X)
 narginchk(1, 1);
 
-% K2TFORM(___)
-% G = K2TFORM(___)
+% KIN2ACC(___)
+% A = KIN2ACC(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-g = state2pos(k);
+% Calculate a third of states so we can infer number of position and
+% velocity/acceleration states
+m = size(x, 1) / 3;
+
+% And hyper slice to preserve higher dimensions
+a = hslice(x, 1, ceil(m) + floor(m) + (1:floor(m)));
 
 
 end

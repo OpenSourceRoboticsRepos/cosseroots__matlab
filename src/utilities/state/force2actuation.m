@@ -1,15 +1,15 @@
-function xi = d2xi(d)%#codegen
-%% D2XI Extract strain positions from elastic deformation state vector
+function qa = force2actuation(e)%#codegen
+%% FORCE2ACTUATION Extract actuation from generalized force state
 %
-% XI = D2XI(D) extracts strain positions XI from elastic deformation state D.
+% QA = FORCE2ACTUATION(E) extracts actuation forces QA from force state E.
 %
 % Inputs:
 %
-%   D                       12xN or 18xN array of elastic deformations.
+%   E                       (6+M)xN array of generalized forces.
 %
 % Outputs:
 %
-%   XI                      6xN array of strain positions.
+%   QA                       MxN array of actuation forces QA.
 
 
 
@@ -24,11 +24,11 @@ function xi = d2xi(d)%#codegen
 
 %% Parse arguments
 
-% D2XI(D)
+% FORCE2ACTUATION(E)
 narginchk(1, 1);
 
-% D2XI(___)
-% XI = D2XI(___)
+% FORCE2ACTUATION(___)
+% QA = FORCE2ACTUATION(___)
 nargoutchk(0, 1);
 
 
@@ -36,7 +36,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % And hyper slice to preserve higher dimensions
-xi = state2pos(d);
+qa = hslice(e, 1, 7:size(e, 1));
 
 
 end
