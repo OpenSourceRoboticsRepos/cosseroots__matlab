@@ -1,0 +1,277 @@
+classdef KinematicState
+  %% KINEMATICSTATE
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties
+    
+    % Generalized positions
+    Position
+    
+    % Generalized velocities
+    Velocity
+    
+    % Generalized accelerations
+    Acceleration
+    
+  end
+  
+  
+  
+  %% READ-ONLY HIDDEN DATA
+  properties ( Hidden , Dependent , SetAccess = protected )
+    
+    % Raw data of the whole object
+    RawData
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = KinematicState(pos, vel, acc)
+      %% KINEMATICSTATE
+      
+      
+      
+      % KINEMATICSTATE()
+      % KINEMATICSTATE(POS)
+      % KINEMATICSTATE(POS, VEL)
+      % KINEMATICSTATE(POS, VEL, ACC)
+      narginchk(0, 3);
+      
+      % KINEMATICSTATE(POS)
+      if nargin < 1 || isempty(pos)
+        pos = zeros(0, 1);
+      end
+      
+      % KINEMATICSTATE(POS)
+      if nargin < 2 || isempty(vel)
+        vel = 0 .* pos;
+      end
+      
+      % KINEMATICSTATE(POS, VEL)
+      if nargin < 3 || isempty(acc)
+        acc = 0 .* vel;
+      end
+      
+      % Store data
+      obj.Position     = pos;
+      obj.Velocity     = vel;
+      obj.Acceleration = acc;
+      
+    end
+    
+  end
+  
+  
+  
+  %% EXTRACTION METHODS
+  methods
+    
+    function d = raw(obj)
+      %% RAW
+      
+      
+      
+      d = cat(1, obj.Position, obj.Velocity, obj.Acceleration);
+      
+    end
+    
+  end
+  
+  
+  
+  %% STATIC CASTING METHODS
+  methods ( Static )
+    
+    function b = cast(a, varargin)
+      %% CAST
+      
+      
+      
+      if isa(a, 'KinematicState')
+        b = KinematicState(state2pos(a), state2vel(a), state2acc(a));
+        
+      elseif isnumeric(a)
+        b = KinematicState(a);
+        
+      elseif iscell(a)
+        b = cellfun(@(a_) cast(a_, 'KinematicState'), a, 'UniformOutput', false);
+        
+      else
+        b = KinematicState();
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.RawData(obj)
+      %% GET.RAWDATA
+      
+      
+      
+      v = raw(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% EXTRACTION METHODS
+  methods ( Sealed )
+    
+    function p = state2pos(obj)
+      %% STATE2POS
+      
+      
+      
+      p = [ obj.Position ];
+      
+    end
+    
+    
+    function v = state2vel(obj)
+      %% STATE2VEL
+      
+      
+      
+      v = [ obj.Velocity ];
+      
+    end
+    
+    
+    function a = state2acc(obj)
+      %% STATE2ACC
+      
+      
+      
+      a = [ obj.Acceleration ];
+      
+    end
+    
+  end
+  
+  
+  
+  %% OVERLOADED METHODS
+  methods
+    
+    function obj = repmat(obj, varargin)
+      %% REPMAT
+      
+      
+      
+      obj.Position     = repmat(obj.Position    , varargin{:});
+      obj.Velocity     = repmat(obj.Velocity    , varargin{:});
+      obj.Acceleration = repmat(obj.Acceleration, varargin{:});
+      
+    end
+    
+    
+    function obj = flip(obj, varargin)
+      %% FLIP
+      
+      
+      
+      obj.Position     = flip(obj.Position    , varargin{:});
+      obj.Velocity     = flip(obj.Velocity    , varargin{:});
+      obj.Acceleration = flip(obj.Acceleration, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function n = nsamples(obj)
+      %% NSAMPLES
+      
+      
+      
+      n = size(obj.Position, 2);
+      
+    end
+    
+  end
+  
+  
+  
+  %% BACKWARDS COMPATABILITY METHODS
+  methods
+    
+    function v = j2q(obj)
+      %% J2Q
+      
+      
+      
+      v = state2pos(obj);
+      
+    end
+    
+    
+    function v = j2qdot(obj)
+      %% J2QDOT
+      
+      
+      
+      v = state2vel(obj);
+      
+    end
+    
+    function v = j2qddot(obj)
+      %% J2QDDOT
+      
+      
+      
+      v = state2acc(obj);
+      
+    end
+    
+    
+    function v = d2xi(obj)
+      %% D2XI
+      
+      
+      
+      v = state2pos(obj);
+      
+    end
+    
+    
+    function v = d2xidot(obj)
+      %% D2XIDOT
+      
+      
+      
+      v = state2vel(obj);
+      
+    end
+    
+    
+    function v = d2xiddot(obj)
+      %% D2XIDDOT
+      
+      
+      
+      v = state2acc(obj);
+      
+    end
+    
+  end
+  
+end
