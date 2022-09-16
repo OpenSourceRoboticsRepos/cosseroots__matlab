@@ -20,7 +20,7 @@ classdef KinematicState
   
   
   %% READ-ONLY HIDDEN DATA
-  properties ( Hidden , Dependent , SetAccess = protected )
+  properties ( Hidden , Dependent , SetAccess = private )
     
     % Raw data of the whole object
     RawData
@@ -102,23 +102,7 @@ classdef KinematicState
   
   
   
-  %% EXTRACTION METHODS
-  methods
-    
-    function d = raw(obj)
-      %% RAW
-      
-      
-      
-      d = cat(1, obj.Position, obj.Velocity, obj.Acceleration);
-      
-    end
-    
-  end
-  
-  
-  
-  %% STATIC CASTING METHODS
+  %% STATIC METHODS
   methods ( Static )
     
     function b = cast(a, varargin)
@@ -184,35 +168,65 @@ classdef KinematicState
   
   
   
+  %% ACCESS METHODS
+  methods
+    
+    function d = raw(obj)
+      %% RAW
+      
+      
+      
+      d = cat(1, [ obj.Position ], [ obj.Velocity ], [ obj.Acceleration ]);
+      
+    end
+    
+    
+    function [pos, vel, acc] = split(obj)
+      %% SPLIT
+      
+      
+      
+      nargoutchk(0, 3);
+      
+      pos = [ obj.Position ];
+      vel = [ obj.Velocity ];
+      acc = [ obj.Acceleration ];
+      
+    end
+    
+  end
+  
+  
+  
   %% EXTRACTION METHODS
   methods
     
-    function p = state2pos(obj)
+    function pos = state2pos(obj)
       %% STATE2POS
       
       
       
-      p = [ obj.Position ];
+      pos = [ obj.Position ];
       
     end
     
     
-    function v = state2vel(obj)
+    function vel = state2vel(obj)
       %% STATE2VEL
       
       
       
-      v = [ obj.Velocity ];
+      vel = [ obj.Velocity ];
       
     end
     
     
-    function a = state2acc(obj)
+    function acc = state2acc(obj)
       %% STATE2ACC
       
       
       
-      a = [ obj.Acceleration ];
+      acc = [ obj.Acceleration ];
       
     end
     
@@ -243,22 +257,6 @@ classdef KinematicState
       obj.Position     = flip(obj.Position    , varargin{:});
       obj.Velocity     = flip(obj.Velocity    , varargin{:});
       obj.Acceleration = flip(obj.Acceleration, varargin{:});
-      
-    end
-    
-  end
-  
-  
-  
-  %% PUBLIC METHODS
-  methods
-    
-    function n = nsamples(obj)
-      %% NSAMPLES
-      
-      
-      
-      n = size(obj.Position, 2);
       
     end
     

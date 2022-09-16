@@ -16,6 +16,16 @@ classdef ForceState
   
   
   
+  %% READ-ONLY HIDDEN DATA
+  properties ( Hidden , Dependent , SetAccess = private )
+    
+    % Raw data of the whole object
+    RawData
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -79,7 +89,7 @@ classdef ForceState
   
   
   
-  %% STATIC CASTING METHODS
+  %% STATIC METHODS
   methods ( Static )
     
     function b = cast(a, varargin)
@@ -115,7 +125,23 @@ classdef ForceState
   
   
   
-  %% EXTRACTION METHODS
+  %% GETTERS
+  methods
+    
+    function v = get.RawData(obj)
+      %% GET.RAWDATA
+      
+      
+      
+      v = raw(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% ACCESS METHODS
   methods
     
     function d = raw(obj)
@@ -123,7 +149,7 @@ classdef ForceState
       
       
       
-      d = cat(1, obj.Inertial, obj.Actuation);
+      d = cat(1, [ obj.Inertial ], [ obj.Actuation ]);
       
     end
     
@@ -140,6 +166,12 @@ classdef ForceState
       
     end
     
+  end
+  
+  
+  
+  %% EXTRACTION METHODS
+  methods
     
     function f = state2inertial(obj)
       %% STATE2INERTIAL
