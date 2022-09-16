@@ -263,8 +263,8 @@ classdef Model < handle ...
         
         % And push data in
         q(ind.Q)     = state2pos(qr_);
-        q(ind.Qdot)  = state2pos(qr_);
-        q(ind.Qddot) = state2pos(qr_);
+        q(ind.Qdot)  = state2vel(qr_);
+        q(ind.Qddot) = state2acc(qr_);
         
       end
       
