@@ -95,12 +95,12 @@ nj = mdl.NJoints;
 nv = mdl.NV;
 
 % World configuration
- kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
-vkw = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
+ kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
+vkw = KinematicState(zeros(6, nv));
 
 % Unit kinematic state and unit kinematic variation
- kUnit = makestate('Kinematics');
-vkUnit = repmat(makestate('KinematicsVariation'), [ 1 , nv ]);
+ kUnit = RigidBodyState();
+vkUnit = KinematicState(zeros(6, nv));
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
 kj_ = cell(1, nj);
@@ -111,8 +111,8 @@ vkj_ = cell(1, nj);
 vkl_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
- q_ = arrayfun(@(ind)  q([ ind.Q  , ind.Qdot  , ind.Qddot  ])  , mdl.Index, 'UniformOutput', false);
-vq_ = arrayfun(@(ind) vq([ ind.VQ , ind.VQdot , ind.VQddot ],:), mdl.Index, 'UniformOutput', false);
+ q_ = arrayfun(@(ind) KinematicState(q(ind.Q), q(ind.Qdot), q(ind.Qddot))  , mdl.Index, 'UniformOutput', false);
+vq_ = arrayfun(@(ind) KinematicState(vq(ind.VQ,:), vq(ind.VQdot,:), vq(ind.VQddot,:)), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
   F_ = cell(1, nj);
@@ -199,7 +199,7 @@ for ij = 1:1:nj
           ) ...
       ) ...
     ) * fext(:,ij);
-  vFext_ = robotics.force.variation(ang2twist(twist2ang(vk2zeta(vkj_{ij}))), Fext_);
+  vFext_ = robotics.force.variation(ang2twist(twist2ang(state2pos(vkj_{ij}))), Fext_);
   
   % Forces on joint I from the "free-body" forces
   [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...

@@ -81,16 +81,16 @@ q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
 nj = mdl.NJoints;
 
 % World configuration
-kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
+kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
 
-kUnit = makestate('Kinematics');
+kUnit = RigidBodyState();
 
 % Structure array of joint kinematics states and body kinematics states
 kj_ = cell(1, nj);
 kl_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
-q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+q_ = arrayfun(@(ind) JointState(q(ind.Q), q(ind.Qdot), q(ind.Qddot)), mdl.Index, 'UniformOutput', false);
 
 % Forces on joints F and internal joint actuation Qa;
  F_ = cell(1, nj);

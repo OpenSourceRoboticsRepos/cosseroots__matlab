@@ -90,15 +90,15 @@ q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
 nj = mdl.NJoints;
 
 % World configuration
-kw = makestate('kinematics', mdl.World.G0, twistzero(), -mdl.Gravity);
-k0 = makestate('kinematics');
+kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
+k0 = RigidBodyState();
 
 % Forces on joints F and internal joint actuation Qa;
  F_ = cell(1, nj);
 Qa_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
-q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+q_ = arrayfun(@(ind) JointState(q(ind.Q), q(ind.Qdot), q(ind.Qddot)), mdl.Index, 'UniformOutput', false);
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
 kj_ = cell(1, nj);
@@ -157,7 +157,7 @@ for ij = 1:1:nj
   
   % State of body
   kb_{ij} = robotics.rnea.kinematics.forward( ...
-      brnch_, kj_{ij}, makestate('kinematics', brnch_.GBody) ...
+      brnch_, kj_{ij}, RigidBodyState(brnch_.GBody) ...
   );
 
 end

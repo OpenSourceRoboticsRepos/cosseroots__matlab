@@ -256,13 +256,11 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       ns = 10;
       
       % Ensure Q passed to the kinematics function is a proper joint state
-      if size(q, 1) == obj.NQ
-        q = makestate('joint', q);
-      end
+      q = fill(JointState(obj), q);
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
-      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      kr = cosseroots.kinematics.reconstruction(obj, t, RigidBodyState(), q, s);
       [R, p] = tform2cart(state2pos(kr));
       
       % Sweep vertices along the path
@@ -321,13 +319,11 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       ns = 10;
       
       % Ensure Q passed to the kinematics function is a proper joint state
-      if size(q, 1) == obj.NQ
-        q = makestate('joint', q);
-      end
+      q = fill(JointState(obj), q);
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
-      kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
+      kr = cosseroots.kinematics.reconstruction(obj, t, RigidBodyState(), q, s);
       [R, p] = tform2cart(state2pos(kr));
       
       % Sweep vertices along the path
