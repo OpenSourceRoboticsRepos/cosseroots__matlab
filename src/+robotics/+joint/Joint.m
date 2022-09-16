@@ -63,7 +63,8 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = makestate('joint', q0Impl(obj), []);
+      q0_ = mat2cell(q0Impl(obj), [obj.NQ, obj.NQdot, obj.NQddot]);
+      q = JointState(q0_{:});
       
     end
     
@@ -73,7 +74,18 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      q = makestate('joint', randQImpl(obj), []);
+      qr_ = mat2cell(randQImpl(obj), [obj.NQ, obj.NQdot, obj.NQddot]);
+      q = JointState(qr_{:});
+      
+    end
+    
+    
+    function q = JointState(obj)
+      %% JOINTSTATE
+      
+      
+      
+      q = JointState(zeros(obj.NQ, 1), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
       
     end
     
