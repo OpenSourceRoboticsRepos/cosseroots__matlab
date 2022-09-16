@@ -39,9 +39,13 @@ classdef ForceState
         acttn = zeros(0, size(inrtl, 2));
       end
       
+      [ni, mi] = size(inrtl, [ 1 , 2 ]);
+      [na, ma] = size(acttn, [ 1 , 2 ]);
+      mc = max([mi, ma]);
+      
       % Store data
-      obj.Inertial  = inrtl;
-      obj.Actuation = acttn;
+      obj.Inertial  = repmat(inrtl, [ 1 , mc - mi ]);
+      obj.Actuation = repmat(acttn, [ 1 , mc - ma ]);
       
     end
     
@@ -85,8 +89,31 @@ classdef ForceState
   
   
   
-  %% PUBLIC METHODS
+  %% EXTRACTION METHODS
   methods
+    
+    function d = raw(obj)
+      %% RAW
+      
+      
+      
+      d = cat(1, obj.Inertial, obj.Actuation);
+      
+    end
+    
+    
+    function [inrtl, acttn] = split(obj)
+      %% SPLIT
+      
+      
+      
+      nargoutchk(0, 3);
+      
+      inrtl = [ obj.Inertial ];
+      acttn = [ obj.Actuation ];
+      
+    end
+    
     
     function f = state2inertial(obj)
       %% STATE2INERTIAL
@@ -104,16 +131,6 @@ classdef ForceState
       
       
       fa = [ obj.Actuation ];
-      
-    end
-    
-    
-    function d = raw(obj)
-      %% RAW
-      
-      
-      
-      d = cat(1, obj.Inertial, obj.Actuation);
       
     end
     

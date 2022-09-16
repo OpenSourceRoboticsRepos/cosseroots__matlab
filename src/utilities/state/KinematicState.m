@@ -58,10 +58,16 @@ classdef KinematicState
         acc = 0 .* vel;
       end
       
+      % Ensure position, velocity, acceleration have the same number of columns
+      [np, mp] = size(pos, [ 1 , 2 ]);
+      [nv, mv] = size(vel, [ 1 , 2 ]);
+      [na, ma] = size(acc, [ 1 , 2 ]);
+      mc = max([ mp , mv , ma ]);
+      
       % Store data
-      obj.Position     = pos;
-      obj.Velocity     = vel;
-      obj.Acceleration = acc;
+      obj.Position     = repmat(pos, [ 1 , mc - mp]);
+      obj.Velocity     = repmat(vel, [ 1 , mc - mv]);
+      obj.Acceleration = repmat(acc, [ 1 , mc - ma]);
       
     end
     
@@ -131,28 +137,6 @@ classdef KinematicState
       
     end
     
-  end
-  
-  
-  
-  %% GETTERS
-  methods
-    
-    function v = get.RawData(obj)
-      %% GET.RAWDATA
-      
-      
-      
-      v = raw(obj);
-      
-    end
-    
-  end
-  
-  
-  
-  %% EXTRACTION METHODS
-  methods ( Sealed )
     
     function obj = fill(obj, varargin)
       %% FILL
@@ -180,6 +164,28 @@ classdef KinematicState
       
     end
     
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.RawData(obj)
+      %% GET.RAWDATA
+      
+      
+      
+      v = raw(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% EXTRACTION METHODS
+  methods
     
     function p = state2pos(obj)
       %% STATE2POS
