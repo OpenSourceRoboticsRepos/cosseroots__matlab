@@ -71,6 +71,33 @@ classdef KinematicState
       
     end
     
+    
+    function obj = fill(obj, varargin)
+      %% FILL
+      
+      
+      
+      % One big matrix of data
+      a = cat(1, varargin{:});
+      % Count number of rows
+      nrws = [ size(obj.Position, 1) , size(obj.Velocity, 1) , size(obj.Acceleration, 1) ];
+      % Pad to right size
+      b = mat2cell( ...
+          padarray( ...
+              a ...
+            , sum(nrws) - size(a, 1) ...
+            , 0 ...
+            , 'post' ...
+          ) ...
+        , nrws);
+      
+      % Overwrite local data
+      obj.Position     = b{1};
+      obj.Velocity     = b{2};
+      obj.Acceleration = b{3};
+      
+    end
+    
   end
   
   
@@ -134,33 +161,6 @@ classdef KinematicState
         b = KinematicState();
         
       end
-      
-    end
-    
-    
-    function obj = fill(obj, varargin)
-      %% FILL
-      
-      
-      
-      % One big matrix of data
-      a = cat(1, varargin{:});
-      % Count number of rows
-      nrws = [ size(obj.Position, 1) , size(obj.Velocity, 1) , size(obj.Acceleration, 1) ];
-      % Pad to right size
-      b = mat2cell( ...
-          padarray( ...
-              a ...
-            , sum(nrws) - size(a, 1) ...
-            , 0 ...
-            , 'post' ...
-          ) ...
-        , nrws);
-      
-      % Overwrite local data
-      obj.Position     = b{1};
-      obj.Velocity     = b{2};
-      obj.Acceleration = b{3};
       
     end
     

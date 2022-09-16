@@ -49,6 +49,32 @@ classdef ForceState
       
     end
     
+    
+    function obj = fill(obj, varargin)
+      %% FILL
+      
+      
+      
+      % One big matrix of data
+      a = cat(1, varargin{:});
+      % Count number of rows
+      nrws = [ size(obj.Inertial, 1) , size(obj.Actuation, 1) ];
+      % Pad to right size
+      b = mat2cell( ...
+          padarray( ...
+              a ...
+            , sum(nrws) - size(a, 1) ...
+            , 0 ...
+            , 'post' ...
+          ) ...
+        , nrws);
+      
+      % Overwrite local data
+      obj.Inertial  = b{1};
+      obj.Actuation = b{2};
+      
+    end
+    
   end
   
   
