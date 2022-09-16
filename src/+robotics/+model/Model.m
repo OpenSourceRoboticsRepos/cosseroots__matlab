@@ -337,7 +337,7 @@ classdef Model < handle ...
       
       % World configuration
       gw = obj.World.G0;
-      kw = makestate('kinematics', gw);
+      kw = RigidBodyState(gw);
       % Set world transformation
       set(h, 'Matrix', tform2tmat(gw));
       
@@ -353,7 +353,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
         
         % Parent is world
         if prnt_ == 0
@@ -410,7 +410,7 @@ classdef Model < handle ...
       
       % World configuration
       gw = obj.World.G0;
-      kw = makestate('kinematics', gw);
+      kw = RigidBodyState(gw);
       
       % Reconstruct states of each body
       [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
@@ -424,7 +424,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
         
         % Parent is world
         if prnt_ == 0
