@@ -53,16 +53,16 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Homogenous parameters of transformations
-g_p = kin2pos(kp);
-g_j = kin2pos(kj);
+g_p = state2pos(kp);
+g_j = state2pos(kj);
 
 % Twists of transformations
-eta_p = kin2vel(kp);
-eta_j = kin2vel(kj);
+eta_p = state2vel(kp);
+eta_j = state2vel(kj);
 
 % Twist velocities of transformations
-etadot_p = kin2acc(kp);
-etadot_j = kin2acc(kj);
+etadot_p = state2acc(kp);
+etadot_j = state2acc(kj);
 
 % Position / transformation including relative tree transformation from parent
 % to joint and from joint to child

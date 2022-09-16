@@ -86,11 +86,14 @@ end
 % Get model information of joint
 S     = joint.S;
 
+q_ = state2pos(q);
+vq_ = state2pos(vq);
+
 % Transformation of joint
-g     = tform(joint, j2q(q));
+g     = tform(joint, q_);
 
 % Variation of geometric transformation
-vzeta = S * vj2q(vq);
+vzeta = S * vq_;
 
 
 

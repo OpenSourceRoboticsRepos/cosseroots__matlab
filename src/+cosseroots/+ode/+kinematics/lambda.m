@@ -128,12 +128,12 @@ L = rod.Length;
 M = rod.SpatialInertiaMatrix;
 
 % Extract variables from states
-% g      = kin2pos(k);
-eta    = kin2vel(k);
-etadot = kin2acc(k);
-xi     = kin2pos(d);
-% xidot  = kin2vel(d);
-% xiddot = kin2acc(d);
+% g      = state2pos(k);
+eta    = state2vel(k);
+etadot = state2acc(k);
+xi     = state2pos(d);
+% xidot  = state2vel(d);
+% xiddot = state2acc(d);
 f      = force2inertial(e);
 % qa     = force2actuation(e);
 

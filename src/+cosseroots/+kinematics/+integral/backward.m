@@ -182,8 +182,8 @@ y0 = transpose(yout(end,20:end));
 
 F0 = -y0(1:6);
 Qa = -y0(7:end) + ...
-                + rod.GeneralizedDampingMatrix   * kin2vel(q) + ...
-                + rod.GeneralizedStiffnessMatrix * kin2pos(q);
+                + rod.GeneralizedDampingMatrix   * state2vel(q) + ...
+                + rod.GeneralizedStiffnessMatrix * state2pos(q);
 
 end
 

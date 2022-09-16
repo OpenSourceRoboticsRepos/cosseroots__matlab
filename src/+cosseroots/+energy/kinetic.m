@@ -109,7 +109,7 @@ if isempty(sel)
 end
 
 % Evaluate velocities at current path coordinate
-eta = kin2vel(deval(sol, s));
+eta = state2vel(deval(sol, s));
 
 % And change of velocities
 deds = 0.5 .* transpose(eta) * rod.SpatialInertiaMatrix * eta;

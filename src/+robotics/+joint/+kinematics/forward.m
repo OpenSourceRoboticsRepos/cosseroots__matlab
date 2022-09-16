@@ -75,9 +75,9 @@ S    = joint.S;
 Sdot = joint.Sdot;
 
 % Get components of state
-q_     = kin2pos(q);
-qdot_  = kin2vel(q);
-qddot_ = kin2acc(q);
+q_     = state2pos(q);
+qdot_  = state2vel(q);
+qddot_ = state2acc(q);
 
 % Transformation of joint
 g = tform(joint, q_);

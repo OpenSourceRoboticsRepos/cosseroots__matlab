@@ -1,5 +1,5 @@
-function a = kin2acc(x)%#codegen
-%% KIN2ACC
+function fa = state2actuation(f)%#codegen
+%% STATE2ACTUATION
 %
 % Inputs:
 %
@@ -22,23 +22,19 @@ function a = kin2acc(x)%#codegen
 
 %% Parse arguments
 
-% KIN2ACC(X)
+% STATE2ACTUATION(F)
 narginchk(1, 1);
 
-% KIN2ACC(___)
-% A = KIN2ACC(___)
+% STATE2ACTUATION(___)
+% FA = STATE2ACTUATION(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Calculate a third of states so we can infer number of position and
-% velocity/acceleration states
-m = size(x, 1) / 3;
-
-% And hyper slice to preserve higher dimensions
-a = hslice(x, 1, ceil(m) + floor(m) + (1:floor(m)));
+% Everything past the 6th entry in the state vector is an actuation force
+fa = hslice(f, 1, 7:size(f, 1));
 
 
 end

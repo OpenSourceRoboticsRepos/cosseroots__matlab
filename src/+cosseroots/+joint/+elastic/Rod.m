@@ -263,7 +263,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
       kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
-      [R, p] = tform2cart(kin2pos(kr));
+      [R, p] = tform2cart(state2pos(kr));
       
       % Sweep vertices along the path
       xyz = sweep3(v, p, R);
@@ -328,7 +328,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
       kr = cosseroots.kinematics.reconstruction(obj, t, makestate('kinematics'), q, s);
-      [R, p] = tform2cart(kin2pos(kr));
+      [R, p] = tform2cart(state2pos(kr));
       
       % Sweep vertices along the path
       xyz = sweep3(v, p, R);

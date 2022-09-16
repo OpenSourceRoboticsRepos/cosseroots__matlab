@@ -1,5 +1,5 @@
-function v = kin2vel(x)%#codegen
-%% KIN2VEL
+function fi = state2inertial(f)%#codegen
+%% STATE2INERTIAL
 %
 % Inputs:
 %
@@ -22,23 +22,19 @@ function v = kin2vel(x)%#codegen
 
 %% Parse arguments
 
-% KIN2VEL(X)
+% STATE2INERTIAL(F)
 narginchk(1, 1);
 
-% KIN2VEL(___)
-% V = KIN2VEL(___)
+% STATE2INERTIAL(___)
+% FI = STATE2INERTIAL(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Calculate a third of states so we can infer number of position and
-% velocity/acceleration states
-m = size(x, 1) / 3;
-
-% And hyper slice to preserve higher dimensions
-v = hslice(x, 1, ceil(m) + (1:floor(m)));
+% Entries 1 through 6 are the inertial forces
+fi = hslice(f, 1, 1:6);
 
 
 end

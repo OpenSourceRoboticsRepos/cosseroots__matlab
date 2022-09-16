@@ -56,10 +56,10 @@ nargoutchk(0, 2);
 %% Algorithm
 
 % Quick access to some often used variables
-eta     = k2eta(k);
-veta    = vk2eta(vk);
-etadot  = k2etadot(k);
-vetadot = vk2etadot(vk);
+eta     = state2vel(k);
+veta    = state2vel(vk);
+etadot  = state2acc(k);
+vetadot = state2acc(vk);
 M       = body.SpatialInertiaMatrix;
 
 % External forces on body

@@ -91,21 +91,21 @@ L   = rod.Length;
 nq  = rod.NQ;
 
 % Extract variables from states
-% g      = kin2pos(k);
-% eta    = kin2vel(k);
-% etadot = kin2acc(k);
-% xi     = kin2pos(d);
-% xidot  = kin2vel(d);
-% xiddot = kin2acc(d);
+% g      = state2pos(k);
+% eta    = state2vel(k);
+% etadot = state2acc(k);
+% xi     = state2pos(d);
+% xidot  = state2vel(d);
+% xiddot = state2acc(d);
 % f      = force2inertial(e);
 % qa     = force2actuation(e);
 
-% vzeta   = kin2pos(vk);
-% veta    = kin2vel(vk);
-% vetadot = kin2acc(vk);
-% vxi     = kin2pos(vd);
-% vxidot  = kin2vel(vd);
-% vxiddot = kin2acc(vd);
+% vzeta   = state2pos(vk);
+% veta    = state2vel(vk);
+% vetadot = state2acc(vk);
+% vxi     = state2pos(vd);
+% vxidot  = state2vel(vd);
+% vxiddot = state2acc(vd);
 vf      = force2inertial(ve);
 vqa     = force2actuation(ve);
 

@@ -71,15 +71,20 @@ end
 S    = joint.S;
 Sdot = joint.Sdot;
 
+% Use new state extractor functions
+vq_     = state2pos(vq);
+vqdot_  = state2vel(vq);
+vqddot_ = state2acc(vq);
+
 % Variation of geometric transformation
-vzeta   = S * vj2q(vq);
+vzeta   = S * vq_;
 
 % Joint twist
-veta    = S * vj2qdot(vq);
+veta    = S * vqdot_;
 
 % Joint twist velocities
-vetadot = Sdot * vj2qdot(vq) + ...
-        + S    * vj2qddot(vq);
+vetadot = Sdot * vqdot_ + ...
+        + S    * vqddot_;
 
 
 

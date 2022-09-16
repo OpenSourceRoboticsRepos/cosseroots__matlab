@@ -193,7 +193,7 @@ yf = nan(4 + 3, ns, nt);
 % Prepare all data
 parfor it = 1:nt
   % Reconstruct rod shape
-  yf(:,:,it) = kin2pos(cosseroots.kinematics.reconstruction(rod, t(it), x(:,it), q(:,it), s));
+  yf(:,:,it) = state2pos(cosseroots.kinematics.reconstruction(rod, t(it), x(:,it), q(:,it), s));
   
 end
 

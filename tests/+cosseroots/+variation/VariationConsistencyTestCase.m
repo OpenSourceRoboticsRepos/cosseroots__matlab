@@ -165,8 +165,8 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       assertThat(obj, vki, HasSize([18, nv_]));
       
       assertThat(obj, vk2zeta(vks)  , IsEqualTo(vk2zeta(vki)  , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, vk2eta(vks)   , IsEqualTo(vk2eta(vki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, vk2etadot(vks), IsEqualTo(vk2etadot(vki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(vks)   , IsEqualTo(state2vel(vki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2acc(vks), IsEqualTo(state2acc(vki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end
     
@@ -226,8 +226,8 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       assertThat(obj, vki, HasSize([18, nv_, ns_]));
       
       assertThat(obj, vk2zeta(vks)  , IsEqualTo(vk2zeta(vki)  , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, vk2eta(vks)   , IsEqualTo(vk2eta(vki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, vk2etadot(vks), IsEqualTo(vk2etadot(vki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(vks)   , IsEqualTo(state2vel(vki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2acc(vks), IsEqualTo(state2acc(vki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end
     
