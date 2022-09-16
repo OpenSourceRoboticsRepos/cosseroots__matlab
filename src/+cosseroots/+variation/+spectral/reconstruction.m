@@ -94,6 +94,12 @@ if length(s) < 2
   error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
 end
 
+% Make sure state inputs are the correct format
+ k = raw(RigidBodyState.cast(k));
+vk = raw(KinematicState.cast(vk, 'split', [ 6 , 6 , 6 ]));
+ q = raw(fill(JointState(rod), q));
+vq = raw(fill(JointState(rod), vq));
+
 
 
 %% Algorithm

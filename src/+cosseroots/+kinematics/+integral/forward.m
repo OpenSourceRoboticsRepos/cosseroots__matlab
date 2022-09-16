@@ -115,6 +115,10 @@ if nargin < 5 || isempty(options)
   options = struct();
 end
 
+% Make sure state inputs are the correct format
+k = raw(RigidBodyState.cast(k));
+q = raw(fill(JointState(rod), q));
+
 
 
 %% Algorithm
