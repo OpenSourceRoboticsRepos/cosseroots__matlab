@@ -95,8 +95,8 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
       nq_ = obj.rod_.NQ;
       
-      obj.k_   = makestate('kinematics', g, eta, etadot);
-      obj.q_   = makestate('joint', q(nq_, 1), qdot(nq_, 1), qddot(nq_, 1));
+      obj.k_   = RigidBodyState(g, eta, etadot);
+      obj.q_   = JointState(q(nq_, 1), qdot(nq_, 1), qddot(nq_, 1));
       
     end
     

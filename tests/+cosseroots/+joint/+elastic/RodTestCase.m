@@ -68,7 +68,7 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
       
       f1 = rd_.HookeanMatrix * f1ax * pi / rd_.Length;
       
-      k = makestate('kinematics', tformzero(), twistzero(), -gv);
+      k = RigidBodyState(tformzero(), twistzero(), -gv);
       
       qf_ = cosseroots.statics.fsolve(rd_, f1, 1e-6 * ( rand(rd_.NQ, 1) - 0.5 ), k, [], struct('Display', 'off'));
       
