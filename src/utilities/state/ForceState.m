@@ -44,8 +44,8 @@ classdef ForceState
       mc = max([mi, ma]);
       
       % Store data
-      obj.Inertial  = repmat(inrtl, [ 1 , mc - mi ]);
-      obj.Actuation = repmat(acttn, [ 1 , mc - ma ]);
+      obj.Inertial  = repmat(inrtl, [ 1 , 1 + ( mc - mi ) ]);
+      obj.Actuation = repmat(acttn, [ 1 , 1 + ( mc - ma ) ]);
       
     end
     

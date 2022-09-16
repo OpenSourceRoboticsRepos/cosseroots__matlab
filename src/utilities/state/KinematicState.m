@@ -65,9 +65,9 @@ classdef KinematicState
       mc = max([ mp , mv , ma ]);
       
       % Store data
-      obj.Position     = repmat(pos, [ 1 , mc - mp]);
-      obj.Velocity     = repmat(vel, [ 1 , mc - mv]);
-      obj.Acceleration = repmat(acc, [ 1 , mc - ma]);
+      obj.Position     = repmat(pos, [ 1 , 1 + ( mc - mp ) ]);
+      obj.Velocity     = repmat(vel, [ 1 , 1 + ( mc - mv ) ]);
+      obj.Acceleration = repmat(acc, [ 1 , 1 + ( mc - ma ) ]);
       
     end
     
