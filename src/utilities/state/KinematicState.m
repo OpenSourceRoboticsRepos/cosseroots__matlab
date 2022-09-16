@@ -94,13 +94,35 @@ classdef KinematicState
       
       
       if isa(a, 'KinematicState')
-        b = KinematicState(state2pos(a), state2vel(a), state2acc(a));
+        b = a;
         
       elseif isnumeric(a)
-        b = KinematicState(a);
+        % CAST(A, 'SPLIT', [ NP , NV , NA ]);
+        if nargin > 2 && strcmp('split', varargin{1})
+          % Get number of rows as column vector
+          nrws = reshape(varargin{2}, [], 1);
+          
+          % Pad array a to have exactly NRWS rows
+          a = padarray(a,  sum(nrws) - size(a, 1), 0, 'post');
+          
+          % Split A into the right number of row-packets
+          c = mat2cell(a, nrws);
+          
+          % Create state with correct list of arguments
+          b = KinematicState(c{:});
+          
+        % Just one argument, no need to split
+        else
+          b = KinematicState(a);
+          
+        end
         
       elseif iscell(a)
         b = cellfun(@(a_) cast(a_, 'KinematicState'), a, 'UniformOutput', false);
+        % CAST({ A })
+        if size(a, 2) == 1
+          b = b{1};
+        end
         
       else
         b = KinematicState();
@@ -131,6 +153,33 @@ classdef KinematicState
   
   %% EXTRACTION METHODS
   methods ( Sealed )
+    
+    function obj = fill(obj, varargin)
+      %% FILL
+      
+      
+      
+      % One big matrix of data
+      a = cat(1, varargin{:});
+      % Count number of rows
+      nrws = [ size(obj.Position, 1) , size(obj.Velocity, 1) , size(obj.Acceleration, 1) ];
+      % Pad to right size
+      b = mat2cell( ...
+          padarray( ...
+              a ...
+            , sum(nrws) - size(a, 1) ...
+            , 0 ...
+            , 'post' ...
+          ) ...
+        , nrws);
+      
+      % Overwrite local data
+      obj.Position     = b{1};
+      obj.Velocity     = b{2};
+      obj.Acceleration = b{3};
+      
+    end
+    
     
     function p = state2pos(obj)
       %% STATE2POS

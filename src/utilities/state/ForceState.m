@@ -58,13 +58,12 @@ classdef ForceState
       
       
       if isa(a, 'ForceState')
-        b = ForceState(state2inertial(a), state2actuation(a));
+        b = a;
         
       elseif isnumeric(a)
           % CAST([ F ; FA ])
           if 6 < size(a, 1)
             b = ForceState(a(1:6,:), a(7:end,:));
-            
             
           % CAST([ FA ])
           else

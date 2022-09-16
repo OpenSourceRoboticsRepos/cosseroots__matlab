@@ -51,8 +51,10 @@ classdef RigidBodyState < KinematicState
       %% CAST
       
       
+      if isa(a, 'RigidBodyState')
+        b = a;
       
-      if isa(a, 'KinematicState')
+      elseif isa(a, 'KinematicState')
         b = RigidBodyState(state2pos(a), state2vel(a), state2acc(a));
         
       elseif isnumeric(a)
