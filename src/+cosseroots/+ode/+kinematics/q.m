@@ -93,12 +93,12 @@ nargoutchk(0, 2);
 L = p.rod.Length;
 
 % Extract variables from states
-g      = k2tform(k);
-% eta    = k2eta(k);
-% etadot = k2etadot(k);
-xi     = d2xi(d);
-% xidot  = d2xidot(d);
-% xiddot = d2xiddot(d);
+g      = state2pos(k);
+% eta    = state2vel(k);
+% etadot = state2acc(k);
+xi     = state2pos(d);
+% xidot  = state2vel(d);
+% xiddot = state2acc(d);
 
 % Split strains into angular and linear strains
 [K, ~] = cosseroots.kinematics.splitstrain(xi);

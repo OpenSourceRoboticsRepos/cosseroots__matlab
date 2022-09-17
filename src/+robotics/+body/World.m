@@ -7,10 +7,10 @@ classdef World < robotics.body.Body
   properties
     
     % World configuration
-    X0 (:, 1)
+    G0 (7, 1)
     
     % Variation of world
-    vX0 (:, :)
+    vG0 (7, :)
     
   end
   
@@ -33,8 +33,8 @@ classdef World < robotics.body.Body
       % Set defaults
       set( ...
         obj ...
-        ,  'X0', makestate('Kinematics') ...
-        , 'vX0', makestate('KinematicsVariation') ...
+        ,  'G0', tformzero() ...
+        , 'vG0', zeros(7, 0) ...
       );
     
       % Set user-defined properties

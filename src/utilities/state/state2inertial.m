@@ -1,41 +1,40 @@
-function eta = k2eta(k)%#codegen
-%% K2ETA Extract body velocities from kinematics state
-%
-% ETA = K2ETA(K) extracts body velocities ETA from kinematics state K.
+function fi = state2inertial(f)%#codegen
+%% STATE2INERTIAL
 %
 % Inputs:
 %
-%   K                       13xN or 19xN vector of kinematic states.
+%   X                       Description of argument X
 %
 % Outputs:
 %
-%   ETA                     7xN array of body velocities.
+%   P                       Description of argument P
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-05
+% Date: 2022-09-08
 % Changelog:
-%   2022-09-05
+%   2022-09-08
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% K2ETA(K)
+% STATE2INERTIAL(F)
 narginchk(1, 1);
 
-% K2ETA(___)
-% ETA = K2ETA(___)
+% STATE2INERTIAL(___)
+% FI = STATE2INERTIAL(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-eta = state2vel(k);
+% Entries 1 through 6 are the inertial forces
+fi = hslice(f, 1, 1:6);
 
 
 end

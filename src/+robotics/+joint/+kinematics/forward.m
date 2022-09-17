@@ -74,15 +74,20 @@ end
 S    = joint.S;
 Sdot = joint.Sdot;
 
+% Get components of state
+q_     = state2pos(q);
+qdot_  = state2vel(q);
+qddot_ = state2acc(q);
+
 % Transformation of joint
-g = tform(joint, j2q(q));
+g = tform(joint, q_);
 
 % Joint twist
-eta    = S * j2qdot(q);
+eta    = S * qdot_;
 
 % Joint twist velocities
-etadot = Sdot * j2qdot(q) + ...
-        + S   * j2qddot(q) ;
+etadot = Sdot * qdot_ + ...
+        + S   * qddot_;
 
 
 

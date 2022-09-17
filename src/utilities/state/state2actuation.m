@@ -1,43 +1,40 @@
-function xidot = d2xidot(d)%#codegen
-%% D2XIDOT Extract strain velocities from elastic deformation state vector
-%
-% XIDOT = D2XIDOT(D) extracts strain velocities XIDOT from elastic deformation
-% state D.
+function fa = state2actuation(f)%#codegen
+%% STATE2ACTUATION
 %
 % Inputs:
 %
-%   D                       12xN or 18xN array of elastic deformations.
+%   X                       Description of argument X
 %
 % Outputs:
 %
-%   XIDOT                   6xN array of strain velocitites.
+%   P                       Description of argument P
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-05
+% Date: 2022-09-08
 % Changelog:
-%   2022-09-05
+%   2022-09-08
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% D2XIDOT(D)
+% STATE2ACTUATION(F)
 narginchk(1, 1);
 
-% D2XIDOT(___)
-% XI = D2XIDOT(___)
+% STATE2ACTUATION(___)
+% FA = STATE2ACTUATION(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% And hyper slice to preserve higher dimensions
-xidot = state2vel(d);
+% Everything past the 6th entry in the state vector is an actuation force
+fa = hslice(f, 1, 7:size(f, 1));
 
 
 end

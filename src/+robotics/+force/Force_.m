@@ -1,23 +1,35 @@
-classdef Gravity < robotics.force.Force
-  %% GRAVITY
+classdef Force < handle ...
+    & matlab.mixin.SetGet
+  %% FORCE
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Parent (1, :)
+    
+  end
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Gravity(varargin)
-      %% GRAVITY
+    function obj = Force()
+      %% FORCE
       
       
       
       % Construct object
-      obj@robotics.force.Force();
+      obj@handle();
+      obj@matlab.mixin.SetGet();
       
-      % Set user-defined properties
-      if nargin > 0 
-        set(obj, varargin{:});
-      end
+      % Set defaults
+      set( ...
+          obj ...
+        , 'Parent', [] ...
+      );
       
     end
     
@@ -25,13 +37,13 @@ classdef Gravity < robotics.force.Force
   
   
   
-  %% EVALUATION METHODS
-  methods ( Access = protected )
+  %% GENERAL METHODS
+  methods ( Sealed )
     
-    function F = valueImpl(obj, ~, t, k)
-      %% VALUEIMPL
+    function F = value(obj, varargin)
+      %% VALUE
       %
-      % F = VALUEIMPL(OBJ, BODY, T, K)
+      % F = VALUE(OBJ, BODY, T, K)
       %
       % Inputs:
       %
@@ -52,25 +64,15 @@ classdef Gravity < robotics.force.Force
       
       
       
-      bdy = obj.Parent;
-      
-      F = pagemult( ...
-          permute( ...
-              adg( ...
-                quat2tform(tform2quat(k2tform(k))) ...
-              ) ...
-            , [ 2 , 1 , 3 ] ...
-          ) ...
-        , bdy.SpatialInertiaMatrix * bdy.Gravity ...
-      );
+      F = valueImpl(obj, varargin{:});
       
     end
     
     
-    function vF = variationImpl(obj, ~, t, k, vk)
-      %% VARIATIONIMPL
+    function vF = variation(obj, varargin)
+      %% VARIATION
       %
-      % VF = VARIATIONIMPL(OBJ, BODY, T, K, VK)
+      % VF = VARIATION(OBJ, BODY, T, K, VK)
       %
       % Inputs:
       %
@@ -96,8 +98,33 @@ classdef Gravity < robotics.force.Force
       
       
       
-      % Variation of the gravitational force
-      vF = -adaty(value(obj, [], t, k)) * ang2twist(twist2ang(vk2zeta(vk)));
+      vF = variationImpl(obj, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL IMPLEMENTATION METHODS
+  methods ( Access = protected )
+    
+    function F = valueImpl(obj, bdy, t, k)
+      %% VALUEIMPL
+      
+      
+      
+      F = zeros(6, numel(t));
+      
+    end
+    
+    
+    function vF = variationImpl(obj, bdy, t, k, vk)
+      %% VARIATIONIMPL
+      
+      
+      
+      vF = zeros(6, size(vk, 2), numel(t));
       
     end
     

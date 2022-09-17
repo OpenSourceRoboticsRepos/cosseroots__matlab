@@ -1,4 +1,4 @@
-classdef Force < handle ...
+classdef ( Abstract ) Force < handle ...
     & matlab.mixin.SetGet
   %% FORCE
   
@@ -7,7 +7,17 @@ classdef Force < handle ...
   %% PUBLIC PROPERTIES
   properties
     
+    % Parent body of this force, either a body or a joint
     Parent (1, :)
+    
+  end
+  
+  
+  
+  %% READ-ONLY PROPERTIES
+  properties ( SetAccess = protected )
+    
+    IsGlobal (1, 1) logical
     
   end
   
@@ -16,7 +26,7 @@ classdef Force < handle ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Force()
+    function obj = Force(varargin)
       %% FORCE
       
       
@@ -28,106 +38,34 @@ classdef Force < handle ...
       % Set defaults
       set( ...
           obj ...
-        , 'Parent', [] ...
+        , 'Parent'    , [] ...
+        , 'IsGlobal'  , true ...
       );
       
+      % Set user-defined properties
+      if nargin > 0
+        set( ...
+            obj ...
+          , varargin{:} ...
+        );
+      end
+      
     end
     
   end
   
   
   
-  %% GENERAL METHODS
-  methods ( Sealed )
+  %% EVALUATION METHODS
+  methods ( Abstract )
     
-    function F = value(obj, varargin)
+    f = value(obj, varargin)
       %% VALUE
-      %
-      % F = VALUE(OBJ, BODY, T, K)
-      %
-      % Inputs:
-      %
-      %   OBJ               Force object.
-      %
-      %   BODY              Body object.
-      % 
-      %   T                 Scalar time.
-      %
-      %   K                 Kinematic state with fields
-      %                       g       7x1
-      %                       eta     6x1
-      %                       etadot  6x1
-      %
-      % Outputs:
-      %
-      %   F                 6x1 array of forces on body.
-      
-      
-      
-      F = valueImpl(obj, varargin{:});
-      
-    end
     
     
-    function vF = variation(obj, varargin)
+    vf = variation(obj, varargin)
       %% VARIATION
-      %
-      % VF = VARIATION(OBJ, BODY, T, K, VK)
-      %
-      % Inputs:
-      %
-      %   OBJ               Force object.
-      %
-      %   BODY              Body object.
-      %
-      %   T                 Scalar time.
-      %
-      %   K                 Kinematic state with fields
-      %                       g       7x1
-      %                       eta     6x1
-      %                       etadot  6x1
-      %
-      %   VK                State of kinematic variation with fields
-      %                       zeta    6xV
-      %                       eta     6xV
-      %                       etadot  6xV
-      %
-      % Outputs:
-      %
-      %   VF                6xV variation of force for V variations.
       
-      
-      
-      vF = variationImpl(obj, varargin{:});
-      
-    end
-    
-  end
-  
-  
-  
-  %% INTERNAL IMPLEMENTATION METHODS
-  methods ( Access = protected )
-    
-    function F = valueImpl(obj, bdy, t, k)
-      %% VALUEIMPL
-      
-      
-      
-      F = zeros(6, numel(t));
-      
-    end
-    
-    
-    function vF = variationImpl(obj, bdy, t, k, vk)
-      %% VARIATIONIMPL
-      
-      
-      
-      vF = zeros(6, size(vk, 2), numel(t));
-      
-    end
-    
   end
   
 end

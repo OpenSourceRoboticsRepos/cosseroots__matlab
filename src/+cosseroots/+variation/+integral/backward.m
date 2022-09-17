@@ -153,6 +153,12 @@ if nargin < 9 || isempty(options)
   options = struct();
 end
 
+% Make sure state inputs are the correct format
+ k = raw(RigidBodyState.cast(k));
+vk = raw(KinematicState.cast(vk, 'split', [ 6 , 6 , 6 ]));
+ q = raw(fill(JointState(rod), q));
+vq = raw(fill(JointState(rod), vq));
+
 
 
 %% Algorithm
@@ -182,25 +188,14 @@ p_ = struct( ...
 %% Integration
 
 % Initialize state of integration
-k_0 = [ ...
-  k ; ...
-  F1 ; ...
-  zeros(nq, 1) ; ...
-];
+k_0 = cat(1, k, F1, zeros(nq, 1));
 
 % State vector of initial variations
-vk_0 = [ ...
-  vk            ; ...   % 18xV
-  vF1           ; ...   % 6xV
-  zeros(nq, nv) ; ...   % ExV
-];
+vk_0 = cat(1, vk(:,:,1), vF1(:,:,1), zeros(nq, nv));
 
 % Initial state composed of initial state of kinematics and initial state of
 % variation
-x_0 = [ ...
-   k_0(:) ; ...
-  vk_0(:) ; ...
-];
+x_0 = cat(1, reshape(k_0, [], 1), reshape(vk_0, [], 1));
 
 % Span of integration
 sspan = [ 1.0 , 0.0 ];
@@ -224,13 +219,13 @@ vy0_ = reshape(yout(end,(19 + nv + 1):end), [], nv);
 
 % Remove rows of the variation which correspond to [ G , ETA , ETADOT ] leaving
 % us with only [ VAR_LAMBDA , VAR_QA ] / [ ZETA , Q ]
-vy0 = vy0_((18 + 1):end,:);
+vy0 = vy0_(19:end,:);
 
 % And create outputs
 vF0 = -vy0(1:6,:);
 vQa = -vy0(7:end,:) + ...
-                    + rod.GeneralizedDampingMatrix   * vj2qdot(vq) + ...
-                    + rod.GeneralizedStiffnessMatrix * vj2q(vq) ; ...
+                    + rod.GeneralizedDampingMatrix   * state2vel(vq) + ...
+                    + rod.GeneralizedStiffnessMatrix * state2pos(vq) ; ...
 
 
 end
@@ -271,27 +266,27 @@ nq = p.nq;
 
 % Split state into projection and variation
 indX = 25 + nq;
- x_ = x(1:indX);
-vx_ = reshape(x((indX + 1):end), 18 + nv, nv);
+ x_ = x(1:(25+nq));
+vx_ = reshape(x((25+nq + 1):end), 18 + nv, nv);
 
 % State structures of kinematics and efforts
-k = makestate('kinematics', x_(1:19), []);
-e = makestate('effort', x_((19 + 1):end), []);
+k = x_(1:19);
+e = x_(20:end);
 
 % State structure of variations of kinematics and of efforts
-vk = makestate('KinematicsVariation', vx_(1:18,:), []);
-ve = makestate('EffortVariation', vx_((18+1):end,:), []);
+vk = vx_(1:18,:);
+ve = vx_(19:end,:);
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
     p.rod ...
   , s ...
-  , j2q(q), j2qdot(q), j2qddot(q) ...
+  , q ...
 );
 
 % Build state of deformation coordinates
 % 18 x N
-d = makestate('deformation', xi, xidot, xiddot);
+d = cat(1, xi, xidot, xiddot);
 
 % Evaluate variation of strains
 [vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
@@ -302,7 +297,7 @@ d = makestate('deformation', xi, xidot, xiddot);
 
 % Build state structure of deformation variation
 % 18 x V x N
-vd = makestate('DeformationVariation', vxi, vxidot, vxiddot);
+vd = cat(1, vxi, vxidot, vxiddot);
 
 % Call ODE for backward kinematics
 dkds = cosseroots.ode.kinematics.backward(s, k, d, e, p);

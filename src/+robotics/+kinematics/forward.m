@@ -72,6 +72,9 @@ if nargin < 5 || isempty(options)
   options = struct();
 end
 
+% Ensure state objects have the right size
+q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
+
 
 
 %% Setup
@@ -80,8 +83,8 @@ end
 nj = mdl.NJoints;
 
 % World configuration
-kw = mdl.World.X0;
-k0 = makestate('kinematics');
+kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
+k0 = RigidBodyState();
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL
 kj_ = cell(1, nj);
@@ -142,7 +145,7 @@ for ij = 1:1:nj
   );
   
   kb_{ij} = robotics.rnea.kinematics.forward( ...
-      brnch_, kj_{ij}, makestate('kinematics', brnch_.GBody) ...
+      brnch_, kj_{ij}, RigidBodyState(brnch_.GBody) ...
   );
 
 end

@@ -107,8 +107,8 @@ hold(ax, 'on');
 %% Plot
 
 % Extract geometric properties from solution
-R = tform2rotm(k2tform(k));
-r = tform2trans(k2tform(k));
+R = tform2rotm(state2pos(k));
+r = tform2trans(state2pos(k));
 
 % Sweep the cross section visual shape along the curve
 sweepArgs = pop(kwargs, 'Sweep', {11});

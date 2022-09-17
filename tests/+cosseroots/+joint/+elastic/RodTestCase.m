@@ -29,7 +29,11 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
         @zeros ...
       , @(varargin) rand(varargin{:}) - 0.5 ...
     }
+  
+    % Gravitational vector
+    gv = { zeros(6, 1) , -delta(6, 6) };
     
+    % External force axis
     f1ax = { delta(1, 6) , delta(2, 6) , delta(3, 6) };
     
   end
@@ -44,7 +48,7 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
       
       
       
-      obj.rod_ = cosseroots.joint.elastic.Poolnoodle('GravityConstant', 0.00);
+      obj.rod_ = cosseroots.joint.elastic.Poolnoodle();
       
     end
     
@@ -55,7 +59,7 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
   %% TEST METHODS
   methods ( Test , ParameterCombination = 'pairwise' )
     
-    function momentLoadScenarios(obj, f1ax)
+    function momentLoadScenarios(obj, gv, f1ax)
       %% MOMENTLOADSCENARIOS
       
       
@@ -64,7 +68,9 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
       
       f1 = rd_.HookeanMatrix * f1ax * pi / rd_.Length;
       
-      qf_ = cosseroots.statics.fsolve(rd_, f1, 1e-6 * ( rand(rd_.NQ, 1) - 0.5 ));
+      k = RigidBodyState(tformzero(), twistzero(), -gv);
+      
+      qf_ = cosseroots.statics.fsolve(rd_, f1, 1e-6 * ( rand(rd_.NQ, 1) - 0.5 ), k, [], struct('Display', 'off'));
       
       draw(rd_, obj.Axes, 0.0, tformzero(), qf_);
       
@@ -76,7 +82,7 @@ classdef RodTestCase < robotics.joint.elastic.ElasticJointTestCase ...
       
       
       
-      draw(obj.rod_, obj.Axes, 0.0, g, q);
+      draw(obj.rod_, obj.Axes, 0.0, g, q(obj.rod_.NQ, 1));
       
     end
     

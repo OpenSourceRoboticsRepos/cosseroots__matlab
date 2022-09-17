@@ -9,10 +9,10 @@ classdef Model < handle ...
   %% PUBLIC PROPERTIES
   properties
     
-    % Scaled Gravity vector
+    % Absolute vector of gravity of normalized direction and gravity constant
     Gravity (6, 1) double
     
-    % Kinematic transformation of world
+    % World object defining i.a., world transformation
     World (1, 1)
     
     % Body controllers
@@ -153,7 +153,7 @@ classdef Model < handle ...
       end
       
       % Ensure world has right sized of variations
-      obj.World.vX0 = repmat(makestate('KinematicsVariation'), [ 1 , obj.NV ]);
+      obj.World.vG0 = zeros(7, obj.NV);
       
       % Set floating base property based on type of first joint
       if obj.NJoints && isequal(char(obj.Joint{1}.Code), 'F')
@@ -217,18 +217,6 @@ classdef Model < handle ...
   %% SETTERS
   methods
     
-    function set.Gravity(obj, g)
-      %% SET.GRAVITY
-      
-      
-      obj.Gravity = g;
-      
-      cellfun(@(b) set(b, 'Gravity', g), obj.Body);
-      cellfun(@(j) set(j, 'Gravity', g), obj.Joint);
-      
-    end
-    
-    
     function set.GravityDirection(obj, gd)
       %% SET.GRAVITYDIRECTION
       
@@ -274,9 +262,9 @@ classdef Model < handle ...
         ind = obj.Index(ij);
         
         % And push data in
-        q(ind.Q)     = j2q(qr_);
-        q(ind.Qdot)  = j2qdot(qr_);
-        q(ind.Qddot) = j2qddot(qr_);
+        q(ind.Q)     = state2pos(qr_);
+        q(ind.Qdot)  = state2vel(qr_);
+        q(ind.Qddot) = state2acc(qr_);
         
       end
       
@@ -299,9 +287,9 @@ classdef Model < handle ...
         ind = obj.Index(ij);
         
         % And push data in
-        q(ind.Q)     = j2q(q0_);
-        q(ind.Qdot)  = j2qdot(q0_);
-        q(ind.Qddot) = j2qddot(q0_);
+        q(ind.Q)     = state2pos(q0_);
+        q(ind.Qdot)  = state2vel(q0_);
+        q(ind.Qddot) = state2acc(q0_);
         
       end
       
@@ -348,9 +336,10 @@ classdef Model < handle ...
       nj = obj.NJoints;
       
       % World configuration
-      kw = obj.World.X0;
+      gw = obj.World.G0;
+      kw = RigidBodyState(gw);
       % Set world transformation
-      set(h, 'Matrix', tform2tmat(k2tform(kw)));
+      set(h, 'Matrix', tform2tmat(gw));
       
       % Reconstruct states of each joint
       [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
@@ -364,7 +353,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
         
         % Parent is world
         if prnt_ == 0
@@ -382,7 +371,7 @@ classdef Model < handle ...
             jnt_ ...
           , ax ...
           , t ...
-          , tformmult(k2tform(kp_), brnch_.GTree) ...
+          , tformmult(state2pos(kp_), brnch_.GTree) ...
           , q_ ...
         );
         % Push joint graphics object into the list of all joints
@@ -394,7 +383,7 @@ classdef Model < handle ...
             bdy_ ...
           , ax ...
           , t ...
-          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
+          , tformmult(state2pos(k{ij}), brnch_.GBody) ...
         );
         % And assign body to its local transformation relative to the joint
         set(hb_, 'Parent', hb, 'Tag', sprintf('Body%d', ij));
@@ -402,7 +391,7 @@ classdef Model < handle ...
       end
       
       % Adjust axes limits according to data
-      adjust_limits(obj, ax, tform2trans(k2tform(kb)));
+      adjust_limits(obj, ax, tform2trans(state2pos(kb)));
       
     end
     
@@ -420,7 +409,8 @@ classdef Model < handle ...
       nj = obj.NJoints;
       
       % World configuration
-      kw = obj.World.X0;
+      gw = obj.World.G0;
+      kw = RigidBodyState(gw);
       
       % Reconstruct states of each body
       [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
@@ -434,7 +424,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_ = q([ ind_.Q , ind_.Qdot , ind_.Qddot ]);
+        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
         
         % Parent is world
         if prnt_ == 0
@@ -452,7 +442,7 @@ classdef Model < handle ...
             jnt_ ...
           , findobj(hj, 'Tag', sprintf('Joint%d', ij)) ...
           , t ...
-          , tformmult(k2tform(kp_), brnch_.GTree) ...
+          , tformmult(state2pos(kp_), brnch_.GTree) ...
           , q_ ...
         );
       
@@ -462,13 +452,13 @@ classdef Model < handle ...
             bdy_ ...
           , findobj(hb, 'Tag', sprintf('Body%d', ij)) ...
           , t ...
-          , tformmult(k2tform(k{ij}), brnch_.GBody) ...
+          , tformmult(state2pos(k{ij}), brnch_.GBody) ...
         );
         
       end
       
       % Adjust axes limits according to data
-      adjust_limits(obj, ancestor(h, 'axes'), tform2trans(k2tform(kb)));
+      adjust_limits(obj, ancestor(h, 'axes'), tform2trans(state2pos(kb)));
       
     end
     

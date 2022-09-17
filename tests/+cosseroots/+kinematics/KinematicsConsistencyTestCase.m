@@ -95,8 +95,8 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
       nq_ = obj.rod_.NQ;
       
-      obj.k_   = makestate('kinematics', g, eta, etadot);
-      obj.q_   = makestate('joint', q(nq_, 1), qdot(nq_, 1), qddot(nq_, 1));
+      obj.k_   = RigidBodyState(g, eta, etadot);
+      obj.q_   = JointState(q(nq_, 1), qdot(nq_, 1), qddot(nq_, 1));
       
     end
     
@@ -124,9 +124,9 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       assertThat(obj, ks, HasSize([19, 1]));
       assertThat(obj, ki, HasSize([19, 1]));
       
-      assertThat(obj, k2tform(ks) , IsEqualTo(k2tform(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, k2eta(ks)   , IsEqualTo(k2eta(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, k2etadot(ks), IsEqualTo(k2etadot(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2pos(ks) , IsEqualTo(state2pos(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(ks)   , IsEqualTo(state2vel(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2acc(ks), IsEqualTo(state2acc(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end
     
@@ -179,9 +179,9 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       assertThat(obj, ks, HasSize([19, ns_]));
       assertThat(obj, ki, HasSize([19, ns_]));
       
-      assertThat(obj, k2tform(ks) , IsEqualTo(k2tform(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, k2eta(ks)   , IsEqualTo(k2eta(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, k2etadot(ks), IsEqualTo(k2etadot(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2pos(ks) , IsEqualTo(state2pos(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(ks)   , IsEqualTo(state2vel(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2acc(ks), IsEqualTo(state2acc(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end
     

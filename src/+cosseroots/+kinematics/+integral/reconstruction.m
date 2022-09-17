@@ -112,6 +112,10 @@ if length(s) < 2
   error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
 end
 
+% Make sure state inputs are the correct format
+k = raw(RigidBodyState.cast(k));
+q = raw(fill(JointState(rod), q));
+
 
 
 %% Algorithm
@@ -139,7 +143,7 @@ p_ = struct( ...
 %% Integration
 
 % Initial state
-x0 = hslice(k, 2, 1);
+x0 = k(:,1);
 
 % Span of integration
 % In case of a decreasing path vector, we will integrate on the backward
@@ -201,17 +205,17 @@ function dkds = odewrapper(s, x, q, p)
 
 
 % Turn array into rigid body structure
-k = makestate('kinematics', x, []);
+k = x;
 
 % Evaluate strains
-[xi, xidot, xiddot] = cosseroots.kinematics.strains( ...
+[xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
     p.rod ...
   , s ...
-  , j2q(q), j2qdot(q), j2qddot(q) ...
+  , q ...
 );
 
 % Build state of deformation coordinates
-d = makestate('deformation', xi, xidot, xiddot);
+d = cat(1, xi, xidot, xiddot);
 
 % Call ODE
 dkds = cosseroots.ode.kinematics.forward(s, k, d, p);

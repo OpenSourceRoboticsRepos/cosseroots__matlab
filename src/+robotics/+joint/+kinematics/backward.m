@@ -71,7 +71,7 @@ end
 S    = joint.S;
 
 % Transformation of joint
-g = tform(joint, j2q(q));
+g = tform(joint, state2pos(q));
 
 
 

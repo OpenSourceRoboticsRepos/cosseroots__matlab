@@ -1,17 +1,15 @@
-function xi = vd2xi(vd)%#codegen
-%% VD2XI Extract variation of strain positions from variation of elastic deformation state vector
+function f = force2inertial(e)%#codegen
+%% FORCE2INERTIAL Extract inertial from generalized force state
 %
-% XI = VD2XI(VD) extracts variation of strain positions XI from variation of
-% elastic deformation state D.
+% F = FORCE2INERTIAL(E) extracts inertial forces F from force state E.
 %
 % Inputs:
 %
-%   VD                      12xVxN or 18xvXN array of variations of elastic
-%                           deformations.
+%   E                       (6+M)xN array of generalized forces.
 %
 % Outputs:
 %
-%   XI                      6xVxN array of strain positions.
+%   F                       6xN array of inertial forces.
 
 
 
@@ -26,11 +24,11 @@ function xi = vd2xi(vd)%#codegen
 
 %% Parse arguments
 
-% VD2XI(VD)
+% FORCE2INERTIAL(E)
 narginchk(1, 1);
 
-% VD2XI(___)
-% XI = VD2XI(___)
+% FORCE2INERTIAL(___)
+% F = FORCE2INERTIAL(___)
 nargoutchk(0, 1);
 
 
@@ -38,7 +36,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % And hyper slice to preserve higher dimensions
-xi = hslice(vd, 1, 1:6);
+f = hslice(e, 1, 1:6);
 
 
 end
