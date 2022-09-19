@@ -79,7 +79,7 @@ if nargin < 6 || isempty(options)
   options = struct();
 end
 
-% Ensure state objects have the right size
+% Ensure joint state is a joint state object
 q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
 
 

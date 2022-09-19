@@ -92,7 +92,7 @@ kl_ = cell(1, nj);
 kb_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
-q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), mdl.Index, 'UniformOutput', false);
+q_ = arrayfun(@(ind) JointState(q(ind.Q), q(ind.Qdot), q(ind.Qddot)), mdl.Index, 'UniformOutput', false);
 
 
 
