@@ -251,22 +251,32 @@ classdef Model < handle ...
       
       
       
-      % Initialize state vector
-      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % Initialize state cells
+      q_     = cell(1, nj);
+      qdot_  = cell(1, nj);
+      qddot_ = cell(1, nj);
       
       % Loop over each joint
-      for ij = 1:obj.NJoints
+      for ij = 1:nj
         % Get the joint's initial state
         qr_ = randQ(obj.Joint{ij});
-        % Its indices in the global state vector
-        ind = obj.Index(ij);
         
         % And push data in
-        q(ind.Q)     = state2pos(qr_);
-        q(ind.Qdot)  = state2vel(qr_);
-        q(ind.Qddot) = state2acc(qr_);
+        q_{ij}     = state2pos(qr_);
+        qdot_{ij}  = state2vel(qr_);
+        qddot_{ij} = state2acc(qr_);
         
       end
+      
+      % Build joint state vector
+      q = JointState( ...
+          cat(1, q_{:}) ...
+        , cat(1, qdot_{:}) ...
+        , cat(1, qddot_{:}) ...
+      );
       
     end
     
@@ -276,22 +286,32 @@ classdef Model < handle ...
       
       
       
-      % Initialize state vector
-      q = zeros(obj.NQ + obj.NQdot + obj.NQddot, 1);
+      % Number of joints
+      nj = obj.NJoints;
+      
+      % Initialize state cells
+      q_     = cell(1, nj);
+      qdot_  = cell(1, nj);
+      qddot_ = cell(1, nj);
       
       % Loop over each joint
-      for ij = 1:obj.NJoints
+      for ij = 1:nj
         % Get the joint's initial state
-        q0_ = q0(obj.Joint{ij});
-        % Its indices in the global state vector
-        ind = obj.Index(ij);
+        qr_ = q0(obj.Joint{ij});
         
         % And push data in
-        q(ind.Q)     = state2pos(q0_);
-        q(ind.Qdot)  = state2vel(q0_);
-        q(ind.Qddot) = state2acc(q0_);
+        q_{ij}     = state2pos(qr_);
+        qdot_{ij}  = state2vel(qr_);
+        qddot_{ij} = state2acc(qr_);
         
       end
+      
+      % Build joint state vector
+      q = JointState( ...
+          cat(1, q_{:}) ...
+        , cat(1, qdot_{:}) ...
+        , cat(1, qddot_{:}) ...
+      );
       
     end
     
@@ -341,9 +361,16 @@ classdef Model < handle ...
       % Set world transformation
       set(h, 'Matrix', tform2tmat(gw));
       
+      % Ensure model state is a joint state object
+      qj_ = JointState.cast(q, 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
+      
       % Reconstruct states of each joint
-      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, qj_);
       k  = num2cell(kk, 1);
+      
+      % Cell array per joint state
+      qj_ = raw(qj_);
+      qj_ = arrayfun(@(ind) qj_([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -352,8 +379,7 @@ classdef Model < handle ...
         brnch_ = obj.Tree(ij);
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
-        ind_   = obj.Index(ij);
-        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
+        q_     = qj_{ij};
         
         % Parent is world
         if prnt_ == 0
@@ -412,9 +438,16 @@ classdef Model < handle ...
       gw = obj.World.G0;
       kw = RigidBodyState(gw);
       
-      % Reconstruct states of each body
-      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
+      % Ensure model state is a joint state object
+      qj_ = JointState.cast(q, 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
+      
+      % Reconstruct states of each joint
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, qj_);
       k  = num2cell(kk, 1);
+      
+      % Cell array per joint state
+      qj_ = raw(qj_);
+      qj_ = arrayfun(@(ind) qj_([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -424,7 +457,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_     = JointState(q(ind_.Q), q(ind_.Qdot), q(ind_.Qddot));
+        q_     = qj_{ij};
         
         % Parent is world
         if prnt_ == 0
@@ -510,6 +543,25 @@ classdef Model < handle ...
         
         % Style body
         style(obj.Body{ij}, findobj(hb, 'Tag', sprintf('Body%d', ij)));
+        
+      end
+      
+    end
+    
+    
+    function [tout, qout] = prepareArgumentsImpl(obj, tin, qin)
+      %% PREPAREARGUMENTSIMPL
+      
+      
+      
+      % Loop over every argument and turn it into a cell array splitting it
+      % along its last dimension
+      nt = numel(tin);
+      tout = num2cell(tin, 1);
+      qout = cell(1, nt);
+      
+      for it = 1:nt
+        qout{it} = JointState.cast(qin.RawData(:,it), 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
         
       end
       
