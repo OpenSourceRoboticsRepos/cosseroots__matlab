@@ -65,7 +65,7 @@ classdef RigidBodyState < KinematicState
           b = RigidBodyState(a(1:7,:), a(8:13,:), a(14:19,:));
         
       elseif iscell(a)
-        b = cellfun(@(a_) cast(a_, 'RigidBodyState'), a, 'UniformOutput', false);
+        b = cellfun(@(a_) RigidBodyState.cast(a_, 'RigidBodyState'), a, 'UniformOutput', false);
         
       else
         b = RigidBodyState();

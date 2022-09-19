@@ -147,7 +147,7 @@ classdef KinematicState
         end
         
       elseif iscell(a)
-        b = cellfun(@(a_) cast(a_, 'KinematicState'), a, 'UniformOutput', false);
+        b = cellfun(@(a_) KinematicState.scast(a_, 'KinematicState'), a, 'UniformOutput', false);
         % CAST({ A })
         if size(a, 2) == 1
           b = b{1};

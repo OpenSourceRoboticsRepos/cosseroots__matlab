@@ -39,7 +39,7 @@ classdef JointState < KinematicState
         end
         
       elseif iscell(a)
-        b = cellfun(@(a_) cast(a_, 'JointState'), a, 'UniformOutput', false);
+        b = cellfun(@(a_) JointState.cast(a_, 'JointState'), a, 'UniformOutput', false);
         % CAST({ A })
         if size(a, 2) == 1
           b = b{1};
