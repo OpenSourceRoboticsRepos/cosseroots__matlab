@@ -125,7 +125,7 @@ classdef Ellipse < geometry.Geometry ...
       
       
       
-      obj.Dimensions(2) = v
+      obj.Dimensions(2) = v;
       
     end
     
