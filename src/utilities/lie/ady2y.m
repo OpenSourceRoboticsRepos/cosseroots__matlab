@@ -1,7 +1,7 @@
-function Y = adyinv(ad)%#codegen
-%% ADYINV extract vector Y from adjoint matrices.
+function Y = ady2y(ad)%#codegen
+%% ADY2Y extract vector Y from adjoint matrices.
 %
-% Y = ADYINV(AD) extracts vector(s) Y from adjoint matrix/matrices AD.
+% Y = ADY2Y(AD) extracts vector(s) Y from adjoint matrix/matrices AD.
 %
 % Inputs:
 %
@@ -28,11 +28,11 @@ function Y = adyinv(ad)%#codegen
 
 %% Parse arguments
 
-% ADYINV(Y)
+% ADY2Y(Y)
 narginchk(1, 1);
 
-% ADYINV(___)
-% AD = ADYINV(___)
+% ADY2Y(___)
+% AD = ADY2Y(___)
 nargoutchk(0, 1);
 
 % Count number of variables

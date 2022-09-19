@@ -91,7 +91,7 @@ L = rod.Length;
 M = rod.SpatialInertiaMatrix;
 
 % Extract variables from states
-% g      = state2pos(k);
+g      = state2pos(k);
 eta    = state2vel(k);
 % etadot = state2acc(k);
 xi     = state2pos(d);
@@ -100,7 +100,7 @@ xi     = state2pos(d);
 f      = force2inertial(e);
 % qa     = force2actuation(e);
 
-% vzeta   = state2pos(vk);
+vzeta   = state2pos(vk);
 veta    = state2vel(vk);
 vetadot = state2acc(vk);
 vxi     = state2pos(vd);
@@ -109,13 +109,22 @@ vxi     = state2pos(vd);
 vf      = force2inertial(ve);
 % vqa     = force2actuation(ve);
 
+% Distributed forces along rod in some frame
+ fd = value(rod.DistributedForces, s, p.time, k);
+vfd = variation(rod.DistributedForces, s, p.time, k, vk);
+% Transform into body coordinates?
+if rod.DistributedForces.IsGlobal
+   fd = robotics.force.transform( fd, quat2tform(tform2quat(g)));
+  vfd = permute(robotics.force.transform(permute(vfd, [1, 3, 2]), quat2tform(tform2quat(g))), [1, 3, 2]);
+end
+
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);
 b = pagemult(M, vetadot) + ...
   - pagemult(permute(ady(eta), [2, 1, 3]), pagemult(M, veta)) + ...
-  - pagemult(-adaty(M * eta), veta) + ... - transpose(ady(veta)) * M * eta
-  + pagemult(-adaty(f), vxi) + ... +transpose(ady(vxi)) * f
-  - variation(rod.DistributedForces, s, p.time, k, vk);
+  - pagemult(-permute(adaty(M * eta), [2, 1, 3]), veta) + ... - transpose(ady(veta)) * M * eta
+  + pagemult(-permute(adaty(f), [2, 1, 3]), vxi) + ... +transpose(ady(vxi)) * f
+  - ( pagemult(permute(-adaty(fd), [2, 1, 3]), ang2twist(twist2ang(vzeta))) + vfd );
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;

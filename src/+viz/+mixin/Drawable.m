@@ -4,7 +4,7 @@ classdef Drawable < handle
   
   
   %% PUBLIC PROPERTIES
-  properties
+  properties ( PartialMatchPriority = 10 )
     
     % Cell array of styling options used during drawing
     Styling (1, :) cell

@@ -128,7 +128,7 @@ L = rod.Length;
 M = rod.SpatialInertiaMatrix;
 
 % Extract variables from states
-% g      = state2pos(k);
+g      = state2pos(k);
 eta    = state2vel(k);
 etadot = state2acc(k);
 xi     = state2pos(d);
@@ -137,8 +137,12 @@ xi     = state2pos(d);
 f      = force2inertial(e);
 % qa     = force2actuation(e);
 
-% Distributed forces along rod in body frame
+% Distributed forces along rod in some frame
 fd = value(rod.DistributedForces, s, p.time, k);
+% Transform into body coordinates?
+if rod.DistributedForces.IsGlobal
+  fd = robotics.force.transform(fd, quat2tform(tform2quat(g)));
+end
 
 % Build matrices for linear ODE
 A = permute(ady(xi), [2, 1, 3]);

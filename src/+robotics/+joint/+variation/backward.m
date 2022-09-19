@@ -86,8 +86,8 @@ end
 % Get model information of joint
 S     = joint.S;
 
-q_ = state2pos(q);
-vq_ = state2pos(vq);
+q_    = state2pos(q);
+vq_   = state2pos(vq);
 
 % Transformation of joint
 g     = tform(joint, q_);
@@ -100,8 +100,8 @@ vzeta = S * vq_;
 %% Make Output
 
 % Variation of force transmitted by joint
-vF0 = transpose(adginv(g)) * vF + ...
-      - permute(adginv(g), [2, 1, 3]) * (-adaty(F) * vzeta );
+vF0 = permute(adginv(g), [2, 1, 3]) * vF + ...
+      + permute(adginv(g), [2, 1, 3]) * ( permute(-adaty(F), [2, 1, 3]) * vzeta );
 
 % Variation of internal actuation of joint
 vQa = transpose(S) * vF;

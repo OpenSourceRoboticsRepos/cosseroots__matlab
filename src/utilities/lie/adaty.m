@@ -2,7 +2,8 @@ function adat = adaty(Y)%#codegen
 %% ADATY "Anti"-matrix to transpose adjoint of 6-D vector
 % 
 % This function comes in handy when calculating `ady(Y)^T * V` in case Y is a
-% matrix. Then, we can rewrite this as `-adaty(V) * Y` yielding the same result
+% matrix. Then, we can rewrite this as `-adaty(V)^T * Y` yielding the same
+% result.
 %
 % ADA = ADATY(Y) calculates the anti-matrix of the transpose adjoint matrix ADT
 % of vector Y.
@@ -14,8 +15,8 @@ function adat = adaty(Y)%#codegen
 % Outputs:
 %
 %   ADAT                    6x6xN matrix of adjoint matrix
-%                             | skew(-W) , skew(-U) |
-%                             | skew(-U) ,       0  |
+%                             | skew(W) , skew(U) |
+%                             | skew(U) ,      0  |
 
 
 
@@ -44,13 +45,15 @@ n = size(Y, 2);
 
 %% Algorithm
 
-W = Y([1,2,3],:);
-U = Y([4,5,6],:);
+W = Y(1:3,:);
+U = Y(4:6,:);
+
+Uskew = vec2skew(U);
 
 adat = zeros(6, 6, n);
-adat([1,2,3],[1,2,3],:) = vec2skew(-W);
-adat([1,2,3],[4,5,6],:) = vec2skew(-U);
-adat([4,5,6],[1,2,3],:) = adat([1,2,3],[4,5,6],:);
+adat(1:3,1:3,:) = vec2skew(W);
+adat(1:3,4:6,:) = Uskew;
+adat(4:6,1:3,:) = Uskew;
 
 
 end
