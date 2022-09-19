@@ -97,7 +97,7 @@ classdef DistributedForce < robotics.force.Force
     end
     
     
-    function vf = variationImpl(obj, s, t, k, vk);
+    function vf = variationImpl(obj, s, t, k, vk)
       %% VARIATIONIMPL
       
       
