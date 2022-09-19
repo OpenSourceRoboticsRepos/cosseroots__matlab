@@ -199,7 +199,7 @@ for ij = 1:1:nj
 %           ) ...
 %       ) ...
 %     ) * fext(:,ij);
-   Fext_ = robotics.force.force2local(fext(:,ij), quat2tform(tform2quat(state2pos(kj_{ij}))));
+   Fext_ = robotics.force.transform(fext(:,ij), quat2tform(tform2quat(state2pos(kj_{ij}))));
   vFext_ = robotics.force.variation(Fext_, ang2twist(twist2ang(state2pos(vkj_{ij}))));
   
   % Forces on joint I from the "free-body" forces

@@ -204,7 +204,7 @@ k_01(14:19,:) = transpose(etadot);
 g1 = state2pos(k_01(:,end));
 
 % Calculate distal force F1 in body frame
-F1 = transpose(adg(quat2tform(tform2quat(g1)))) * f1(:,1);
+F1 = robotics.force.transform(f1(:,1), quat2tform(tform2quat(g1)));
 
 % Initialization of states on the backward abscissae
 k_10 = flip(k_01, 2);

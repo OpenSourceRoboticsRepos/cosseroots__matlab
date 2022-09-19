@@ -253,9 +253,11 @@ k_01(14:19,:) = transpose(etadot);
 
 %% Backward Projection
 
-% Calculate distal force F1 in body frame
+% Positions at end of rod
 g1 = state2pos(k_01(:,end));
-F1 = transpose(adg(quat2tform(tform2quat(g1)))) * f1(:,1);
+
+% Calculate distal force F1 in body frame
+F1 = robotics.force.transform(f1(:,1), quat2tform(tform2quat(g1)));
 
 % State of backward kinematics and of backward efforts
 k_10 = flip(k_01, 2);
@@ -352,8 +354,7 @@ vk_01(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 vg1 = ang2twist(twist2ang(state2pos(vk_01(:,:,end))));
 
 % Transform global force into local frame as well as its global variation
- F1 = permute(adg(quat2tform(tform2quat(g1))), [2, 1, 3]) *  f1;
-vF1 = permute(adg(ang2twist(twist2ang(vg1))) , [2, 1, 3]) * vf1;
+vF1 = robotics.force.transform(vf1, quat2tform(tform2quat(g1)));
 
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame
