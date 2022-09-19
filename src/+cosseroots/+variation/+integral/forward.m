@@ -44,7 +44,6 @@ function vy1 = forward(rod, t, k, q, vk, vq, options)%#codegen
 % See also:
 %   ODE45 ODESET COSSEROOTS.VARIATION.FORWARD
 %   COSSEROOTS.VARIATION.RECONSTRUCTION
-%   COSSEROOTS.VARIATION.SPECTRAL.FORWARD
 
 
 

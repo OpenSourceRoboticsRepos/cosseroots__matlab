@@ -210,16 +210,6 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
   %% SETTERS
   methods
     
-    function set.KinematicsSolver(obj, v)
-      %% SET.KINEMATICSSOLVER
-      
-      
-      
-      obj.KinematicsSolver = lower(v);
-      
-    end
-    
-    
     function set.DistributedForces(obj, v)
       %% SET.DISTRIBUTEDFORCES
       

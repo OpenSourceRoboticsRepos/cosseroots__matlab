@@ -32,8 +32,8 @@ function y = reconstruction(rod, t, k, q, s, options)%#codegen
 %   Y                       19xN array of reconstructed rod state.
 %
 % See also:
-%   ODESPEC ODESET COSSEROOTS.KINEMATICS.SPECTRAL.BACKWARD
-%   COSSEROOTS.KINEMATICS.SPECTRAL.FORWARD COSSEROOTS.ODE
+%   ODESPEC ODESET COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.FORWARD
+%   COSSEROOTS.ODE
 
 
 
