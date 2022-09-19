@@ -3,7 +3,11 @@ function v = logSE3(R, p, stol)%#codegen
 %
 % Inputs:
 %
-%   A                       Description of argument A
+%   R                       Description of argument R
+%
+%   P                       Description of argument P
+%
+%   STOL                    Description of argument STOL
 %
 % Outputs:
 %
@@ -43,7 +47,7 @@ end
 
 t = logSO3(R, stol);
 
-v = [ t ; permute(pagemult(permute(tso3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]) ];
+v = [ t ; permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]) ];
 
 
 end
