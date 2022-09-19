@@ -13,6 +13,13 @@ classdef Ellipse < geometry.Geometry ...
     
     MinorRadius (1, 1) double
     
+  end
+  
+  
+  
+  %% DEPENDENT READ-ONLY PROPERTIES
+  properties ( PartialMatchPriority = 10 , Dependent )
+    
     MajorDiameter (1, 1) double
     
     MinorDiameter (1, 1) double
