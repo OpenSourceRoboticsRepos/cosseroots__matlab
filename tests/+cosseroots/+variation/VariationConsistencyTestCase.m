@@ -152,7 +152,7 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       nq_ = obj.rod_.NQ;
       nv_ = 6 + nq_;
       
-      vks = cosseroots.variation.spectral.forward(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_);
+      vks = cosseroots.variation.forward(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_);
       vki = cosseroots.variation.integral.forward(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_);
       
       % Assert
@@ -181,7 +181,7 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       
       vF1 = zeros(6, nv_);
       
-      [vFs, vQas] = cosseroots.variation.spectral.backward(obj.rod_, t, obj.k_, obj.q_, F1, obj.vk_, obj.vq_, vF1);
+      [vFs, vQas] = cosseroots.variation.backward(obj.rod_, t, obj.k_, obj.q_, F1, obj.vk_, obj.vq_, vF1);
       [vFi, vQai] = cosseroots.variation.integral.backward(obj.rod_, t, obj.k_, obj.q_, F1, obj.vk_, obj.vq_, vF1);
       
       % Assert
@@ -213,7 +213,7 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
       ns_   = 31;
       sspan = linspace(0, 1, ns_);
       
-      vks = cosseroots.variation.spectral.reconstruction(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_, sspan);
+      vks = cosseroots.variation.reconstruction(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_, sspan);
       vki = cosseroots.variation.integral.reconstruction(obj.rod_, t, obj.k_, obj.q_, obj.vk_, obj.vq_, sspan);
       
       % Assert
