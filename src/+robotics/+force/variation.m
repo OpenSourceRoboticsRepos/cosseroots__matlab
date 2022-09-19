@@ -1,24 +1,28 @@
-function vF = variation(vzeta, F)
+function vF = variation(F, vzeta)
 %% VARIATION Variation of a force
 %
-% VF = VARIATION(VZETA, F)
+% VF = VARIATION(F, VZETA)
 %
 % Inputs:
-%
-%   VZETA                   6xV variation of homogeneous variations.
 % 
 %   F                       6xN force vector in body coordinates.
 %
+%   VZETA                   6xN variation of homogeneous variations.
+%
 % Outputs:
 %
-%   VF                      6xVxN variation of force F.
+%   VF                      6xN variation of force F.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-05
+% Date: 2022-09-19
 % Changelog:
+%   2022-09-19
+%       * Change order of arguments to be in line with `FORCE2LOCAL`
+%       * Enforce F and VETA have the same number of columns if both are
+%       matrices
 %   2022-08-05
 %       * Change code to complete the variation of a force without assuming
 %       anything about how VZETA looks like
@@ -29,7 +33,7 @@ function vF = variation(vzeta, F)
 
 %% Parse arguments
 
-% VARIATION(VZETA, F)
+% VARIATION(F, VZETA)
 narginchk(2, 2);
 
 % VARIATION(___)
@@ -49,7 +53,7 @@ vF = permute( ...
               ) ...
           , [2, 1, 3] ...
         ) ...
-      , F ...
+      , permute(F, [1, 3, 2]) ...
     ) ...
   , [1, 3, 2] ...
 );
