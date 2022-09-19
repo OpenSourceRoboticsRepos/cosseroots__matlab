@@ -272,6 +272,63 @@ classdef KinematicState
       
     end
     
+    
+    function obj = cat(dim, obj, varargin)
+      %% CAT
+      
+      
+      
+      % Allow for both cases
+      % CAT(OBJ, DIM, B1, B2, ___)
+      % CAT(DIM, OBJ, B1, B2, ___)
+      if isnumeric(obj) && isobject(dim)
+        [dim, obj] = deal(obj, dim);
+        
+      end
+      
+      nrows = [ size(obj.Position, 1) , size(obj.Velocity, 1) , size(obj.Acceleration, 1) ];
+      args  = varargin;
+      nargs = numel(args);
+      cpos  = cell(1, nargs);
+      cvel  = cell(1, nargs);
+      cacc  = cell(1, nargs);
+      
+      % Loop over each argument
+      for iarg = 1:nargs
+        cobj = KinematicState.cast(args{iarg}, 'split', nrows);
+        cpos{iarg} = state2pos(cobj);
+        cvel{iarg} = state2vel(cobj);
+        cacc{iarg} = state2acc(cobj);
+        
+      end
+      
+      % Concatenate the different components
+      obj.Position     = cat(dim, obj.Position    , cpos{:});
+      obj.Velocity     = cat(dim, obj.Velocity    , cvel{:});
+      obj.Acceleration = cat(dim, obj.Acceleration, cacc{:});
+      
+    end
+    
+    
+    function obj = horzcat(obj, varargin)
+      %% HORZCAT
+      
+      
+      
+      obj = dim(2, obj, varargin{:});
+      
+    end
+    
+    
+    function obj = vertcat(obj, varargin)
+      %% VERTCAT
+      
+      
+      
+      obj = dim(1, obj, varargin{:});
+      
+    end
+    
   end
   
   
