@@ -1,7 +1,7 @@
-function Y = adtyinv(adt)%#codegen
-%% ADTYINV extract vector Y from adjoint matrices.
+function Y = adytinv(adt)%#codegen
+%% ADYTINV extract vector Y from adjoint matrices.
 %
-% Y = ADTYINV(AD) extracts vector(s) Y from transpose adjoint matrix/matrices
+% Y = ADYTINV(AD) extracts vector(s) Y from transpose adjoint matrix/matrices
 % ADT.
 %
 % Inputs:
@@ -18,8 +18,10 @@ function Y = adtyinv(adt)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-28
+% Date: 2022-09-19
 % Changelog:
+%   2022-09-19
+%       * Rename to `ADYTINV`
 %   2022-04-28
 %       * Initial release
 
@@ -27,11 +29,11 @@ function Y = adtyinv(adt)%#codegen
 
 %% Parse arguments
 
-% ADTYINV(Y)
+% ADYTINV(Y)
 narginchk(1, 1);
 
-% ADTYINV(___)
-% AD = ADTYINV(___)
+% ADYTINV(___)
+% AD = ADYTINV(___)
 nargoutchk(0, 1);
 
 % Count number of variables

@@ -1,7 +1,7 @@
-function adt = adty(Y)%#codegen
-%% ADTY Transpose adjoint matrix of a 6-D vector.
+function adt = adyt(Y)%#codegen
+%% ADYT Transpose adjoint matrix of a 6-D vector.
 %
-% ADT = ADTY(Y) calculates transpose adjoint matrix AD of vector Y.
+% ADT = ADYT(Y) calculates transpose adjoint matrix AD of vector Y.
 %
 % Inputs:
 %
@@ -17,8 +17,10 @@ function adt = adty(Y)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-28
+% Date: 2022-09-19
 % Changelog:
+%   2022-09-19
+%       * Rename to `ADYT`
 %   2022-04-28
 %       * Initial release
 
@@ -26,11 +28,11 @@ function adt = adty(Y)%#codegen
 
 %% Parse arguments
 
-% ADTY(Y)
+% ADYT(Y)
 narginchk(1, 1);
 
-% ADTY(___)
-% AD = ADTY(___)
+% ADYT(___)
+% AD = ADYT(___)
 nargoutchk(0, 1);
 
 % Count number of variables
