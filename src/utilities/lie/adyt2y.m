@@ -1,13 +1,14 @@
-function Y = adyinv(ad)%#codegen
-%% ADYINV extract vector Y from adjoint matrices.
+function Y = adyt2y(adt)%#codegen
+%% ADYT2Y extract vector Y from adjoint matrices.
 %
-% Y = ADYINV(AD) extracts vector(s) Y from adjoint matrix/matrices AD.
+% Y = ADYT2Y(AD) extracts vector(s) Y from transpose adjoint matrix/matrices
+% ADT.
 %
 % Inputs:
 %
 %   Y                       6x6xN matrix of adjoint matrices
-%                             | skew(W) ,      0  |
-%                             | skew(U) , skew(W) |
+%                             | -skew(W) , -skew(U) |
+%                             |       0  , -skew(W) |
 %
 % Outputs:
 %
@@ -17,34 +18,34 @@ function Y = adyinv(ad)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-01
+% Date: 2022-09-19
 % Changelog:
-%   2022-03-01
-%       * Update H1 documentation
-%   2022-02-03
+%   2022-09-19
+%       * Rename to `ADYT2Y`
+%   2022-04-28
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% ADYINV(Y)
+% ADYT2Y(Y)
 narginchk(1, 1);
 
-% ADYINV(___)
-% AD = ADYINV(___)
+% ADYT2Y(___)
+% AD = ADYT2Y(___)
 nargoutchk(0, 1);
 
 % Count number of variables
-n = size(ad, 3);
+n = size(adt, 3);
 
 
 
 %% Algorithm
 
 Y = zeros(6, n);
-Y([1,2,3],:) = skew2vec(ad([1,2,3],[1,2,3],:));
-Y([4,5,6],:) = skew2vec(ad([4,5,6],[1,2,3],:));
+Y([1,2,3],:) = -skew2vec(adt([1,2,3],[1,2,3],:));
+Y([4,5,6],:) = -skew2vec(adt([1,2,3],[4,5,6],:));
 
 
 end
