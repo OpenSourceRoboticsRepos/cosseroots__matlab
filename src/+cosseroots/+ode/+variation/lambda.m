@@ -113,8 +113,8 @@ vf      = force2inertial(ve);
 A = permute(ady(xi), [2, 1, 3]);
 b = pagemult(M, vetadot) + ...
   - pagemult(permute(ady(eta), [2, 1, 3]), pagemult(M, veta)) + ...
-  - pagemult(-adaty(M * eta), veta) + ... - transpose(ady(veta)) * M * eta
-  + pagemult(-adaty(f), vxi) + ... +transpose(ady(vxi)) * f
+  - pagemult(-permute(adaty(M * eta), [2, 1, 3]), veta) + ... - transpose(ady(veta)) * M * eta
+  + pagemult(-permute(adaty(f), [2, 1, 3]), vxi) + ... +transpose(ady(vxi)) * f
   - variation(rod.DistributedForces, s, p.time, k, vk);
 
 % Scaling to take ODE boundary and rod length into account

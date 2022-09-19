@@ -101,7 +101,7 @@ vzeta = S * vq_;
 
 % Variation of force transmitted by joint
 vF0 = transpose(adginv(g)) * vF + ...
-      - permute(adginv(g), [2, 1, 3]) * (-adaty(F) * vzeta );
+      + permute(adginv(g), [2, 1, 3]) * (-permute(adaty(F), [2, 1, 3]) * vzeta );
 
 % Variation of internal actuation of joint
 vQa = transpose(S) * vF;

@@ -357,7 +357,7 @@ vF1 = permute(adg(ang2twist(twist2ang(vg1))) , [2, 1, 3]) * vf1;
 
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame
-vF1_0 = -adaty(F1) * vg1 + vF1;
+vF1_0 = -permute(adaty(F1), [2, 1, 3]) * vg1 + vF1;
 
 % State of backward projection
 vk_10 = flip(vk_01, 3);
