@@ -1,11 +1,9 @@
-function varargout = reconstruction(rod, t, k, q, vk, vq, options)%#codegen
+function vy = reconstruction(rod, t, k, q, vk, vq, s, options)%#codegen
 %% RECONSTRUCTION 
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
 %
-% [S, Y] = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
-%
-% SOL = RECONSTRUCTION(___)
+% VY = RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
 %
 % Inputs:
 %
@@ -37,12 +35,7 @@ function varargout = reconstruction(rod, t, k, q, vk, vq, options)%#codegen
 %   S                       1xN array of path coordinates at which to
 %                           reconstruct the kinematic variations.
 %
-%   OPTIONS                 Options structure for the underlying kinematics
-%                           solver algorithm. In case of an `ODE` solver, the
-%                           options structure must be valid ODE solver options.
-%                           In case of a `SPECTRAL` solver, the options
-%                           structure must match the options provided by
-%                           ODESPEC.
+%   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
@@ -51,19 +44,24 @@ function varargout = reconstruction(rod, t, k, q, vk, vq, options)%#codegen
 %                           along the path.
 %
 % See also:
-%   COSSEROOTS.VARIATION.BACKWARD COSSEROOTS.VARIATION.FORWARD ODESET ODE45
-%   ODESPEC
+%   ODESPEC ODESET COSSEROOTS.KINEMATICS.INTEGRAL.BACKWARD
+%   COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-04
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Fix incorrect setting of integration boundaries. Now, the values are
+%       fixed at [ 0.0 , 1.0 ] for a forward reconstruction i.e., if `S` is
+%       increasing, otherwise fixed to [ 1.0 , 0.0 ] if `S` is decreasing
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-08-04
+%       * Fix H1 documentation (number of variation variables)
 %       * Rename arguments XVK and XVE to VXK and VXE, respectively
-%   2022-08-03
-%       * Update H1 to match new definition of variation XVK and XVE
 %   2022-07-27
 %       * Change behavior of function to reconstruct all kinematic quantities
 %       along the path coordinate.
@@ -71,41 +69,217 @@ function varargout = reconstruction(rod, t, k, q, vk, vq, options)%#codegen
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
 %   2022-04-22
-%       * Initial release as copy of `cosseroots.kinematics.reconstruction`
-%       focusing only on evaluating the variation
+%       * Initial release as adjusted copy of
+%       `cosseroots.kinematics.spectral.reconstruction`
 
 
 
 %% Parse arguments
 
-% RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
-% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
-narginchk(6, 7);
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, S, OPTIONS)
+narginchk(7, 8);
 
 % RECONSTRUCTION(___)
-% SOL = RECONSTRUCTION(___)
-% [T, Y] = RECONSTRUCTION(___)
-nargoutchk(0, 2);
+% VY = RECONSTRUCTION(___)
+nargoutchk(0, 1);
 
-% RECONSTRUCTION(ROD, T, K, Q, VK, VQ)
-if nargin < 7 || isempty(options)
+% RECONSTRUCTION(ROD, T, K, Q, VK, VQ, OPTIONS)
+if nargin < 8 || isempty(options)
   options = struct();
 end
+
+% Ensure path coordinate is at least two values
+if length(s) < 2
+  error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
+end
+
+% Make sure state inputs are the correct format
+ k = raw(RigidBodyState.cast(k));
+vk = raw(KinematicState.cast(vk, 'split', [ 6 , 6 , 6 ]));
+ q = raw(fill(JointState(rod), q));
+vq = raw(fill(JointState(rod), vq));
 
 
 
 %% Algorithm
 
-% Evaluate forward kinematics with the correct callback depending on the rod's kinematics
-% solver property
-fun = str2func(['cosseroots.variation.' , rod.KinematicsSolver , '.reconstruction']);
-[varargout{1:nargout}] = fun( ...
-    rod ...
-  , t ...
-  , k, q ...
-  , vk, vq ...
-  , options ...
+% Options for spectral integration
+specopts = struct( ...
+    'Nodes'     , 31 ...
+  , 'SkipChecks', true ...
+) * options;
+
+% Number of nodes
+nn = specopts.Nodes;
+% Number of variations we deal with
+nv = size(vk, 2);
+
+% Span of integration
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
+
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
+else
+  sspan = [ 0.0 , 1.0 ];
+  
+end
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct( ...
+    'rod', rod ...
+  , 'time', t ...
 );
+
+
+
+%% Strain and Variation of Strain
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
+    rod ...
+  , sout ...
+  , q ...
+);
+
+% Build state of strain coordinates
+% 18 x N
+d_ = cat(1, xi, xidot, xiddot);
+
+% Evaluate variation of strains
+[vxi, vxidot, vxiddot] = cosseroots.variation.strain( ...
+    rod ...
+  , sout ...
+  , q, vq ...
+);
+
+% State vector of variations of strains
+% 18 x V x N
+vd_ = cat(1, vxi, vxidot, vxiddot);
+
+
+
+%% Reconstruction kinematics
+
+% Initialize state of integration
+k_ = repmat(cat(1, tformzero(), twistzero(), twistzero()), [ 1 , nn ]);
+% Initialize value of integration
+k_0 = k(:,1);
+
+% Quaternion
+[~, Q] = odespec( ...
+    @(s) cosseroots.ode.kinematics.q(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2quat(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(1:4,:) = quatnormalized(transpose(Q));
+
+% Positions
+[~, r] = odespec( ...
+    @(s) cosseroots.ode.kinematics.r(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2trans(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(5:7,:) = transpose(r);
+
+% Twists
+[~, eta] = odespec( ...
+    @(s) cosseroots.ode.kinematics.eta(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2vel(k_0) ...
+  , specopts ...
+);
+k_(8:13,:) = transpose(eta);
+
+% Twist velocities
+[~, etadot] = odespec( ...
+    @(s) cosseroots.ode.kinematics.etadot(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2acc(k_0) ...
+  , specopts ...
+);
+k_(14:19,:) = transpose(etadot);
+
+
+
+%% Variation of kinematics
+
+% Initialize state of integration
+% 18 x V x N
+vk_ = repmat(zeros(18, nv), [ 1 , 1 , nn ]);
+
+% Initial value of integration
+vk_0 = vk(:,:,1);
+
+% Variation of position
+[~, vzeta] = odespec( ...
+    @(s) cosseroots.ode.variation.zeta( ...
+        sout ...
+      , k_, d_ ...
+      , vk_, vd_ ...
+      , p_ ...
+    ) ...
+  , sspan ...
+  , state2pos(vk_0) ...
+  , specopts ...
+);
+vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
+
+% Variation of twists
+[~, veta] = odespec( ...
+    @(s) cosseroots.ode.variation.eta( ...
+        sout ...
+      , k_, d_ ...
+      , vk_, vd_ ...
+      , p_ ...
+    ) ...
+  , sspan ...
+  , state2vel(vk_0) ...
+  , specopts ...
+);
+vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
+
+% Variation of twist velocities
+[~, vetadot] = odespec( ...
+    @(s) cosseroots.ode.variation.etadot( ...
+        sout ...
+      , k_, d_ ...
+      , vk_, vd_ ...
+      , p_ ...
+    ) ...
+  , sspan ...
+  , state2acc(vk_0) ...
+  , specopts ...
+);
+vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
+
+
+
+%% Make output
+
+sol = struct();
+sol.solver = 'odespec';
+sol.extdata.odefun = { ...
+    @cosseroots.ode.variation.zeta ...
+  , @cosseroots.ode.variation.eta ...
+  , @cosseroots.ode.variation.etadot ...
+};
+sol.extdata.options = specopts;
+sol.extdata.varargin = {};
+
+% Assign X and Y of ODE to solution structure
+sol.x = sout;
+sol.y = reshape(vk_, [], nn, 1);
+
+% VY = RECONSTRUCTION(___)
+% Evaluate solution along the desired path coordinates
+vy = reshape(deval(sol, s), 18, nv, numel(s));
 
 
 end

@@ -54,7 +54,6 @@ function [vF0, vQa] = backward(rod, t, k, q, F1, vk, vq, vF1, options)%#codegen
 % See also:
 %   ODE45 ODESET COSSEROOTS.VARIATION.BACKWARD
 %   COSSEROOTS.VARIATION.RECONSTRUCTION
-%   COSSEROOTS.VARIATION.SPECTRAL.BACKWARD
 
 
 

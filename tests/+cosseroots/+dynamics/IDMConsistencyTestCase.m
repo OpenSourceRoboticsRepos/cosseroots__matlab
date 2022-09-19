@@ -113,7 +113,7 @@ classdef IDMConsistencyTestCase < cosseroots.dynamics.CosserootsDynamicsTestCase
       
       
       
-      [Fs, Qas] = cosseroots.dynamics.spectral.idm(obj.rod_, t, obj.k_, obj.q_, F1);
+      [Fs, Qas] = cosseroots.dynamics.idm(obj.rod_, t, obj.k_, obj.q_, F1);
       [Fi, Qai] = cosseroots.dynamics.integral.idm(obj.rod_, t, obj.k_, obj.q_, F1);
       
       % Assert

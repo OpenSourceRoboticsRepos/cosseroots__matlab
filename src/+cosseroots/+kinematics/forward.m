@@ -5,8 +5,7 @@ function y1 = forward(rod, t, k, q, options)%#codegen
 % interval S = [ 0.0 , 1.0 ] for proximal state K and elastic coordinates Q.
 %
 % Y1 = FORWARD(ROD, T, K, Q, OPTIONS) additionally passes options structure to
-% the underlying integrator. Depending on the rod body's configuration, this is
-% either ODESPEC or ODE45.
+% the underlying spectral integrator.
 %
 % To obtain any of the kinematic quantities (G, ETA, ETADOT) at arbitrary
 % positions along the rod, use the function `KINEMATICS.RECONSTRUCTION` with
@@ -16,7 +15,7 @@ function y1 = forward(rod, t, k, q, options)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate forward kinematics.
+%   T                       Scalar time at which to solve forward kinematics.
 %
 %   K                       Kinematic state structure with fields
 %                             g       7x1
@@ -28,72 +27,84 @@ function y1 = forward(rod, t, k, q, options)%#codegen
 %                             qd      Ex1
 %                             qddot   Ex1
 %
-%   OPTIONS                 Options structure for the underlying kinematics
-%                           solver algorithm. In case of an `INTEGRAL` solver,
-%                           the options structure must be valid ODE solver
-%                           options. In case of a `SPECTRAL` solver, the options
-%                           structure must match the options provided by
-%                           ODESPEC.
+%   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   Y1                      19x1 array of rod's state at S = 1.
+%   Y1                      19x1 array of rod's state at S = 1.0.
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.RECONSTRUCTION ODESET
-%   ODE45 ODESPEC COSSEROOTS.KINEMATICS.RECONSTRUCTION
+%   ODESPEC ODESET COSSEROOTS.KINEMATICS.BACKWARD
+%   COSSEROOTS.KINEMATICS.RECONSTRUCTION COSSEROOTS.ODE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-26
+% Date: 2022-08-09
 % Changelog:
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
+%   2022-08-01
+%       * Remove incorrectly used `SSPAN` option value
 %   2022-07-26
 %       * Change behavior of function: Now only returns one output which is the
 %       result of the forward projection through the rod. To obtain all of the
 %       kinematic quantities (G, ETA, ETADOT) along the rod path, the user
 %       should use `KINEMATICS.RECONSTRUCTION` from now on.
+%   2022-07-21
+%       * Bugfix using deprecated `COSSEROOTS.STATE.FORWARD` structure and
+%       replace it by `COSSEROOTS.STATE.KINEMATICS`
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
 %   2022-04-22
-%       * Remove argument `F0` to simplify interface
-%       * Fix incorrect nargoutchk. Function supports only up to 2 outputs, not
-%       3
+%       * Remove argument `F0`
+%   2022-04-21
+%       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
+%       subpackage
+%   2022-03-18
+%       * Fix calls to ODE functions missing argument `T`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
-%   2022-03-02
-%       * Replace `FEVAL` by calling directly the function handle
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
+%       * Remove normalization of quaternions
+%   2022-02-09
+%       * Ensure quaternions are normalized
+%   2022-02-05
+%       * Code optimization by pre-allocating `YOUT` output array
+%   2022-02-03
+%       * Use ODE functions from `COSSEROOTS.ODE` package
+%       * Mark all arguments required as this is the lowest-level function of
+%       the kinematics model. The caller must know what they're doing
+%       * Fix H1 documentation
 %   2022-02-02
 %       * Replace argument `VARARGIN` by `OPTIONS` structure
-%       * Remove argument `SOLVER` and replace by checking `KINEMATICSSOLVER`
-%       property of `ROD` object.
+%   2022-02-01
+%       * Fix implementation of spectral integration method
+%       * Unify function interface with `COSSEROOTS.KINEMATICS.INTEGRAL.FORWARD`
+%       * Set default number of nodes to 31
+%       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
+%       * Replace `BOYER2021.ADY` by `ADY`
+%       * Make function name in declaration fit function name from file
+%       * Fix H1 documentation and inline comments
+%       * Remove output arguments `TE`, `YE`, and `IE`
+%   2022-01-24
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
+%   2022-01-21
+%       * Code cleanup
 %   2022-01-18
-%       * Add support for spectral integration of reconstruction ODE
-%   2022-01-18
-%       * Rename argument `F1` to `F0` to correctly match model variable name
-%   2021-12-14
-%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
-%       respectively to reduce ambiguity of variable with conventional
-%       generalized coordinates Q or with a quaternion Q
-%   2021-12-13
-%       * Change default values of `AbsTol` and `RelTol` to 1e-6
-%   2021-11-30
-%       * Update to new order of arguments
-%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
-%   2021-11-12
-%       * Add "fake" argument `F1` to have interface be same with
-%       `BOYER2021.KINEMATICS.BACKWARD`
-%   2021-11-05
-%       * Move into package `boyer2021.kinematics`
-%   2021-10-07
 %       * Initial release
 
 
@@ -113,20 +124,98 @@ if nargin < 5 || isempty(options)
   options = struct();
 end
 
+% Make sure state inputs are the correct format
+k = raw(RigidBodyState.cast(k));
+q = raw(fill(JointState(rod), q));
+
 
 
 %% Algorithm
 
-% Evaluate forward kinematics with the correct callback depending on the rod's kinematics
-% solver property
-fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.forward']);
-y1 = fun( ...
-    rod ...
-  , t ...
-  , k ...
-  , q ...
-  , options ...
+% Options for spectral integration
+specopts = struct( ...
+    'Nodes'     , 31 ...
+  , 'SkipChecks', true ...
+) * options;
+
+% Number of nodes
+nn = specopts.Nodes;
+
+% Path coordinate that goes out
+sspan = [ 0.0 , 1.0 ];
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct( ...
+    'rod', rod ...
+  , 'time', t ...
 );
+
+
+
+%% Strain
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
+    rod ...
+  , sout ...
+  , q ...
+);
+
+% Build state of strain coordinates
+d_ = cat(1, xi, xidot, xiddot);
+
+
+
+%% Integration
+
+% Initialize state of integration
+k_ = repmat(cat(1, tformzero(), twistzero(), twistzero()), [ 1 , nn ]);
+% Initial value of integration
+k_0 = k(:,1);
+
+% Quaternion
+[~, Q] = odespec( ...
+    @(s) cosseroots.ode.kinematics.q(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2quat(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(1:4,:) = quatnormalized(transpose(Q));
+
+% Positions
+[~, r] = odespec( ...
+    @(s) cosseroots.ode.kinematics.r(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2trans(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(5:7,:) = transpose(r);
+
+% Twists
+[~, eta] = odespec( ...
+  @(s) cosseroots.ode.kinematics.eta(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2vel(k_0) ...
+  , specopts ...
+);
+k_(8:13,:) = transpose(eta);
+
+% Accelerations
+[~, etadot] = odespec( ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2acc(k_0) ...
+  , specopts ...
+);
+k_(14:19,:) = transpose(etadot);
+
+
+
+%% Make Outputs
+
+% Build output vector
+y1 = k_(:,end);
 
 
 end

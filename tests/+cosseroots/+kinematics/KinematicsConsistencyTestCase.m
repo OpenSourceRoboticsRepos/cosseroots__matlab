@@ -112,7 +112,7 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
       
       
-      ks = cosseroots.kinematics.spectral.forward(obj.rod_, t, obj.k_, obj.q_);
+      ks = cosseroots.kinematics.forward(obj.rod_, t, obj.k_, obj.q_);
       ki = cosseroots.kinematics.integral.forward(obj.rod_, t, obj.k_, obj.q_);
       
       % Assert
@@ -138,7 +138,7 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       
       nq_ = obj.rod_.NQ;
       
-      [Fs, Qas] = cosseroots.kinematics.spectral.backward(obj.rod_, t, obj.k_, obj.q_, F1);
+      [Fs, Qas] = cosseroots.kinematics.backward(obj.rod_, t, obj.k_, obj.q_, F1);
       [Fi, Qai] = cosseroots.kinematics.integral.backward(obj.rod_, t, obj.k_, obj.q_, F1);
       
       % Assert
@@ -167,7 +167,7 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       ns_   = 31;
       sspan = linspace(0.0, 1.0, ns_);
       
-      ks = cosseroots.kinematics.spectral.reconstruction(obj.rod_, t, obj.k_, obj.q_, sspan);
+      ks = cosseroots.kinematics.reconstruction(obj.rod_, t, obj.k_, obj.q_, sspan);
       ki = cosseroots.kinematics.integral.reconstruction(obj.rod_, t, obj.k_, obj.q_, sspan);
       
       % Assert

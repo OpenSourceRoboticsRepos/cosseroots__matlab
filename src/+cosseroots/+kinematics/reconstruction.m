@@ -1,5 +1,5 @@
-function varargout = reconstruction(rod, t, k, q, s, options)%#codegen
-%% RECONSTRUCTION 
+function y = reconstruction(rod, t, k, q, s, options)%#codegen
+%% RECONSTRUCTION Reconstruct kinematic quantities along the path
 %
 % Y = RECONSTRUCTION(ROD, T, K, Q, S)
 %
@@ -9,7 +9,7 @@ function varargout = reconstruction(rod, t, k, q, s, options)%#codegen
 %
 %   ROD                     Rod object.
 %
-%   T                       Scalar time at which to evaluate reconstruction
+%   T                       Scalar time at which to solve reconstruction
 %                           kinematics.
 %
 %   K                       Kinematic state structure with fields
@@ -21,71 +21,82 @@ function varargout = reconstruction(rod, t, k, q, s, options)%#codegen
 %                             q       Ex1
 %                             qd      Ex1
 %                             qddot   Ex1
+% 
+%   S                       1xN array of path coordinates at which to
+%                           reconstruct the kinematic quantities.
 %
-%   OPTIONS                 Options structure for the underlying kinematics
-%                           solver algorithm. In case of an `ODE` solver, the
-%                           options structure must be valid ODE solver options.
-%                           In case of a `SPECTRAL` solver, the options
-%                           structure must match the options provided by
-%                           ODESPEC.
+%   OPTIONS                 Options structure compatible with `ODESPEC`.
 %
 % Outputs:
 %
-%   S                       Nx1 array of path coordinates.
-%
-%   Y                       Nx13 array of rod's state.
-%
-%   SOL                     Solution structure that can be used with DEVAL to
-%                           evaluate the state at intermediate points on the
-%                           integrating interval.
+%   Y                       19xN array of reconstructed rod state.
 %
 % See also:
-%   COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.FORWARD ODESET ODE45
-%   ODESPEC
+%   ODESPEC ODESET COSSEROOTS.KINEMATICS.BACKWARD COSSEROOTS.KINEMATICS.FORWARD
+%   COSSEROOTS.ODE
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-07-27
+% Date: 2022-08-12
 % Changelog:
+%   2022-08-12
+%       * Fix incorrect setting of integration boundaries. Now, the values are
+%       fixed at [ 0.0 , 1.0 ] for a forward reconstruction i.e., if `S` is
+%       increasing, otherwise fixed to [ 1.0 , 0.0 ] if `S` is decreasing
+%   20220-08-09
+%       * Replace `TWISTUNIT` with `TWISTZERO`
 %   2022-07-27
 %       * Change behavior of function to reconstruct all kinematic quantities
 %       along the path coordinate.
 %   2022-05-02
 %       * Update function signature to accept new COSSEROOTS.STATE structures
 %       make function interface cleaner
+%   2022-04-21
+%       * Update ODE callbacks to new location in `cosseroots.ode.kinematics`
+%       subpackage
+%   2022-03-18
+%       * Fix calls to ODE functions missing argument `T`
 %   2022-03-14
 %       * Add argument `T`
 %   2022-03-11
 %       * Update H1 documentation: fix help for dimensions of inputs/outputs
-%   2022-03-02
-%       * Replace `FEVAL` by calling directly the function handle
+%       * Update H1 documentation
+%       * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
+%       MATLAB's robotics toolbox
 %   2022-03-01
 %       * Update H1 documentation
+%   2022-02-14
+%       * Replace homogeneous transformation matrices by their parameter vector.
+%       This now makes use of `htp*` instead of `tform*` functions
+%       * Remove normalization of quaternions
+%   2022-02-09
+%       * Ensure quaternions are normalized
+%   2022-02-05
+%       * Code optimization by pre-allocating `YOUT` output array
+%   2022-02-03
+%       * Use ODE functions from `COSSEROOTS.ODE` package
+%       * Fix H1 documentation
 %   2022-02-02
 %       * Replace argument `VARARGIN` by `OPTIONS` structure
-%       * Remove argument `SOLVER` and replace by checking `KINEMATICSSOLVER`
-%       property of `ROD` object.
+%   2022-02-01
+%       * Fix implementation of spectral integration method
+%       * Unify function interface with
+%       `COSSEROOTS.KINEMATICS.INTEGRAL.RECONSTRUCTION`
+%       * Set default number of nodes to 31
+%       * Fix H1 documentation
 %   2022-01-26
 %       * Rename package to `COSSEROOTS`
+%       * Replace `BOYER2021.ADY` by `ADY`
+%       * Make function name in declaration fit function name from file
+%       * Fix H1 documentation and inline comments
+%       * Remove output arguments `TE`, `YE`, and `IE`
 %   2022-01-24
-%       * Allow arguments `ETA0` and `QEDOT` to be omitted, assumign them equal
-%       to zero if not given
+%       * Update syntax to match object's of class `BOYER2021.BODY.ROD`
+%   2022-01-21
+%       * Code cleanup
 %   2022-01-18
-%       * Add support for spectral integration of reconstruction ODE
-%   2021-12-14
-%       * Rename variables of generalized strains to `QE`, `QEDOT`, `QEDDOT`
-%       respectively to reduce ambiguity of variable with conventional
-%       generalized coordinates Q or with a quaternion Q
-%   2021-12-13
-%       * Change default values of `AbsTol` and `RelTol` to 1e-6
-%   2021-11-30
-%       * Update to new order of arguments
-%       * Update to common syntax and replace tuple `(Q0, R0)` with `G0`
-%   2021-11-05
-%       * Move into package `boyer2021.kinematics`
-%   2021-10-07
 %       * Initial release
 
 
@@ -105,20 +116,130 @@ if nargin < 6 || isempty(options)
   options = struct();
 end
 
+% Ensure path coordinate is at least two values
+if length(s) < 2
+  error('COSSEROOTS:RECONSTRUCTION:InvalidSizeS', 'Invalid size for path vector `S`. Must be at least two elements but was %d.', numel(s));
+end
+
+% Make sure state inputs are the correct format
+k = raw(RigidBodyState.cast(k));
+q = raw(fill(JointState(rod), q));
+
 
 
 %% Algorithm
 
-% Evaluate forward kinematics with the correct callback depending on the rod's kinematics
-% solver property
-fun = str2func(['cosseroots.kinematics.' , rod.KinematicsSolver , '.reconstruction']);
-[varargout{1:nargout}] = fun( ...
-    rod ...
-  , t ...
-  , k, q ...
-  , s ...
-  , options ...
+% Options for spectral integration
+specopts = struct( ...
+    'Nodes'     , 31 ...
+  , 'SkipChecks', true ...
+) * options;
+
+% Number of nodes
+nn = specopts.Nodes;
+
+% Span of integration
+% In case of a decreasing path vector, we will integrate on the backward
+% abscissae
+if sign(s(end) - s(1)) < 0
+  sspan = [ 1.0 , 0.0 ];
+
+% In case of an increasing path vector, we will integrate on the forward
+% abscissae
+else
+  sspan = [ 0.0 , 1.0 ];
+  
+end
+sout  = flip(chebpts2(nn - 1, sspan), 2);
+
+% Parameter structure
+p_ = struct( ...
+    'rod', rod ...
+  , 'time', t ...
 );
+
+
+
+%% Strain
+
+% Evaluate strains
+[xi, xidot, xiddot] = cosseroots.kinematics.strain( ...
+    rod ...
+  , sout ...
+  , q ...
+);
+
+% Build state of strain coordinates
+d_ = cat(1, xi, xidot, xiddot);
+
+
+
+%% Integration
+
+% Initialize state of integration
+k_ = repmat(cat(1, tformzero(), twistzero(), twistzero()), [ 1 , nn ]);
+% Initial value of integration
+k_0 = k(:,1);
+
+% Quaternion
+[~, Q] = odespec( ...
+    @(s) cosseroots.ode.kinematics.q(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2quat(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(1:4,:) = quatnormalized(transpose(Q));
+
+% Positions
+[~, r] = odespec( ...
+    @(s) cosseroots.ode.kinematics.r(sout, k_, d_, p_) ...
+  , sspan ...
+  , tform2trans(state2pos(k_0)) ...
+  , specopts ...
+);
+k_(5:7,:) = transpose(r);
+
+% Twists
+[~, eta] = odespec( ...
+  @(s) cosseroots.ode.kinematics.eta(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2vel(k_0) ...
+  , specopts ...
+);
+k_(8:13,:) = transpose(eta);
+
+% Twists velocities
+[~, etadot] = odespec( ...
+  @(s) cosseroots.ode.kinematics.etadot(sout, k_, d_, p_) ...
+  , sspan ...
+  , state2acc(k_0) ...
+  , specopts ...
+);
+k_(14:19,:) = transpose(etadot);
+
+
+
+%% Make Output
+
+% First, create a structure that can be understood by ODESPEC
+sol = struct();
+sol.solver = 'odespec';
+sol.extdata.odefun = { ...
+    @cosseroots.ode.kinematics.q ...
+  , @cosseroots.ode.kinematics.r ...
+  , @cosseroots.ode.kinematics.eta ...
+  , @cosseroots.ode.kinematics.etadot ...
+};
+sol.extdata.options = specopts;
+sol.extdata.varargin = {};
+
+% Assign X and Y of ODE to solution structure
+sol.x = sout;
+sol.y = k_;
+
+% Y = RECONSTRUCTION(___)
+% Evaluate solution along the desired path coordinates
+y = deval(sol, s);
 
 
 end
