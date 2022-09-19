@@ -83,7 +83,7 @@ if nargin < 6 || isempty(options)
 end
 
 % Ensure state objects have the right size
- q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
+ q = raw(JointState.cast( q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
 vq = raw(JointState.cast(vq, 'split', [ mdl.NV , mdl.NV , mdl.NV ]));
 
 
@@ -111,10 +111,10 @@ vkj_ = cell(1, nj);
 vkl_ = cell(1, nj);
 
 % Split big joint state vector into smaller chunks per joint
- q_ = arrayfun(@(ind) KinematicState(q(ind.Q), q(ind.Qdot), q(ind.Qddot))  , mdl.Index, 'UniformOutput', false);
+ q_ = arrayfun(@(ind) KinematicState( q(ind.Q)   ,  q(ind.Qdot)   ,  q(ind.Qddot))   , mdl.Index, 'UniformOutput', false);
 vq_ = arrayfun(@(ind) KinematicState(vq(ind.VQ,:), vq(ind.VQdot,:), vq(ind.VQddot,:)), mdl.Index, 'UniformOutput', false);
 
-% Forces on joints F and internal joint actuation Qa;
+% Forces on joints F, joint internal actuation Qa, and their variations
   F_ = cell(1, nj);
  vF_ = cell(1, nj);
  Qa_ = cell(1, nj);
@@ -192,15 +192,8 @@ for ij = 1:1:nj
   );
   
   % External force on body from world frame into body frame
-%   Fext_ = transpose( ...
-%       adg( ...
-%           quat2tform( ...
-%               tform2quat(state2pos(kj_{ij})) ...
-%           ) ...
-%       ) ...
-%     ) * fext(:,ij);
    Fext_ = robotics.force.transform(fext(:,ij), quat2tform(tform2quat(state2pos(kj_{ij}))));
-  vFext_ = robotics.force.variation(Fext_, ang2twist(twist2ang(state2pos(vkj_{ij}))));
+  vFext_ = robotics.force.variation(Fext_     , ang2twist(twist2ang(state2pos(vkj_{ij}))));
   
   % Forces on joint I from the "free-body" forces
   [Fij_, vFij_] = robotics.rnea.dynamics.tidm( ...
