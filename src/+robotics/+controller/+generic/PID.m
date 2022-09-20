@@ -4,7 +4,7 @@ classdef PID < robotics.controller.Controller
   
   
   %% PUBLIC PROPERTIES
-  properties ( SetAccess = protected )
+  properties
     
     % Proportional gain
     Kp (1, 1) double
@@ -20,7 +20,7 @@ classdef PID < robotics.controller.Controller
   
   
   %% PUBLIC DEPENDENT PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Dependent )
     
     % Integral time
     Ti (1, 1) double
