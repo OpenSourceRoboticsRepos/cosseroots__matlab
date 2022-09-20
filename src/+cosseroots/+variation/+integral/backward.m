@@ -153,10 +153,10 @@ if nargin < 9 || isempty(options)
 end
 
 % Make sure state inputs are the correct format
- k = raw(RigidBodyState.cast(k));
-vk = raw(KinematicState.cast(vk, 'split', [ 6 , 6 , 6 ]));
- q = raw(fill(JointState(rod), q));
-vq = raw(fill(JointState(rod), vq));
+ k = double(k);
+vk = double(vk);
+ q = double(q);
+vq = double(vq);
 
 
 

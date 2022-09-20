@@ -122,8 +122,9 @@ if length(s) < 2
 end
 
 % Make sure state inputs are the correct format
-k = raw(RigidBodyState.cast(k));
-q = raw(fill(JointState(rod), q));
+k = double(k);
+q = double(q);
+
 
 
 

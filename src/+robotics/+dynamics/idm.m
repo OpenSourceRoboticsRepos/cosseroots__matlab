@@ -71,7 +71,7 @@ if nargin < 5 || isempty(options)
 end
 
 % Ensure state objects have the right size
-q = raw(JointState.cast(q, 'split', [ mdl.NQ , mdl.NQdot , mdl.NQddot ]));
+q = double(q);
 
 
 
