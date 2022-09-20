@@ -44,12 +44,12 @@ classdef Free < robotics.joint.rigid.RigidJoint
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, q)
+    function g = tformImpl(obj, c)
       %% TFORMIMPL
       
       
       
-      g = q;
+      g = c;
       
     end
     
@@ -74,7 +74,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
     end
     
     
-    function h = drawImpl(obj, ax, t, g, q)
+    function h = drawImpl(obj, ax, t, g, c)
       %% DRAWIMPL
       
       
@@ -84,7 +84,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
     end
     
     
-    function redrawImpl(obj, h, t, g, q)
+    function redrawImpl(obj, h, t, g, c)
       %% REDRAWIMPL
       
       

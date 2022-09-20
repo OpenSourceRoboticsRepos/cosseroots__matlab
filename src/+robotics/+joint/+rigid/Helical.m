@@ -56,12 +56,12 @@ classdef Helical < robotics.joint.rigid.RigidJoint
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, q)
+    function g = tformImpl(obj, c)
       %% TFORMIMPL
       
       
       
-      g = tform(rotm2quat(rotv2rotm(cat(1, q(1,:), repmat(obj.Axis, [ 1 , size(q, 2) ])))), obj.Pitch * obj.Axis .* q(1,:));
+      g = tform(rotm2quat(rotv2rotm(cat(1, c(1,:), repmat(obj.Axis, [ 1 , size(c, 2) ])))), obj.Pitch * obj.Axis .* c(1,:));
       
     end
     
@@ -80,7 +80,7 @@ classdef Helical < robotics.joint.rigid.RigidJoint
     end
     
     
-    function h = drawImpl(obj, ax, t, g, q)
+    function h = drawImpl(obj, ax, t, g, c)
       %% DRAWIMPL
       
       
@@ -89,7 +89,7 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
       
       % Get transformation of right side
-      gj = tform(obj, q);
+      gj = tform(obj, c);
       
       % Draw pin
       hp = draw(obj.VisualShape.Pin, ax, 'Tag', 'Pin');
@@ -114,13 +114,13 @@ classdef Helical < robotics.joint.rigid.RigidJoint
     end
     
     
-    function redrawImpl(obj, h, t, g, q)
+    function redrawImpl(obj, h, t, g, c)
       %% REDRAWIMPL
       
       
       
       set(h, 'Matrix', tform2tmat(g));
-      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, q)));
+      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, c)));
       
     end
     

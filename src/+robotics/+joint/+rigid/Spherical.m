@@ -55,12 +55,12 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
   %% PUBLIC METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, q)
+    function g = tformImpl(obj, c)
       %% TFORMIMPL
       
       
       
-      g = quat2tform(q);
+      g = quat2tform(c);
       
     end
     
@@ -85,7 +85,7 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
     end
     
     
-    function h = drawImpl(obj, ax, t, g, q)
+    function h = drawImpl(obj, ax, t, g, c)
       %% DRAWIMPL
       
       
@@ -94,7 +94,7 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
       h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
       
       % Get transformation of right side
-      gj = tform(obj, q);
+      gj = tform(obj, c);
       
       % Draw pin
       hp = draw(obj.VisualShape.Pin, ax, 'Tag', 'Pin');
@@ -108,13 +108,13 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
     end
     
     
-    function redrawImpl(obj, h, t, g, q)
+    function redrawImpl(obj, h, t, g, c)
       %% REDRAWIMPL
       
       
       
       set(h, 'Matrix', tform2tmat(g));
-      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, q)));
+      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, c)));
       
     end
     

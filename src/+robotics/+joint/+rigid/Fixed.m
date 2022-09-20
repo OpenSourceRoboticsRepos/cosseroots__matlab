@@ -27,7 +27,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
   %% PUBLIC METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, q)
+    function g = tformImpl(obj, c)
       %% TFORMIMPL
       
       
@@ -37,7 +37,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
     end
     
     
-    function h = drawImpl(obj, ax, t, g, q)
+    function h = drawImpl(obj, ax, t, g, c)
       %% DRAWIMPL
       
       
@@ -47,7 +47,7 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
     end
     
     
-    function redrawImpl(obj, h, t, g, q)
+    function redrawImpl(obj, h, t, g, c)
       %% REDRAWIMPL
       
       

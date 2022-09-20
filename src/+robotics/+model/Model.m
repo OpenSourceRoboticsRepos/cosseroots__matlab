@@ -307,7 +307,7 @@ classdef Model < handle ...
       end
       
       % Build joint state vector
-      q = JointState( ...
+      c = JointState( ...
           cat(1, q_{:}) ...
         , cat(1, qdot_{:}) ...
         , cat(1, qddot_{:}) ...
@@ -361,16 +361,12 @@ classdef Model < handle ...
       % Set world transformation
       set(h, 'Matrix', tform2tmat(gw));
       
-      % Ensure model state is a joint state object
-      qj_ = JointState.cast(q, 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
-      
       % Reconstruct states of each joint
-      [kk, ~, kb] = robotics.kinematics.forward(obj, t, qj_);
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
       k  = num2cell(kk, 1);
       
       % Cell array per joint state
-      qj_ = raw(qj_);
-      qj_ = arrayfun(@(ind) qj_([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
+      q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -379,7 +375,7 @@ classdef Model < handle ...
         brnch_ = obj.Tree(ij);
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
-        q_     = qj_{ij};
+        qj_    = q_{ij};
         
         % Parent is world
         if prnt_ == 0
@@ -398,7 +394,7 @@ classdef Model < handle ...
           , ax ...
           , t ...
           , tformmult(state2pos(kp_), brnch_.GTree) ...
-          , q_ ...
+          , state2pos(qj_) ...
         );
         % Push joint graphics object into the list of all joints
         set(hj_, 'Parent', hj, 'Tag', sprintf('Joint%d', ij));
@@ -438,16 +434,12 @@ classdef Model < handle ...
       gw = obj.World.G0;
       kw = RigidBodyState(gw);
       
-      % Ensure model state is a joint state object
-      qj_ = JointState.cast(q, 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
-      
       % Reconstruct states of each joint
-      [kk, ~, kb] = robotics.kinematics.forward(obj, t, qj_);
+      [kk, ~, kb] = robotics.kinematics.forward(obj, t, q);
       k  = num2cell(kk, 1);
       
       % Cell array per joint state
-      qj_ = raw(qj_);
-      qj_ = arrayfun(@(ind) qj_([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
+      q_ = arrayfun(@(ind) q([ ind.Q , ind.Qdot , ind.Qddot ]), obj.Index, 'UniformOutput', false);
       
       % Loop over each body and plot it
       for ij = 1:nj
@@ -457,7 +449,7 @@ classdef Model < handle ...
         prnt_  = brnch_.Parent;
         bdy_   = obj.Body{ij};
         ind_   = obj.Index(ij);
-        q_     = qj_{ij};
+        qj_   = q_{ij};
         
         % Parent is world
         if prnt_ == 0
@@ -476,7 +468,7 @@ classdef Model < handle ...
           , findobj(hj, 'Tag', sprintf('Joint%d', ij)) ...
           , t ...
           , tformmult(state2pos(kp_), brnch_.GTree) ...
-          , q_ ...
+          , state2pos(qj_) ...
         );
       
         %%% Second, handle the body
