@@ -113,7 +113,8 @@ while ~converged
   [fval, jac] = fun(t, u_nk, udot_nk, uddot_nk, inck);
   
   % Calculate step of residual
-  inck = nwmrkincscale( -jac \ fval, options);
+%   inck = nwmrkincscale( -jac \ fval, options);
+  inck = nwmrkincscale(-lsqminnorm(jac, fval), options);
   
   % Check if converged
   [converged, exitflag] = nwmrkconverged(iteration, fval, inck, jac, options);
