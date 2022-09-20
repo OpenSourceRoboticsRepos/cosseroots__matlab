@@ -15,7 +15,7 @@ classdef NPendulumTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.NPendulum(4);
       t = 0.0;
-      q = q0(m);
+      q = initialState(mdl);
       
       draw(m, t, q);
       
@@ -29,7 +29,26 @@ classdef NPendulumTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.NPendulum(4);
       t = 0.0;
-      q = randQ(m);
+      q = randomState(m);
+      
+      draw(m, t, q);
+      
+    end
+    
+    
+    function redrawModelAtRandomState(obj)
+      %% REDRAWMODELATRANDOMSTATE
+      
+      
+      
+      m = robotics.model.NPendulum(4);
+      t = 0.0;
+      q = initialState(m);
+      
+      h = draw(m, t, q);
+      
+      tn = 0.0;
+      qn = randomState(m);
       
       draw(m, t, q);
       

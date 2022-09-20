@@ -13,7 +13,7 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = q0(m);
+      q = initialState(mdl);
       
       draw(m, t, q);
       
@@ -27,7 +27,7 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = randQ(m);
+      q = randomState(m);
       
       draw(m, t, q);
       
@@ -41,12 +41,12 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = q0(m);
+      q = initialState(m);
       
       h = draw(m, t, q);
       
       tn = 0.0;
-      qn = randQ(m);
+      qn = randomState(m);
       
       redraw(m, h, tn, qn);
       
