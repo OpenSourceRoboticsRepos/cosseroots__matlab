@@ -134,8 +134,8 @@ etadot = state2acc(k);
 xi     = state2pos(d);
 % xidot  = state2vel(d);
 % xiddot = state2acc(d);
-f      = force2inertial(e);
-% qa     = force2actuation(e);
+f      = state2inertial(e);
+% qa     = state2actuation(e);
 
 % Distributed forces along rod in some frame
 fd = value(rod.DistributedForces, s, p.time, k);

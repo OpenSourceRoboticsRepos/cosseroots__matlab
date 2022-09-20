@@ -97,8 +97,8 @@ nq  = rod.NQ;
 % xi     = state2pos(d);
 % xidot  = state2vel(d);
 % xiddot = state2acc(d);
-% f      = force2inertial(e);
-% qa     = force2actuation(e);
+% f      = state2inertial(e);
+% qa     = state2actuation(e);
 
 % vzeta   = state2pos(vk);
 % veta    = state2vel(vk);
@@ -106,8 +106,8 @@ nq  = rod.NQ;
 % vxi     = state2pos(vd);
 % vxidot  = state2vel(vd);
 % vxiddot = state2acc(vd);
-vf      = force2inertial(ve);
-vqa     = force2actuation(ve);
+vf      = state2inertial(ve);
+vqa     = state2actuation(ve);
 
 % Build matrices for linear ODE
 A = zeros(nq, nq, numel(s));
