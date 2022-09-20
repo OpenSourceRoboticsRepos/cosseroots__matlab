@@ -65,22 +65,22 @@ classdef Spherical < robotics.joint.rigid.RigidJoint
     end
     
     
-    function q = randQImpl(obj)
-      %% RANDQIMPL
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
       
       
       
-      q = [ quatrand() ; twistrand() ; twistrand() ];
+      q = JointState(quatrand(), twistrand(), twistrand());
       
     end
     
     
-    function q = q0Impl(obj)
-      %% Q0IMPL
+    function q = initialStateImpl(obj)
+      %% INITIALSTATEIMPL
       
       
       
-      q = [ quatunit() ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      q = JointState(quatunit(), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
       
     end
     

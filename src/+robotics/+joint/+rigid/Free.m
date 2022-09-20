@@ -54,22 +54,22 @@ classdef Free < robotics.joint.rigid.RigidJoint
     end
     
     
-    function q = randQImpl(obj)
-      %% RANDQIMPL
+    function q = initialStateImpl(obj)
+      %% INITIALSTATEIMPL
       
       
       
-      q = [ tformrand() ; twistrand() ; twistrand() ];
+      q = JointState(tformzero(), twistzero(), twistzero());
       
     end
     
     
-    function q = q0Impl(obj)
-      %% Q0IMPL
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
       
       
       
-      q = [ tformzero() ; twistzero() ; twistzero() ];
+      q = JointState(tformrand(), twistrand(), twistrand());
       
     end
     

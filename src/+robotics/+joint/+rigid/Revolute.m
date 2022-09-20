@@ -62,12 +62,16 @@ classdef Revolute < robotics.joint.rigid.RigidJoint
     end
     
     
-    function q = randQImpl(obj)
-      %% RANDQIMPL
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
       
       
       
-      q = randbnd([ -pi , +pi ], [3, 1]);
+      q = JointState( ...
+          randbnd([ -pi , +pi ]) ...
+        , randbnd([ -pi , +pi ]) ...
+        , randbnd([ -pi , +pi ]) ...
+      );
       
     end
     

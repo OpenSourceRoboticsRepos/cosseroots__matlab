@@ -58,34 +58,32 @@ classdef Joint < robotics.body.Body ...
   %% PUBLIC METHODS
   methods ( Sealed )
     
-    function q = q0(obj)
-      %% Q0
+    function q = initialState(obj)
+      %% INITIALSTATE
       
       
       
-      q0_ = mat2cell(q0Impl(obj), [obj.NQ, obj.NQdot, obj.NQddot]);
-      q = JointState(q0_{:});
+      q = initialStateImpl(obj);
       
-    end
-    
-    
-    function q = randQ(obj)
-      %% RANDQ
-      
-      
-      
-      qr_ = mat2cell(randQImpl(obj), [obj.NQ, obj.NQdot, obj.NQddot]);
-      q = JointState(qr_{:});
+      if size(q, 1) == obj.NQ
+        q = JointState(q, zeros(obj.NQdot, 1), zero(obj.NQddot, 1));
+        
+      end
       
     end
     
     
-    function q = JointState(obj)
-      %% JOINTSTATE
+    function q = randomState(obj)
+      %% RANDOMSTATE
       
       
       
-      q = JointState(zeros(obj.NQ, 1), zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
+      q = randomStateImpl(obj);
+      
+      if size(q, 1) == obj.NQ
+        q = JointState(q, zeros(obj.NQdot, 1), zero(obj.NQddot, 1));
+        
+      end
       
     end
     
@@ -101,28 +99,36 @@ classdef Joint < robotics.body.Body ...
       
       
       
-      % DRAW(OBJ, T, G, Q)
+      % DRAW(OBJ, T, G, C)
       n = 3;
       
     end
     
     
-    function q = q0Impl(obj)
-      %% Q0IMPL
+    function q = initialStateImpl(obj)
+      %% INITIALSTATEIMPL
       
       
       
-      q = [ zeros(obj.NQ, 1) ; zeros(obj.NQdot, 1) ; zeros(obj.NQddot, 1) ];
+      q_     = zeros(obj.NQ    , 1);
+      qdot_  = zeros(obj.NQdot , 1);
+      qddot_ = zeros(obj.NQddot, 1);
+      
+      q = JointState(q_, qdot_, qddot_);
       
     end
     
     
-    function q = randQImpl(obj)
-      %% RANDQIMPL
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
       
       
       
-      q = [ rand(obj.NQ, 1) ; rand(obj.NQdot, 1) ; rand(obj.NQddot, 1) ] - 0.5;
+      q_     = rand(obj.NQ    , 1) - 0.5;
+      qdot_  = rand(obj.NQdot , 1) - 0.5;
+      qddot_ = rand(obj.NQddot, 1) - 0.5;
+      
+      q = JointState(q_, qdot_, qddot_);
       
     end
     

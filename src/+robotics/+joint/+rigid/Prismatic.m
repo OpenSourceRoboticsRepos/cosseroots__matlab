@@ -62,12 +62,16 @@ classdef Prismatic < robotics.joint.rigid.RigidJoint
     end
     
     
-    function q = randQImpl(obj)
-      %% RANDQIMPL
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
       
       
       
-      q = randbnd([ -1.0 , +1.0 ], [ 3 , 1 ]);
+      q = JointState( ...
+          randbnd([ -1.00 , +1.00 ]) ...
+        , randbnd([ -1.00 , +1.00 ]) ...
+        , randbnd([ -1.00 , +1.00 ]) ...
+      );
       
     end
     

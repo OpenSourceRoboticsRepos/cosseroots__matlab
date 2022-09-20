@@ -246,8 +246,8 @@ classdef Model < handle ...
   %% PUBLIC METHODS
   methods
     
-    function q = randQ(obj)
-      %% RANDQ
+    function c = initialState(obj)
+      %% INITIALSTATE
       
       
       
@@ -262,7 +262,7 @@ classdef Model < handle ...
       % Loop over each joint
       for ij = 1:nj
         % Get the joint's initial state
-        qr_ = randQ(obj.Joint{ij});
+        qr_ = initialState(obj.Joint{ij});
         
         % And push data in
         q_{ij}     = state2pos(qr_);
@@ -272,7 +272,7 @@ classdef Model < handle ...
       end
       
       % Build joint state vector
-      q = JointState( ...
+      c = KinematicState( ...
           cat(1, q_{:}) ...
         , cat(1, qdot_{:}) ...
         , cat(1, qddot_{:}) ...
@@ -281,8 +281,8 @@ classdef Model < handle ...
     end
     
     
-    function q = q0(obj)
-      %% Q0
+    function c = randomState(obj)
+      %% RANDOMSTATE
       
       
       
@@ -297,7 +297,7 @@ classdef Model < handle ...
       % Loop over each joint
       for ij = 1:nj
         % Get the joint's initial state
-        qr_ = q0(obj.Joint{ij});
+        qr_ = randomState(obj.Joint{ij});
         
         % And push data in
         q_{ij}     = state2pos(qr_);
