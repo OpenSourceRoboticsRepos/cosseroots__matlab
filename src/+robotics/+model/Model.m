@@ -540,25 +540,6 @@ classdef Model < handle ...
       
     end
     
-    
-    function [tout, qout] = prepareArgumentsImpl(obj, tin, qin)
-      %% PREPAREARGUMENTSIMPL
-      
-      
-      
-      % Loop over every argument and turn it into a cell array splitting it
-      % along its last dimension
-      nt = numel(tin);
-      tout = num2cell(tin, 1);
-      qout = cell(1, nt);
-      
-      for it = 1:nt
-        qout{it} = JointState.cast(qin.RawData(:,it), 'split', [ obj.NQ , obj.NQdot , obj.NQddot ]);
-        
-      end
-      
-    end
-    
   end
   
 end
