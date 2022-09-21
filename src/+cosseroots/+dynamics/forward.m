@@ -108,9 +108,8 @@ Qad = parse_fun(@(t) zeros(nq, 1));
 options.Mass = @(t, y) cosseroots.dynamics.forward.mass(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t)));
 
 % And solve
-[varargout{1:nargout}] = feval( ...
-    solver ...
-  , @(t, y) cosseroots.dynamics.forward.rhs(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t))) ...
+[varargout{1:nargout}] = solver( ...
+    @(t, y) cosseroots.dynamics.forward.rhs(rod, t, y, struct('F0', F0(t), 'F1', F1(t), 'Qad', Qad(t))) ...
   , tspan ...
   , y0 ...
   , odeset(options) ...
@@ -128,7 +127,7 @@ function fun = parse_fun(func)
 switch isfunction(func)
   % Text string
   case 1
-    fun = @(t) feval(func, t);
+    fun = @(t) func(t);
   
   % Function handle
   case 2
@@ -136,7 +135,7 @@ switch isfunction(func)
 
   % Everything else
   otherwise
-    fun = @(t) func;
+    fun = @(t) func();
     
 end
 

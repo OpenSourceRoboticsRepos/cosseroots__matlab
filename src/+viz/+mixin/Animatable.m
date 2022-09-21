@@ -89,7 +89,7 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       rotate3d(cax);
       
       % Run start function
-      feval(opts.StartFcn, cax, t(it));
+      opts.StartFcn(cax, t(it));
       
       % Loop for animation
       while ~isdone && isvalid(cax)
@@ -103,7 +103,7 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
         drawnow('limitrate');
       
         % Run update function
-        feval(opts.UpdateFcn, cax, t(it));
+        opts.UpdateFcn(cax, t(it));
         
         % Advance counter
         it = it + 1;
@@ -113,7 +113,7 @@ classdef ( Abstract ) Animatable < viz.mixin.Drawable
       end
       
       % Run stop function
-      feval(opts.StopFcn, cax, t(end));
+      opts.StopFcn(cax, t(end));
       
     end
     
