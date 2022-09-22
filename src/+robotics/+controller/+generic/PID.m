@@ -15,6 +15,9 @@ classdef PID < robotics.controller.Controller
     % Derivative gain
     Kd (1, 1) double
     
+    % Sampling rate
+    Ts (1, 1) double
+    
   end
   
   
@@ -155,6 +158,7 @@ classdef PID < robotics.controller.Controller
       
       obj.Error           = zeros(numel(e), 3);
       obj.PreviousOutput  = zeros(numel(e), 1);
+      obj.Ts              = options.StepSize;
       
     end
     
@@ -187,15 +191,15 @@ classdef PID < robotics.controller.Controller
       Kp_ = obj.Kp;
       Ki_ = obj.Ki;
       Kd_ = obj.Kd;
-      Ts  = options.StepSize;
+      Ts_  = obj.Ts;
       
       % Shift errors
       obj.Error = [ e , obj.Error(:,[1,2]) ];
       
       % Calculate PID output
-      v = ( Kp_ + Ki_ * Ts / 2 + Kd_ / Ts )        * obj.Error(:,1) + ...
-          + ( -Kp_ + Ki_ * Ts / 2 - 2 * Kd_ / Ts ) * obj.Error(:,2) + ...
-          + Kd_ / Ts                               * obj.Error(:,3) + ...
+      v = ( Kp_ + Ki_ * Ts_ / 2 + Kd_ / Ts_ )        * obj.Error(:,1) + ...
+          + ( -Kp_ + Ki_ * Ts_ / 2 - 2 * Kd_ / Ts_ ) * obj.Error(:,2) + ...
+          + Kd_ / Ts_                                * obj.Error(:,3) + ...
           + obj.PreviousOutput;
       
       % And store current output as previous output
