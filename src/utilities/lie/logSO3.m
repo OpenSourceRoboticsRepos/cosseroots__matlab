@@ -45,10 +45,10 @@ end
 %% Algorithm
 
 % Trace over pages
-tr = permute(a(1,1,:) + a(2,2,:) + a(3,3,:), [1, 3, 2]);
+tr = a(1,1,:) + a(2,2,:) + a(3,3,:);
 
 % Rotation angle associated with rotation matrix
-theta = acos( 0.5 .* ( tr - 1 ) );
+theta = permute(acos( 0.5 .* ( tr - 1 ) ), [1, 3, 2]);
 
 % Rotation vector associated with rotation matrix
 v = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(a - permute(a, [2, 1, 3]));

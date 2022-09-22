@@ -3,15 +3,19 @@ function v = logSE3(R, p, stol)%#codegen
 %
 % Inputs:
 %
-%   R                       Description of argument R
+%   R                       3x3xN array of rotation matrices.
 %
-%   P                       Description of argument P
+%   P                       3xN array of positions.
 %
-%   STOL                    Description of argument STOL
+%   STOL                    Scalar value of singularity tolerance used in
+%                           calculating singular rotations.
 %
 % Outputs:
 %
-%   V                       Description of argument V
+%   V                       6xN array of logarithms of (R,p) on SE3
+%
+% See also:
+%   EXPSE3 LOGSO3 EXPSO3
 
 
 
@@ -45,9 +49,39 @@ end
 
 %% Algorithm
 
-t = logSO3(R, stol);
+% Count samples
+nr = size(R, 3);
 
-v = [ t ; permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]) ];
+% Push columns into pages
+p = permute(p, [1, 3, 2]);
+
+% Logarithm of rotation matrix
+w = logSO3(R, stol);
+wn_ = sqrt(sum(w .^ 2, 1));
+singind = isclose(wn_, 0, stol);
+wn = repmat(permute(wn_, [1, 3, 2]), [3, 3, 1]);
+
+% Pre-calculated matrices
+wskew = vec2skew(w);
+E = repmat(eye(3, 3), 1, 1, nr);
+
+% Mapping of A^{-1}
+Ainv = pageinv( ...
+      E + ...
+    + ( E - cos(wn) ) ./ ( wn .^ 2 ) .* wskew + ...
+    + ( wn - sin(wn) ) ./ ( wn .^ 3 ) .* pagemult(wskew, wskew) ...
+  );
+% Singular rotation vectors mean unit rotation matrix
+Ainv(:,:,singind) = E(:,:,singind);
+% Calculate A^{-1} * p
+Aip = permute(pagemult(Ainv, p), [1, 3, 2]);
+
+% Concatenate vectors
+v = cat( ...
+    1 ...
+  , w ...
+  , Aip ...
+);
 
 
 end
