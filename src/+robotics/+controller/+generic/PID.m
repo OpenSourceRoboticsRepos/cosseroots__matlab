@@ -39,10 +39,16 @@ classdef PID < robotics.controller.Controller
   properties ( Hidden , SetAccess = protected )
     
     % Error tracker
-    Error (:,3) double
+    Error
+    
+    % Array of error backtracking for PID components
+    ErrorBacktrack
     
     % Previous output
-    PreviousOutput (:,1) double
+    PreviousOutput
+    
+    % Step counter
+    IndStep
     
   end
   
@@ -156,9 +162,11 @@ classdef PID < robotics.controller.Controller
       
       
       
-      obj.Error           = zeros(numel(e), 3);
+      obj.Error           = zeros(numel(e), 1);
+      obj.ErrorBacktrack  = zeros(numel(e), 3);
       obj.PreviousOutput  = zeros(numel(e), 1);
       obj.Ts              = options.StepSize;
+      obj.IndStep         = 1;
       
     end
     
@@ -168,7 +176,7 @@ classdef PID < robotics.controller.Controller
       
       
       
-      obj.Error          = 0 .* obj.Error;
+%       obj.Error          = 0 .* obj.Error;
       obj.PreviousOutput = 0 .* obj.PreviousOutput;
       
     end
@@ -194,16 +202,28 @@ classdef PID < robotics.controller.Controller
       Ts_  = obj.Ts;
       
       % Shift errors
-      obj.Error = [ e , obj.Error(:,[1,2]) ];
+      eb = [ e , obj.ErrorBacktrack(:,[1,2]) ];
+      obj.ErrorBacktrack = eb;
+      
+      % Extend error backtrack with a small chunk in case it is too small
+      if size(obj.Error, 2) < obj.IndStep
+        obj.Error = [ obj.Error, zeros(size(obj.Error, 1), 100) ];
+      end
+      
+      % Store current error for analysis
+      obj.Error(:,obj.IndStep) = e;
       
       % Calculate PID output
-      v = ( Kp_ + Ki_ * Ts_ / 2 + Kd_ / Ts_ )        * obj.Error(:,1) + ...
-          + ( -Kp_ + Ki_ * Ts_ / 2 - 2 * Kd_ / Ts_ ) * obj.Error(:,2) + ...
-          + Kd_ / Ts_                                * obj.Error(:,3) + ...
+      v = ( Kp_ + Ki_ * Ts_ / 2 + Kd_ / Ts_ )        * eb(:,1) + ...
+          + ( -Kp_ + Ki_ * Ts_ / 2 - 2 * Kd_ / Ts_ ) * eb(:,2) + ...
+          + Kd_ / Ts_                                * eb(:,3) + ...
           + obj.PreviousOutput;
       
       % And store current output as previous output
       obj.PreviousOutput = v;
+      
+      % Increase step counter
+      obj.IndStep = obj.IndStep + 1;
       
     end
     
