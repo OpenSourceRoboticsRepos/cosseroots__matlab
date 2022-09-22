@@ -65,14 +65,14 @@ wn = repmat(permute(wn_, [1, 3, 2]), [3, 3, 1]);
 wskew = vec2skew(w);
 E = repmat(eye(3, 3), 1, 1, nr);
 
-% Mapping of A^{-1}
-Ainv = pageinv( ...
-      E + ...
+% Mapping of A
+A = E + ...
     + ( E - cos(wn) ) ./ ( wn .^ 2 ) .* wskew + ...
-    + ( wn - sin(wn) ) ./ ( wn .^ 3 ) .* pagemult(wskew, wskew) ...
-  );
+    + ( wn - sin(wn) ) ./ ( wn .^ 3 ) .* pagemult(wskew, wskew);
 % Singular rotation vectors mean unit rotation matrix
-Ainv(:,:,singind) = E(:,:,singind);
+A(:,:,singind) = E(:,:,singind);
+% Mapping of A^{-1}
+Ainv = pageinv(A);
 % Calculate A^{-1} * p
 Aip = permute(pagemult(Ainv, p), [1, 3, 2]);
 
