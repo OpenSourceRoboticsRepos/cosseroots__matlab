@@ -1,15 +1,15 @@
-function a = expSO3(v)%#codegen
+function ew = expSO3(w)%#codegen
 %% EXPSO3 exponential map of vector in SO3
 %
-% A = EXPSO3(V) calculates the exponential  map of vector V in SO3.
+% A = EXPSO3(W) calculates the exponential  map of vector W in SO3.
 %
 % Inputs:
 %
-%   V                       3xN vector
+%   W                       3xN vector.
 %
 % Outputs:
 %
-%   A                       3x3xN array
+%   A                       3x3xN array.
 
 
 
@@ -26,7 +26,7 @@ function a = expSO3(v)%#codegen
 
 %% Parse arguments
 
-% EXPSO3(V)
+% EXPSO3(W)
 narginchk(1, 1);
 
 % EXPSO3(___)
@@ -38,20 +38,19 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Count vectors
-nv = size(v, 2);
+nv = size(w, 2);
 
-% Obtain their ceil brackets
-[a, b] = abbracket(v);
-
-% Shift A and B into the right shape for multiplication
-a = repmat(permute(a, [1, 3, 2]), 3, 3, 1);
-b = repmat(permute(b, [1, 3, 2]), 3, 3, 1);
+% Norm of first vector
+wn = repmat(permute(sqrt(sum(w .^ 2, 1)), [1, 3, 2]), [3, 3, 1]);
 
 % Obtain skew symmetric matrices
-vskew = vec2skew(v);
+wskew = vec2skew(w);
 
-% And all matrices
-a = repmat(eye(3, 3), 1, 1, nv) + a .* vskew + ( 1 / 2 .* b ) .* pagemult(vskew, vskew);
+% Rodrigue's formula
+E = repmat(eye(3, 3), 1, 1, nv);
+ew = E + ...
+    + ( sin(wn) ./ wn ) .* wskew + ...
+    + ( E - cos(wn) ) ./ ( wn .^ 2 ) .* pagemult(wskew, wskew);
 
 
 end
