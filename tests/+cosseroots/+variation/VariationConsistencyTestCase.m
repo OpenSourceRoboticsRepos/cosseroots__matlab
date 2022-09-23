@@ -2,6 +2,7 @@ classdef VariationConsistencyTestCase < cosseroots.kinematics.CosserootsKinemati
   %% VARIATIONCONSISTENCYTESTCASE
   
   
+  
   %% TEST OBJECT PROPERTIES
   properties
     
