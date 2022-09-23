@@ -162,10 +162,15 @@ classdef PID < robotics.controller.Controller
       
       
       
+      h = optsget(options, 'StepSize', 10 * 1e-3, 'fast');
+      
       obj.Error           = zeros(numel(e), 1);
       obj.ErrorBacktrack  = zeros(numel(e), 3);
       obj.PreviousOutput  = zeros(numel(e), 1);
-      obj.Ts              = options.StepSize;
+      obj.Ts              = h;
+      if obj.ExecTime > 0
+        obj.Ts            = obj.ExecTime;
+      end
       obj.IndStep         = 1;
       
     end
