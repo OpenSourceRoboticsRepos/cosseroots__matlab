@@ -110,7 +110,31 @@ end
 
 %% Algorithm
 
-throw(MException('COSSEROOTS:NotImplemented', 'This function is currently not implemented.'));
+% Forward integrate kinematic field from base (s = 0) to tip (s = 1) to obtain
+% solution at distal end (s = 1)
+ k1  = cosseroots.kinematics.integral.forward(rod, t, k, q, options);
+vk1  =  cosseroots.variation.integral.forward(rod, t, k, q, vk, vq, options);
+
+% Transform force at distal end from world frame into body frame
+ g1 = state2pos(k1);
+vg1 = state2pos(vk1);
+ F1 = robotics.force.transform(f1, quat2tform(tform2quat(g1)));
+
+% More readable access to variables of distal transformation and variation of
+% distal transformation
+vzeta1 = ang2twist(twist2ang(vg1));
+
+% Transform global force into local frame as well as its global variation
+vF1 = robotics.force.transform(vf1, quat2tform(tform2quat(g1)));
+
+% Calculate variation of distal force F1 in body frame and add transformation of
+% explicit variation into local frame
+vF1_0 = -permute(adaty(F1), [2, 1, 3]) * vzeta1 + vF1;
+
+% Backward integrate from tip (s = 1) to base (s = 0) to obtain external wrench 
+% Note that s_0(1) == 1 and s_0(end) = 0
+[ F0,  Qa] = cosseroots.kinematics.integral.backward(rod, t, k1, q, F1, options);
+[vF0, vQa]  = cosseroots.variation.integral.backward(rod, t, k1, q, F1, vk1, vq, vF1_0, options);
 
 
 end

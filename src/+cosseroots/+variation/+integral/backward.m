@@ -264,7 +264,6 @@ nv = p.nv;
 nq = p.nq;
 
 % Split state into projection and variation
-indX = 25 + nq;
  x_ = x(1:(25+nq));
 vx_ = reshape(x((25+nq + 1):end), 18 + nv, nv);
 
