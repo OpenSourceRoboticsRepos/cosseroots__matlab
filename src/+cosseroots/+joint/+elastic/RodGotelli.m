@@ -1,13 +1,13 @@
-classdef Gotelli < cosseroots.joint.elastic.Rod
-  %% GOTELLI
+classdef RodGotelli < cosseroots.joint.elastic.Rod
+  %% RODGOTELLI
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Gotelli(varargin)
-      %% GOTELLI
+    function obj = RodGotelli(varargin)
+      %% RODGOTELLI
       
       
       

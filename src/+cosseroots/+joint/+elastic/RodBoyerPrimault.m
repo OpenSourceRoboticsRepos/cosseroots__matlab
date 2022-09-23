@@ -1,13 +1,13 @@
-classdef BoyerPrimault < cosseroots.joint.elastic.Rod
-  %% BOYERPRIMAULT
+classdef RodBoyerPrimault < cosseroots.joint.elastic.Rod
+  %% RODBOYERPRIMAULT
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = BoyerPrimault(varargin)
-      %% BOYERPRIMAULT
+    function obj = RodBoyerPrimault(varargin)
+      %% RODBOYERPRIMAULT
       
       
       
