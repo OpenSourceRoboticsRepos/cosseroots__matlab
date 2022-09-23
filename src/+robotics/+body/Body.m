@@ -1,5 +1,4 @@
-classdef ( Abstract ) Body < handle ...
-    & matlab.mixin.SetGet
+classdef ( Abstract , Hidden ) Body < robotics.Object
   %% BODY
   
   
@@ -62,8 +61,7 @@ classdef ( Abstract ) Body < handle ...
       nargoutchk(0, 1);
       
       % Construct object
-      obj@handle();
-      obj@matlab.mixin.SetGet();
+      obj@robotics.Object();
       
       % Set defaults
       set( ...

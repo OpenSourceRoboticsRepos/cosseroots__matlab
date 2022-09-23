@@ -1,5 +1,4 @@
-classdef System < handle ...
-    & matlab.mixin.SetGet
+classdef System < robotics.Object
   %% SYSTEM
   
   
@@ -36,8 +35,7 @@ classdef System < handle ...
       
       
       % Construct object
-      obj@handle();
-      obj@matlab.mixin.SetGet();
+      obj@robotics.Object();
       
       % Set defaults
       set( ...

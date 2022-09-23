@@ -1,6 +1,5 @@
 %#ok<*MCSUP>
-classdef Model < handle ...
-    & matlab.mixin.SetGet ...
+classdef ( Abstract , Hidden ) Model < robotics.Object ...
     & viz.mixin.Animatable
   %% MODEL
   
@@ -100,8 +99,7 @@ classdef Model < handle ...
       nargoutchk(0, 1);
       
       % Construct object
-      obj@handle();
-      obj@matlab.mixin.SetGet();
+      obj@robotics.Object();
       obj@viz.mixin.Animatable();
       
       % Set defaults

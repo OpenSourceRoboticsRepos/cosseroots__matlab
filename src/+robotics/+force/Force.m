@@ -1,5 +1,4 @@
-classdef ( Abstract ) Force < handle ...
-    & matlab.mixin.SetGet
+classdef ( Abstract , Hidden ) Force < robotics.Object
   %% FORCE
   
   
@@ -32,8 +31,7 @@ classdef ( Abstract ) Force < handle ...
       
       
       % Construct object
-      obj@handle();
-      obj@matlab.mixin.SetGet();
+      obj@robotics.Object();
       
       % Set defaults
       set( ...
