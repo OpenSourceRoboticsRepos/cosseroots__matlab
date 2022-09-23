@@ -4,7 +4,7 @@ classdef ( Abstract , Hidden ) PolynomialShapeFunction < fem.ShapeFunction
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     Degree (1, 1) double
     

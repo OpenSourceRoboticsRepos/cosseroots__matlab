@@ -4,7 +4,7 @@ classdef GegenbauerPolynomial < fem.PolynomialShapeFunction
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = immutable )
+  properties ( SetAccess = protected )
     
     % Alpha parameter of Gegenbauer polynomial
     Alpha
