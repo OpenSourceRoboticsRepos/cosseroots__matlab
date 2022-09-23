@@ -1,5 +1,4 @@
-classdef Geometry < handle ...
-    & matlab.mixin.SetGet
+classdef Geometry < geometry.Object
   %% GEOMETRY
   
   
@@ -22,8 +21,7 @@ classdef Geometry < handle ...
       
       
       % Construct weekend
-      obj@handle();
-      obj@matlab.mixin.SetGet();
+      obj@geometry.Object();
       
       % Set defaults
       set( ...
