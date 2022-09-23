@@ -1,4 +1,4 @@
-classdef ( Abstract ) Model < robotics.model.Model
+classdef ( Abstract , Hidden ) Model < robotics.model.Model
   %% MODEL
   
   
