@@ -1,4 +1,4 @@
-classdef ShapeFunction < handle
+classdef ( Abstract, Hidden ) ShapeFunction < fem.Object
   %% SHAPEFUNCTION Generic class for any FEM shape function
   
   
@@ -23,7 +23,7 @@ classdef ShapeFunction < handle
       narginchk(0, 0);
       nargoutchk(0, 1);
       
-      obj@handle();
+      obj@fem.Object();
       
     end
     

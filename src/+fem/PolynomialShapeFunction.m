@@ -1,4 +1,4 @@
-classdef ( Abstract ) PolynomialShapeFunction < fem.ShapeFunction
+classdef ( Abstract , Hidden ) PolynomialShapeFunction < fem.ShapeFunction
   %% POLYNOMIALSHAPEFUNCTION Generic class for polynomial shape functions
   
   
@@ -22,14 +22,17 @@ classdef ( Abstract ) PolynomialShapeFunction < fem.ShapeFunction
       
       
       
-      obj@fem.ShapeFunction();
-      
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj.Degree = d;
-      obj.Order  = obj.Degree + 1;
-      obj.DegreesOfFreedom = obj.Order;
+      obj@fem.ShapeFunction();
+      
+      set( ...
+          obj ...
+        , 'Degree'          , d ...
+        , 'Order'           , d + 1 ...
+        , 'DegreesofFreedom', d + 1 ...
+      );
       
     end
     
