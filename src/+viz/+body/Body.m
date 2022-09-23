@@ -1,5 +1,5 @@
-classdef ( Abstract , Hidden ) Body < viz.mixin.Drawable ...
-    & matlab.mixin.SetGet
+classdef ( Abstract , Hidden ) Body < viz.Object ...
+    & viz.mixin.Drawable
   %% SHAPE
   
   
@@ -23,8 +23,8 @@ classdef ( Abstract , Hidden ) Body < viz.mixin.Drawable ...
       
       
       % Construct object
+      obj@viz.Object();
       obj@viz.mixin.Drawable();
-      obj@matlab.mixin.SetGet();
       
     end
     
