@@ -321,14 +321,15 @@ vk_01(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 % More readable access to variables of distal transformation and variation of
 % distal transformation
-vg1 = ang2twist(twist2ang(state2pos(vk_01(:,:,end))));
+vg1 = state2pos(vk_01(:,:,end));
+vzeta1 = ang2twist(twist2ang(vg1));
 
 % Transform global force into local frame as well as its global variation
 vF1 = robotics.force.transform(vf1, quat2tform(tform2quat(g1)));
 
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame
-vF1_0 = -permute(adaty(F1), [2, 1, 3]) * vg1 + vF1;
+vF1_0 = -permute(adaty(F1), [2, 1, 3]) * vzeta1 + vF1;
 
 % State of backward projection
 vk_10 = flip(vk_01, 3);
