@@ -1,4 +1,4 @@
-classdef RigidJoint < robotics.joint.Joint
+classdef ( Abstract , Hidden ) RigidJoint < robotics.joint.Joint
   %% RIGIDJOINT
   
   

@@ -1,4 +1,4 @@
-classdef Controller < robotics.System
+classdef ( Hidden ) Controller < robotics.System
   %% CONTROLLER
   
   

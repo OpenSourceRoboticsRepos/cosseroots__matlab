@@ -1,4 +1,4 @@
-classdef ElasticJoint < robotics.joint.Joint
+classdef ( Abstract , Hidden ) ElasticJoint < robotics.joint.Joint
   %% ELASTICJOINT
   
   
