@@ -242,8 +242,8 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       f = faces(obj.VisualShape);
       
       % Get number of faces and number of slices
-      nf = obj.VisualShape.NFaces;
       ns = 10;
+      nf = size(v, 1);
       
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
