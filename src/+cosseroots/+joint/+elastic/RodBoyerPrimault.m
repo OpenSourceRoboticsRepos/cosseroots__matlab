@@ -13,7 +13,7 @@ classdef RodBoyerPrimault < cosseroots.joint.elastic.Rod
       
       % General properties
       ShapeFunction = fem.LegendrePolynomial(2);
-      AllowedStrain = model2allowedstrains('inextensible', 'kirchhoff');
+      AllowedStrain = cosseroots.model2allowedstrains('inextensible', 'kirchhoff');
       
       % Geometric properties
       Length = 10.0;
@@ -25,7 +25,7 @@ classdef RodBoyerPrimault < cosseroots.joint.elastic.Rod
       
       % Inertial properties
       Density = 7800;
-      HookeanMatrix = [ 79 , 103 , 103 , 1.64 * 1e7 , 6.34 * 1e6, 6.34 * 1e6 ];
+      HookeanMatrix = diag([ 79 , 103 , 103 , 1.64 * 1e7 , 6.34 * 1e6, 6.34 * 1e6 ]);
       DampingMatrix = zeros(6, 6);
       SpatialInertiaMatrix = blkdiag( ...
           Density .* MomentOfArea ...
