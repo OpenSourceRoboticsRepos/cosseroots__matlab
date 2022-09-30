@@ -124,6 +124,7 @@ classdef ( Abstract ) Faceted < viz.body.Body
       
     end
     
+    
     function s = defaultstyleImpl(~)
       %% DEFAULTSTYLEIMPL
       

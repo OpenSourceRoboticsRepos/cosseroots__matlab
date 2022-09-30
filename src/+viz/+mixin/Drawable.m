@@ -86,7 +86,7 @@ classdef Drawable < handle
       
       % Style the graphics object
       sargs = defaultstyle(obj);
-      style(obj, hh, sargs{:}, kvargs{:});
+      style(obj, hh, sargs{:}, kvargs{:}, obj.Styling{:});
       
       % Put axes into foreground
       cax.Visible = 'on';
@@ -130,7 +130,9 @@ classdef Drawable < handle
       
       % Call the underlying style implementation in order to let developers have
       % some freedom over how to process the style arguments
-      styleImpl(obj, h, obj.Styling{:}, varargin{:});
+      if nargin > 2
+        styleImpl(obj, h, varargin{:});
+      end
       
     end
     
@@ -208,11 +210,7 @@ classdef Drawable < handle
       
       
       
-      % If any arguments were passed
-      if nargin > 2
-        set(h, varargin{:});
-        
-      end
+      set(h, varargin{:});
       
     end
     
