@@ -279,8 +279,6 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
           ax ...
         , 'Faces', f ...
         , 'Vertices', v ...
-        , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
-        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
         , 'Tag', 'Surface' ...
       );
       
@@ -317,6 +315,26 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
       
       set(findobj(h, 'Tag', 'Surface'), 'Vertices', v);
+      
+    end
+    
+    
+    function styleImpl(obj, h, varargin)
+      %% STYLEIMPL
+      
+      
+      
+      style(obj.VisualShape, h.Children, varargin{:});
+      
+    end
+    
+    
+    function s = defaultstyleImpl(obj)
+      %% DEFAULTSTYLEIMPL
+      
+      
+      
+      s = defaultstyle(obj.VisualShape);
       
     end
     
