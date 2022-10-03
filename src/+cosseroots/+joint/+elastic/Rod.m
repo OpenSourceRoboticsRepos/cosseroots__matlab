@@ -232,6 +232,20 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
   %% CONCRETE MIXIN METHODS
   methods ( Access = protected )
     
+    function q = randomStateImpl(obj)
+      %% RANDOMSTATEIMPL
+      
+      
+      
+      q_     = ( rand(obj.NQ    , 1) - 0.5 ) * pi / obj.Length;
+      qdot_  =   rand(obj.NQdot , 1) - 0.5;
+      qddot_ =   rand(obj.NQddot, 1) - 0.5;
+      
+      q = JointState(q_, qdot_, qddot_);
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, t, g, q)
       %% DRAWIMPL
       
