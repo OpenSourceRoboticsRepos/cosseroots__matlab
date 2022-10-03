@@ -121,6 +121,7 @@ s  = linspace(0.00, 1.00, ns);
 gt    = pop(kwargs, 'Tag', 'Rod');
 cargs = pop(kwargs, 'Centerline', {});
 dargs = pop(kwargs, 'Directors', {});
+sargs = pop(kwargs, 'Shape', {});
 
 % A group to hold all plots
 hg = hggroup('Parent', ax, 'Tag', gt);
@@ -131,11 +132,14 @@ k = cosseroots.kinematics.reconstruction(rod, 0.0, x, q, s);
 % Centerline
 hc = cosseroots.plot.centerline(ax, rod, s, k, kwargs.Args{:}, cargs{:});
 
+% Shape
+hs = cosseroots.plot.visualshape(ax, rod, s, k, kwargs.Args{:}, sargs{:});
+
 % Directors
 hd = cosseroots.plot.directors(ax, rod, s, k, kwargs.Args{:}, dargs{:});
 
 % Set parent of both subplots to be the group
-set([hc, hd], 'Parent', hg);
+set([hc , hs , hd], 'Parent', hg);
 
 
 
