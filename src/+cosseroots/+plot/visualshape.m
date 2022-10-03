@@ -106,20 +106,48 @@ hold(ax, 'on');
 
 %% Plot
 
-% Extract geometric properties from solution
-R = tform2rotm(state2pos(k));
-r = tform2trans(state2pos(k));
+% Get cross section such that they are in the YZ plane
+v = circshift(vertices(rod.VisualShape), 1, 2);
+f = faces(rod.VisualShape);
 
-% Sweep the cross section visual shape along the curve
-sweepArgs = pop(kwargs, 'Sweep', {11});
-[X, Y, Z] = sweep3(rod.VisualShape, r, R, sweepArgs{:});
+% Get number of faces and number of slices
+ns = numel(s) - 1;
+nf = size(v, 1);
+
+% Reconstruct path of rod
+[R, p] = tform2cart(state2pos(k));
+
+% Sweep vertices along the path
+xyz = sweep3(v, p, R);
+
+% Reconstruct vertices from the XYZ surface coordinates
+v = permute(reshape(xyz, nf * (ns + 1), 1, 3), [1, 3, 2]);
+
+% Pre-calculate some faces values
+fn = reshape(1:nf, [], 1);
+fnn = fn + nf;
+
+% Put all faces together
+f = [ ...
+  ... % Bottom face
+  f ; ...
+  ... % Side faces
+  [ ...
+      reshape(permute([ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ] + permute(nf * (0:(ns - 1)), [3, 1, 2]), [1, 3, 2]), [], 4) ...
+    , NaN(nf * ns, size(f, 2) - 4) ...
+  ] ; ...
+  ... % Top faces
+  f + nf * ns;
+];
 
 % Surface plot of the rod's outer surface
-hg = surf( ...
+hg = patch( ...
     ax ...
-  , X, Y, Z ...
-  , ones(size(Z)) ... # Color
-  , 'Tag', 'VisualShape' ...
+  , 'Faces', f ...
+  , 'Vertices', v ...
+  , 'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+  , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+  , 'Tag', 'Surface' ...
   , kwargs.Args{:} ...
 );
 
