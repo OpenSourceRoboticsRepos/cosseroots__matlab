@@ -1,4 +1,0 @@
-% +INTERMEDIATE
-%
-% Files
-
