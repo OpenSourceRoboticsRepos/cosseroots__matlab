@@ -1,14 +1,19 @@
 function vad = vAd(g, vg)%#codegen
-%% VADG Variation of ADG
+%% VAD Variation of AD(T)
 %
-% This function calculates v(Ad(g)) = Ad(g)*ad(v).
+% This function calculates v(Ad(T)) = Ad(T) * ad(vT).
 %
-% VAD = VADG(G, VG) calculates the variation VAD of the adjoijnt of the
-% homogeneous transformation ADG(G) given variation VG.
+% M = VAD(T, VT) calculates the variation M of the adjoint AD(T) of the
+% homogeneous transformation matrix T given its variation VT.
+%
+% M = VAD(G, VG) calculates the same variation given homogeneous transformation
+% parameters G.
 %
 % Inputs:
 %
-%   G                       7xN array of homogeneous transformations.
+%   T                       4x4xN array of homogeneous transformation matrices.
+%
+%   G                       7xN array of homogeneous transformation parameters.
 % 
 %   VG                      6xN array of variations of the homogeneous
 %                           transformations.
