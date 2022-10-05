@@ -32,21 +32,16 @@ function qa = quat2conj(q)%#codegen
 
 % QUAT2CONJ(Q);
 narginchk(1, 1);
-% QUAT2CONJ(P);
+
+% QUAT2CONJ(Q);
 % QP = QUAT2CONJ(Q);
 nargoutchk(0, 1);
-
-% Parse quaternions
-qv = quatvalid(q, 'quat2conj');
 
 
 
 %% Algorithm
 
-qa = [ ...
-    qv(1,:) ...
-  ; -qv([2,3,4],:) ...
-];
+qa = cat(1, q(1,:), -q(2:4,:));
 
 
 end

@@ -32,15 +32,12 @@ narginchk(1, 1);
 % QM = QUAT2MAT(Q);
 nargoutchk(0, 1);
 
-% Parse quaternions
-[qv, ~] = quatvalid(q, 'quat2mat');
-
 
 
 %% Algorithm
 
-nd = size(qv, 2);
-d = permute(qv, [1, 3, 2]);
+nd = size(q, 2);
+d = permute(q, [1, 3, 2]);
 s = d(1,:,:);
 x = d(2,:,:);
 y = d(3,:,:);

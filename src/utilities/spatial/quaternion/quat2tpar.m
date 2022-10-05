@@ -42,7 +42,7 @@ nargoutchk(0, 1);
 q = reshape(q, 4, []);
 
 % Dispatch
-g = tpar(q, zeros(3, size(q, 2)));
+g = tpar(quatnormalized(q), zeros(3, size(q, 2)));
 
 
 end

@@ -43,7 +43,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Normalize quaternions
-q = mnormcol(q);
+q = quatnormalized(q);
 
 % Normalize and generate the rotation vector and angle sequence
 % For a single quaternion q = [w ; x ; y ; z], the formulas are as follows:

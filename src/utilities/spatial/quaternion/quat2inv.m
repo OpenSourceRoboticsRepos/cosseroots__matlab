@@ -30,17 +30,12 @@ narginchk(1, 1);
 % QP = QUAT2INV(Q);
 nargoutchk(0, 1);
 
-% Parse quaternions
-qv = quatvalid(q, 'quat2inv');
-
 
 
 %% Algorithm
 
-% Quaternion norm
-qn = repmat(quatnorm(qv), 4, 1);
-
-qi = quatconj(qv) ./ ( qn .^ 2 );
+% Invert and normalize
+qi = quatconj(q) ./ ( repmat(quatnorm(q), 4, 1) .^ 2 );
 
 
 end

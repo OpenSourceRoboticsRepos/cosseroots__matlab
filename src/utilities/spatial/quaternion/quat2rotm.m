@@ -40,7 +40,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Normalize quaternions
-q = mnormcol(q);
+q = quatnormalized(q);
 
 % Number of quaternions
 nq = size(q, 2);
