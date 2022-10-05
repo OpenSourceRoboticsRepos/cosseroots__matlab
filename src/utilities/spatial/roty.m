@@ -1,9 +1,12 @@
 function R = roty(ang)%#codegen
 %% ROTY Create rotation matrix from rotation about Y-Axis
 %
+% R = ROTY(ANG) creates rotation matrix R from rotation about Y-axis by angles
+% ANG radians.
+%
 % Inputs:
 %
-%   ANG                 Nx1 array of radian angles to create rotation matrices
+%   ANG                 1xN array of radian angles to create rotation matrices
 %                       for.
 %
 % Outputs:
@@ -17,9 +20,9 @@ function R = roty(ang)%#codegen
 % Date: 2020-12-19
 % Changelog:
 %   2020-12-19
-%       * Remove dependency on `rot` and make standalone functio
+%     * Remove dependency on `rot` and make standalone function
 %   2020-11-15
-%       * Initial release
+%     * Initial release
 
 
 
