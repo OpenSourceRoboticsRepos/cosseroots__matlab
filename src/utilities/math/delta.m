@@ -25,17 +25,17 @@ function d = delta(ind, dim)%#codegen
 % Date: 2022-03-19
 % Changelog:
 %   2022-03-19
-%       * Add support for `DELTA(DIM, IND)`
-%       * Remove support for returning DIMxNIND arrays. Now, all values D
+%     * Add support for `DELTA(DIM, IND)`
+%     * Remove support for returning DIMxNIND arrays. Now, all values D
 %       returned are DIMx1
 %   2022-03-01
-%       * Update H1 documentation
+%     * Update H1 documentation
 %   2021-11-30
-%       * Add H1 documentation
-%       * Add `NARGINCHK` and `NARGOUTCHK`
-%       * Add support for IDX being an Nx1 vector
+%     * Add H1 documentation
+%     * Add `NARGINCHK` and `NARGOUTCHK`
+%     * Add support for IDX being an Nx1 vector
 %   2021-10-07
-%       * Initial release
+%     * Initial release
 
 
 
