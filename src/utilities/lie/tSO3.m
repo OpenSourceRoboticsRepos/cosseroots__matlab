@@ -1,0 +1,75 @@
+function a = tSO3(v, stol)
+%% TSO3
+%
+% Inputs:
+%
+%   V                       Description of argument V
+%
+% Outputs:
+%
+%   A                       Description of argument A
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-02-18
+% Changelog:
+%   2022-02-18
+%     * Fix capitalization of function name in source code
+%   2022-02-17
+%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
+%     `ISSINGULAR` as the latter excludes 0 from being checked
+%   2022-02-16
+%     * Initial release
+
+
+
+%% Parse arguments
+
+% TSO3(V)
+% TSO3(V, STOL)
+narginchk(1, 2);
+
+% TSO3(___)
+% A = TSO3(___)
+nargoutchk(0, 1);
+
+% TSO3(V)
+if nargin < 2 || isempty(stol)
+  stol = 1e-6;
+end
+
+
+
+%% Algorithm
+
+% Count vectors
+nv = size(v, 2);
+
+[a, b] = abbracket(v);
+
+vn = sqrt(sum(v .^ 2, 1));
+vn2 = vn .* vn;
+
+indsing = isclose(vn, 0, stol);
+
+c1 = permute(-b / 2, [1, 3, 2]);
+c2 = permute(( 1 - a ) ./ vn2, [1, 3, 2]);
+
+c1(:,:,indsing) = -1 / 2;
+c2(:,:,indsing) = +1 / 6;
+
+% Pre-calculate skew-symmetric matrix of vector
+vskew = vec2skew(v);
+
+% Matrix 
+a = repmat(eye(3, 3), 1, 1, nv) + c1 .* vskew + c2 .* pagemult(vskew, vskew);
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
