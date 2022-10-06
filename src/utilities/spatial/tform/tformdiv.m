@@ -44,7 +44,7 @@ nargoutchk(0, 1);
 R1  = tform2rotm(T1);
 R2t = permute(tform2rotm(T2), [2, 1, 3]);
 
-p1 = permute(tform2trvec(T1), [1, 3, 2]);
+p1 = tform2trvec(T1);
 p2 = permute(tform2trvec(T2), [1, 3, 2]);
 
 R1R2t = pagemult(R1, R2t);
