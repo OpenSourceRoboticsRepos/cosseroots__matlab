@@ -39,7 +39,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 T = repmat(eye(4, 4, 'like', trvec), [ 1, 1, size(trvec, 2) ]);
-T(1:3,4,:) = trvec;
+T(1:3,4,:) = permute(trvec, [1, 3, 2]);
 
 
 end
