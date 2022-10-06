@@ -1,3 +1,3 @@
-classdef ElasticJoint < Joint
+classdef ( Abstract , Hidden ) ElasticJoint < Joint
   %% ELASTICJOINT
 end

@@ -1,5 +1,4 @@
-classdef CylindricalJoint < RigidJoint ...
-    & FixedAxisJoint
+classdef CylindricalJoint < FixedAxisJoint
   %% CYLINDRICALJOINT
   
   
@@ -12,10 +11,7 @@ classdef CylindricalJoint < RigidJoint ...
       
       
       
-      obj@RigidJoint();
       obj@FixedAxisJoint();
-      
-      obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
       
       obj.HomePosition   = 0.0;
       obj.PositionLimits = [ ...
@@ -25,7 +21,7 @@ classdef CylindricalJoint < RigidJoint ...
       obj.PositionNumber = 2;
       obj.VelocityNumber = 2;
       
-      init(obj);
+      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       
     end
     

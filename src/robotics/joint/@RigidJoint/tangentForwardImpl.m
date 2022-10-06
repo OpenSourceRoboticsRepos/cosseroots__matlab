@@ -1,0 +1,80 @@
+function [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
+%% TANGENTFORWARDIMPL
+%
+% Inputs:
+%
+%   OBJ                     RigidJoint object.
+% 
+%   Q                       PxN array of generalized joint positions.
+% 
+%   QDOT                    VxN array of generalized joint velocities.
+% 
+%   QDDOT                   VxN array of generalized joint accelerations.
+% 
+%   VQ                      VxMxN array of variation of generalized joint
+%                           positions.
+% 
+%   VQDOT                   VxMxN array of variation of generalized joint
+%                           velocitites.
+% 
+%   VQDDOT                  VxMxN array of variation of generalized joint
+%                           accelerations.
+%
+% Outputs:
+%
+%   VZETA                   6xVxN array of variation of joint transmitted
+%                           homogeneous transformation matrices.
+% 
+%   VETA                    6xVxN array of variation of joint transmitted
+%                           twists.
+% 
+%   VETADOT                 6xVxN array of variation of joint transmitted twist
+%                           velocities.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-10-07
+% Changelog:
+%   2022-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% TANGENTFORWARDIMPL(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
+narginchk(7, 7);
+
+% TANGENTFORWARDIMPL(___)
+% VZETA = TANGENTFORWARDIMPL(___)
+% [VZETA, VETA] = TANGENTFORWARDIMPL(___)
+% [VZETA, VETA, VETADOT] = TANGENTFORWARDIMPL(___)
+nargoutchk(0, 3);
+
+
+
+%% Algorithm
+
+% Get model information of joint
+S    = obj.MotionSubspace;
+Sdot = obj.VelocitySubspace;
+
+% Variation of geometric transformation
+vzeta   = S * vq;
+
+% Joint twist
+veta    = S * vqdot;
+
+% Joint twist velocities
+vetadot = Sdot * vqdot + ...
+          + S  * vqddot;
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

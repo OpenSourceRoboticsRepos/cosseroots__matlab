@@ -1,0 +1,62 @@
+function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
+%% BACKWARDIMPL
+%
+% Inputs:
+%
+%   OBJ                     RigidJoint object.
+% 
+%   Q                       PxN array of generalized joint positions.
+% 
+%   QDOT                    VxN array of generalized joint velocities.
+% 
+%   QDDOT                   VxN array of generalized joint accelerations.
+% 
+%   F1                      6xN array of forces acting on the joint's right side
+%                           i.e., its succeeding body's side.
+%
+% Outputs:
+%
+%   F0                      6xN array of joint transmitted forces onto the
+%                           parent body expressed in the parent's body.
+% 
+%   QA                      VxN array of generalized joint acutation forces.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-10-07
+% Changelog:
+%   2022-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% BACKWARDIMPL(OBJ, Q, QDOT, QDDOT, F1)
+narginchk(5, 5);
+
+% BACKWARDIMPL(___)
+% F0 = BACKWARDIMPL(___)
+% [F0, QA] = BACKWARDIMPL(___)
+nargoutchk(0, 2);
+
+
+
+%% Algorithm
+
+% Transformation of joint
+T  = tform(obj, q);
+
+% Force projected through
+F0 = permute(pagemult(permute(tform2inv(T), [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
+Qa = transpose(obj.MotionSubspace) * F1;
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

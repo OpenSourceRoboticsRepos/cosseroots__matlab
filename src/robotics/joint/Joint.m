@@ -1,19 +1,91 @@
-classdef ( Abstract , Hidden ) Joint < Body
+classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   %% JOINT
+  
+  
+  
+  %% READ-ONLY PUBLIC PROPERTIES
+  properties ( SetAccess = {?smms.internal.Body} )
+    
+    JointToParent (4, 4) double = eye(4, 4)
+    
+    ChildToJoint  (4, 4) double = eye(4, 4)
+    
+  end
   
   
   
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Joint(varargin)
+    function obj = Joint()
       %% JOINT
       
       
       
-      obj@Body(varargin{:});
+      obj@smms.internal.Body();
       
     end
+    
+  end
+  
+  
+  
+  %% KINEMATICS MHETODS
+  methods ( Sealed )
+    
+    function [g, eta, etadot] = forward(obj, q, qdot, qddot)
+      %% FORWARD
+      
+      
+      
+      [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+      
+    end
+    
+    
+    function [F0, Qa] = backward(obj, q, qdot, qddot, F1)
+      %% BACKWARD
+      
+      
+      
+      [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
+      
+    end
+    
+    
+    function [vzeta, veta, vetadot] = tangentForward(obj, q, qdot, qddot, vq, vqdot, vqddot)
+      %% TANGENTFORWARD
+      
+      
+      
+      [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+      
+    end
+    
+    
+    function [vF0, vQa] = tangentBackward(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
+      %% TANGENTBACKWARD
+      
+      
+      
+      [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+      
+    end
+    
+  end
+  
+  
+  
+  %% ABSTRACT KINEMATICS METHODS
+  methods ( Abstract, Access = protected ) 
+    
+    [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+    
+    [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
+    
+    [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+    
+    [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
     
   end
   

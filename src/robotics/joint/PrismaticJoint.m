@@ -1,5 +1,4 @@
-classdef PrismaticJoint < RigidJoint ...
-    & FixedAxisJoint
+classdef PrismaticJoint < FixedAxisJoint
   %% PRISMATICJOINT
   
   
@@ -7,12 +6,11 @@ classdef PrismaticJoint < RigidJoint ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = PrismaticJoint(ax, varargin)
+    function obj = PrismaticJoint(varargin)
       %% PRISMATICJOINT
       
       
       
-      obj@RigidJoint();
       obj@FixedAxisJoint();
       
       obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
@@ -27,6 +25,7 @@ classdef PrismaticJoint < RigidJoint ...
       
       obj.JointAxis = ax;
       
+      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       init(obj);
       
     end

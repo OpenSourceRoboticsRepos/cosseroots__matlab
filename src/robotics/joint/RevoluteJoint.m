@@ -1,5 +1,4 @@
-classdef RevoluteJoint < RigidJoint ...
-    & FixedAxisJoint
+classdef RevoluteJoint < FixedAxisJoint
   %% REVOLUTEJOINT
   
   
@@ -7,12 +6,11 @@ classdef RevoluteJoint < RigidJoint ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = RevoluteJoint(ax, varargin)
+    function obj = RevoluteJoint(varargin)
       %% REVOLUTEJOINT
       
       
       
-      obj@RigidJoint();
       obj@FixedAxisJoint();
       
       obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
@@ -27,6 +25,7 @@ classdef RevoluteJoint < RigidJoint ...
       
       obj.JointAxis = ax;
       
+      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       init(obj);
       
     end

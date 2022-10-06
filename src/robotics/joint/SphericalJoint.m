@@ -11,7 +11,7 @@ classdef SphericalJoint < RigidJoint
       
       
       
-      obj@RigidJoint(varargin{:});
+      obj@RigidJoint();
       
       obj.HomePosition   = quatzeros();
       obj.PositionLimits = [ ...
@@ -21,6 +21,7 @@ classdef SphericalJoint < RigidJoint
       obj.PositionNumber = 4;
       obj.VelocityNumber = 3;
       
+      setProperties(obj, nargin, varargin{:}, 'Name');
       init(obj);
       
     end
@@ -32,7 +33,7 @@ classdef SphericalJoint < RigidJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(obj, q)
+    function g = tparImpl(~, q)
       %% TPARIMPL
       
       

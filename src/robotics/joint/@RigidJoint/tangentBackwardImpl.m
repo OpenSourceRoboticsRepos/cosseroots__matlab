@@ -1,0 +1,84 @@
+function [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)%#codegen
+%% TANGENTBACKWARDIMPL
+%
+% Inputs:
+%
+%   OBJ                     RigidJoint object.
+% 
+%   Q                       PxN array of generalized joint positions.
+% 
+%   QDOT                    VxN array of generalized joint velocities.
+% 
+%   QDDOT                   VxN array of generalized joint accelerations.
+% 
+%   F1                      6xN array of forces acting on the joint's right side
+%                           i.e., its succeeding body's side.
+% 
+%   VQ                      VxMxN array of variation of generalized joint
+%                           positions.
+% 
+%   VQDOT                   VxMxN array of variation of generalized joint
+%                           velocitites.
+% 
+%   VQDDOT                  VxMxN array of variation of generalized joint
+%                           accelerations.
+% 
+%   VF1                     6xVxN array of variation of forces acting on the
+%                           joint's right side i.e., its succeeding body's side.
+%
+% Outputs:
+%
+%   VF0                     6xMxN array of variation of joint transmitted forces
+%                           onto the parent body expressed in the parent's body.
+% 
+%   VQA                     VxMxN array of variation of generalized joint
+%                           acutation forces.
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+% Date: 2022-10-07
+% Changelog:
+%   2022-10-07
+%       * Initial release
+
+
+
+%% Parse arguments
+
+% TANGENTBACKWARDIMPL(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT, VQDDOT, VF1)
+narginchk(9, 9);
+
+% TANGENTBACKWARDIMPL(___)
+% VF0 = TANGENTBACKWARDIMPL(___)
+% [VF0, VQA] = TANGENTBACKWARDIMPL(___)
+nargoutchk(0, 2);
+
+
+
+%% Algorithm
+
+% Get model information of joint
+S     = obj.MotionSubspace;
+
+% Transformation of joint
+Tinv  = tform2inv(tform(obj, q));
+
+% Variation of geometric transformation
+vzeta = S * vq;
+
+% Variation of force transmitted by joint
+vF0 = permute(ad(Tinv), [2, 1, 3]) * vF1 + ...
+      + permute(ad(Tinv), [2, 1, 3]) * ( permute(-adaty(F), [2, 1, 3]) * vzeta );
+
+% Variation of internal actuation of joint
+vQa = transpose(S) * vF1;
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.

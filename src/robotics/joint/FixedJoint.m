@@ -11,7 +11,7 @@ classdef FixedJoint < RigidJoint
       
       
       
-      obj@RigidJoint(varargin{:});
+      obj@RigidJoint();
       
       obj.HomePosition   = [];
       obj.PositionLimits = [];
@@ -19,6 +19,7 @@ classdef FixedJoint < RigidJoint
       obj.PositionNumber = 0;
       obj.VelocityNumber = 0;
       
+      setProperties(obj, nargin, varargin{:}, 'Name');
       init(obj);
       
     end
@@ -30,7 +31,7 @@ classdef FixedJoint < RigidJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(obj, q)
+    function g = tparImpl(~, q)
       %% TPARIMPL
       
       

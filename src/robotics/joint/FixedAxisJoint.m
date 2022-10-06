@@ -15,12 +15,12 @@ classdef ( Abstract , Hidden ) FixedAxisJoint < RigidJoint
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = FixedAxisJoint(varargin)
+    function obj = FixedAxisJoint()
       %% FIXEDAXISJOINT
       
       
       
-      obj@RigidJoint(varargin{:});
+      obj@RigidJoint();
       
     end
     

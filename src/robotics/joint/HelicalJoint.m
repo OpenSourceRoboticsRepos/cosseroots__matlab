@@ -1,5 +1,4 @@
-classdef HelicalJoint < RigidJoint ...
-    & FixedAxisJoint
+classdef HelicalJoint < FixedAxisJoint
   %% HELICALJOINT
   
   
@@ -16,12 +15,11 @@ classdef HelicalJoint < RigidJoint ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = HelicalJoint(ax, varargin)
+    function obj = HelicalJoint(varargin)
       %% HELICALJOINT
       
       
       
-      obj@RigidJoint();
       obj@FixedAxisJoint();
       
       obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
@@ -37,6 +35,7 @@ classdef HelicalJoint < RigidJoint ...
       
       obj.JointAxis = ax;
       
+      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       init(obj);
       
     end
