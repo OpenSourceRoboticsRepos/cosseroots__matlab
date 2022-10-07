@@ -58,9 +58,7 @@ end
 
 %% Algorithm
 
-n = fix(abs(n));
-
-g = tpar(quatrand(n), 2 * ( rand(3, n) - 0.5));
+g = tpar(quatrand(n), trvecrand(n));
 
 
 end
