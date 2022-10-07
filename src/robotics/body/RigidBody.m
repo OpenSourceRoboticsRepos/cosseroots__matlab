@@ -1,10 +1,10 @@
-classdef RigidBody < Body
+classdef RigidBody < smms.internal.Body
   %% RIGIDBODY
   
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     SpatialInertiaMatrix
     
@@ -19,7 +19,7 @@ classdef RigidBody < Body
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = RigidBody(name, varargin)
+    function obj = RigidBody(varargin)
       %% RIGIDBODY
       
       
@@ -28,7 +28,25 @@ classdef RigidBody < Body
       
       nargoutchk(0, 1);
       
-      obj@Body(name);
+      obj@smms.internal.Body();
+      
+      setProperties(obj, nargin, varargin{:}, 'Name');
+      
+    end
+    
+  end
+  
+  
+  
+  %% CONCRETE PROTECTED MIXIN METHODS
+  methods ( Access = {?smms.internal.InternalAccess} )
+    
+    function initImpl(obj)
+      %% INITIMPL
+      
+      
+      
+      obj.SpatialInertiaMatrix = rand(6, 6) - rand();
       
     end
     
