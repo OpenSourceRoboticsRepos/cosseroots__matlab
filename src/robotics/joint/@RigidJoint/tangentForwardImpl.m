@@ -1,5 +1,5 @@
 function [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
-%% TANGENTFORWARDIMPL
+%% TANGENTFORWARDIMPL Tangent of a rigid joint's forward projection
 %
 % Inputs:
 %

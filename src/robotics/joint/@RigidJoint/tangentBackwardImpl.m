@@ -1,5 +1,5 @@
 function [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)%#codegen
-%% TANGENTBACKWARDIMPL
+%% TANGENTBACKWARDIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
 %

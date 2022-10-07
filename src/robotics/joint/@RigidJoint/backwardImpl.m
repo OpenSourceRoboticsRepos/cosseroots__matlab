@@ -1,5 +1,5 @@
 function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
-%% BACKWARDIMPL
+%% BACKWARDIMPL Backward projection of a rigid joint
 %
 % Inputs:
 %

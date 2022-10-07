@@ -1,5 +1,5 @@
 function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
-%% FORWARDIMPL
+%% FORWARDIMPL Forward projection of a rigid joint
 %
 % Inputs:
 %
