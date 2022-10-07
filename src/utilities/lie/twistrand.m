@@ -1,13 +1,18 @@
 function w = twistrand(n)%#codegen
-%% TWISTRAND
+%% TWISTRAND Uniformly distributed random twists.
+%
+% W = TWISTRANDN() creates 1 uniformly distributed random twist on the interval
+% [-1 , +1].
+%
+% W = TWISTRANDN(N) creates N uniformly distributed random twists.
 %
 % Inputs:
 % 
-%   N                       Description of argument N
+%   N                       Scalar number of how many twists to create.
 %
 % Outputs:
 %
-%   W                       Description of argument W
+%   W                       6xN array of uniformly distributed random twists.
 
 
 
@@ -41,7 +46,7 @@ end
 
 %% Algorithm
 
-w = rand(6, fix(abs(n))) - 0.5;
+w = 2 * ( rand(6, fix(abs(n))) - 0.5 );
 
 
 end
