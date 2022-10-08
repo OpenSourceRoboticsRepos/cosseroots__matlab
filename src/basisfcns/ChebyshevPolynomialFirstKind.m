@@ -1,4 +1,4 @@
-classdef ChebyshevPolynomialFirstKind < PolynomialShapeFunction
+classdef ChebyshevPolynomialFirstKind < PolynomialBasisFunction
   %% CHEBYSHEVPOLYNOMIALFIRSTKIND Chebyshev polynomial of the first kind of degree D
   
   
@@ -16,7 +16,7 @@ classdef ChebyshevPolynomialFirstKind < PolynomialShapeFunction
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@PolynomialShapeFunction(d);
+      obj@PolynomialBasisFunction(d);
       
     end
     

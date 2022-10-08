@@ -14,6 +14,7 @@ classdef Rod < ElasticJoint
   
   
   
+  %% INTERNAL PROPERTIES
   properties ( Access = {?smms.internal.InternalAccess} )
     
     SpectralNodes (1,:) double

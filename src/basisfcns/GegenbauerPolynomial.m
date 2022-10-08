@@ -1,4 +1,4 @@
-classdef GegenbauerPolynomial < PolynomialShapeFunction
+classdef GegenbauerPolynomial < PolynomialBasisFunction
   %% GEGENBAUERPOLYNOMIAL Gegenbauer polynomial
   
   
@@ -32,7 +32,7 @@ classdef GegenbauerPolynomial < PolynomialShapeFunction
         a = 1;
       end
       
-      obj@PolynomialShapeFunction(d);
+      obj@PolynomialBasisFunction(d);
       
       obj.Alpha = a;
       
@@ -115,7 +115,7 @@ classdef GegenbauerPolynomial < PolynomialShapeFunction
       so = struct();
       so.Alpha = obj.Alpha;
       
-      s = mergestructs(so, struct@PolynomialShapeFunction(obj));
+      s = mergestructs(so, struct@PolynomialBasisFunction(obj));
       
     end
     

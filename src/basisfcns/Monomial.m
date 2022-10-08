@@ -1,4 +1,4 @@
-classdef Monomial < PolynomialShapeFunction
+classdef Monomial < PolynomialBasisFunction
   %% MONOMIAL Momonial of degree D
   
   
@@ -16,7 +16,7 @@ classdef Monomial < PolynomialShapeFunction
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@PolynomialShapeFunction(d);
+      obj@PolynomialBasisFunction(d);
       
     end
     

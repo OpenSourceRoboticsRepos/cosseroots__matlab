@@ -1,4 +1,4 @@
-classdef LegendrePolynomial < PolynomialShapeFunction
+classdef LegendrePolynomial < PolynomialBasisFunction
   %% LEGENDREPOLYNOMIAL Legendre polynomial of degree D
   
   
@@ -16,7 +16,7 @@ classdef LegendrePolynomial < PolynomialShapeFunction
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@PolynomialShapeFunction(d);
+      obj@PolynomialBasisFunction(d);
       
     end
     

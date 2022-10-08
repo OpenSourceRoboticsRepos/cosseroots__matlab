@@ -1,5 +1,5 @@
-classdef ( Abstract, Hidden ) ShapeFunction < Object
-  %% SHAPEFUNCTION Generic class for any FEM shape function
+classdef ( Abstract, Hidden ) BasisFunction < handle
+  %% BASISFUNCTION Generic class for any FEM shape function
   
   
   
@@ -15,15 +15,15 @@ classdef ( Abstract, Hidden ) ShapeFunction < Object
   %% CONSTRUCTOR
   methods
     
-    function obj = ShapeFunction()
-      %% SHAPEFUNCTION
+    function obj = BasisFunction()
+      %% BASISFUNCTION
       
       
       
       narginchk(0, 0);
       nargoutchk(0, 1);
       
-      obj@Object();
+      obj@handle();
       
     end
     

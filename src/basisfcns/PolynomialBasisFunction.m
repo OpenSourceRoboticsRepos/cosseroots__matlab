@@ -1,5 +1,5 @@
-classdef ( Abstract , Hidden ) PolynomialShapeFunction < ShapeFunction
-  %% POLYNOMIALSHAPEFUNCTION Generic class for polynomial shape functions
+classdef ( Abstract , Hidden ) PolynomialBasisFunction < BasisFunction
+  %% POLYNOMIALBASISFUNCTION Generic class for polynomial basis functions
   
   
   
@@ -17,15 +17,15 @@ classdef ( Abstract , Hidden ) PolynomialShapeFunction < ShapeFunction
   %% CONSTRUCTOR
   methods
     
-    function obj = PolynomialShapeFunction(d)
-      %% POLYNOMIALSHAPEFUNCTION
+    function obj = PolynomialBasisFunction(d)
+      %% POLYNOMIALBASISFUNCTION
       
       
       
       narginchk(1, 1);
       nargoutchk(0, 1);
       
-      obj@ShapeFunction();
+      obj@BasisFunction();
       
       obj.Degree = d;
       obj.Order  = d + 1;
@@ -61,7 +61,7 @@ classdef ( Abstract , Hidden ) PolynomialShapeFunction < ShapeFunction
       so.Degree = obj.Degree;
       so.Order  = obj.Order;
       
-      s = mergestructs(so, struct@ShapeFunction(obj));
+      s = mergestructs(so, struct@BasisFunction(obj));
       
     end
     
