@@ -89,6 +89,58 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
     end
     
+    
+    function q = configurationZeros(obj)
+      %% CONFIGURATIONZEROS
+      
+      
+      
+      q = zeros(obj.PositionNumber, 1);
+      
+    end
+    
+    
+    function q = configurationRand(obj)
+      %% CONFIGURATIONRAND
+      
+      
+      
+      q = rand([obj.PositionNumber, 1]);
+      
+      % Adjust for positions limites if all of them are non-finite
+      if ~isempty(obj.PositionLimits) && all(~isinf(obj.PositionLimits))
+        % Interval boundaries
+        a = obj.PositionLimits(1,:);
+        b = obj.PositionLimits(2,:);
+
+        % Shift given coordinates to lie in [-1, 1] interval
+        q = ( 2 .* q - ( b + a ) ) ./ ( b - a );
+        
+      end
+      
+    end
+    
+    
+    function q = configurationnRandn(obj)
+      %% CONFIGURATIONRANDN
+      
+      
+      
+      q = randn([obj.PositionNumber, 1]);
+      
+      % Adjust for positions limites if all of them are non-finite
+      if ~isempty(obj.PositionLimits) && all(~isinf(obj.PositionLimits))
+        % Interval boundaries
+        a = obj.PositionLimits(1,:);
+        b = obj.PositionLimits(2,:);
+
+        % Shift given coordinates to lie in [-1, 1] interval
+        q = ( 2 .* q - ( b + a ) ) ./ ( b - a );
+        
+      end
+      
+    end
+    
   end
   
   
