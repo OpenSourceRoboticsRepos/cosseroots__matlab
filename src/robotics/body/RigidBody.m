@@ -5,12 +5,8 @@ classdef RigidBody < smms.internal.Body
   
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
-    
-    SpatialInertiaMatrix
-    
+        
     Joint
-    
-    Visual
     
   end
   

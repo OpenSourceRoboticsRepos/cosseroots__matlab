@@ -4,18 +4,22 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
-    Name (1,:) char
+    Name (1, :) char
+    
+    SpatialInertiaMatrix (6, 6) double
+    
+    Visual (1, :) cell  = cell(1, 0)
     
   end
   
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  properties ( Access = private )
     
-    IsSetup (1,1) logical = false
+    IsSetup (1, 1) logical = false
     
   end
   
@@ -121,7 +125,13 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
       
       % Check we have at least as many arguments as required properties
       if numel(args) < numel(rprops)
-        throwAsCaller(MException('MATLAB:narginchk:NotEnoughInputs', 'Incorrect number of name/value pairs.'));
+        throwAsCaller(MException( ...
+            'MATLAB:narginchk:NotEnoughInputs' ...
+            , 'Incorrect number of name/value pairs. Got %d %s, require at least require at least %d.' ...
+            , numel(args) ...
+            , pluralize(numel(rprops), 'argument') ...
+            , numel(rprops) ...
+          ));
       end
       
       % Process required arguments
