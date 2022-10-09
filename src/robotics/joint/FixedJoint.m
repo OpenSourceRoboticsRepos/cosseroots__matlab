@@ -36,7 +36,7 @@ classdef FixedJoint < RigidJoint
       
       
       
-      g = tformzeros(size(q, 2));
+      g = tparzeros(size(q, 2));
       
     end
     
