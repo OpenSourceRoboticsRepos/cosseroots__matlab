@@ -3,12 +3,29 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    % 
+    HomePosition (1, :) double
+    
+    %
+    PositionLimits (2, :) double
+    
+  end
+  
+  
+  
   %% READ-ONLY PUBLIC PROPERTIES
   properties ( SetAccess = {?smms.internal.Body} )
     
     JointToParent (4, 4) double = eye(4, 4)
     
     ChildToJoint  (4, 4) double = eye(4, 4)
+    
+    PositionNumber (1, 1) double = 0
+    
+    VelocityNumber (1, 1) double = 0
     
   end
   

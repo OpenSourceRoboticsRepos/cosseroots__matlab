@@ -3,19 +3,6 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   
   
   
-  %% PUBLIC PROPERTIES
-  properties
-    
-    % 
-    HomePosition double
-    
-    %
-    PositionLimits double
-    
-  end
-  
-  
-  
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
@@ -24,12 +11,6 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
     
     % S
     MotionSubspace double
-    
-    %
-    PositionNumber double
-    
-    %
-    VelocityNumber double
     
     % Sdot: time-only derivative of S
     VelocitySubspace double
