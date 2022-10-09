@@ -89,14 +89,14 @@ xi = pagemult(B, permute(sum(phi .* permute(q, [3, 1, 4, 2]), 2), [1, 3, 4, 2]) 
 % Strain rates
 % [XI, XIDOT] = STRAIN(___)
 % [XI, XIDOT, XIDDOT] = STRAIN(___)
-if nargout > 1 && ~isempty(qdot_)
+if nargout > 1 && ~isempty(qdot)
   xidot = pagemult(B, permute(sum(phi .* permute(qdot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
 
 end
 
 % Strain accelerations
 % [XI, XIDOT, XIDDOT] = STRAIN(___)
-if nargout > 2 && ~isempty(qddot_)
+if nargout > 2 && ~isempty(qddot)
   xiddot = pagemult(B, permute(sum(phi .* permute(qddot, [3, 1, 4, 2]), 2), [1, 3, 4, 2]));
 
 end

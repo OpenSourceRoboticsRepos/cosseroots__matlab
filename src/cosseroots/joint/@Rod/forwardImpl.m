@@ -48,6 +48,7 @@ nargoutchk(0, 3);
 
 % Integration options for spectral integration
 specopts = obj.SpectralIntegrationOptions;
+nn = specopts.Nodes;
 
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
@@ -62,7 +63,10 @@ d_ = cat(1, xi, xidot, xiddot);
 
 % Result of integrations:
 % Kinematics
-k_ = cat(1, tformzeros(nn), twistzeros(nn), twistzeros(nn));
+k_ = cat(1, tparzeros(nn), twistzeros(nn), twistzeros(nn));
+
+% Empty parameter structure
+p_ = struct();
 
 
 
@@ -77,7 +81,8 @@ k_(1:4,:) = quatnormalized(transpose(Q));
 
 
 % Positions
-r_0 = quatzeros();
+r_0 = trveczeros();
+
 [A, b]    = odeR(obj, sout, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
@@ -85,7 +90,7 @@ k_(5:7,:) = transpose(r);
 T = tformmul( ...
     obj.JointToParent ...
   , tformmul( ...
-      k_(1:7,end) ...
+      tpar2tform(k_(1:7,end)) ...
     , obj.ChildToJoint ...
   ) ...
 );

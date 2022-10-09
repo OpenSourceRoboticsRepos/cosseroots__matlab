@@ -59,6 +59,7 @@ nargoutchk(0, 3);
 
 % Integration options for spectral integration
 specopts = obj.SpectralIntegrationOptions;
+nn = specopts.Nodes;
 
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
@@ -79,7 +80,7 @@ vd_ = cat(1, vxi, vxidot, vxiddot);
 
 % Result of integrations
 % Kinematics
- k_ = cat(1, tformzeros(nn), twistzeros(nn), twistzeros(nn));
+ k_ = cat(1, tparzeros(nn), twistzeros(nn), twistzeros(nn));
 % Variation of kinematics
 vk_ = zeros(18, nv, nn);
 

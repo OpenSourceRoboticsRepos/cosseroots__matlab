@@ -48,10 +48,12 @@ nargoutchk(0, 2);
 
 % Integration options for spectral integration
 specopts = obj.SpectralIntegrationOptions;
+nn = specopts.Nodes;
+nq = obj.PositionNumber;
 
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
-% Node points on forward and backward abscissae
+% Node points on forward abscissae
 sout = obj.SpectralNodes;
 
 % Evaluate strains
@@ -62,9 +64,12 @@ d_ = cat(1, xi, xidot, xiddot);
 
 % Result of integrations:
 % Kinematics
-k_ = cat(1, tformzeros(nn), twistzeros(nn), twistzeros(nn));
+k_ = cat(1, tparzeros(nn), twistzeros(nn), twistzeros(nn));
 % Efforts
 e_ = zeros(6 + nq, nn);
+
+% Empty parameter structure
+p_ = struct();
 
 
 

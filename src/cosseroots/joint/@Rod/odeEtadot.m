@@ -48,7 +48,7 @@ function [A, b] = odeEtadot(obj, s, k, d, p)%#codegen
 %% Parse arguments
 
 % ODEETADOT(OBJ, S, K, D, P)
-narginchk(4, 4);
+narginchk(5, 5);
 
 % ODEETADOT(___)
 % DETADTDS = ODEETADOT(___)

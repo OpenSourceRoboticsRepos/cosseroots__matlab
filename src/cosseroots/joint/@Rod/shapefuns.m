@@ -1,7 +1,7 @@
-function b = shapefunMatrix(obj, s)%#codegen
-%% SHAPEFUNMATRIX Evaluate the rod's shape function at a given path coordinate
+function b = shapefuns(obj, s)%#codegen
+%% SHAPEFUNS Evaluate the rod's shape function at a given path coordinate
 %
-% B = SHAPEFUNMATRIX(ROD, S) evaluates the rod ROD's basis function at path
+% B = SHAPEFUNS(ROD, S) evaluates the rod ROD's basis function at path
 % coordinate S.
 %
 % Inputs:
@@ -32,7 +32,7 @@ function b = shapefunMatrix(obj, s)%#codegen
 
 %% Parse arguments
 
-% SHAPEFUNMATRIX(ROD, S)
+% SHAPEFUNS(ROD, S)
 narginchk(2, 2);
 
 % SHAPEFUNS(___)
