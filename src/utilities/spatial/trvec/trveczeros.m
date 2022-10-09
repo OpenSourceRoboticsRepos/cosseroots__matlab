@@ -29,7 +29,7 @@ function p = trveczeros(n)%#codegen
 
 % TRVECZEROS()
 % TRVECZEROS(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % TRVECZEROS(___)
 % P = TRVECZEROS(___)
