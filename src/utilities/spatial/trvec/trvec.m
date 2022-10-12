@@ -35,8 +35,8 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Padd array to 3 rows, then extract only the first three rows
-tr = hslice(padarray(v, 1, 3 - size(v, 2), 'pre'), 1, 1:3);
+% Pad array to 3 rows, then extract only the first three rows
+tr = hslice(padarray(v, 3 - size(v, 1), 0, 'post'), 1, 1:3);
 
 
 end
