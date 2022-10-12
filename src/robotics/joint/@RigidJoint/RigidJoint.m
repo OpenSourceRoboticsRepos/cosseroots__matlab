@@ -1,37 +1,44 @@
-classdef ( Abstract , Hidden ) RigidJoint < Joint ...
-    & RigidBody
+classdef ( Abstract , Hidden ) RigidJoint < Joint
   %% RIGIDJOINT
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
+     
+    SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(0, zeros(3, 3), zeros(3, 1))
+    
+  end
+  
+  
+  
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
+    
+    % Linear mass of body
+    Mass (1, 1) double
+    
+    % 3x3 moment of inertia tensor
+    InertiaTensor (3, 3) double
+    
+    % Position of center of mass wrt point of action
+    CenterOfMass  (3, 1) double
+    
+  end
   
   
   
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
-    % 
-    ForceSubspace double
+    % Matrix providing the force-subspace mapping
+    ForceSubspace (6, :) double
     
-    % S
-    MotionSubspace double
+    % Matrix of motion subspace of joint, sometimes referred to as S
+    MotionSubspace (6, :) double
     
-    % Sdot: time-only derivative of S
-    VelocitySubspace double
-    
-  end
-  
-  
-  
-  %% CONSTRUCTOR METHODS
-  methods
-    
-    function obj = RigidJoint()
-      %% RIGIDJOINT
-      
-      
-      
-      obj@Joint();
-      obj@RigidBody();
-      
-    end
+    % Time-derivative of motion subspace matrix, sometimes referred to as Sdot
+    VelocitySubspace (6, :) double
     
   end
   
