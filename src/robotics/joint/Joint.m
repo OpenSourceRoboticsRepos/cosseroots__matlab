@@ -31,22 +31,6 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   
   
   
-  %% CONSTRUCTOR METHODS
-  methods
-    
-    function obj = Joint()
-      %% JOINT
-      
-      
-      
-      obj@smms.internal.Body();
-      
-    end
-    
-  end
-  
-  
-  
   %% KINEMATICS MHETODS
   methods ( Sealed )
     
