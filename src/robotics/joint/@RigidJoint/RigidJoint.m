@@ -92,7 +92,7 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   
   
   %% FINAL KINEMATICS METHODS
-  methods ( Sealed )
+  methods ( Sealed , Access = protected )
     
     [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot)
       %% FORWARDIMPL
