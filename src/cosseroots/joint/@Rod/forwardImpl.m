@@ -27,7 +27,7 @@ function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release
+%     * Initial release
 
 
 

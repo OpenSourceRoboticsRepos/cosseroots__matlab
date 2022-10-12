@@ -28,7 +28,7 @@ function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release
+%     * Initial release
 
 
 

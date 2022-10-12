@@ -8,11 +8,11 @@ function startup()
 % Date: 2022-03-15
 % Changelog:
 %   2022-03-15
-%       * Add loading dependencies to startup script
+%     * Add loading dependencies to startup script
 %   2022-01-31
-%       * Remove explicit loading of dependencies
+%     * Remove explicit loading of dependencies
 %   2021-09-20
-%       * Initial release
+%     * Initial release
 
 
 

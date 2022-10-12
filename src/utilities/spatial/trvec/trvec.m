@@ -18,7 +18,7 @@ function tr = trvec(v)%#codegen
 % Date: 2022-10-06
 % Changelog:
 %   2022-10-06
-%       * Initial release
+%     * Initial release
 
 
 

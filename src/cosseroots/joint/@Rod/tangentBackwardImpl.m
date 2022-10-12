@@ -41,7 +41,7 @@ function [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vq
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release
+%     * Initial release
 
 
 

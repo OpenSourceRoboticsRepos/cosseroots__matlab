@@ -39,7 +39,7 @@ function [A, b] = odeQ(obj, s, k, d, p)%#codegen
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release in V2
+%     * Initial release in V2
 
 
 

@@ -13,11 +13,11 @@ function p = mtl_projpath()
 % Date: 2022-01-31
 % Changelog:
 %   2022-01-31
-%       * Fix post-processing of generated paths
+%     * Fix post-processing of generated paths
 %   2021-12-14
-%       * Add directory `dev` to paths
+%     * Add directory `dev` to paths
 %   2021-09-20
-%       * Initial release
+%     * Initial release
 
 
 

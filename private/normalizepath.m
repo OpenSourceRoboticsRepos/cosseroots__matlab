@@ -20,7 +20,7 @@ function p = normalizepath(varargin)
 % Date: 2022-01-31
 % Changelog:
 %   2022-01-31
-%       * Initial release
+%     * Initial release
 
 
 

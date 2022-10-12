@@ -31,7 +31,7 @@ function K = generalizedMatrix(obj, m, mode, options)
 % Date: 2022-10-09
 % Changelog:
 %   2022-10-09
-%       * Initial release
+%     * Initial release
 
 
 

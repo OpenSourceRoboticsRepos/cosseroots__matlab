@@ -28,7 +28,7 @@ function [xi, xidot, xiddot] = strain(obj, s, q, qdot, qddot)
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release
+%     * Initial release
 
 
 

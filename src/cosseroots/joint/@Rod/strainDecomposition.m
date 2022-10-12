@@ -24,7 +24,7 @@ function [B, Bbar] = strainDecomposition(xia)
 % Date: 2022-10-09
 % Changelog:
 %   2022-10-09
-%       * Initial release
+%     * Initial release
 
 
 

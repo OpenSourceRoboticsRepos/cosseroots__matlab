@@ -38,7 +38,7 @@ function [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vq
 % Date: 2022-10-07
 % Changelog:
 %   2022-10-07
-%       * Initial release
+%     * Initial release
 
 
 

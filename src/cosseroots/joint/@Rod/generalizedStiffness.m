@@ -32,7 +32,7 @@ function Kee = generalizedStiffness(obj, mode, options)%#codegen
 % Date: 2022-10-09
 % Changelog:
 %   2022-10-09
-%       * Initial release in V2
+%     * Initial release in V2
 
 
 
