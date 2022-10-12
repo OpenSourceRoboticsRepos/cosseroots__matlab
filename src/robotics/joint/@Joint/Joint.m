@@ -19,13 +19,83 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   %% READ-ONLY PUBLIC PROPERTIES
   properties ( SetAccess = {?smms.internal.Body} )
     
-    JointToParent (4, 4) double = eye(4, 4)
-    
-    ChildToJoint  (4, 4) double = eye(4, 4)
-    
     PositionNumber (1, 1) double = 0
     
     VelocityNumber (1, 1) double = 0
+    
+  end
+  
+  
+  
+  %% DEPENDENT READ-ONLY PROPERTIES
+  properties ( Dependent , SetAccess = {?smms.internal.Body} )
+    
+    JointToParentTransform (4, 4) double
+    
+    ChildToJointTransform  (4, 4) double
+    
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Hidden, SetAccess = {?smms.internal.Body} )
+    
+    JointToParentTpar (7, 1) double = tparzeros()
+    
+    ChildToJointTpar (7, 1) double = tparzeros()
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.JointToParentTransform(obj, v)
+      %% SET.JOINTTOPARENTTRANSFORM
+      
+      
+      
+      obj.JointToParentTpar = tform2tpar(v);
+      
+    end
+    
+    
+    function set.ChildToJointTransform(obj, v)
+      %% SET.CHILDTOJOINTTRANSFORM
+      
+      
+      
+      obj.ChildToJointTpar = tform2tpar(v);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.JointToParentTransform(obj)
+      %% GET.JOINTTOPARENTTRANSFORM
+      
+      
+      
+      v = tpar2tform(obj.JointToParentTpar);
+      
+    end
+    
+    
+    function v = get.ChildToJointTransform(obj)
+      %% GET.CHILDTOJOINTTRANSFORM
+      
+      
+      
+      v = tpar2tform(obj.ChildToJointTpar);
+      
+    end
     
   end
   
