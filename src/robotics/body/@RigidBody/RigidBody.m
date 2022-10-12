@@ -3,10 +3,17 @@ classdef RigidBody < smms.internal.Body
   
   
   
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  %% PUBLIC PROPERTIES
+  properties
         
     Joint (1, 1) = missing
+    
+  end
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(1, eye(3, 3), zeros(3, 1))
     
@@ -37,10 +44,6 @@ classdef RigidBody < smms.internal.Body
       %% RIGIDBODY
       
       
-      
-      narginchk(1, Inf);
-      
-      nargoutchk(0, 1);
       
       obj@smms.internal.Body();
       
@@ -124,17 +127,23 @@ classdef RigidBody < smms.internal.Body
   
   
   
-  %% CONCRETE PROTECTED MIXIN METHODS
-  methods ( Access = {?smms.internal.InternalAccess} )
+  %% DYNAMICS METHODS
+  methods ( Sealed )
     
-    function setupImpl(obj)
-      %% SETUPIMPL
-      
-      
-      
-      obj.SpatialInertiaMatrix = rand(6, 6) - rand();
-      
-    end
+    tau = inverseDynamics(obj, g, eta, etadot, fext)
+    %% INVERSEDYNAMICS
+    
+    
+    vtau = tangentInverseDynamics(obj, g, eta, etadot, fext, vzeta, veta, vetadot, vfext)
+    %% TANGENTINVERSEDYNAMICS
+    
+    
+    Fext = externalForce(obj, fext, g)
+    %% EXTERNALFORCE
+    
+    
+    vFext = tangentExternalForce(obj, fext, g, vzeta)
+    %% TANGENTEXTERNALFORCE
     
   end
   
