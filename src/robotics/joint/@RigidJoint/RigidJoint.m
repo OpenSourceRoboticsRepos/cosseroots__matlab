@@ -1,4 +1,5 @@
-classdef ( Abstract , Hidden ) RigidJoint < Joint
+classdef ( Abstract , Hidden ) RigidJoint < Joint ...
+    & RigidBody
   %% RIGIDJOINT
   
   
@@ -28,6 +29,7 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
       
       
       obj@Joint();
+      obj@RigidBody();
       
     end
     

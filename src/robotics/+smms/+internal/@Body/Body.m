@@ -8,9 +8,14 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
     
     Name (1, :) {mustBeText(Name)} = ''
     
-    SpatialInertiaMatrix (6, 6) double = eye(6, 6)
-    
     Visual (1, :) cell  = cell(1, 0)
+    
+  end
+  
+  
+  
+  %% INTERNAL CACHING PROPERTIES
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
   end
   
@@ -36,6 +41,7 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
       obj.Name = convertStringsToChars(v);
       
     end
+    
     
   end
   
