@@ -1,9 +1,8 @@
 function m = adt(Y)%#codegen
 %% ADT "Anti"-matrix to transpose adjoint of 6-D vector
 % 
-% This function comes in handy when calculating `ady(Y)^T * V` in case Y is a
-% matrix. Then, we can rewrite this as `-adt(V)^T * Y` yielding the same
-% result.
+% This function comes in handy when calculating `ad(Y)^T * V` in case Y is a
+% matrix. Then, we can rewrite this as `-adt(V)^T * Y` yielding the same result.
 %
 % M = ADT(Y) calculates the anti-matrix of the transpose adjoint matrix M of
 % vector Y.
