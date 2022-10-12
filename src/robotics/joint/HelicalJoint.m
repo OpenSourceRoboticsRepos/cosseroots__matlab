@@ -30,8 +30,6 @@ classdef HelicalJoint < FixedAxisJoint
       obj.VelocityNumber = 1;
       obj.Pitch          = 0.1;
       
-      obj.JointAxis = ax;
-      
       setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       
     end

@@ -20,8 +20,6 @@ classdef RevoluteJoint < FixedAxisJoint
       obj.PositionNumber = 1;
       obj.VelocityNumber = 1;
       
-      obj.JointAxis = ax;
-      
       setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
       
     end
