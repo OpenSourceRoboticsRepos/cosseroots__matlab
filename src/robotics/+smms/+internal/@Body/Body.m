@@ -87,11 +87,6 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
       %% RESETIMPL
     end
     
-    
-    function setupImpl(~)
-      %% SETUPIMPL
-    end
-    
   end
   
 end
