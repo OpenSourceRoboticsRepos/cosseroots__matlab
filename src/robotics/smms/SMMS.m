@@ -19,7 +19,7 @@ classdef SMMS < smms.internal.InternalAccess
     NumBody (1, 1) double
     
     % Ground object
-    Ground (1, :) %{mustBeA(Ground, 'Base')} = []
+    Ground (1, 1)
     
     % Cell arrays of all bodies and joints
     Body  (1, :) cell
@@ -38,7 +38,20 @@ classdef SMMS < smms.internal.InternalAccess
     % Map of body index to parent index
     Parent   (1, :) double
     % Map of parent index to child indices
-    Children (:, :) double
+    Children (1, :) cell
+    
+  end
+  
+  
+  
+  %% Internal properties
+  properties ( Access = protected )
+    
+    % Array of each joint's predecessor
+    Predecessor (1, :) double
+    
+    % Array of each joint's successors i.e., its' associated body
+    Successor   (1, :) double
     
   end
   
@@ -86,6 +99,7 @@ classdef SMMS < smms.internal.InternalAccess
       % Parent given either as char or integer
       else
         pname = parent;
+        
       end
       
       % Parent given as char
@@ -110,10 +124,8 @@ classdef SMMS < smms.internal.InternalAccess
       obj.Joint{bid} = body.Joint;
       
       % Update indices
-      obj.Parent(bid)       = pid;
-      if pid > 0
-        obj.Children(pid,bid) = 1;
-      end
+      obj.Predecessor(bid) = pid;
+      obj.Successor(bid)   = bid;
       
       % Create new maps
       obj.PositionMap(bid,:) = obj.PositionNumber + [ 1 , body.Joint.PositionNumber ];
@@ -190,7 +202,30 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       if ~obj.IsSetup
+        % Create "parent" and "children" arrays
+        p = zeros(1, obj.NumBody);
+        c = cell(1, obj.NumBody);
+        
+        % Loop over each joint
+        for ij = 1:obj.NumBody
+          % Set up each joint
+          setup(obj.Joint{ij});
+          
+          % Set its parent index
+          p(ij) = obj.Predecessor(ij);
+          % Set its children indices
+          c{ij} = find(obj.Predecessor == ij);
+          
+        end
+        
+        % Assign parent and children lists
+        obj.Parent   = p;
+        obj.Children = c;
+        
+        % Call tree-specific setup
         setupImpl(obj);
+        
+        % And mark as set-up
         obj.IsSetup = true;
         
       end
@@ -203,7 +238,17 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       
+      % Loop over each joint
+      for ij = 1:obj.NumBody
+        % Reset each joint
+        reset(obj.Joint{ij});
+        
+      end
+      
+      % Call tree-specific reset
       resetImpl(obj);
+      
+      % And mark as no longer set-up
       obj.IsSetup = false;
       
     end
@@ -215,30 +260,21 @@ classdef SMMS < smms.internal.InternalAccess
   %% INTERNAL METHODS
   methods ( Access = protected )
     
-    function setupImpl(obj)
+    function setupImpl(~)
       %% SETUPIMPL
       
       
       
-      % Set up each joint
-      for ib = 1:obj.NumBody
-        setup(obj.Joint{ib});
-      end
-      
     end
     
     
-    function resetImpl(obj)
+    function resetImpl(~)
       %% RESETIMPL
       
       
       
-      % Set up each joint
-      for ib = 1:obj.NumBody
-        reset(obj.Joint{ib});
-      end
-      
     end
+    
     
     function bid = findBodyByHandle(obj, parent)
       %% FINDBODYBYHANDLE
