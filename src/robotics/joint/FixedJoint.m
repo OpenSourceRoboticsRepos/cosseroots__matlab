@@ -20,7 +20,6 @@ classdef FixedJoint < RigidJoint
       obj.VelocityNumber = 0;
       
       setProperties(obj, nargin, varargin{:}, 'Name');
-      init(obj);
       
     end
     
@@ -47,8 +46,8 @@ classdef FixedJoint < RigidJoint
   %% CONCRETE MIXIN METHODS
   methods ( Access = protected )
     
-    function initImpl(obj)
-      %% INITIMPL
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       

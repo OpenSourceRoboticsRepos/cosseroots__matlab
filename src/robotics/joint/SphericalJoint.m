@@ -22,7 +22,6 @@ classdef SphericalJoint < RigidJoint
       obj.VelocityNumber = 3;
       
       setProperties(obj, nargin, varargin{:}, 'Name');
-      init(obj);
       
     end
     
@@ -43,8 +42,8 @@ classdef SphericalJoint < RigidJoint
     end
     
     
-    function initImpl(obj)
-      %% INITMOTIONSUBSPACE
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       

@@ -109,7 +109,6 @@ classdef Rod < ElasticJoint
       obj.SpatialInertiaMatrix = eye(6, 6);
       
       setProperties(obj, nargin, varargin{:}, 'Name');
-      init(obj);
       
     end
     
@@ -130,7 +129,6 @@ classdef Rod < ElasticJoint
       end
       
       obj.SpectralIntegrationOptions = v;
-      init(obj);
       
     end
     
@@ -212,8 +210,8 @@ classdef Rod < ElasticJoint
   %% INTERNAL CONCRETE METHODS
   methods ( Access = protected )
     
-    function initImpl(obj)
-      %% INITIMPL
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       

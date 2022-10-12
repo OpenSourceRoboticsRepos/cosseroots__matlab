@@ -37,8 +37,8 @@ classdef RigidBody < smms.internal.Body
   %% CONCRETE PROTECTED MIXIN METHODS
   methods ( Access = {?smms.internal.InternalAccess} )
     
-    function initImpl(obj)
-      %% INITIMPL
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       

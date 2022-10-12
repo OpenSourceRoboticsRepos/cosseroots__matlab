@@ -38,8 +38,6 @@ classdef ( Abstract , Hidden ) FixedAxisJoint < RigidJoint
       
       obj.JointAxis = mnormcol(v);
       
-      init(obj);
-      
     end
     
   end

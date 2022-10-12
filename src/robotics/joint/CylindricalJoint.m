@@ -49,7 +49,7 @@ classdef CylindricalJoint < FixedAxisJoint
     end
     
     
-    function initImpl(obj)
+    function setupImpl(obj)
       %% INITMOTIONSUBSPACE
       
       

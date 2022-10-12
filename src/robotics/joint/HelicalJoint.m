@@ -36,7 +36,6 @@ classdef HelicalJoint < FixedAxisJoint
       obj.JointAxis = ax;
       
       setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
-      init(obj);
       
     end
     
@@ -66,8 +65,8 @@ classdef HelicalJoint < FixedAxisJoint
     end
     
     
-    function initImpl(obj)
-      %% INITMOTIONSUBSPACE
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       

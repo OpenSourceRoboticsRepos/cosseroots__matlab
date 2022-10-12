@@ -55,6 +55,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
+      setup(obj);
+      
       [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
       
     end
@@ -64,6 +66,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       %% BACKWARD
       
       
+      
+      setup(obj);
       
       [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
       
@@ -75,6 +79,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
+      setup(obj);
+      
       [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
       
     end
@@ -84,6 +90,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       %% TANGENTBACKWARD
       
       
+      
+      setup(obj);
       
       [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
       
@@ -95,6 +103,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
+      setup(obj);
+      
       q = zeros(obj.PositionNumber, 1);
       
     end
@@ -105,6 +115,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
+      setup(obj);
+      
+      % Uniformly distributed random numbers
       q = rand([obj.PositionNumber, 1]);
       
       % Adjust for positions limites if all of them are non-finite
@@ -126,6 +139,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
+      setup(obj);
+      
+      % Normally distributed random numbers
       q = randn([obj.PositionNumber, 1]);
       
       % Adjust for positions limites if all of them are non-finite

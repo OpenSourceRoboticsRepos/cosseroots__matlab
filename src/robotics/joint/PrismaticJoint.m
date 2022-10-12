@@ -26,7 +26,6 @@ classdef PrismaticJoint < FixedAxisJoint
       obj.JointAxis = ax;
       
       setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
-      init(obj);
       
     end
     
@@ -48,8 +47,8 @@ classdef PrismaticJoint < FixedAxisJoint
     end
     
     
-    function initImpl(obj)
-      %% INITMOTIONSUBSPACE
+    function setupImpl(obj)
+      %% SETUPIMPL
       
       
       
