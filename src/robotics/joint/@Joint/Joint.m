@@ -183,7 +183,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       q = rand([obj.PositionNumber, 1]);
       
       % Adjust for positions limites if all of them are non-finite
-      if ~isempty(obj.PositionLimits) && all(~isinf(obj.PositionLimits))
+      if ~isempty(obj.PositionLimits) && all(all(~isinf(obj.PositionLimits)))
         % Interval boundaries
         a = obj.PositionLimits(:,1);
         b = obj.PositionLimits(:,2);
@@ -196,7 +196,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
     end
     
     
-    function q = configurationnRandn(obj)
+    function q = configurationRandn(obj)
       %% CONFIGURATIONRANDN
       
       
@@ -207,7 +207,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       q = randn([obj.PositionNumber, 1]);
       
       % Adjust for positions limites if all of them are non-finite
-      if ~isempty(obj.PositionLimits) && all(~isinf(obj.PositionLimits))
+      if ~isempty(obj.PositionLimits) && all(all(~isinf(obj.PositionLimits)))
         % Interval boundaries
         a = obj.PositionLimits(:,1);
         b = obj.PositionLimits(:,2);
