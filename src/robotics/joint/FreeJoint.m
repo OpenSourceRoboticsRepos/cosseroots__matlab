@@ -14,10 +14,7 @@ classdef FreeJoint < RigidJoint
       obj@RigidJoint();
       
       obj.HomePosition   = tparzeros();
-      obj.PositionLimits = [ ...
-        -Inf(1, 7) ; ...
-        +Inf(1, 7) ; ...
-      ];
+      obj.PositionLimits = [ -Inf(7, 1) , +Inf(7, 1) ];
       
       obj.PositionNumber = 7;
       obj.VelocityNumber = 6;

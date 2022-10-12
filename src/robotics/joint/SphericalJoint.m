@@ -14,10 +14,7 @@ classdef SphericalJoint < RigidJoint
       obj@RigidJoint();
       
       obj.HomePosition   = quatzeros();
-      obj.PositionLimits = [ ...
-        -Inf(1, 4) ; ...
-        +Inf(1, 4) ; ...
-      ];
+      obj.PositionLimits = [ -Inf(4, 1) , +Inf(4, 1) ];
       obj.PositionNumber = 4;
       obj.VelocityNumber = 3;
       

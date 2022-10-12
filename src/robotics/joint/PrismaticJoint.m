@@ -16,10 +16,7 @@ classdef PrismaticJoint < FixedAxisJoint
       obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
       
       obj.HomePosition   = 0.0;
-      obj.PositionLimits = [ ...
-        -0.5 ; ...
-        +0.5 ; ...
-      ];
+      obj.PositionLimits = [ -0.5 , +0.5 ];
       obj.PositionNumber = 1;
       obj.VelocityNumber = 1;
       

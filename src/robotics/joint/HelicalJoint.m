@@ -25,10 +25,7 @@ classdef HelicalJoint < FixedAxisJoint
       obj.JointAxis      = [ 0.0 ; 0.0 ; 1.0 ];
       
       obj.HomePosition   = 0.0;
-      obj.PositionLimits = [ ...
-        -pi ; ...
-        +pi ; ...
-      ];
+      obj.PositionLimits = [ -pi , +pi ];
       obj.PositionNumber = 1;
       obj.VelocityNumber = 1;
       obj.Pitch          = 0.1;
