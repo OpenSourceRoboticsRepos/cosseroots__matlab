@@ -9,7 +9,7 @@ function X = ad(y)%#codegen
 %
 % Outputs:
 %
-%   X                      6x6xN matrix of adjoint operation:
+%   X                       6x6xN matrix of adjoint operation:
 %                             | skew(W) ,      0  |
 %                             | skew(U) , skew(W) |
 
