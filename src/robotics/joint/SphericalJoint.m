@@ -34,7 +34,7 @@ classdef SphericalJoint < RigidJoint
       
       
       
-      q_ = quat2inv(q(1:4,:));
+      q_ = q(1:4,:);
       
       g = quat2tpar(q_);
     

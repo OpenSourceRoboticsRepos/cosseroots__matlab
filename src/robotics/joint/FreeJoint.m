@@ -35,7 +35,7 @@ classdef FreeJoint < RigidJoint
       
       
       
-      q_ = tpar2inv(q(1:7,:));
+      q_ = q(1:7,:);
       
       g = q_;
       

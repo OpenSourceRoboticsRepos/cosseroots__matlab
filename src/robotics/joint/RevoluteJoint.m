@@ -72,7 +72,7 @@ classdef RevoluteJoint < FixedAxisJoint
       
       
       
-      q_ = -q(1,:);
+      q_ = q(1,:);
       
       g = axang2tpar(cat( ...
           1 ...
