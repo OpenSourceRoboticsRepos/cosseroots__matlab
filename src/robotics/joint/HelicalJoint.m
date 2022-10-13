@@ -38,6 +38,42 @@ classdef HelicalJoint < FixedAxisJoint
   
   
   
+  %% STATIC CONSTRUCTORS
+  methods ( Static )
+    
+    function obj = X(varargin)
+      %% X
+      
+      
+      
+      obj = HelicalJoint(varargin{1}, [ 1.0 ; 0.0 ; 0.0 ], varargin{2:end});
+      
+    end
+    
+    
+    function obj = Y(varargin)
+      %% Y
+      
+      
+      
+      obj = HelicalJoint(varargin{1}, [ 0.0 ; 2.0 ; 0.0 ], varargin{2:end});
+      
+    end
+    
+    
+    function obj = Z(varargin)
+      %% Z
+      
+      
+      
+      obj = HelicalJoint(varargin{1}, [ 0.0 ; 0.0 ; 1.0 ], varargin{2:end});
+      
+    end
+    
+  end
+  
+  
+  
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
