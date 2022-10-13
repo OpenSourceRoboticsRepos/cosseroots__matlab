@@ -1,10 +1,10 @@
-function m = Ad(T)%#codegen
+function X = Ad(T)%#codegen
 %% AD Calculate adjoint transformation matrix
 %
-% M = AD(T) calculates adjoint transformation matrix M from homogeneous
+% X = AD(T) calculates adjoint transformation matrix M from homogeneous
 % transformation matrix T.
 %
-% M = AD(G) calculates adjoint transformation matrix M from homogeneous
+% X = AD(G) calculates adjoint transformation matrix M from homogeneous
 % transformation parameters G.
 %
 % Inputs:
@@ -19,7 +19,7 @@ function m = Ad(T)%#codegen
 %
 % Outputs:
 %
-%   M                       6x6xN array of adjoint transformation matrices
+%   X                       6x6xN array of adjoint transformation matrices
 %                             | R           , 0 |
 %                             | skew(P) * R , R |
 
@@ -90,16 +90,15 @@ end
 n = size(T, 3);
 
 % Extract rotations and translations from homogenous transformation parameters
-R =         T(1:3,1:3,:);
-r = permute(T(1:3,4,:), [1, 3, 2]);
+[R, p] = tform2cart(T);
 
 % Initialize adjoint matrix
-m = zeros(6, 6, n);
+X = zeros(6, 6, n);
 
 % Fill content
-m(1:3,1:3,:) = R;
-m(4:6,1:3,:) = pagemult(vec2skew(r), R);
-m(4:6,4:6,:) = R;
+X(1:3,1:3,:) = R;
+X(4:6,1:3,:) = pagemult(vec2skew(p), R);
+X(4:6,4:6,:) = R;
 
 
 end
