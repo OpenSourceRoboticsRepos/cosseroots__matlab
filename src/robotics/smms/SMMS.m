@@ -3,6 +3,15 @@ classdef SMMS < smms.internal.InternalAccess
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Gravity = [ 0 ; 0 ; -1 ];
+    
+  end
+  
+  
+  
   %% PUBLIC DEPENDENT PROPERTIES
   properties ( Dependent )
     
@@ -35,7 +44,7 @@ classdef SMMS < smms.internal.InternalAccess
     % Map of velocity/acceleration indices of each body (row === body)
     VelocityMap (:, 2) double
     
-    % Map of body index to parent index
+    % Map of body index to f index
     Parent   (1, :) double
     % Map of parent index to child indices
     Children (1, :) cell
@@ -52,6 +61,12 @@ classdef SMMS < smms.internal.InternalAccess
     
     % Array of each joint's successors i.e., its' associated body
     Successor   (1, :) double
+    
+    % Forward kinematics block
+    FKB
+    
+    % Inverse dynamics block
+    IDB
     
   end
   
@@ -162,6 +177,16 @@ classdef SMMS < smms.internal.InternalAccess
       
     end
     
+    
+    function set.Gravity(obj, v)
+      %% SET.GRAVITY
+      
+      
+      
+      obj.Gravity = v(:);
+      
+    end
+    
   end
   
   
@@ -201,6 +226,7 @@ classdef SMMS < smms.internal.InternalAccess
       %% SETUP
       
       
+      
       if ~obj.IsSetup
         % Create "parent" and "children" arrays
         p = zeros(1, obj.NumBody);
@@ -221,6 +247,10 @@ classdef SMMS < smms.internal.InternalAccess
         % Assign parent and children lists
         obj.Parent   = p;
         obj.Children = c;
+        
+        % Create all internal algorithm blocks
+        obj.FKB = ForwardKinematicsBlock(obj);
+        obj.IDB = InverseDynamicsBlock(obj);
         
         % Call tree-specific setup
         setupImpl(obj);
@@ -250,6 +280,108 @@ classdef SMMS < smms.internal.InternalAccess
       
       % And mark as no longer set-up
       obj.IsSetup = false;
+      
+    end
+    
+    
+    function Fb = externalForce(obj, bodyname, wrench, q)
+      %% EXTERNALFORCE
+      
+      
+      
+      bid = findBodyByName(obj, bodyname);
+      
+      if bid < 0
+        error('Body not found');
+      end
+      
+      % Transformation from body to world coordinates
+      X = eye(6, 6);
+      
+      % If a configuration was given
+      if nargin > 3
+        % Reconstruct each body's coordinates
+        T = forward(obj, q);
+        
+        % Then calculate the adjoint transformation i -> 0 of the force
+        X = Ad(tform2inv(T(:,:,bid)));
+        
+      end
+      
+      % Initialize outputs
+      Fb = zeros(6, obj.NumBody);
+      
+      % And calculate force on the body
+      Fb(:,bid) = permute( ...
+            pagemult( ...
+                permute( ...
+                    X ...
+                  , [2, 1, 3] ...
+                ) ...
+              , permute( ...
+                  wrench ...
+                , [1, 3, 2] ...
+              ) ...
+            ) ...
+          , [1, 3, 2] ...
+        );
+      
+    end
+    
+    
+    function [T, eta, etadot] = forward(obj, q, qdot, qddot)
+      %% FORWARD
+      
+      
+      
+      narginchk(2, 4);
+      
+      nargoutchk(0, 3);
+      
+      setup(obj);
+      
+      if nargin < 3 || isempty(qdot)
+        qdot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      if nargin < 4 || isempty(qddot)
+        qddot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      % Step through the Forward Kinematics block
+      [T_, eta, etadot] = step(obj.FKB, q, qdot, qddot);
+      
+      % Stack transformation matrices of bodies along the third dimension
+      T = cat(3, T_{:});
+      
+    end
+    
+    
+    function tau = inverseDynamics(obj, q, qdot, qddot, Fext)
+      %% INVERSEDYNAMICS
+      
+      
+      
+      narginchk(2, 5);
+      
+      nargoutchk(0, 1);
+      
+      setup(obj);
+      
+      if nargin < 3 || isempty(qdot)
+        qdot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      if nargin < 4 || isempty(qddot)
+        qddot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      if nargin < 5 || isempty(Fext)
+        Fext = zeros(6, obj.NumBody);
+      end
+      
+      % Step through the Forward Kinematics block
+      tau = step(obj.IDB, q, qdot, qddot, Fext);
       
     end
     
@@ -292,7 +424,7 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       % Default output: not found
-      bid = missing;
+      bid = -1;
       
       % Check if base is requested
       if strcmp(obj.Ground.Name, bname)
