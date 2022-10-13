@@ -100,13 +100,13 @@ for ib = 1:nb
   end
   
   % Transformation: 0 -> 1 -> ... -> parent(i) -> i
-  tB{ib}   = tformmul(tP, tJ{ib});
+  tB{ib} = tformmul(tP, tJ{ib});
   
   % Adjoint transformation: i -> parent(i)
   xJ{ib} = Ad(tform2inv(tJ{ib}));
   
-  % Force transformation: 0 -> 1 -> ... -> parent(i) -> is
-  Xtree{ib}   = xP * Ad(tJ{ib});
+  % Force transformation: 0 -> 1 -> ... -> parent(i) -> i
+  Xtree{ib} = xP * xJ{ib};
   
   % Velocities of body
   vB(:,ib) = xJ{ib} * vP + ...
