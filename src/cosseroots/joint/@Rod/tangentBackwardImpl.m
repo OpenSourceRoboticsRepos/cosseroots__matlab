@@ -174,7 +174,7 @@ vd_ = flip(vd_, 3);
 %% Reconstruction of Backward Projection
 
 % Internal Stresses
-lambda_0 = -F1(:,1);
+lambda_0 = -1 * F1(:,1);
 
 [A, b]      = odeLambda(obj, sout, k_, d_, e_, p_);
 [~, lambda] = odespec({A, b}, sspan, lambda_0, specopts);
@@ -193,7 +193,7 @@ e_(7:end,:) = transpose(qa);
 %% Backward Tangent Propagation
 
 % Variation of Internal Stresses
-vlambda_0 = -vF1;
+vlambda_0 = -1 * vF1;
 
 [A, b]       = odeTangentLambda(obj, sout, k_, d_, e_, vk_, vd_, ve_, p_);
 [~, vlambda] = odespec({A, b}, sspan, vlambda_0, specopts);
