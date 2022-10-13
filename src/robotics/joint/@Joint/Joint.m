@@ -28,11 +28,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   
   
   %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent , SetAccess = {?smms.internal.Body} )
+  properties ( Dependent ) % , SetAccess = {?smms.internal.Body} )
     
     JointToParentTransform (4, 4) double
     
-    ChildToJointTransform  (4, 4) double
+    BodyToJointTransform (4, 4) double
     
   end
   
@@ -41,9 +41,13 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   %% INTERNAL PROPERTIES
   properties ( Hidden, SetAccess = {?smms.internal.Body} )
     
-    JointToParentTpar (7, 1) double = tparzeros()
+    JointToParentTpar      (7, 1) double = tparzeros()
+    ParentToJointTransform (4, 4) double = tformzeros()
+    ParentToJointTpar      (7, 1) double = tparzeros()
     
-    ChildToJointTpar (7, 1) double = tparzeros()
+    BodyToJointTpar       (7, 1) double = tparzeros()
+    JointToBodyTransform  (4, 4) double = tformzeros()
+    JointToBodyTpar       (7, 1) double = tparzeros()
     
   end
   
@@ -57,17 +61,21 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
-      obj.JointToParentTpar = tform2tpar(v);
+      obj.JointToParentTpar      = tform2tpar(v);
+      obj.ParentToJointTpar      = tpar2inv(obj.JointToParentTpar);
+      obj.ParentToJointTransform = tform2inv(v);
       
     end
     
     
-    function set.ChildToJointTransform(obj, v)
-      %% SET.CHILDTOJOINTTRANSFORM
+    function set.BodyToJointTransform(obj, v)
+      %% SET.BODYTOJOINTTRANSFORM
       
       
       
-      obj.ChildToJointTpar = tform2tpar(v);
+      obj.BodyToJointTpar      = tform2tpar(v);
+      obj.JointToBodyTpar      = tpar2inv(obj.BodyToJointTpar);
+      obj.JointToBodyTransform = tform2inv(v);
       
     end
     
@@ -83,17 +91,37 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       
       
-      v = tpar2tform(obj.JointToParentTpar);
+      v = tform2inv(obj.ParentToJointTransform);
       
     end
     
     
-    function v = get.ChildToJointTransform(obj)
-      %% GET.CHILDTOJOINTTRANSFORM
+    function v = get.JointToParentTpar(obj)
+      %% GET.JOINTTOPARENTTPAR
       
       
       
-      v = tpar2tform(obj.ChildToJointTpar);
+      v = tpar2inv(obj.ParentToJointTpar);
+      
+    end
+    
+    
+    function v = get.BodyToJointTransform(obj)
+      %% GET.BODYTOJOINTTRANSFORM
+      
+      
+      
+      v = tform2inv(obj.JointToBodyTransform);
+      
+    end
+    
+    
+    function v = get.BodyToJointTpar(obj)
+      %% GET.BODYTOJOINTTPAR
+      
+      
+      
+      v = tpar2inv(obj.JointToBodyTpar);
       
     end
     
@@ -104,7 +132,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   %% KINEMATICS MHETODS
   methods ( Sealed )
     
-    function [g, eta, etadot] = forward(obj, varargin)
+    function [T, eta, etadot] = forward(obj, varargin)
       %% FORWARD
       
       
@@ -113,21 +141,39 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       [q, qdot, qddot, ~] = validateDynamicsInputs(obj, varargin{:});
       
-      [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+      % Go through the joint
+      [T_, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+      
+      % Calculate transformation from parent frame to joint frame to child frame
+      T = tformmul( ...
+            obj.JointToBodyTransform ...
+          , tformmul( ...
+              T_ ...
+            , obj.ParentToJointTransform ...
+          ) ...
+        );
       
     end
     
     
-    function [F0, Qa] = backward(obj, varargin)
+    function [Fp, Qa] = backward(obj, varargin)
       %% BACKWARD
       
       
       
       setup(obj);
       
-      [q, qdot, qddot, F1] = validateDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, Fb] = validateDynamicsInputs(obj, varargin{:});
       
+      % Transform forces on body in body frame to forces on joint in joint frame
+      F1 = transpose(Ad(obj.JointToBodyTransform)) * Fb;
+      
+      % Project forces through joint
       [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
+      
+      % Transform forces on left side of joint in parent frame to forces on
+      % parent body in parent frame
+      Fp = transpose(Ad(obj.ParentToJointTransform)) * F0;
       
     end
     
@@ -146,16 +192,25 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
     end
     
     
-    function [vF0, vQa] = tangentBackward(obj, varargin)
+    function [vFp, vQa] = tangentBackward(obj, varargin)
       %% TANGENTBACKWARD
       
       
       
       setup(obj);
       
-      [q, qdot, qddot, F1, vq, vqdot, vqddot, vF1] = validateTangentDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateTangentDynamicsInputs(obj, varargin{:});
       
+      % Transform forces on body in body frame to forces on joint in joint frame
+       F1 = transpose(Ad(obj.BodyToJointTransform))   * Fb;
+      vF1 = transpose(Ad(obj.BodyToJointTransform)) * vFb;
+      
+      % Project forces backwards through joint
       [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+      
+      % Transform forces on left side of joint in parent frame to forces on
+      % parent body in parent frame
+      vFp = transpose(Ad(obj.JointToParentTransform)) * vF0;
       
     end
     
