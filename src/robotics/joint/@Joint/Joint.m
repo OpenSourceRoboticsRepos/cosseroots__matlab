@@ -146,10 +146,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       
       % Calculate transformation from parent frame to joint frame to child frame
       T = tformmul( ...
-            obj.JointToBodyTransform ...
+            obj.ParentToJointTransform ...
           , tformmul( ...
               T_ ...
-            , obj.ParentToJointTransform ...
+            , obj.JointToBodyTransform ...
           ) ...
         );
       
@@ -166,14 +166,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       [q, qdot, qddot, Fb] = validateDynamicsInputs(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
-      F1 = transpose(Ad(obj.JointToBodyTransform)) * Fb;
+      F1 = transpose(Ad(obj.BodyToJointTransform)) * Fb;
       
       % Project forces through joint
       [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
       
       % Transform forces on left side of joint in parent frame to forces on
       % parent body in parent frame
-      Fp = transpose(Ad(obj.ParentToJointTransform)) * F0;
+      Fp = transpose(Ad(obj.JointToParentTransform)) * F0;
       
     end
     
@@ -202,7 +202,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
       [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateTangentDynamicsInputs(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
-       F1 = transpose(Ad(obj.BodyToJointTransform))   * Fb;
+       F1 = transpose(Ad(obj.BodyToJointTransform)) * Fb;
       vF1 = transpose(Ad(obj.BodyToJointTransform)) * vFb;
       
       % Project forces backwards through joint
