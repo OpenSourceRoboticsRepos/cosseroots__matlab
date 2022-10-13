@@ -31,7 +31,7 @@ function T = tformzeros(n)%#codegen
 
 % TFORMZEROS()
 % TFORMZEROS(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % TFORMZEROS(___)
 % R = TFORMZEROS(___)
