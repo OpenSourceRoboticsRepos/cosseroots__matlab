@@ -51,7 +51,7 @@ T  = tform(obj, q);
 
 % Force projected through
 F0 = permute(pagemult(permute(Ad(tform2inv(T)), [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
-Qa = transpose(obj.MotionSubspace) * F1;
+Qa = transpose(obj.MotionSubspace) * F0;
 
 
 end
