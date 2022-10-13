@@ -36,8 +36,9 @@ classdef PrismaticJoint < FixedAxisJoint
       %% TPARIMPL
       
       
+      q_ = -q(1,:);
       
-      g = trvec2tpar(obj.JointAxis .* q(1,:));
+      g = trvec2tpar(obj.JointAxis .* q_);
       
     end
     

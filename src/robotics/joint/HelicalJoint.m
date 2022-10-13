@@ -46,7 +46,7 @@ classdef HelicalJoint < FixedAxisJoint
       
       
       
-      q_ = q(1,:);
+      q_ = -q(1,:);
       
       g = tpar( ...
           axang2quat(cat( ...
