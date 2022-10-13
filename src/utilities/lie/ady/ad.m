@@ -1,7 +1,7 @@
-function ad = ad(Y)%#codegen
+function X = ad(y)%#codegen
 %% AD adjoint matrix of a 6-D vector.
 %
-% AD = AD(Y) calculates adjoint matrix AD of vector Y.
+% X = AD(Y) calculates adjoint matrix AD of vector Y.
 %
 % Inputs:
 %
@@ -9,7 +9,7 @@ function ad = ad(Y)%#codegen
 %
 % Outputs:
 %
-%   AD                      6x6xN matrix of adjoint operation:
+%   X                      6x6xN matrix of adjoint operation:
 %                             | skew(W) ,      0  |
 %                             | skew(U) , skew(W) |
 
@@ -38,23 +38,24 @@ function ad = ad(Y)%#codegen
 narginchk(1, 1);
 
 % AD(___)
-% AD = AD(___)
+% X = AD(___)
 nargoutchk(0, 1);
-
-% Count number of variables
-n = size(Y, 2);
 
 
 
 %% Algorithm
 
-W = Y(1:3,:);
-U = Y(4:6,:);
+% Count number of variables
+n = size(y, 2);
 
-ad = zeros(6, 6, n);
-ad(1:3,1:3,:) = vec2skew(W);
-ad(4:6,1:3,:) = vec2skew(U);
-ad(4:6,4:6,:) = ad(1:3,1:3,:);
+W = y(1:3,:);
+U = y(4:6,:);
+
+X = zeros(6, 6, n);
+
+X(1:3,1:3,:) = vec2skew(W);
+X(4:6,1:3,:) = vec2skew(U);
+X(4:6,4:6,:) = X(1:3,1:3,:);
 
 
 end
