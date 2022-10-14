@@ -454,6 +454,78 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
+    %% VALIDATEDYNAMICSINPUTS
+    % 
+    % [Q, QDOT, QDDOT_TAU, F1] = VALIDATEDYNAMICSINPUTS(OBJ)
+    % 
+    % VALIDATEDYNAMICSINPUTS(OBJ, Q)
+    % 
+    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT)
+    % 
+    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
+    % 
+    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    %
+    % Inputs:
+    %
+    %   OBJ                     Description of argument OBJ
+    %
+    % Outputs:
+    %
+    %   OUT1                    Description of argument OUT1
+    % 
+    %   OUT2                    Description of argument OUT2
+    % 
+    %   OUT3                    Description of argument OUT3
+    % 
+    %   OUT4                    Description of argument OUT4
+    
+    
+    [out1, out2, out3, out4, out5, out6, out7, out8] = validateTangentDynamicsInputs(obj, varargin)
+    %% VALIDATETANGENTDYNAMICSINPUTS
+    %
+    % [Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_VTAU, VF1] = VALIDATETANGENTDYNAMICSINPUTS(OBJ)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU)
+    % 
+    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU, VF1)
+    %
+    % Inputs:
+    %
+    %   OBJ                     Description of argument OBJ
+    %
+    % Outputs:
+    %
+    %   OUT1                    Description of argument OUT1
+    % 
+    %   OUT2                    Description of argument OUT2
+    % 
+    %   OUT3                    Description of argument OUT3
+    % 
+    %   OUT4                    Description of argument OUT4
+    % 
+    %   OUT5                    Description of argument OUT5
+    % 
+    %   OUT6                    Description of argument OUT6
+    % 
+    %   OUT7                    Description of argument OUT7
+    % 
+    %   OUT8                    Description of argument OUT8
+    
+    
     function bid = findBodyByHandle(obj, parent)
       %% FINDBODYBYHANDLE
       
