@@ -5,18 +5,18 @@ function tau = stepImpl(obj, q, qdot, qddot, fext)%#codegen
 %
 %   OBJ                     InverseDynamicsBlock object.
 % 
-%   Q                       PxN array of generalized joint positions.
+%   Q                       Px1 array of generalized joint positions.
 % 
-%   QDOT                    VxN array of generalized joint velocities.
+%   QDOT                    Vx1 array of generalized joint velocities.
 % 
-%   QDDOT                   VxN array of generalized joint accelerations.
+%   QDDOT                   Vx1 array of generalized joint accelerations.
 % 
-%   FEXT                    6xBxN array of external forces acting on each body
+%   FEXT                    6xBx1 array of external forces acting on each body
 %                           expressed in base coordinates.
 %
 % Outputs:
 %
-%   TAU                     6xN array of actuation forces needed to achieve the
+%   TAU                     6x1 array of actuation forces needed to achieve the
 %                           given motion.
 
 
@@ -37,8 +37,12 @@ robot = obj.Tree;
 
 % Base configuration: always fixed
 v0 = zeros(6, 1);
-a0 = [ zeros(3, 1) ; -obj.Tree.Gravity ];
+a0 = [ ...
+  zeros(3, 1) ; ...
+  -obj.Tree.Gravity ; ...
+];
 
+% Number of...
 nb = robot.NumBody;
 
 % Spatial transform from body parent(i) to body i
@@ -67,18 +71,25 @@ tau = zeros(size(qdot));
 
 % required by codegen
 for kb = 1:nb
-  tB{kb} = tformzeros();
+  xJ{kb}    = eye(6, 6);
+  tJ{kb}    = eye(4, 4);
   Xtree{kb} = eye(6, 6);
-  xJ{kb} = eye(6, 6);
+  tB{kb}    = eye(4, 4);
 end
 
 % Forward projection
-for ib = 1:nb
+for ib = 1:1:nb
+  % Get joint's position and velocity maps
   a = robot.PositionMap(ib,:);
   b = robot.VelocityMap(ib,:);
   
   % Go through joint: i -> parent(i)
-  [tJ{ib}, vJ(:,ib), aJ(:,ib)] = forward(robot.Body{ib}.Joint, q(a(1):a(2)), qdot(b(1):b(2)), qddot(b(1):b(2)));
+  [tJ{ib}, vJ(:,ib), aJ(:,ib)] = forward( ...
+      robot.Body{ib}.Joint ...
+    , q(a(1):a(2)) ...
+    , qdot(b(1):b(2)) ...
+    , qddot(b(1):b(2)) ...
+  );
   
   % Parent index
   pid = robot.Parent(ib);
@@ -122,6 +133,9 @@ for ib = 1:nb
               , [1, 3, 2] ...
             ) + ...
             + aJ(:,ib);
+  aB(:,ib) = xJ{ib} * aP + ...
+            + ad(vB(:,ib)) * vJ(:,ib) ...
+            + aJ(:,ib);
   
   % Force transformation: 0 -> 1 -> ... -> parent(i) -> i
   Xtree{ib} = xP * Ad(tJ{ib});
@@ -129,8 +143,14 @@ for ib = 1:nb
   % Forces on body
   IB = robot.Body{ib}.SpatialInertiaMatrix;
   f(:,ib) = IB * aB(:,ib) + ...
-          - permute(ad(vB(:,ib)), [2, 1, 3]) * ( IB * vB(:,ib) ) + ...
-          - permute(pagemult(permute(Xtree{ib}, [2, 1, 3]), permute(fext(:,ib), [1, 3, 2])), [1, 3, 2]);
+          - permute( ...
+              ad(vB(:,ib)) ...
+            , [2, 1] ...
+          ) * ( IB * vB(:,ib) ) + ...
+          - permute( ...
+              Xtree{ib} ...
+            , [2, 1, 3] ...
+          ) * fext(:,ib);
   
 end
 
