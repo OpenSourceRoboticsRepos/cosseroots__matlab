@@ -69,7 +69,7 @@ for ib = 1:nb
   a = robot.PositionMap(ib,:);
   b = robot.VelocityMap(ib,:);
   
-  % Go through joint: parent(i) -> i
+  % Go through joint: i -> parent(i)
   [tJ{ib}, vJ(:,ib), aJ(:,ib)] = forward(robot.Body{ib}.Joint, q(a(1):a(2)), qdot(b(1):b(2)), qddot(b(1):b(2)));
   
   % Parent index
@@ -89,10 +89,10 @@ for ib = 1:nb
     
   end
   
-  % Transformation: 0 -> 1 -> ... -> parent(i) -> i
-  tB{ib}   = tformmul(tP, tJ{ib});
+  % Transformation: i -> parent(i) -> ... -> 0
+  tB{ib} = tformmul(tP, tJ{ib});
   
-  % Adjoint transformation: i -> parent(i)
+  % Adjoint transformation: parent(i) -> i
   xJ{ib} = Ad(tform2inv(tJ{ib}));
   
   % Velocities of body
