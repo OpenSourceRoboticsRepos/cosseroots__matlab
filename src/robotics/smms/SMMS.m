@@ -1,4 +1,4 @@
-classdef SMMS < smms.internal.InternalAccess ...
+classdef SMMS < smms.internal.Base ...
     & smms.mixin.Drawable
   %% SMMS
   
@@ -73,11 +73,6 @@ classdef SMMS < smms.internal.InternalAccess ...
   
   
   
-  %% INTERNAL PROPERTIES
-  properties ( Access = private )
-    
-    IsSetup (1, 1) logical = false
-    
   end
   
   
@@ -85,15 +80,17 @@ classdef SMMS < smms.internal.InternalAccess ...
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = SMMS()
+    function obj = SMMS(varargin)
       %% SMMS
       
       
       
-      obj@smms.internal.InternalAccess();
+      obj@smms.internal.Base();
       obj@smms.mixin.Drawable();
       
       obj.Ground = Ground();
+      
+      setProperties(obj, nargin, varargin{:}, 'Name');
       
     end
     
@@ -460,10 +457,6 @@ classdef SMMS < smms.internal.InternalAccess ...
       % Assign parent and children lists
       obj.Parent   = p;
       obj.Children = c;
-      
-      % Create all internal algorithm blocks
-      obj.FKB = ForwardKinematicsBlock(obj);
-      obj.IDB = InverseDynamicsBlock(obj);
       
     end
     
