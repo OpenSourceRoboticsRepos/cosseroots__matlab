@@ -127,6 +127,59 @@ classdef RigidBody < smms.internal.Body
   
   
   
+  %% CONCRETE MIXIN METHODS
+  methods ( Access = protected )
+    
+    function setupImpl(obj)
+      %% SETUPIMPL
+      
+      
+      
+      if ~isempty(obj.Joint)
+        setup(obj.Joint);
+      end
+      
+    end
+    
+    function n = drawNarginImpl(obj)
+      %% DRAWNARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T)
+      n = 1;
+      
+    end
+    
+    
+    function h = drawImpl(obj, ax, T, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % Visual group for the body and its visual shapes
+      h = hgtransform( ...
+          ax ...
+        , 'Tag', obj.Name ...
+        , 'Matrix', T ...
+      );
+      
+      % Loop over all visual shapes
+      for is = 1:numel(obj.Visual)
+        % Draw visual shape
+        hh = draw(obj.Visual{is});
+        
+        % Assign visual shape to the body's transform group
+        set(hh, 'Parent', h);
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
   %% DYNAMICS METHODS
   methods ( Sealed )
     
