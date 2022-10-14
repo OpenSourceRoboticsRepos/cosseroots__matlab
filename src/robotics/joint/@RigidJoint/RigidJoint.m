@@ -38,49 +38,71 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   
   
   
-  %% FINAL PUBLIC METHODS
-  methods ( Sealed )
+  %% SETTERS
+  methods
     
-    function T = tform(obj, q)
-      %% TFORM Calculate the joint's local transformation matrix
-      %
-      % T = TFORM(JOINT, Q) calculates the local joint transformation matrices
-      % from parent/preceeding side to child/suceeding side. It does not take
-      % into account any offsets on either the parent or child side.
-      %
-      % Inputs:
-      %
-      %   Q                 PxN array of joint position values.        
-      %
-      % Outputs:
-      %
-      %   T                 4x4xN array of transformations
+    function set.Mass(obj, v)
+      %% SET.MASS
       
       
       
-      T = tpar2tform(tpar(obj, q));
+      obj.SpatialInertiaMatrix = spatialInertiaMatrix(v, obj.InertiaTensor, obj.CenterOfMass);
       
     end
     
     
-    function g = tpar(obj, q)
-      %% TPAR Calculate the joint's local transformation parameters
-      %
-      % G = TPAR(JOINT, Q) calculates the local joint transformation parameters
-      % from parent/preceeding side to child/suceeding side. It does not take
-      % into account any offsets on either the parent or child side.
-      %
-      % Inputs:
-      %
-      %   Q                 PxN array of joint position values.        
-      %
-      % Outputs:
-      %
-      %   G                 7xN array of transformations
+    function set.InertiaTensor(obj, v)
+      %% SET.INERTIATENSOR
       
       
       
-      g = tparImpl(obj, q);
+      obj.SpatialInertiaMatrix = spatialInertiaMatrix(obj.Mass, v, obj.CenterOfMass);
+      
+    end
+    
+    
+    function set.CenterOfMass(obj, v)
+      %% SET.CENTEROFMASS
+      
+      
+      
+      obj.SpatialInertiaMatrix = spatialInertiaMatrix(obj.Mass, obj.InertiaTensor, v);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Mass(obj)
+      %% GET.MASS
+      
+      
+      
+      v = obj.SpatialInertiaMatrix(6,6);
+      
+    end
+    
+    
+    function v = get.InertiaTensor(obj)
+      %% GET.INERTIATENSOR
+      
+      
+      
+      v = obj.SpatialInertiaMatrix(1:3,1:3);
+      
+    end
+    
+    
+    function v = get.CenterOfMass(obj)
+      %% GET.CENTEROFMASS
+      
+      
+      
+      v = skew2vec(obj.SpatialInertiaMatrix(1:3,4:6)) ./ obj.Mass;
       
     end
     
