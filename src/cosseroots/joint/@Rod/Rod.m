@@ -231,6 +231,17 @@ classdef Rod < ElasticJoint
       Bt_    = transpose(B_);
       BBart_ = transpose(BBar_);
       
+      % Number of strains
+      obj.StrainNumber = sum(obj.AllowedStrain);
+      
+      % Number of generalized coordinates
+      obj.PositionNumber = obj.BasisFunction.DegreesOfFreedom * obj.StrainNumber;
+      obj.VelocityNumber = obj.PositionNumber;
+      
+      % Home position and position limits
+      obj.HomePosition = zeros(obj.PositionNumber, 1);
+      obj.PositionLimits = [ -Inf(obj.PositionNumber, 1) , +Inf(obj.PositionNumber, 1) ];
+      
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix        = reduceMatrix(obj, obj.DampingMatrix);
       obj.ReducedHookeanMatrix        = reduceMatrix(obj, obj.HookeanMatrix);
@@ -239,13 +250,6 @@ classdef Rod < ElasticJoint
       % Reference strain of constrained strains and of free strains
       obj.ReferenceStrainConstrained = BBart_ * obj.ReferenceStrain;
       obj.ReferenceStrainAllowed     = Bt_    * obj.ReferenceStrain;
-      
-      % Number of strains
-      obj.StrainNumber = sum(obj.AllowedStrain);
-      
-      % Number of generalized coordinates
-      obj.PositionNumber = obj.BasisFunction.DegreesOfFreedom * obj.StrainNumber;
-      obj.VelocityNumber = obj.PositionNumber;
       
       % Generalized stiffness and damping matrix for elastic coordinates
       obj.GeneralizedDampingMatrix   = generalizedMatrix(obj, obj.ReducedDampingMatrix, 'ode');
