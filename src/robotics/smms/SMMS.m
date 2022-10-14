@@ -91,7 +91,7 @@ classdef SMMS < smms.internal.InternalAccess
       
       obj@smms.internal.InternalAccess();
       
-      obj.Ground = Base();
+      obj.Ground = Ground();
       
     end
     
