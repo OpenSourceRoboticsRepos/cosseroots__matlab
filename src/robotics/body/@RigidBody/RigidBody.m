@@ -1,4 +1,5 @@
-classdef RigidBody < smms.internal.Body
+classdef RigidBody < smms.internal.Base ...
+    & smms.mixin.Drawable
   %% RIGIDBODY
   
   
@@ -45,7 +46,8 @@ classdef RigidBody < smms.internal.Body
       
       
       
-      obj@smms.internal.Body();
+      obj@smms.internal.Base();
+      obj@smms.mixin.Drawable();
       
       setProperties(obj, nargin, varargin{:}, 'Name');
       
