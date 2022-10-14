@@ -87,8 +87,6 @@ out6 = zeros(nv, nv);
 out7 = zeros(nv, nv);
 out8 = zeros(6, nv);
 
-
-
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q)
 if nargs > 0
   out1 = double(varargin{1});
