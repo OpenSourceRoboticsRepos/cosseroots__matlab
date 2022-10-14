@@ -1,4 +1,5 @@
-classdef SMMS < smms.internal.InternalAccess
+classdef SMMS < smms.internal.InternalAccess ...
+    & smms.mixin.Drawable
   %% SMMS
   
   
@@ -90,6 +91,7 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       obj@smms.internal.InternalAccess();
+      obj@smms.mixin.Drawable();
       
       obj.Ground = Ground();
       
@@ -153,6 +155,70 @@ classdef SMMS < smms.internal.InternalAccess
       obj.PositionNumber = obj.PositionNumber + body.Joint.PositionNumber;
       obj.VelocityNumber = obj.VelocityNumber + body.Joint.VelocityNumber;
       obj.NumBody = obj.NumBody + 1;
+      
+    end
+    
+  end
+  
+  
+  
+  %% CONCRETE MIXIN METHODS
+  methods ( Sealed , Access = protected )
+    
+    function h = drawImpl(obj, ax, q, varargin)
+      %% DRAWIMPL
+      
+      
+      
+      % Group for the whole model
+      h = hggroup(ax, 'Tag', 'SMMS');
+      
+      % Group for bodies and joints
+      hb = hggroup(ax, 'Parent', h, 'Tag', 'Body');
+      hj = hggroup(ax, 'Parent', h, 'Tag', 'Joint');
+      
+      % Number of bodies/joints
+      nb = obj.NumBody;
+      pm = obj.PositionMap;
+      
+      % Reconstruct states of each body
+      T = forward(obj, q);
+      
+      % Loop over each body and plot it
+      for ib = 1:nb
+        % Get parent of object
+        pid = obj.Parent(ib);
+        
+        % Get location of parent object to draw joint at correct location
+        if pid > 0
+          Tp = T(:,:,pid);
+          
+        % No parent, so aligned with ground
+        else
+          Tp = tformzeros();
+          
+        end
+        
+        % Draw joint of body at its parent's position
+        hj_ = draw(obj.Body{ib}.Joint, ax, Tp, q(pm(ib,1):pm(ib,2)));
+        set(hj_, 'Parent', hj);
+        
+        % Draw body at the given position
+        hb_ = draw(obj.Body{ib}, ax, T(:,:,ib));
+        set(hb_, 'Parent', hb);
+        
+      end
+      
+    end
+    
+    
+    function n = drawNarginImpl(obj)
+      %% DRAWNARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, Q)
+      n = 1;
       
     end
     
@@ -435,7 +501,7 @@ classdef SMMS < smms.internal.InternalAccess
       % Default output: not found
       bid = -1;
       
-      % Check if base is requested
+      % Check if ground is requested
       if strcmp(obj.Ground.Name, bname)
         bid = 0;
         return
