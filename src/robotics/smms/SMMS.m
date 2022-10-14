@@ -107,6 +107,9 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       
+      % Ensure body is set up
+      setup(body);
+      
       % Parent given as object handle, so extract its name
       if isa(parent, 'RigidBody')
         pname = parent.Name;
@@ -199,6 +202,8 @@ classdef SMMS < smms.internal.InternalAccess
       
       
       
+      setup(obj);
+      
       % Initialize array
       q = zeros(obj.PositionNumber, 1);
       
@@ -222,72 +227,12 @@ classdef SMMS < smms.internal.InternalAccess
   %% SEALED METHODS
   methods ( Sealed )
     
-    function setup(obj)
-      %% SETUP
-      
-      
-      
-      if ~obj.IsSetup
-        % Create "parent" and "children" arrays
-        p = zeros(1, obj.NumBody);
-        c = cell(1, obj.NumBody);
-        
-        % Loop over each joint
-        for ij = 1:obj.NumBody
-          % Set up each joint
-          setup(obj.Joint{ij});
-          
-          % Set its parent index
-          p(ij) = obj.Predecessor(ij);
-          % Set its children indices
-          c{ij} = find(obj.Predecessor == ij);
-          
-        end
-        
-        % Assign parent and children lists
-        obj.Parent   = p;
-        obj.Children = c;
-        
-        % Create all internal algorithm blocks
-        obj.FKB = ForwardKinematicsBlock(obj);
-        obj.IDB = InverseDynamicsBlock(obj);
-        
-        % Call tree-specific setup
-        setupImpl(obj);
-        
-        % And mark as set-up
-        obj.IsSetup = true;
-        
-      end
-      
-    end
-    
-    
-    function reset(obj)
-      %% RESET
-      
-      
-      
-      % Loop over each joint
-      for ij = 1:obj.NumBody
-        % Reset each joint
-        reset(obj.Joint{ij});
-        
-      end
-      
-      % Call tree-specific reset
-      resetImpl(obj);
-      
-      % And mark as no longer set-up
-      obj.IsSetup = false;
-      
-    end
-    
-    
     function Fb = externalForce(obj, bodyname, wrench, q)
       %% EXTERNALFORCE
       
       
+      
+      setup(obj);
       
       bid = findBodyByName(obj, bodyname);
       
@@ -392,18 +337,49 @@ classdef SMMS < smms.internal.InternalAccess
   %% INTERNAL METHODS
   methods ( Access = protected )
     
-    function setupImpl(~)
+    function setupImpl(obj)
       %% SETUPIMPL
       
       
       
+      % Create "parent" and "children" arrays
+      p = zeros(1, obj.NumBody);
+      c = cell(1, obj.NumBody);
+      
+      % Loop over each joint
+      for ij = 1:obj.NumBody
+        % Set up each joint
+        setup(obj.Joint{ij});
+        
+        % Set its parent index
+        p(ij) = obj.Predecessor(ij);
+        % Set its children indices
+        c{ij} = find(obj.Predecessor == ij);
+        
+      end
+      
+      % Assign parent and children lists
+      obj.Parent   = p;
+      obj.Children = c;
+      
+      % Create all internal algorithm blocks
+      obj.FKB = ForwardKinematicsBlock(obj);
+      obj.IDB = InverseDynamicsBlock(obj);
+      
     end
     
     
-    function resetImpl(~)
+    function resetImpl(obj)
       %% RESETIMPL
       
       
+      
+      % Loop over each joint
+      for ij = 1:obj.NumBody
+        % Reset each joint
+        reset(obj.Joint{ij});
+        
+      end
       
     end
     
