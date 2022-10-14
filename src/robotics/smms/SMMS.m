@@ -63,16 +63,6 @@ classdef SMMS < smms.internal.Base ...
     % Array of each joint's successors i.e., its' associated body
     Successor   (1, :) double
     
-    % Forward kinematics block
-    FKB
-    
-    % Inverse dynamics block
-    IDB
-    
-  end
-  
-  
-  
   end
   
   
@@ -357,7 +347,7 @@ classdef SMMS < smms.internal.Base ...
       end
       
       % Step through the Forward Kinematics block
-      [T_, eta, etadot] = step(obj.FKB, q, qdot, qddot);
+      T_ = SMMSAlgorithms.forward(obj, q, qdot, qddot);
       
       % Stack transformation matrices of bodies along the third dimension
       T = cat(3, T_{:});
@@ -384,7 +374,7 @@ classdef SMMS < smms.internal.Base ...
       qddot = qdot;
       
       % Calculate inverse dynamics
-      tau = inverseDynamics(obj, q, qdot, qddot, zeros(6, obj.NumBody));
+      tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, zeros(6, obj.NumBody));
       
     end
     
@@ -422,7 +412,7 @@ classdef SMMS < smms.internal.Base ...
       end
       
       % Step through the Inverse Dynamics block
-      tau = step(obj.IDB, q, qdot, qddot, fext);
+      tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, fext);
       
     end
     
