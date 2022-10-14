@@ -35,6 +35,11 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
+% Ensure V is a column vector (if given as a vector)
+if isvector(v)
+  v = reshape(v, [], 1);
+end
+
 % Pad array to 3 rows, then extract only the first three rows
 tr = hslice(padarray(v, 3 - size(v, 1), 0, 'post'), 1, 1:3);
 
