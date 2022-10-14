@@ -51,18 +51,22 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     % parent(i) -> joint-left(i)
     % ParentToJointTransform
     Left_TForm     (4, 4) double = tformzeros()
+    Left_Ad        (6, 6) double = eye(6, 6)
     
     % joint-left(i) -> parent(i)
     % JointToParentTransform
     LeftInv_TForm  (4, 4) double = tformzeros()
+    LeftInv_Ad     (6, 6) double = eye(6, 6)
     
     % body(i) -> joint-right(i)
     % BodyToJointTransform
     RightInv_TForm (4, 4) double = tformzeros()
+    RightInv_Ad    (6, 6) double = eye(6, 6)
     
     % joint-right(i) -> body(i)
     % JointToBodyTransform
     Right_TForm    (4, 4) double = tformzeros()
+    Right_Ad       (6, 6) double = eye(6, 6)
     
   end
   
@@ -77,7 +81,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       obj.Left_TForm    = v;
-      obj.LeftInv_TForm = tform2inv(v);
+      obj.LeftInv_TForm = tform2inv(obj.Left_TForm);
+      
+      obj.Left_Ad       = Ad(obj.Left_TForm);
+      obj.LeftInv_Ad    = Ad(obj.LeftInv_TForm);
       
     end
 
@@ -88,7 +95,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       obj.LeftInv_TForm = v;
-      obj.Left_TForm    = tform2inv(v);
+      obj.Left_TForm    = tform2inv(obj.LeftInv_TForm);
+      
+      obj.LeftInv_Ad    = Ad(obj.LeftInv_TForm);
+      obj.Left_Ad       = Ad(obj.Left_TForm);
       
     end
 
@@ -101,6 +111,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       obj.Right_TForm    = v;
       obj.RightInv_TForm = tform2inv(v);
       
+      obj.Right_Ad       = Ad(obj.Right_TForm);
+      obj.RightInv_Ad    = Ad(obj.RightInv_TForm);
+      
     end
 
 
@@ -111,6 +124,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       obj.RightInv_TForm = v;
       obj.Right_TForm    = tform2inv(v);
+      
+      obj.RightInv_Ad    = Ad(obj.RightInv_TForm);
+      obj.Right_Ad       = Ad(obj.Right_TForm);
       
     end
     
@@ -213,14 +229,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       [q, qdot, qddot, Fb] = validateDynamicsInputs(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
-      F1 = transpose(Ad(obj.Right_TForm)) * Fb;
+      F1 = transpose(obj.Right_Ad) * Fb;
       
       % Project forces through joint
       [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
       
       % Transform forces on left side of joint in parent frame to forces on
       % parent body in parent frame
-      Fp = transpose(Ad(obj.Left_TForm)) * F0;
+      Fp = transpose(obj.Left_Ad) * F0;
       
     end
     
@@ -249,15 +265,15 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateTangentDynamicsInputs(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
-       F1 = transpose(Ad(obj.Right_TForm)) * Fb;
-      vF1 = transpose(Ad(obj.Right_TForm)) * vFb;
+       F1 = transpose(obj.Right_Ad) * Fb;
+      vF1 = transpose(obj.Right_Ad) * vFb;
       
       % Project forces backwards through joint
       [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
       
       % Transform forces on left side of joint in parent frame to forces on
       % parent body in parent frame
-      vFp = transpose(Ad(obj.Left_TForm)) * vF0;
+      vFp = transpose(obj.Left_Ad) * vF0;
       
     end
     
