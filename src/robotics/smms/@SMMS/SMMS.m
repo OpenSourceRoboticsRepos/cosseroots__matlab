@@ -343,7 +343,7 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
-    function tau = gravityTorque(obj, q)
+    function tau = gravityTorque(obj, varargin)
       %% GRAVITYTORQUE
       
       
@@ -356,18 +356,16 @@ classdef SMMS < smms.internal.Base ...
       
       setup(obj);
       
-      % Initialize join velocities and joint accelerations
-      ns    = size(q, 2);
-      qdot  = zeros(obj.VelocityNumber, ns, 'like', q);
-      qddot = qdot;
+      % Validate input arguments and create defaults
+      [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
       
       % Calculate inverse dynamics
-      tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, zeros(6, obj.NumBody));
+      tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, fext);
       
     end
     
     
-    function tau = inverseDynamics(obj, q, qdot, qddot, fext)
+    function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       
       
@@ -384,20 +382,8 @@ classdef SMMS < smms.internal.Base ...
       
       setup(obj);
       
-      % INVERSEDYNAMICS(OBJ, Q)
-      if nargin < 3 || isempty(qdot)
-        qdot = zeros(obj.VelocityNumber, 1, 'like', q);
-      end
-      
-      % INVERSEDYNAMICS(OBJ, Q, QDOT)
-      if nargin < 4 || isempty(qddot)
-        qddot = 0 .* qdot;
-      end
-      
-      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
-      if nargin < 5 || isempty(fext)
-        fext = zeros(6, obj.NumBody);
-      end
+      % Validate input arguments and possible create defaults
+      [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
       
       % Step through the Inverse Dynamics block
       tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, fext);

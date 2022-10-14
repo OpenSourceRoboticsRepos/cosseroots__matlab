@@ -56,12 +56,13 @@ nargoutchk(4, 4);
 args  = varargin;
 nargs = numel(args);
 nv    = obj.VelocityNumber;
+nb    = obj.NumBody;
 
 % Initialize outputs
 out1 = obj.HomePosition;
 out2 = zeros(nv, 1);
 out3 = zeros(nv, 1);
-out4 = zeros(6, 1);
+out4 = zeros(6, nb);
 
 % VALIDATEDYNAMICSINPUTS(___, Q)
 if nargs > 0
@@ -69,19 +70,19 @@ if nargs > 0
 end
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT)
-if nargs > 1
+if nargs > 1 && ~isempty(varargin{2})
   out2 = double(varargin{2});
 end
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT)
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU)
-if nargs > 2
+if nargs > 2 && ~isempty(varargin{3})
   out3 = double(varargin{3});
 end
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT, F1)
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU, F1)
-if nargs > 3
+if nargs > 3 && ~isempty(varargin{4})
   out4 = double(varargin{4});
 end
 

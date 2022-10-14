@@ -75,59 +75,58 @@ nargoutchk(8, 8);
 % Local variables
 args  = varargin;
 nargs = numel(args);
+nb    = obj.NumBody;
 nv    = obj.VelocityNumber;
 
 % Initialize outputs
 out1 = obj.HomePosition;
 out2 = zeros(nv, 1);
 out3 = zeros(nv, 1);
-out4 = zeros(6, 1);
+out4 = zeros(6, nb);
 out5 = zeros(np, nv);
 out6 = zeros(nv, nv);
 out7 = zeros(nv, nv);
-out8 = zeros(6, nv);
-
-
+out8 = zeros(6, nv, nb);
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q)
-if nargs > 0
+if nargs > 0 && ~isempty(varargin{1})
   out1 = double(varargin{1});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT)
-if nargs > 1
+if nargs > 1 && ~isempty(varargin{2})
   out2 = double(varargin{2});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT)
-if nargs > 2
+if nargs > 2 && ~isempty(varargin{3})
   out3 = double(varargin{3});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT, F1)
-if nargs > 3
+if nargs > 3 && ~isempty(varargin{4})
   out4 = double(varargin{4});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT, F1, VQ)
-if nargs > 4
+if nargs > 4 && ~isempty(varargin{5})
   out5 = double(varargin{5});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT)
-if nargs > 5
+if nargs > 5 && ~isempty(varargin{6})
   out6 = double(varargin{6});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT,
 % VQDDOT)
-if nargs > 6
+if nargs > 6 && ~isempty(varargin{7})
   out7 = double(varargin{7});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT,
 % VQDDOT, VF1)
-if nargs > 7
+if nargs > 7 && ~isempty(varargin{8})
   out8 = double(varargin{8});
 end
 
