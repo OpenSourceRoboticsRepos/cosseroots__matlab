@@ -46,7 +46,7 @@ nargoutchk(0, 2);
 
 %% Algorithm
 
-% Transformation of joint
+% Local joint transformation: right -> left coordinates
 T  = tform(obj, q);
 
 % Force projected through
