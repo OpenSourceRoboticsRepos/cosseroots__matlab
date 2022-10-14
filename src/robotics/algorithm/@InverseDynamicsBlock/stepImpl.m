@@ -136,6 +136,9 @@ end
 
 % Backward projection
 for ib = nb:-1:1
+  a = robot.PositionMap(ib,:);
+  b = robot.VelocityMap(ib,:);
+  
   % Get parent of body
   pid = robot.Parent(ib);
   
