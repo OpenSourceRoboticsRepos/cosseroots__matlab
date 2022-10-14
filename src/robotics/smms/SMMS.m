@@ -302,31 +302,64 @@ classdef SMMS < smms.internal.InternalAccess
     end
     
     
-    function tau = inverseDynamics(obj, q, qdot, qddot, Fext)
-      %% INVERSEDYNAMICS
+    function tau = gravityTorque(obj, q)
+      %% GRAVITYTORQUE
       
       
       
-      narginchk(2, 5);
+      % GRAVITYTORQUE(OBJ, Q)
+      narginchk(2, 2);
       
+      % GRAVITYTORQUE(OBJ, Q)
       nargoutchk(0, 1);
       
       setup(obj);
       
+      % Initialize join velocities and joint accelerations
+      ns    = size(q, 2);
+      qdot  = zeros(obj.VelocityNumber, ns, 'like', q);
+      qddot = qdot;
+      
+      % Calculate inverse dynamics
+      tau = inverseDynamics(obj, q, qdot, qddot, zeros(6, obj.NumBody));
+      
+    end
+    
+    
+    function tau = inverseDynamics(obj, q, qdot, qddot, fext)
+      %% INVERSEDYNAMICS
+      
+      
+      
+      % INVERSEDYNAMICS(OBJ, Q)
+      % INVERSEDYNAMICS(OBJ, Q, QDOT)
+      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
+      narginchk(2, 5);
+      
+      % INVERSEDYNAMICS(___)
+      % TAU = INVERSEDYNAMICS(___)
+      nargoutchk(0, 1);
+      
+      setup(obj);
+      
+      % INVERSEDYNAMICS(OBJ, Q)
       if nargin < 3 || isempty(qdot)
-        qdot = zeros(obj.VelocityNumber, 1);
+        qdot = zeros(obj.VelocityNumber, 1, 'like', q);
       end
       
+      % INVERSEDYNAMICS(OBJ, Q, QDOT)
       if nargin < 4 || isempty(qddot)
-        qddot = zeros(obj.VelocityNumber, 1);
+        qddot = 0 .* qdot;
       end
       
-      if nargin < 5 || isempty(Fext)
-        Fext = zeros(6, obj.NumBody);
+      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+      if nargin < 5 || isempty(fext)
+        fext = zeros(6, obj.NumBody);
       end
       
-      % Step through the Forward Kinematics block
-      tau = step(obj.IDB, q, qdot, qddot, Fext);
+      % Step through the Inverse Dynamics block
+      tau = step(obj.IDB, q, qdot, qddot, fext);
       
     end
     
