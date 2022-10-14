@@ -1,30 +1,23 @@
-classdef ( Abstract ) Drawable < handle
+classdef ( Abstract ) Drawable < smms.internal.Base
   %% DRAWABLE
   
   
   
   %% PUBLIC PROPERTIES
-  properties ( PartialMatchPriority = 10 )
+  properties ( Dependent )
     
     % Cell array of styling options used during drawing
-    Styling (1, :) cell
+    Styling (1, 1) struct
     
   end
   
   
   
-  %% CONSTRUCTOR METHODS
-  methods
+  %% INTERNAL PROPERTIES
+  properties ( Access = {?smms.internal.Base} )
     
-    function obj = Drawable()
-      %% DRAWABLE
-      
-      
-      
-      % Construct object
-      obj@handle();
-      
-    end
+    % Represent styling as a cell array
+    StylingCell (1, :) cell = cell(1, 0)
     
   end
   
@@ -33,13 +26,13 @@ classdef ( Abstract ) Drawable < handle
   %% PUBLIC DRAWING METHODS
   methods ( Sealed )
     
-    function n = nargin(obj)
-      %% NARGIN
+    function n = drawNargin(obj)
+      %% DRAWNARGIN
       
       
       
       % Call implementation
-      n = narginImpl(obj);
+      n = drawNarginImpl(obj);
       
       % If not implemented, return 0 arguments required
       if isempty(n)
@@ -70,7 +63,7 @@ classdef ( Abstract ) Drawable < handle
       end
       
       % Validate inputs
-      [rargs, kvargs] = validateInputs(obj, args{:});
+      [rargs, kvargs] = drawValidateInputs(obj, args{:});
       
       % Add to current axes
       if ~ishold(cax)
@@ -85,8 +78,8 @@ classdef ( Abstract ) Drawable < handle
       set(hh, 'Parent', pax);
       
       % Style the graphics object
-      sargs = defaultstyle(obj);
-      style(obj, hh, sargs{:}, kvargs{:}, obj.Styling{:});
+      sargs = defaultStyle(obj);
+      style(obj, hh, sargs{:}, obj.StylingCell{:}, kvargs{:});
       
       % Put axes into foreground
       cax.Visible = 'on';
@@ -112,7 +105,7 @@ classdef ( Abstract ) Drawable < handle
       narginchk(1, Inf);
       
       % Get required number of arguments
-      nin = nargin(obj);
+      nin = drawNargin(obj);
       
       % Check we have as much required arguments as we need
       narginchk(2 + nin, Inf);
@@ -131,18 +124,50 @@ classdef ( Abstract ) Drawable < handle
       % Call the underlying style implementation in order to let developers have
       % some freedom over how to process the style arguments
       if nargin > 2
-        styleImpl(obj, h, varargin{:});
+        drawStyleImpl(obj, h, varargin{:});
       end
       
     end
     
     
-    function s = defaultstyle(obj)
+    function s = defaultStyle(obj)
       %% DEFAULTSTYLE
       
       
       
-      s = defaultstyleImpl(obj);
+      s = drawDefaultStyleImpl(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Styling(obj)
+      %% GET.STYLING
+      
+      
+      
+      v = struct(obj.StylingCell{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Styling(obj, v)
+      %% SET.STYLING
+      
+      
+      
+      obj.StylingCell = transpose(cat(2, fieldnames(v), struct2cell(v)));
       
     end
     
@@ -153,8 +178,8 @@ classdef ( Abstract ) Drawable < handle
   %% INTERNAL DRAWING METHODS
   methods ( Sealed, Access = protected )
     
-    function [rargs, kvargs] = validateInputs(obj, varargin)
-      %% VALIDATEINPUTS
+    function [rargs, kvargs] = drawValidateInputs(obj, varargin)
+      %% DRAWVALIDATEINPUTS
       
       
       
@@ -163,18 +188,18 @@ classdef ( Abstract ) Drawable < handle
       kvargs = matlab.graphics.internal.convertStringToCharArgs(kvargs);
       
       % Validate number of inputs
-      validateNumInputs(obj, rargs)
+      drawValidateNumInputs(obj, rargs)
       
     end
     
     
-    function validateNumInputs(obj, rargs)
-      %% VALIDATENUMINPUTS
+    function drawValidateNumInputs(obj, rargs)
+      %% DRAWVALIDATENUMINPUTS
       
       
       
       % Get required number of arguments
-      nin = nargin(obj);
+      nin = drawNargin(obj);
       
       % Check we have enough input arguments
       if numel(rargs) < nin
@@ -195,8 +220,8 @@ classdef ( Abstract ) Drawable < handle
   %% INTERNAL DRAWING IMPLEMENTATION METHODS
   methods ( Access = protected )
     
-    function n = narginImpl(~)
-      %% NARGINIMPL
+    function n = drawNarginImpl(~)
+      %% DRAWNARGINIMPL
       
       
       
@@ -205,8 +230,8 @@ classdef ( Abstract ) Drawable < handle
     end
     
     
-    function styleImpl(~, h, varargin)
-      %% STYLEIMPL
+    function drawStyleImpl(~, h, varargin)
+      %% DRAWSTYLEIMPL
       
       
       
@@ -215,8 +240,8 @@ classdef ( Abstract ) Drawable < handle
     end
     
     
-    function s = defaultstyleImpl(obj)
-      %% DEFAULTSTYLEIMPL
+    function s = drawDefaultStyleImpl(~)
+      %% DRAWDEFAULTSTYLEIMPL
       
       
       
