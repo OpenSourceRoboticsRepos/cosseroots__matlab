@@ -29,14 +29,14 @@ classdef SphericalJoint < RigidJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(~, q)
-      %% TPARIMPL
+    function T = tformImpl(~, q)
+      %% TFORMIMPL
       
       
       
       q_ = q(1:4,:);
       
-      g = quat2tpar(q_);
+      T = quat2tform(q_);
     
     end
     

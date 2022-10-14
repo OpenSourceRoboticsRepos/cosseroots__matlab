@@ -67,14 +67,14 @@ classdef RevoluteJoint < FixedAxisJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(obj, q)
-      %% TPARIMPL
+    function T = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       
       q_ = q(1,:);
       
-      g = axang2tpar(cat( ...
+      T = axang2tform(cat( ...
           1 ...
         , repmat(obj.JointAxis, [1, size(q_, 2)]) ...
         , q_ ...

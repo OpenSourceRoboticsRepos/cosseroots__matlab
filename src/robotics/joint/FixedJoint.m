@@ -30,12 +30,12 @@ classdef FixedJoint < RigidJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(~, q)
-      %% TPARIMPL
+    function T = tformImpl(~, q)
+      %% TFORMIMPL
       
       
       
-      g = tparzeros(size(q, 2));
+      T = tformzeros(size(q, 2));
       
     end
     

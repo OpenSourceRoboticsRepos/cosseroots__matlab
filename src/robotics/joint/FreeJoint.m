@@ -30,14 +30,14 @@ classdef FreeJoint < RigidJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(~, q)
-      %% TPARIMPL
+    function T = tformImpl(~, q)
+      %% TFORMIMPL
       
       
       
       q_ = q(1:7,:);
       
-      g = q_;
+      T = tform(quat2rotm(q_(1:4,:)), trvec(q_(5:7,:)));
       
     end
     

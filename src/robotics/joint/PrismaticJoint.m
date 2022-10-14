@@ -68,13 +68,13 @@ classdef PrismaticJoint < FixedAxisJoint
   methods ( Access = protected )
     
     
-    function g = tparImpl(obj, q)
-      %% TPARIMPL
+    function T = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       q_ = q(1,:);
       
-      g = trvec2tpar(obj.JointAxis .* q_);
+      T = trvec2tform(obj.JointAxis .* q_);
       
     end
     

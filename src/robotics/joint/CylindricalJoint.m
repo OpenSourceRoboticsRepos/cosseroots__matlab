@@ -71,14 +71,14 @@ classdef CylindricalJoint < FixedAxisJoint
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
-    function g = tparImpl(obj, q)
-      %% TPARIMPL
+    function T = tformImpl(obj, q)
+      %% TFORMIMPL
       
       
       
       q_ = q([1,2],:);
       
-      g = tpar( ...
+      T = tform( ...
           axang2quat(cat( ...
               1 ...
             , repmat(obj.JointAxis, 1, size(q, 2)) ...
