@@ -1,4 +1,5 @@
-classdef ( Abstract , Hidden ) Joint < smms.internal.Body
+classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
+    & smms.mixin.Drawable
   %% JOINT
   
   
@@ -326,6 +327,63 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Body
   
   %% INTERNAL FINAL METHODS
   methods ( Sealed, Access = protected )
+    
+    function n = drawNarginImpl(~)
+      %% DRAWNARGINIMPL
+      
+      
+      
+      % DRAW(OBJ, T, Q)
+      n = 2;
+      
+    end
+    
+    
+    function hp = drawImpl(obj, ax, Tp, q)
+      %% DRAWIMPL
+      
+      
+      
+      % Group of components
+      hp = hgtransform( ...
+          ax ...
+        , 'Tag', obj.Name ...
+        , 'Matrix', tformmul(Tp, obj.JointToParentTransform) ...
+      );
+      
+      % Get transformation between left and right side
+      Tj = tform(obj, q);
+      
+      % For now, just draw the two coordinate frames of left and right side
+      Dl = eye(3, 3);
+      [Dr, pr] = tform2cart(Tj);
+      hq = gobjects(3, 2);
+      for id = 1:3
+        % Left side coordinate axis
+        hq(id,1) = quiver3( ...
+            ax ...
+          , 0, 0, 0 ...
+          , Dl(1,id), Dl(2,id), Dl(3,id) ...
+          , 'Color', Dl(id,:) ...
+          , 'LineStyle', '--' ...
+          , 'AutoScale', 'off' ...
+        );
+        
+        hq(id, 2) = quiver3( ...
+            ax ...
+          , pr(1), pr(2), pr(3) ...
+          , Dr(1,id), Dr(2,id), Dr(3,id) ...
+          , 'Color', Dl(id,:) ...
+          , 'LineStyle', '-' ...
+          , 'AutoScale', 'off' ...
+        );
+        
+      end
+      
+      set(hq, 'Parent', hp);
+      
+    end
+    
     
     [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
     %% VALIDATEDYNAMICSINPUTS
