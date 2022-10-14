@@ -1,5 +1,5 @@
-classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
-  %% BODY
+classdef ( Abstract , Hidden ) Base < smms.internal.InternalAccess
+  %% BASE
   
   
   
@@ -8,7 +8,7 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
     
     Name (1, :) {mustBeText(Name)} = ''
     
-    Visual (1, :) cell  = cell(1, 0)
+    Visual (1, :)
     
   end
   
@@ -42,6 +42,19 @@ classdef ( Abstract , Hidden ) Body < smms.internal.InternalAccess
       
     end
     
+    
+    function set.Visual(obj, v)
+      %% SET.VISUAL
+      
+      
+      
+      if ~iscell(v)
+        v = {v};
+      end
+      
+      obj.Visual = v;
+      
+    end
     
   end
   
