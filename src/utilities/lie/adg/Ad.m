@@ -73,7 +73,7 @@ function X = Ad(T)%#codegen
 narginchk(1, 1);
 
 % AD(___)
-% M = AD(___)
+% X = AD(___)
 nargoutchk(0, 1);
 
 
