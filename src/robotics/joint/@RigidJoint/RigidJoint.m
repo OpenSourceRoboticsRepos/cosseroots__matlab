@@ -3,15 +3,6 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   
   
   
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
-     
-    SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(0, zeros(3, 3), zeros(3, 1))
-    
-  end
-  
-  
-  
   %% PUBLIC DEPENDENT PROPERTIES
   properties ( Dependent )
     
@@ -30,6 +21,9 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   
   %% READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
+    
+    % Spatial inertia matrix of joint
+    SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(0, zeros(3, 3), zeros(3, 1))
     
     % Matrix providing the force-subspace mapping
     ForceSubspace (6, :) double
