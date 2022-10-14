@@ -130,7 +130,7 @@ for ib = 1:nb
   IB = robot.Body{ib}.SpatialInertiaMatrix;
   f(:,ib) = IB * aB(:,ib) + ...
           - permute(ad(vB(:,ib)), [2, 1, 3]) * ( IB * vB(:,ib) ) + ...
-          - permute(pagemult(permute(Xtree{ib}, [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
+          - permute(pagemult(permute(Xtree{ib}, [2, 1, 3]), permute(fext(:,ib), [1, 3, 2])), [1, 3, 2]);
   
 end
 
