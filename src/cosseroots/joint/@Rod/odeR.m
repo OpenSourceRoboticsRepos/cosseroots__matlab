@@ -75,7 +75,7 @@ G = hslice(xi, 1, 4:6);
 
 % Build matrices for linear ODE
 A = zeros(3, 3, numel(s));
-b = permute(pagemult(tform2rotm(g), permute(G, [1, 3, 2])), [1, 3, 2]);
+b = permute(pagemult(tpar2rotm(g), permute(G, [1, 3, 2])), [1, 3, 2]);
 
 % Scaling to take ODE boundary and rod length into account
 A = L * A;
@@ -84,7 +84,7 @@ b = L * b;
 % DRDS = ODER(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2trans(g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tpar2trans(g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

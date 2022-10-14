@@ -187,6 +187,9 @@ classdef Rod < ElasticJoint
   %% FINAL KINEMATICS METHODS
   methods ( Sealed , Access = protected )
     
+    T = tformImpl(obj, q)
+      %% TFORMIMPL
+    
     [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot)
       %% FORWARDIMPL
     

@@ -81,7 +81,7 @@ f      = hslice(e, 1, 1:6);
 % fd = value(obj.DistributedForces, s, p.time, k);
 % % Transform into body coordinates?
 % if obj.DistributedForces.IsGlobal
-%   fd = robotics.force.transform(fd, quat2tform(tform2quat(g)));
+%   fd = robotics.force.transform(fd, quat2tpar(tpar2quat(g)));
 % end
 fd = zeros(6, numel(s));
 

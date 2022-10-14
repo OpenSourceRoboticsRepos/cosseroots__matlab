@@ -71,11 +71,8 @@ xi     = hslice(d, 1, 1:6);
 % Extract angular strain from spatial strain
 K = hslice(xi, 1, 1:3);
 
-% Build matrices of quaternion ODE
-A_k = quat2conjmat(padarray(K, 1, 0, 'pre'));
-
 % Build matrices for linear ODE
-A = 1.0 / 2.0 * A_k;
+A = 1.0 / 2.0 * quat2conjmat(padarray(K, 1, 0, 'pre'));
 b = zeros(4, numel(s));
 
 % Scaling to take ODE boundary and rod length into account
@@ -85,7 +82,7 @@ b = L * b;
 % DQDS = ODEQ(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2quat(g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tpar2quat(g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 
