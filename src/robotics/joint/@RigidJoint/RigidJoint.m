@@ -131,13 +131,4 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
       
   end
   
-  
-  
-  %% ABSTRACT INTERNAL METHODS
-  methods ( Abstract , Access = protected )
-    
-    g = tparImpl(obj, q);
-    
-  end
-  
 end
