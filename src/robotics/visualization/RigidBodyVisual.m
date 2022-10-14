@@ -85,33 +85,88 @@ classdef RigidBodyVisual < smms.mixin.Drawable
         h = 1.0;
       end
       
-      % Build vertices
-      v = [ ...
-        -1 , +1 , -1 ; ...
-        +1 , +1 , -1 ; ...
-        +1 , -1 , -1 ; ...
-        -1 , -1 , -1 ; ...
-        -1 , +1 , +1 ; ...
-        +1 , +1 , +1 ; ...
-        +1 , -1 , +1 ; ...
-        -1 , -1 , +1 ; ...
-      ] .* repmat([ w , d , h ] ./ 2, 8, 1);
+      % Create mesh for cuboid
+      [f, v] = meshgen.cuboid([w,d,h]);
       
-      % Build faces
-      f = [ ...
-         1, 2 , 3 ; ...
-         1, 3 , 4 ; ...
-         1, 4 , 8 ; ...
-         1, 5 , 2 ; ...
-         1, 8 , 5 ; ...
-         2, 5 , 6 ; ...
-         2, 6 , 7 ; ...
-         2, 7 , 3 ; ...
-         3, 7 , 8 ; ...
-         3, 8 , 4 ; ...
-         5, 7 , 6 ; ...
-         5, 8 , 7 ; ...
-      ];
+      dfltstylng = struct( ...
+          'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+      );
+      
+      obj = RigidBodyVisual(name, 'Faces', f, 'Vertices', v, 'DefaultStyling', dfltstylng, varargin{:});
+      
+    end
+    
+    
+    function obj = cylinder(name, r, h, varargin)
+      %% CYLINDER
+      
+      
+      
+      % CYLINDER(NAME)
+      % CYLINDER(NAME, RADIUS)
+      % CYLINDER(NAME, RADIUS, HEIGHT)
+      narginchk(1, Inf);
+      
+      % CYLINDER(___)
+      % OBJ = CYLINDER(___)
+      nargoutchk(0, 1);
+      
+      % CYLINDER(NAME)
+      if nargin < 2 || isempty(r)
+        r = 1.0;
+      end
+      
+      % CYLINDER(NAME, RADIUS)
+      if nargin < 3 || isempty(h)
+        h = 1.0;
+      end
+      
+      % Create mesh for cylinder
+      [f, v] = meshgen.cylinder([r, h]);
+      
+      dfltstylng = struct( ...
+          'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
+        , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
+      );
+      
+      obj = RigidBodyVisual(name, 'Faces', f, 'Vertices', v, 'DefaultStyling', dfltstylng, varargin{:});
+      
+    end
+    
+    
+    function obj = ellipsoid(name, rx, ry, rz, varargin)
+      %% ELLIPSOID
+      
+      
+      
+      % ELLIPSOID(NAME)
+      % ELLIPSOID(NAME, RADIUSX)
+      % ELLIPSOID(NAME, RADIUSX, RADIUSY)
+      % ELLIPSOID(NAME, RADIUSX, RADIUSY, RADIUSZ)
+      narginchk(1, Inf);
+      
+      % ELLIPSOID(___)
+      % OBJ = ELLIPSOID(___)
+      nargoutchk(0, 1);
+      
+      % ELLIPSOID(NAME)
+      if nargin < 2 || isempty(rx)
+        rx = 1.0;
+      end
+      
+      % ELLIPSOID(NAME, RADIUSX)
+      if nargin < 3 || isempty(ry)
+        ry = 1.0;
+      end
+      
+      % ELLIPSOID(NAME, RADIUSX, RADIUSY)
+      if nargin < 4 || isempty(rz)
+        rz = 1.0;
+      end
+      
+      % Create mesh for ellipsoid
+      [f, v] = meshgen.ellipsoid([rx, ry, rz]);
       
       dfltstylng = struct( ...
           'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
