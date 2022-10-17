@@ -1,18 +1,18 @@
-function Fn = backward(F, Fc)
-%% BACKWARD Backward kinematics of the RNEA to calculate child forces on parent joint
+function vFn = backward(vF, vFc)
+%% BACKWARD Variation of backward kinematics of the RNEA to calculate child forces on parent joint
 %
-% FN = BACKWARD(F, FC) calculates the new forces FN on a joint given its current
-% forces F and the children's joint forces FC.
+% VFN = BACKWARD(VF, VFC) calculates the new forces variation VFN on a joint
+% given its current forces variation VF and the children's forces variation VFC.
 % 
 % Inputs:
 %
-%   F                       6x1 vector of forces of joint J.
+%   VF                      6xV vector of forces variation of joint J.
 %
-%   FC                      6x1 vector of forces of child joint C.
+%   VFC                     6xV vector of forces variation of child joint C.
 %
 % Outputs:
 %
-%   FN                      6x1 vector of new forces acting on joint J.
+%   FN                      6xV vector of new forces variation acting on joint J.
 
 
 %% File information
@@ -26,7 +26,7 @@ function Fn = backward(F, Fc)
 
 %% Parse arguments
 
-% BACKWARD(FP, FJP)
+% BACKWARD(VFP, VFJP)
 narginchk(2, 2);
 
 % BACKWARD(___)
@@ -37,7 +37,7 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-Fn = F + Fc;
+vFn = vF + vFc;
 
 
 end
