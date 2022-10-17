@@ -32,15 +32,17 @@ function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
 
 %% Algorithm
 
+% Number of...
+nb = robot.NumBody;
+
 % Base configuration: always fixed
+T0 = tformzeros();
+X0 = Ad(T0);
 v0 = zeros(6, 1);
 a0 = [ ...
   zeros(3, 1) ; ...
   -robot.Gravity ; ...
 ];
-
-% Number of...
-nb = robot.NumBody;
 
 % Spatial transform from body parent(i) to body i
 xJ = cell(1, nb);
@@ -74,7 +76,11 @@ for kb = 1:nb
   tB{kb}    = eye(4, 4);
 end
 
-% Forward projection
+
+
+%% Forward Projection
+
+% From base to tip
 for ib = 1:1:nb
   % Get joint's position and velocity maps
   a = robot.PositionMap(ib,:);
@@ -100,8 +106,8 @@ for ib = 1:1:nb
     
   % Parent is base
   else
-    tP = tformzeros();
-    xP = eye(6, 6);
+    tP = T0;
+    xP = X0;
     vP = v0;
     aP = a0;
     
@@ -139,7 +145,11 @@ for ib = 1:1:nb
   
 end
 
-% Backward projection
+
+
+%% Backward Projection
+
+% From tip to base
 for ib = nb:-1:1
   a = robot.PositionMap(ib,:);
   b = robot.VelocityMap(ib,:);
