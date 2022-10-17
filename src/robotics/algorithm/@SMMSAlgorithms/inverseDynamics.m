@@ -3,7 +3,7 @@ function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
 %
 % Inputs:
 %
-%   OBJ                     InverseDynamicsBlock object.
+%   ROBOT                   SMMS robot object.
 % 
 %   Q                       Px1 array of generalized joint positions.
 % 
@@ -11,12 +11,12 @@ function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
 % 
 %   QDDOT                   Vx1 array of generalized joint accelerations.
 % 
-%   FEXT                    6xBx1 array of external forces acting on each body
+%   FEXT                    6xB array of external forces acting on each body
 %                           expressed in base coordinates.
 %
 % Outputs:
 %
-%   TAU                     6x1 array of actuation forces needed to achieve the
+%   TAU                     Vx1 array of actuation forces needed to achieve the
 %                           given motion.
 
 

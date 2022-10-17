@@ -1,7 +1,7 @@
 function [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)%#codegen
 %% VALIDATEDYNAMICSINPUTS
 % 
-% [Q, QDOT, QDDOT_TAU, F1] = VALIDATEDYNAMICSINPUTS(OBJ)
+% [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(OBJ)
 % 
 % VALIDATEDYNAMICSINPUTS(OBJ, Q)
 % 
@@ -9,7 +9,7 @@ function [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)%#codeg
 % 
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
 % 
-% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, FEXT)
 %
 % Inputs:
 %
@@ -42,10 +42,10 @@ function [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)%#codeg
 % VALIDATEDYNAMICSINPUTS(OBJ, Q)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
-% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, FEXT)
 narginchk(1, 5);
 
-% [Q, QDOT, QDDOT_TAU, F1] = VALIDATEDYNAMICSINPUTS(___)
+% [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(___)
 nargoutchk(4, 4);
 
 
@@ -80,8 +80,8 @@ if nargs > 2 && ~isempty(varargin{3})
   out3 = double(varargin{3});
 end
 
-% VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT, F1)
-% VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU, F1)
+% VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT, FEXT)
+% VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU, FEXT)
 if nargs > 3 && ~isempty(varargin{4})
   out4 = double(varargin{4});
 end

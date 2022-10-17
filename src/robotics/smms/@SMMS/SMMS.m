@@ -7,7 +7,8 @@ classdef SMMS < smms.internal.Base ...
   %% PUBLIC PROPERTIES
   properties
     
-    Gravity = [ 0 ; 0 ; -1 ];
+    % Global vector of gravity
+    Gravity (3, 1) double = [ 0 ; 0 ; -1 ];
     
   end
   
@@ -16,7 +17,8 @@ classdef SMMS < smms.internal.Base ...
   %% PUBLIC DEPENDENT PROPERTIES
   properties ( Dependent )
     
-    HomePosition
+    % Vector of all joints' home positions
+    HomePosition (:, 1) double
     
   end
   
@@ -359,7 +361,7 @@ classdef SMMS < smms.internal.Base ...
       % Validate input arguments and create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
       
-      % Calculate inverse dynamics
+      % Call the respective dynamics algorithm
       tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, fext);
       
     end

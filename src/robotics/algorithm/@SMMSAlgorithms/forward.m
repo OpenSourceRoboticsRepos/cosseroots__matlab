@@ -3,7 +3,7 @@ function [tB, vB, aB] = forward(robot, q, qdot, qddot)%#codegen
 %
 % Inputs:
 %
-%   OBJ                     InverseDynamicsBlock object.
+%   ROBOT                   SMMS robot object.
 % 
 %   Q                       Px1 array of generalized joint positions.
 % 
@@ -13,12 +13,12 @@ function [tB, vB, aB] = forward(robot, q, qdot, qddot)%#codegen
 % 
 % Outputs:
 %
-%   TB                      4x4xBx1 array of homogeneous transformation matrices
+%   TB                      4x4xB array of homogeneous transformation matrices
 %                           of each body.
 %
-%   VB                      6xBx1 array of twists of each body.
+%   VB                      6xB array of twists of each body.
 %
-%   AB                      6xBx1 array of twist velocities of each body.
+%   AB                      6xB array of twist velocities of each body.
 
 
 
