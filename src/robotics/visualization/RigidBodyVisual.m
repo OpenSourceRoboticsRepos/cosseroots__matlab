@@ -10,7 +10,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable
     
     Vertices (:, 3) single = zeros(0, 3, 'uint32')
     
-    Tform    (4, 4) double = tformzeros()
+    TForm    (4, 4) double = tformzeros()
     
   end
   
@@ -221,7 +221,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable
       
       
       
-      hp = hgtransform(cax, 'Matrix', obj.Tform);
+      hp = hgtransform(cax, 'Matrix', obj.TForm);
       hp_ = patch('Faces', obj.Faces, 'Vertices', obj.Vertices);
       
       set(hp_, 'Parent', hp);
