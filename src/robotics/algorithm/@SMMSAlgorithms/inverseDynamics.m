@@ -44,19 +44,19 @@ a0 = [ ...
   -robot.Gravity ; ...
 ];
 
-% Spatial transform from body parent(i) to body i
-xJ = cell(1, nb);
 % Spatial transform across joint i, in frame i
-tJ = cell(1, nb);
+tJ = tformzeros(nb);
+% Spatial transform from body parent(i) to body i
+xJ = Ad(tJ);
 % Spatial twists across joint i, in frame i
 vJ = zeros(6, nb);
 % Spatial twist velocities across joint i, in frame i
 aJ = zeros(6, nb);
 
 % Spatial transform from body i to base
-Xtree = cell(1, nb);
+Xtree = Ad(tformzeros(nb));
 % Spatial transform of body i
-tB = cell(1, nb);
+tB = tformzeros(nb);
 % Spatial twists of body i
 vB = zeros(6, nb);
 % Spatial twist velocities of body i
@@ -67,14 +67,6 @@ f = zeros(6, nb);
 
 % Initialize outputs
 tau = zeros(size(qdot));
-
-% required by codegen
-for kb = 1:nb
-  xJ{kb}    = eye(6, 6);
-  tJ{kb}    = eye(4, 4);
-  Xtree{kb} = eye(6, 6);
-  tB{kb}    = eye(4, 4);
-end
 
 
 
@@ -87,7 +79,7 @@ for ib = 1:1:nb
   b = robot.VelocityMap(ib,:);
   
   % Go through joint: i -> parent(i)
-  [tJ{ib}, vJ(:,ib), aJ(:,ib)] = forward( ...
+  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forward( ...
       robot.Body{ib}.Joint ...
     , q(a(1):a(2)) ...
     , qdot(b(1):b(2)) ...
@@ -99,8 +91,8 @@ for ib = 1:1:nb
   
   % Parent is another body
   if pid > 0
-    tP = tB{pid};
-    xP = Xtree{pid};
+    tP = tB(:,:,pid);
+    xP = Xtree(:,:,pid);
     vP = vB(:,pid);
     aP = aB(:,pid);
     
@@ -114,22 +106,22 @@ for ib = 1:1:nb
   end
   
   % Transformation: i -> parent(i) -> ... -> 0
-  tB{ib} = tformmul(tP, tJ{ib});
+  tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
   
   % Adjoint transformation: parent(i) -> i
-  xJ{ib} = Ad(tform2inv(tJ{ib}));
+  xJ(:,:,ib) = Ad(tform2inv(tJ(:,:,ib)));
   
   % Velocities of body
-  vB(:,ib) = xJ{ib} * vP + ...
+  vB(:,ib) = xJ(:,:,ib) * vP + ...
             + vJ(:,ib);
   
   % Accelerations of body
-  aB(:,ib) = xJ{ib} * aP + ...
+  aB(:,ib) = xJ(:,:,ib) * aP + ...
             + ad(vB(:,ib)) * vJ(:,ib) ...
             + aJ(:,ib);
   
   % Force transformation: 0 -> 1 -> ... -> parent(i) -> i
-  Xtree{ib} = xP * Ad(tJ{ib});
+  Xtree(:,:,ib) = xP * Ad(tJ(:,:,ib));
   
   % Forces on body
   IB = robot.Body{ib}.SpatialInertiaMatrix;
@@ -139,7 +131,7 @@ for ib = 1:1:nb
             , [2, 1] ...
           ) * ( IB * vB(:,ib) ) + ...
           - permute( ...
-              Xtree{ib} ...
+              Xtree(:,:,ib) ...
             , [2, 1, 3] ...
           ) * fext(:,ib);
   
