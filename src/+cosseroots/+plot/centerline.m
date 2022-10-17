@@ -109,7 +109,7 @@ hold(ax, 'on');
 g = state2pos(k);
 
 % Extract centerline coordinates
-rs = tform2trans(g);
+rs = tpar2trvec(g);
 
 % Plot centerline
 hg = plot3( ...

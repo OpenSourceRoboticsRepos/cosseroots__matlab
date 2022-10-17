@@ -95,7 +95,7 @@ nj = mdl.NJoints;
 nv = mdl.NV;
 
 % World configuration
- kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
+ kw = RigidBodyState(mdl.World.G0, twistzeros(), -mdl.Gravity);
 vkw = KinematicState(zeros(6, nv));
 
 % Unit kinematic state and unit kinematic variation
@@ -192,7 +192,7 @@ for ij = 1:1:nj
   );
   
   % External force on body from world frame into body frame
-   Fext_ = robotics.force.transform(fext(:,ij), quat2tform(tform2quat(state2pos(kj_{ij}))));
+   Fext_ = robotics.force.transform(fext(:,ij), quat2tpar(tpar2quat(state2pos(kj_{ij}))));
   vFext_ = robotics.force.variation(Fext_     , ang2twist(twist2ang(state2pos(vkj_{ij}))));
   
   % Forces on joint I from the "free-body" forces

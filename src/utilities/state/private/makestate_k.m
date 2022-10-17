@@ -60,7 +60,7 @@ end
 
 % MAKESTATE_K()
 if nargin < 1 || isempty(g)
-  g = tformzero();
+  g = tparzeros();
 end
 
 % Ensure G is a column vector

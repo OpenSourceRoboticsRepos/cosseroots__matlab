@@ -56,12 +56,12 @@ classdef Helical < robotics.joint.rigid.RigidJoint
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, c)
-      %% TFORMIMPL
+    function g = tparImpl(obj, c)
+      %% TPARIMPL
       
       
       
-      g = tform(rotm2quat(rotv2rotm(cat(1, c(1,:), repmat(obj.Axis, [ 1 , size(c, 2) ])))), obj.Pitch * obj.Axis .* c(1,:));
+      g = tpar(rotm2quat(axang2rotm(cat(1, repmat(obj.Axis, [ 1 , size(c, 2) ]), c(1,:)))), obj.Pitch * obj.Axis .* c(1,:));
       
     end
     
@@ -86,10 +86,10 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       % Group for joint's components
-      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tpar2tmat(g));
       
       % Get transformation of right side
-      gj = tform(obj, c);
+      gj = tpar(obj, c);
       
       % Draw pin
       hp = draw(obj.VisualShape.Pin, ax, 'Tag', 'Pin');
@@ -102,7 +102,7 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       set(hp, 'Parent', h);
       
       % Draw bearing
-      hbr = hgtransform(ax, 'Tag', 'BearingTransformation', 'Parent', h, 'Matrix', tform2tmat(gj));
+      hbr = hgtransform(ax, 'Tag', 'BearingTransformation', 'Parent', h, 'Matrix', tpar2tmat(gj));
       hb = draw(obj.VisualShape.Bearing, ax, 'Tag', 'Bearing');
       % Fix XYZ coordinates of vertices to match those of the joint's axis
       set( ...
@@ -119,8 +119,8 @@ classdef Helical < robotics.joint.rigid.RigidJoint
       
       
       
-      set(h, 'Matrix', tform2tmat(g));
-      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tform2tmat(tform(obj, c)));
+      set(h, 'Matrix', tpar2tmat(g));
+      set(findobj(h, 'Tag', 'BearingTransformation'), 'Matrix', tpar2tmat(tpar(obj, c)));
       
     end
     

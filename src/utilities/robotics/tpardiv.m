@@ -1,42 +1,37 @@
-function R = tform2rotm(g)%#codegen
-%% TFORM2ROTM
+function g = tpardiv(g1, g2)
+%% TPARDIV Divide two transformation matrices
 %
-% R = TFORM2ROTM(G)
+% G = TPARDIV(G1, G2) calculates G = G1 * inv(G2)
 %
 % Inputs:
 %
-%   G                       7xN array of homogeneous transformations.
+%   G1                      7xN array of homogeneous transformations.
+% 
+%   G2                      7xM array of homogeneous transformations.
 %
 % Outputs:
 %
-%   ROT                     3x3xN array of rotation matrices.
+%   G                       7xN array of homogeneous transformations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-08-24
 % Changelog:
-%   2022-03-11
+%   2022-08-24
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORM2ROTM(G)
-narginchk(1, 1);
-
-% TFORM2ROTM(___)
-% R = TFORM2ROTM(___)
-nargoutchk(0, 1);
-
 
 
 %% Algorithm
 
-% Extract quaternion and convert to rotation matrix
-R = quat2rotm(tform2quat(g));
+% Simple as that
+g = tmat2tpar(pagemult(tpar2tmat(g1), tpar2tmat(tpar2inv(g2))));
 
 
 end

@@ -1,9 +1,9 @@
-function g = tformrand(n)
-%% TFORMRAND
+function g = tparrand(n)
+%% TPARRAND
 %
-% G = TFORMRAND()
+% G = TPARRAND()
 %
-% G = TFORMRAND(N)
+% G = TPARRAND(N)
 %
 % Inputs:
 %
@@ -35,15 +35,15 @@ function g = tformrand(n)
 
 %% Parse arguments
 
-% TFORMRAND()
-% TFORMRAND(N)
+% TPARRAND()
+% TPARRAND(N)
 narginchk(0, 1);
 
-% TFORMRAND(___)
-% G = TFORMRAND(___)
+% TPARRAND(___)
+% G = TPARRAND(___)
 nargoutchk(0, 1);
 
-% TFORMRAND()
+% TPARRAND()
 if nargin < 1 || isempty(n)
   n = 1;
 end
@@ -52,7 +52,7 @@ end
 
 %% Algorithm
 
-g = tform(quatrand(n), 2 * ( rand(3, n) - 0.5));
+g = tpar(quatrand(n), 2 * ( rand(3, n) - 0.5));
 
 
 end

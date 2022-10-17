@@ -104,7 +104,7 @@ xi     = state2pos(d);
 [K, ~] = cosseroots.kinematics.splitstrain(xi);
 
 % Build matrices of quaternion ODE
-[~, A_k] = quatmat(cat(1, zeros(1, size(K, 2)), K));
+A_k = quat2conjmat(cat(1, zeros(1, size(K, 2)), K));
 
 % Build matrices for linear ODE
 A = 1.0 / 2.0 * A_k;
@@ -117,7 +117,7 @@ b = L * b;
 % DQDS = Q(___)
 if nargout < 2
   % Compose right hand side of ODE
-  A = permute(pagemult(A, permute(tform2quat(g), [1, 3, 2])), [1, 3, 2]) + b;
+  A = permute(pagemult(A, permute(tpar2quat(g), [1, 3, 2])), [1, 3, 2]) + b;
 
 end
 

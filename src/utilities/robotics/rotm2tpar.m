@@ -1,11 +1,11 @@
-function g = mat2tform(m)%#codegen
-%% MAT2TFORM Turn homogeneous transformation matrix into homogeneous transformation
+function g = rotm2tpar(R)%#codegen
+%% ROTM2TPAR
 %
-% G = MAT2TFORM(M)
+% G = ROTM2TPAR(R)
 %
 % Inputs:
 %
-%   M                       4x4xN array of homogeneous transformation matrices.
+%   R                       3x3xN array of rotation matrices.
 %
 % Outputs:
 %
@@ -24,22 +24,19 @@ function g = mat2tform(m)%#codegen
 
 %% Parse arguments
 
-% MAT2TFORM(M)
+% ROTM2TPAR(R)
 narginchk(1, 1);
 
-% MAT2TFORM(___)
-% G = MAT2TFORM(___)
+% ROTM2TPAR(___)
+% G = ROTM2TPAR(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Just stack quaternions and translations
-g = [ ...
-  rotm2quat(g([1,2,3],[1,2,3],:)) ; ...
-  permute(g([1,2,3],4,:), [1, 3, 2]) ; ...
-];
+% Dispatch
+g = quat2tpar(rotm2quat(R));
 
 
 end

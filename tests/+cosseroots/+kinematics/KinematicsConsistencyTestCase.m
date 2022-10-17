@@ -19,17 +19,17 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
   properties ( MethodSetupParameter )
     
     g = { ...
-        tformzero() ...
-      , tformrand() ...
+        tparzeros() ...
+      , tparrand() ...
     }
     
     eta = { ...
-        twistzero() ...
+        twistzeros() ...
       , twistrand() ...
     }
     
     etadot = { ...
-        twistzero() ...
+        twistzeros() ...
       , twistrand() ...
     }
     
@@ -124,8 +124,8 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       assertThat(obj, ks, HasSize([19, 1]));
       assertThat(obj, ki, HasSize([19, 1]));
       
-      assertThat(obj, state2pos(ks) , IsEqualTo(state2pos(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, state2vel(ks)   , IsEqualTo(state2vel(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2pos(ks), IsEqualTo(state2pos(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(ks), IsEqualTo(state2vel(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       assertThat(obj, state2acc(ks), IsEqualTo(state2acc(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end
@@ -179,8 +179,8 @@ classdef KinematicsConsistencyTestCase < cosseroots.kinematics.CosserootsKinemat
       assertThat(obj, ks, HasSize([19, ns_]));
       assertThat(obj, ki, HasSize([19, ns_]));
       
-      assertThat(obj, state2pos(ks) , IsEqualTo(state2pos(ki) , 'Within', AbsoluteTolerance(5 * 1e-6)));
-      assertThat(obj, state2vel(ks)   , IsEqualTo(state2vel(ki)   , 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2pos(ks), IsEqualTo(state2pos(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
+      assertThat(obj, state2vel(ks), IsEqualTo(state2vel(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       assertThat(obj, state2acc(ks), IsEqualTo(state2acc(ki), 'Within', AbsoluteTolerance(5 * 1e-6)));
       
     end

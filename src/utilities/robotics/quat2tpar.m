@@ -1,13 +1,11 @@
-function g = tformunit(n)%#codegen
-%% TFORMUNIT Create unit homogeneous transformations.
+function g = quat2tpar(q)%#codegen
+%% QUAT2TPAR
 %
-% G = TFORMUNIT() creates a unit homogeneous transformation.
-%
-% TFORMUNIT(N) creates N unit homogeneous transformations.
+% G = QUAT2TPAR(Q)
 %
 % Inputs:
 %
-%   N                       Scalar entry.
+%   Q                       4xN array of quaternions.
 %
 % Outputs:
 %
@@ -26,25 +24,22 @@ function g = tformunit(n)%#codegen
 
 %% Parse arguments
 
-% TFORMUNIT()
-% TFORMUNIT(N)
-narginchk(0, 1);
+% QUAT2TPAR(Q)
+narginchk(1, 1);
 
-% TFORMUNIT(___)
-% G = TFORMUNIT(___)
+% QUAT2TPAR(___)
+% G = QUAT2TPAR(___)
 nargoutchk(0, 1);
-
-% TFORMUNIT()
-if nargin < 1 || isempty(n)
-  n = 1;
-end
 
 
 
 %% Algorithm
 
+% Ensure Q is a column vector
+q = reshape(q, 4, []);
+
 % Dispatch
-g = tform(repmat(quatunit(), 1, n), zeros(3, n));
+g = tpar(q, zeros(3, size(q, 2)));
 
 
 end

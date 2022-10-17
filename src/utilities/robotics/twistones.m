@@ -1,9 +1,9 @@
-function w = twistunit(n)%#codegen
-%% TWISTUNIT Create a unit twist i.e., a twist of all ones
+function w = twistones(n)%#codegen
+%% TWISTONES Create a unit twist i.e., a twist of all ones
 %
-% W = TWISTUNIT() creates a 6D unit twist i.e., a 6x1 vector of all ones.
+% W = TWISTONES() creates a 6D unit twist i.e., a 6x1 vector of all ones.
 %
-% W = TWISTUNITS(N) creates a N 6x1 unit twist vectors i.e., a 6xN unit twist
+% W = TWISTONES(N) creates a N 6x1 unit twist vectors i.e., a 6xN unit twist
 % array.
 %
 % Inputs:
@@ -31,15 +31,15 @@ function w = twistunit(n)%#codegen
 
 %% Parse arguments
 
-% TWISTUNIT()
-% TWISTUNIT(N)
+% TWISTONES()
+% TWISTONES(N)
 narginchk(0, 1);
 
-% TWISTUNIT(___)
-% W = TWISTUNIT(___)
+% TWISTONES(___)
+% W = TWISTONES(___)
 nargoutchk(0, 1);
 
-% TWISTUNIT()
+% TWISTONES()
 if nargin < 1 || isempty(n)
   n = 1;
 end
@@ -47,8 +47,6 @@ end
 
 
 %% Algorithm
-
-warning('You used `TWISTUNIT`. Are you sure you did not intent do use `TWISTZERO`?');
 
 w = ones(6, n);
 

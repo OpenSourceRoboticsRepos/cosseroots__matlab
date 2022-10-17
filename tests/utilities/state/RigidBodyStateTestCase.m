@@ -7,7 +7,7 @@ classdef RigidBodyStateTestCase < matlab.unittest.TestCase
   properties ( TestParameter )
     
     % Kinematics
-    g      = { tformrand() , tformrand(13) }
+    g      = { tparrand()  , tparrand(13) }
     eta    = { twistrand() , twistrand(13) }
     etadot = { twistrand() , twistrand(13) }
     

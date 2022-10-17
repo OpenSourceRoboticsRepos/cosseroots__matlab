@@ -115,7 +115,7 @@ ns = numel(s) - 1;
 nf = size(v, 1);
 
 % Reconstruct path of rod
-[R, p] = tform2cart(state2pos(k));
+[R, p] = tpar2cart(state2pos(k));
 
 % Sweep vertices along the path
 xyz = sweep3(v, p, R);

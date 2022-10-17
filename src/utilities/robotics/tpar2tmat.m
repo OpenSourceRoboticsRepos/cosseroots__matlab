@@ -1,7 +1,7 @@
-function m = tform2tmat(g)%#codegen
-%% TFORM2TMAT Convert homogeneous transformation to its matrix form
+function m = tpar2tmat(g)%#codegen
+%% TPAR2TMAT Convert homogeneous transformation to its matrix form
 %
-% M = TFORM2TMAT(G)
+% M = TPAR2TMAT(G)
 %
 % Inputs:
 %
@@ -26,11 +26,11 @@ function m = tform2tmat(g)%#codegen
 
 %% Parse arguments
 
-% TFORM2TMAT(G)
+% TPAR2TMAT(G)
 narginchk(1, 1);
 
-% TFORM2TMAT(___)
-% M = TFORM2TMAT(___)
+% TPAR2TMAT(___)
+% M = TPAR2TMAT(___)
 nargoutchk(0, 1);
 
 
@@ -44,8 +44,8 @@ g = reshape(g, 7, []);
 nn = size(g, 2);
 
 % Get rotation matrix and positions
-R = tform2rotm(g);
-p = tform2trans(g);
+R = tpar2rotm(g);
+p = tpar2trvec(g);
 
 % Build matrix
 m = zeros(4, 4, nn);

@@ -1,4 +1,4 @@
-function w = twistzero(n)%#codegen
+function w = twistzeros(n)%#codegen
 %% TWISTZERO
 %
 % Inputs:
@@ -22,15 +22,15 @@ function w = twistzero(n)%#codegen
 
 %% Parse arguments
 
-% TWISTZERO()
-% TWISTZERO(N)
+% twistzeros()
+% twistzeros(N)
 narginchk(0, 1);
 
-% TWISTZERO(___)
-% W = TWISTZERO(___)
+% twistzeros(___)
+% W = twistzeros(___)
 nargoutchk(0, 1);
 
-% TWISTZERO()
+% twistzeros()
 if nargin < 1 || isempty(n)
   n = 1;
 end

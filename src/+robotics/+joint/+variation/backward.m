@@ -90,7 +90,7 @@ q_    = state2pos(q);
 vq_   = state2pos(vq);
 
 % Transformation of joint
-g     = tform(joint, q_);
+g     = tpar(joint, q_);
 
 % Variation of geometric transformation
 vzeta = S * vq_;

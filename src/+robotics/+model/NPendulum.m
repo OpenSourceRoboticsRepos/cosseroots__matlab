@@ -34,10 +34,10 @@ classdef NPendulum < robotics.model.Model
         end
         
         % Transformation of joint WRT to parent's body
-        gt = tformzero();
+        gt = tparzeros();
         
         % Transformation of joint to body
-        gb = trans2tform( ...
+        gb = trans2tpar( ...
             0.5 * diag([ bodies{in}.VisualShape.Width , bodies{in}.VisualShape.Depth , bodies{in}.VisualShape.Height ]) * egt ...
         );
         
@@ -49,7 +49,7 @@ classdef NPendulum < robotics.model.Model
         else
           joints{in} = robotics.joint.rigid.RevoluteY();
           % Transformation of joint to parent's body
-          gt = trans2tform( ...
+          gt = trans2tpar( ...
               1.0 * diag([ bodies{p}.VisualShape.Width , bodies{p}.VisualShape.Depth , bodies{p}.VisualShape.Height ]) * egt ...
           );
           

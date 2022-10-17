@@ -1,7 +1,7 @@
-function q = tform2quat(g)%#codegen
-%% TFORM2QUAT
+function [R, p] = tpar2cart(g)%#codegen
+%% TPAR2CART
 %
-% Q = TFORM2QUAT(G)
+% [R, P] = TPAR2CART(G)
 %
 % Inputs:
 %
@@ -9,40 +9,36 @@ function q = tform2quat(g)%#codegen
 %
 % Outputs:
 %
-%   Q                       4xN array of quaternions.
+%   R                       3x3xN array of rotation matrices.
+%
+%   P                       3xN array of translation vectors.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-06
+% Date: 2022-08-12
 % Changelog:
-%   2022-09-06
-%       * Remove persistent indices array in favor of faster inline colon
-%       operator
-%   2022-08-05
-%       * Use `HSLICE` in order to preserve array dimensionality
-%   2022-03-11
+%   2022-08-12
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORM2QUAT(G)
+% TPAR2CART(G)
 narginchk(1, 1);
 
-% TFORM2QUAT(___)
-% Q = TFORM2QUAT(___)
-nargoutchk(0, 1);
+% [R, P] = TPAR2CART(___)
+nargoutchk(2, 2);
 
 
 
 %% Algorithm
 
-% Just extract quaternions
-q = hslice(g, 1, 1:4);
-
+% Dispatch
+R = tpar2rotm(g);
+p = tpar2trvec(g);
 
 
 end

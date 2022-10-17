@@ -83,7 +83,7 @@ q = double(q);
 nj = mdl.NJoints;
 
 % World configuration
-kw = RigidBodyState(mdl.World.G0, twistzero(), -mdl.Gravity);
+kw = RigidBodyState(mdl.World.G0, twistzeros(), -mdl.Gravity);
 k0 = RigidBodyState();
 
 % Array of joint kinematics states KJ and of joint kinematic transformations KL

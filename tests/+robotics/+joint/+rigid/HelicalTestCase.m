@@ -25,7 +25,7 @@ classdef HelicalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = 0.00;
       
       draw(joint, t, g, q);
@@ -39,7 +39,7 @@ classdef HelicalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = pi / 2;
       
       draw(joint, t, g, q);
@@ -53,7 +53,7 @@ classdef HelicalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = 0.00;
       
       draw(joint, t, g, q);
@@ -67,7 +67,7 @@ classdef HelicalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = pi / 2;
       
       draw(joint, t, g, q);

@@ -124,7 +124,7 @@ end
 % Calculate only body forces on joints
 for ij = 1:1:nj
   % External force on body in body frame
-   Fext_ = robotics.force.transform(fext(:,ij), quat2tform(tform2quat(state2pos(kj_{ij}))));
+   Fext_ = robotics.force.transform(fext(:,ij), quat2tpar(tpar2quat(state2pos(kj_{ij}))));
   vFext_ = robotics.force.variation(Fext_     , ang2twist(twist2ang(vk2zeta(vkj_{ij}))));
   
   % Force on joint

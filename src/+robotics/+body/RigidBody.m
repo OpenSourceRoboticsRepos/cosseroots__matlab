@@ -71,7 +71,7 @@ classdef RigidBody < robotics.body.Body ...
       set(hh, 'Parent', h);
       
       % Translate visual shape to its position
-      set(h, 'Matrix', tform2tmat(g));
+      set(h, 'Matrix', tpar2tmat(g));
       
     end
     
@@ -82,7 +82,7 @@ classdef RigidBody < robotics.body.Body ...
       
       
       % Translate visual shape to the center of the body
-      set(h, 'Matrix', tform2tmat(g));
+      set(h, 'Matrix', tpar2tmat(g));
       
     end
     

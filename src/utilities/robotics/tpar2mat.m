@@ -1,7 +1,7 @@
-function [R, p] = tform2cart(g)%#codegen
-%% TFORM2CART
+function m = tpar2mat(g)%#codegen
+%% TPAR2MAT Convert homogeneous transformation to its matrix form
 %
-% [R, P] = TFORM2CART(G)
+% M = TPAR2MAT(G)
 %
 % Inputs:
 %
@@ -9,36 +9,37 @@ function [R, p] = tform2cart(g)%#codegen
 %
 % Outputs:
 %
-%   R                       3x3xN array of rotation matrices.
-%
-%   P                       3xN array of translation vectors.
+%   M                       4x4xN array of homogeneous transformation matrices.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-12
+% Date: 2022-03-18
 % Changelog:
-%   2022-08-12
+%   2022-03-18
+%       * Add deprecation notice
+%   2022-03-11
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORM2CART(G)
+% TPAR2MAT(G)
 narginchk(1, 1);
 
-% [R, P] = TFORM2CART(___)
-nargoutchk(2, 2);
+% TPAR2MAT(___)
+% M = TPAR2MAT(___)
+nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Dispatch
-R = tform2rotm(g);
-p = tform2trans(g);
+warning('COSSEROOTS:DeprecatedFunction', 'Warning, you are using a deprecated function. Please use ''tpar2tmat'' instead of ''tpar2mat''.');
+
+m = tpar2tmat(g);
 
 
 end

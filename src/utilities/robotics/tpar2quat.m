@@ -1,22 +1,27 @@
-function g = trans2tform(p)%#codegen
-%% TRANS2TFORM
+function q = tpar2quat(g)%#codegen
+%% TPAR2QUAT
 %
-% G = TRANS2TFORM(P)
+% Q = TPAR2QUAT(G)
 %
 % Inputs:
 %
-%   P                       3xN array of translation vectors.
+%   G                       7xN array of homogeneous transformations.
 %
 % Outputs:
 %
-%   G                       7xN array of homogeneous transformations.
+%   Q                       4xN array of quaternions.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-09-06
 % Changelog:
+%   2022-09-06
+%       * Remove persistent indices array in favor of faster inline colon
+%       operator
+%   2022-08-05
+%       * Use `HSLICE` in order to preserve array dimensionality
 %   2022-03-11
 %       * Initial release
 
@@ -24,22 +29,20 @@ function g = trans2tform(p)%#codegen
 
 %% Parse arguments
 
-% TRANS2TFORM(P)
+% TPAR2QUAT(G)
 narginchk(1, 1);
 
-% TRANS2TFORM(___)
-% G = TRANS2TFORM(___)
+% TPAR2QUAT(___)
+% Q = TPAR2QUAT(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Ensure P is a column vector
-p = reshape(p, 3, []);
+% Just extract quaternions
+q = hslice(g, 1, 1:4);
 
-% Create the transformations
-g = tform(repmat(quatunit(), 1, size(p, 2)), p);
 
 
 end

@@ -193,7 +193,7 @@ vd_10 = flip(vd_01, 3);
 %% Forward Projection
 
 % Initialization of states on the forward abscissae
-k_01 = repmat([ tformzero() ; twistzero() ; twistzero() ], [ 1 , nn ]);
+k_01 = repmat([ tparzeros() ; twistzeros() ; twistzeros() ], [ 1 , nn ]);
 % Initial values of states on the forward abscissae
 k_01_0 = k(:,1);
 
@@ -202,7 +202,7 @@ k_01_0 = k(:,1);
 [~, Q] = odespec( ...
     {A, b} ...
   , sspan_01 ...
-  , tform2quat(state2pos(k_01_0)) ...
+  , tpar2quat(state2pos(k_01_0)) ...
   , specopts ...
 );
 k_01(1:4,:) = quatnormalized(transpose(Q));
@@ -212,7 +212,7 @@ k_01(1:4,:) = quatnormalized(transpose(Q));
 [~, r] = odespec( ...
     {A, b} ...
   , sspan_01 ...
-  , tform2trans(state2pos(k_01_0)) ...
+  , tpar2trvec(state2pos(k_01_0)) ...
   , specopts ...
 );
 k_01(5:7,:) = transpose(r);
@@ -245,7 +245,7 @@ k_01(14:19,:) = transpose(etadot);
 g1 = state2pos(k_01(:,end));
 
 % Calculate distal force F1 in body frame
-F1 = robotics.force.transform(f1(:,1), quat2tform(tform2quat(g1)));
+F1 = robotics.force.transform(f1(:,1), quat2tpar(tpar2quat(g1)));
 
 % State of backward kinematics and of backward efforts
 k_10 = flip(k_01, 2);
@@ -325,7 +325,7 @@ vg1 = state2pos(vk_01(:,:,end));
 vzeta1 = ang2twist(twist2ang(vg1));
 
 % Transform global force into local frame as well as its global variation
-vF1 = robotics.force.transform(vf1, quat2tform(tform2quat(g1)));
+vF1 = robotics.force.transform(vf1, quat2tpar(tpar2quat(g1)));
 
 % Calculate variation of distal force F1 in body frame and add transformation of
 % explicit variation into local frame

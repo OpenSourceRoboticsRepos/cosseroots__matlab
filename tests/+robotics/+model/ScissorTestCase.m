@@ -13,7 +13,7 @@ classdef ScissorTestCase < robotics.model.ModelTestCase
       
       m = robotics.model.Scissor();
       t = 0.0;
-      q = initialState(mdl);
+      q = initialState(m);
       
       draw(m, t, q);
       

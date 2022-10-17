@@ -1,11 +1,11 @@
-function g = rotm2tform(R)%#codegen
-%% ROTM2TFORM
+function g = trans2tpar(p)%#codegen
+%% TRANS2TPAR
 %
-% G = ROTM2TFORM(R)
+% G = TRANS2TPAR(P)
 %
 % Inputs:
 %
-%   R                       3x3xN array of rotation matrices.
+%   P                       3xN array of translation vectors.
 %
 % Outputs:
 %
@@ -24,19 +24,22 @@ function g = rotm2tform(R)%#codegen
 
 %% Parse arguments
 
-% ROTM2TFORM(R)
+% TRANS2TPAR(P)
 narginchk(1, 1);
 
-% ROTM2TFORM(___)
-% G = ROTM2TFORM(___)
+% TRANS2TPAR(___)
+% G = TRANS2TPAR(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Dispatch
-g = quat2tform(rotm2quat(R));
+% Ensure P is a column vector
+p = reshape(p, 3, []);
+
+% Create the transformations
+g = tpar(repmat(quatzeros(), 1, size(p, 2)), p);
 
 
 end

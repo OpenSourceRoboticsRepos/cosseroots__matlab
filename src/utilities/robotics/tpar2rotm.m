@@ -1,7 +1,7 @@
-function p = tform2trans(g)%#codegen
-%% TFORM2TRANS
+function R = tpar2rotm(g)%#codegen
+%% TPAR2ROTM
 %
-% P = TFORM2TRANS(G)
+% R = TPAR2ROTM(G)
 %
 % Inputs:
 %
@@ -9,19 +9,14 @@ function p = tform2trans(g)%#codegen
 %
 % Outputs:
 %
-%   P                       3xN array of translation vectors.
+%   ROT                     3x3xN array of rotation matrices.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-06
+% Date: 2022-03-11
 % Changelog:
-%   2022-09-06
-%       * Remove persistent indices array in favor of faster inline colon
-%       operator
-%   2022-08-05
-%       * Use `HSLICE` in order to preserve array dimensionality
 %   2022-03-11
 %       * Initial release
 
@@ -29,19 +24,19 @@ function p = tform2trans(g)%#codegen
 
 %% Parse arguments
 
-% TFORM2TRANS(G)
+% TPAR2ROTM(G)
 narginchk(1, 1);
 
-% TFORM2TRANS(___)
-% P = TFORM2TRANS(___)
+% TPAR2ROTM(___)
+% R = TPAR2ROTM(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Extract
-p = hslice(g, 1, 5:7);
+% Extract quaternion and convert to rotation matrix
+R = quat2rotm(tpar2quat(g));
 
 
 end

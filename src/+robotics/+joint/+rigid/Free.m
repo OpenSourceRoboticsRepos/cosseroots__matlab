@@ -44,8 +44,8 @@ classdef Free < robotics.joint.rigid.RigidJoint
   %% MIXIN METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, c)
-      %% TFORMIMPL
+    function g = tparImpl(obj, c)
+      %% TPARIMPL
       
       
       
@@ -59,7 +59,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
       
       
       
-      q = JointState(tformzero(), twistzero(), twistzero());
+      q = JointState(tparzeros(), twistzeros(), twistzeros());
       
     end
     
@@ -69,7 +69,7 @@ classdef Free < robotics.joint.rigid.RigidJoint
       
       
       
-      q = JointState(tformrand(), twistrand(), twistrand());
+      q = JointState(tparrand(), twistrand(), twistrand());
       
     end
     

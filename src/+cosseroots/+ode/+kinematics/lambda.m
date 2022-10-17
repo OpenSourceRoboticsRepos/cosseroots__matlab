@@ -141,7 +141,7 @@ f      = state2inertial(e);
 fd = value(rod.DistributedForces, s, p.time, k);
 % Transform into body coordinates?
 if rod.DistributedForces.IsGlobal
-  fd = robotics.force.transform(fd, quat2tform(tform2quat(g)));
+  fd = robotics.force.transform(fd, quat2tpar(tpar2quat(g)));
 end
 
 % Build matrices for linear ODE

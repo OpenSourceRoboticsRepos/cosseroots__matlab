@@ -1,12 +1,9 @@
-function g = tformzero(n)%#codegen
-%% TFORMZERO Create zero homogeneous transformations.
+function g = tparones(n)%#codegen
+%% TPARONES Create unit homogeneous transformations
 %
-% A zero homogeneous transformation is assumed to represent a voiding rotation
-% and voiding translation i.e., R = eye(3, 3), and p = zeros(3, 1).
+% G = TPARONES() creates a unit homogeneous transformation.
 %
-% G = TFORMZERO() creates a zero homogeneous transformation.
-%
-% TFORMZERO(N) creates N zero homogeneous transformations.
+% TPARONES(N) creates N unit homogeneous transformations.
 %
 % Inputs:
 %
@@ -14,7 +11,7 @@ function g = tformzero(n)%#codegen
 %
 % Outputs:
 %
-%   G                       7xN array of "zero" homogeneous transformations.
+%   G                       7xN array of homogeneous transformations.
 
 
 
@@ -29,15 +26,15 @@ function g = tformzero(n)%#codegen
 
 %% Parse arguments
 
-% TFORMZERO()
-% TFORMZERO(N)
+% TPARONES()
+% TPARONES(N)
 narginchk(0, 1);
 
-% TFORMZERO(___)
-% G = TFORMZERO(___)
+% TPARONES(___)
+% G = TPARONES(___)
 nargoutchk(0, 1);
 
-% TFORMZERO()
+% TPARONES()
 if nargin < 1 || isempty(n)
   n = 1;
 end
@@ -47,7 +44,7 @@ end
 %% Algorithm
 
 % Dispatch
-g = tform(repmat(quatunit(), 1, n), zeros(3, n));
+g = tpar(repmat(quatones(), 1, n), ones(3, n));
 
 
 end

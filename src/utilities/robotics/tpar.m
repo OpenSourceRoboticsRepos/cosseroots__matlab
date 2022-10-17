@@ -1,11 +1,13 @@
-function g = tformmult(g1, g2)%#codegen
-%% TFORMMULT Multiply two transformations
+function g = tpar(Q, p)%#codegen
+%% TPAR Create a homogeneous transformation object
+%
+% G = TPAR(Q, P)
 %
 % Inputs:
 %
-%   G1                      7xN or 7x1 array of homogeneous transformations.
+%   Q                       4xN array of quaternions.
 % 
-%   G2                      7x1 or 7xN array of homogeneous transformations.
+%   P                       4xN array of positions.
 %
 % Outputs:
 %
@@ -15,30 +17,35 @@ function g = tformmult(g1, g2)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-266
+% Date: 2022-03-11
 % Changelog:
-%   2022-08-26
-%       * Update H1 documentation
-%   2022-08-24
+%   2022-03-11
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORMMULT(G1, G2)
+% TPAR(Q, P)
 narginchk(2, 2);
 
-% TFORMMULT(___)
-% G = TFORMMULT(___)
+% TPAR(___)
+% T = TPAR(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Simple as that
-g = tmat2tform(pagemult(tform2tmat(g1), tform2tmat(g2)));
+% Ensure Q and P are a column vectors
+Q = reshape(Q, 4, []);
+p = reshape(p, 3, []);
+
+% Create matrix
+g = [ ...
+  Q ; ...
+  p ; ...
+];
 
 
 end

@@ -1,7 +1,7 @@
-function gi = tform2inv(g)%#codegen
-%% TFORM2INV Calculate inverse of homogeneous transformation matrix
+function gi = tpar2inv(g)%#codegen
+%% TPAR2INV Calculate inverse of homogeneous transformation matrix
 %
-% GI = TFORM2INV(G)
+% GI = TPAR2INV(G)
 %
 % Inputs:
 %
@@ -25,11 +25,11 @@ function gi = tform2inv(g)%#codegen
 
 %% Parse arguments
 
-% TFORM2INV(G)
+% TPAR2INV(G)
 narginchk(1, 1);
 
-% TFORM2INV(___)
-% GI = TFORM2INV(___)
+% TPAR2INV(___)
+% GI = TPAR2INV(___)
 nargoutchk(0, 1);
 
 
@@ -43,9 +43,9 @@ g = reshape(g, 7, []);
 nn = size(g, 2);
 
 % Get quaternions, rotations, and positions
-q = tform2quat(g);
-R = tform2rotm(g);
-p = tform2trans(g);
+q = tpar2quat(g);
+R = tpar2rotm(g);
+p = tpar2trvec(g);
 
 % Build vector
 gi = zeros(7, nn);

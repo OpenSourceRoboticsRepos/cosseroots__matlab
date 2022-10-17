@@ -27,12 +27,12 @@ classdef Fixed < robotics.joint.rigid.RigidJoint
   %% PUBLIC METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, c)
-      %% TFORMIMPL
+    function g = tparImpl(obj, c)
+      %% TPARIMPL
       
       
       
-      g = tformzero();
+      g = tparzeros();
       
     end
     

@@ -80,7 +80,7 @@ qdot_  = state2vel(q);
 qddot_ = state2acc(q);
 
 % Transformation of joint
-g = tform(joint, q_);
+g = tpar(joint, q_);
 
 % Joint twist
 eta    = S * qdot_;

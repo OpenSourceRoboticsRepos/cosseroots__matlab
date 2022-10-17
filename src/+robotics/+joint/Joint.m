@@ -66,7 +66,7 @@ classdef ( Abstract , Hidden ) Joint < robotics.body.Body ...
       q = initialStateImpl(obj);
       
       if size(q, 1) == obj.NQ
-        q = JointState(q, zeros(obj.NQdot, 1), zero(obj.NQddot, 1));
+        q = JointState(q, zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
         
       end
       
@@ -81,7 +81,7 @@ classdef ( Abstract , Hidden ) Joint < robotics.body.Body ...
       q = randomStateImpl(obj);
       
       if size(q, 1) == obj.NQ
-        q = JointState(q, zeros(obj.NQdot, 1), zero(obj.NQddot, 1));
+        q = JointState(q, zeros(obj.NQdot, 1), zeros(obj.NQddot, 1));
         
       end
       

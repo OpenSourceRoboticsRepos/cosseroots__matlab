@@ -112,8 +112,8 @@ g = state2pos(k);
 ns = size(g, 2);
 
 % Extract geometric properties from state
-R = tform2rotm(g);
-r = tform2trans(g);
+R = tpar2rotm(g);
+r = tpar2trvec(g);
 
 % Number of directors
 nd   = pop(kwargs, 'NDirectors', 7);

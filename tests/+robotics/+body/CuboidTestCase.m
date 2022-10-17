@@ -16,7 +16,7 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       
       draw(b, t, g);
       
@@ -33,7 +33,7 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       
       draw(b, t, g);
       
@@ -50,7 +50,7 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       
       draw(b, t, g ...
         , 'FaceColor', [ 0.000 , 0.447 , 0.741 ] ...
@@ -75,7 +75,7 @@ classdef CuboidTestCase < robotics.body.BodyTestCase
       b = robotics.body.Cuboid(1, 1, 1, 1);
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       
       draw(b, hax(2), t, g ...
         , 'FaceColor', [ 0.000 , 0.447 , 0.741 ] ...

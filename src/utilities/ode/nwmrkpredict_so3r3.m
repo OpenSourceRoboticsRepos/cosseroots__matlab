@@ -70,8 +70,8 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Split data at time step K
-Q_p = tform2quat(g);
-r_p = tform2trans(g);
+Q_p = tpar2quat(g);
+r_p = tpar2trvec(g);
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
 
@@ -104,7 +104,7 @@ Q_n  = rotm2quat(R_n);
 
 % Project coordinates from SO(3) x IR(3) into SE(3)
 [gp, etap, etadotp] = SO3xR32SE3( ...
-    tform(Q_n, r_n) ...
+    tpar(Q_n, r_n) ...
   , cart2twist(O_n, v_n) ...
   , cart2twist(Odot_n, a_n) ...
 );

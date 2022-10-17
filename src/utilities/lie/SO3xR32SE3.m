@@ -46,7 +46,7 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Obtain rotation matrix and its transpose from homogeneous transformation
-R  = tform2rotm(g);
+R  = tpar2rotm(g);
 Rt = permute(R, [2, 1, 3]);
 
 % Velocities

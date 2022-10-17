@@ -1,7 +1,7 @@
-function m = tform2mat(g)%#codegen
-%% TFORM2MAT Convert homogeneous transformation to its matrix form
+function p = tpar2trvec(g)%#codegen
+%% TPAR2TRANS
 %
-% M = TFORM2MAT(G)
+% P = TPAR2TRANS(G)
 %
 % Inputs:
 %
@@ -9,16 +9,19 @@ function m = tform2mat(g)%#codegen
 %
 % Outputs:
 %
-%   M                       4x4xN array of homogeneous transformation matrices.
+%   P                       3xN array of translation vectors.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-18
+% Date: 2022-09-06
 % Changelog:
-%   2022-03-18
-%       * Add deprecation notice
+%   2022-09-06
+%       * Remove persistent indices array in favor of faster inline colon
+%       operator
+%   2022-08-05
+%       * Use `HSLICE` in order to preserve array dimensionality
 %   2022-03-11
 %       * Initial release
 
@@ -26,20 +29,19 @@ function m = tform2mat(g)%#codegen
 
 %% Parse arguments
 
-% TFORM2MAT(G)
+% TPAR2TRANS(G)
 narginchk(1, 1);
 
-% TFORM2MAT(___)
-% M = TFORM2MAT(___)
+% TPAR2TRANS(___)
+% P = TPAR2TRANS(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-warning('COSSEROOTS:DeprecatedFunction', 'Warning, you are using a deprecated function. Please use ''tform2tmat'' instead of ''tform2mat''.');
-
-m = tform2tmat(g);
+% Extract
+p = hslice(g, 1, 5:7);
 
 
 end

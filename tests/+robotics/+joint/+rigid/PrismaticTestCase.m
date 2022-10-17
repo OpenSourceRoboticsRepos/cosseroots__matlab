@@ -25,7 +25,7 @@ classdef PrismaticTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = 0;
       
       draw(joint, t, g, q);
@@ -39,7 +39,7 @@ classdef PrismaticTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = 2 * 0.34;
       
       draw(joint, t, g, q);
@@ -53,7 +53,7 @@ classdef PrismaticTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = 0;
       
       draw(joint, t, g, q);
@@ -67,7 +67,7 @@ classdef PrismaticTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = 2 * 0.34;
       
       draw(joint, t, g, q);

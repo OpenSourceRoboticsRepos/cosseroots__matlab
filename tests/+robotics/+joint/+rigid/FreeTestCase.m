@@ -23,7 +23,7 @@ classdef FreeTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = [];
       
       draw(joint, t, g, q);
@@ -37,7 +37,7 @@ classdef FreeTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = [];
       
       draw(joint, t, g, q);
@@ -51,7 +51,7 @@ classdef FreeTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = [];
       
       draw(joint, t, g, q);
@@ -65,7 +65,7 @@ classdef FreeTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = [];
       
       draw(joint, t, g, q);

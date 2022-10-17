@@ -61,7 +61,7 @@ e_3_3 = eye(3, 3);
 e_3_3_nn = repmat(e_3_3, 1, 1, nn);
 
 % Get rotation matrix and its transpose
-R  = tform2rotm(g);
+R  = tpar2rotm(g);
 Rt = permute(R, [2, 1, 3]);
 
 % Extract angular and linear velocities and accelerations

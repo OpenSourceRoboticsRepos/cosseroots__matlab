@@ -52,13 +52,13 @@ classdef ( Abstract , Hidden ) RigidJoint < robotics.joint.Joint
   %% PUBLIC METHODS
   methods ( Sealed )
     
-    function g = tform(obj, c)
-      %% TFORM
+    function g = tpar(obj, c)
+      %% TPAR
       
       
       
       % Call specific joint implementation to obtain its transformation matrix
-      g = tformImpl(obj, c);
+      g = tparImpl(obj, c);
       
     end
     
@@ -69,12 +69,12 @@ classdef ( Abstract , Hidden ) RigidJoint < robotics.joint.Joint
   %% ABSTRACT METHODS
   methods ( Access = protected )
     
-    function g = tformImpl(obj, ~)
-      %% TFORMIMPL
+    function g = tparImpl(obj, ~)
+      %% TPARIMPL
       
       
       
-      g = tformzero();
+      g = tparzeros();
       
     end
     

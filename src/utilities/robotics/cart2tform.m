@@ -1,5 +1,5 @@
-function g = cart2tform(R, p)%#codegen
-%% CART2TFORM Convert Cartesian coordinates to homogeneous transformations
+function g = cart2tpar(R, p)%#codegen
+%% CART2TPAR Convert Cartesian coordinates to homogeneous transformations
 %
 % G = CART2FORM(R, P) converts rotation R and positions P into homogeneous
 % transformation G.
@@ -27,11 +27,11 @@ function g = cart2tform(R, p)%#codegen
 
 %% Parse arguments
 
-% CART2TFORM(R, P)
+% CART2TPAR(R, P)
 narginchk(2, 2);
 
-% CART2TFORM(__)
-% G = CART2TFORM(__)
+% CART2TPAR(__)
+% G = CART2TPAR(__)
 nargoutchk(0, 1);
 
 
@@ -39,7 +39,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Convert and create
-g = tform(rotm2quat(R), p);
+g = tpar(rotm2quat(R), p);
 
 
 end

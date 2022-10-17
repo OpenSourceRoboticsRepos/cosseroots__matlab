@@ -114,8 +114,8 @@ vf      = state2inertial(ve);
 vfd = variation(rod.DistributedForces, s, p.time, k, vk);
 % Transform into body coordinates?
 if rod.DistributedForces.IsGlobal
-   fd = robotics.force.transform( fd, quat2tform(tform2quat(g)));
-  vfd = permute(robotics.force.transform(permute(vfd, [1, 3, 2]), quat2tform(tform2quat(g))), [1, 3, 2]);
+   fd = robotics.force.transform( fd, quat2tpar(tpar2quat(g)));
+  vfd = permute(robotics.force.transform(permute(vfd, [1, 3, 2]), quat2tpar(tpar2quat(g))), [1, 3, 2]);
 end
 
 % Build matrices for linear ODE

@@ -23,8 +23,8 @@ classdef SphericalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
-      q = quatunit();
+      g = tparones();
+      q = quatzeros();
       
       draw(joint, t, g, q);
       
@@ -37,7 +37,7 @@ classdef SphericalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformunit();
+      g = tparones();
       q = quatrand();
       
       draw(joint, t, g, q);
@@ -51,8 +51,8 @@ classdef SphericalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
-      q = quatunit();
+      g = tparrand();
+      q = quatzeros();
       
       draw(joint, t, g, q);
       
@@ -65,7 +65,7 @@ classdef SphericalTestCase < robotics.joint.rigid.RigidJointTestCase
       
       
       t = 0.0;
-      g = tformrand();
+      g = tparrand();
       q = quatrand();
       
       draw(joint, t, g, q);

@@ -39,7 +39,7 @@ end
 
 %% Algorithm
 
-w = rand(6, n) - 0.5;
+w = 2 * ( rand(6, n) - 0.5 );
 
 
 end

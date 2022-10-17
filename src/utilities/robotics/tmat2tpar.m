@@ -1,13 +1,11 @@
-function g = tform(Q, p)%#codegen
-%% TFORM Create a homogeneous transformation object
+function g = tmat2tpar(m)
+%% TMAT2TPAR Convert a transformation matrix to its homogeneous transformation
 %
-% G = TFORM(Q, P)
+% G = TMAT2TPAR(M)
 %
 % Inputs:
 %
-%   Q                       4xN array of quaternions.
-% 
-%   P                       4xN array of positions.
+%   M                       6x6xN array of transformation matrices.
 %
 % Outputs:
 %
@@ -17,35 +15,33 @@ function g = tform(Q, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-11
+% Date: 2022-03-18
 % Changelog:
-%   2022-03-11
+%   2022-03-18
 %       * Initial release
 
 
 
 %% Parse arguments
 
-% TFORM(Q, P)
-narginchk(2, 2);
+% TMAT2TPAR(M)
+narginchk(1, 1);
 
-% TFORM(___)
-% T = TFORM(___)
+% TMAT2TPAR(___)
+% G = TMAT2TPAR(___)
 nargoutchk(0, 1);
 
 
 
 %% Algorithm
 
-% Ensure Q and P are a column vectors
-Q = reshape(Q, 4, []);
-p = reshape(p, 3, []);
+g = tpar( ...
+  ... % Extract rotation matrix and convert to quaternions
+    rotm2quat(m([1,2,3],[1,2,3],:)) ...
+  ... % Extract positions and move pages into second dimension
+  , permute(m([1,2,3],4,:), [1, 3, 2]) ...
+);
 
-% Create matrix
-g = [ ...
-  Q ; ...
-  p ; ...
-];
 
 
 end

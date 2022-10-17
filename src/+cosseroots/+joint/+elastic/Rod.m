@@ -262,7 +262,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
       kr = cosseroots.kinematics.reconstruction(obj, t, RigidBodyState(), JointState(q, 0 .* q, 0 .* q), s);
-      [R, p] = tform2cart(state2pos(kr));
+      [R, p] = tpar2cart(state2pos(kr));
       
       % Sweep vertices along the path
       xyz = sweep3(v, p, R);
@@ -288,7 +288,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       ];
       
       % Now plot
-      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tform2tmat(g));
+      h = hgtransform(ax, 'Tag', obj.Code, 'Matrix', tpar2tform(g));
       hs = patch( ...
           ax ...
         , 'Faces', f ...
@@ -307,7 +307,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       
       
       % Set matrix of the overall transformation
-      set(h, 'Matrix', tform2tmat(g));
+      set(h, 'Matrix', tpar2tmat(g));
       
       
       % Get cross section such that they are in the YZ plane
@@ -320,7 +320,7 @@ classdef Rod < robotics.joint.elastic.ElasticJoint
       % Reconstruct path of rod
       s = linspace(0.00, 1.00, ns + 1);
       kr = cosseroots.kinematics.reconstruction(obj, t, RigidBodyState(), JointState(q, 0 .* q, 0 .* q), s);
-      [R, p] = tform2cart(state2pos(kr));
+      [R, p] = tpar2cart(state2pos(kr));
       
       % Sweep vertices along the path
       xyz = sweep3(v, p, R);
