@@ -263,7 +263,7 @@ for ij = nj:-1:1
   % joint
   if prnt_ > 0
      F_{prnt_} = robotics.rnea.kinematics.backward( F_{prnt_},  Fj_);
-    vF_{prnt_} = robotics.rnea.kinematics.backward(vF_{prnt_}, vFj_);
+    vF_{prnt_} = robotics.rnea.variation.backward(vF_{prnt_}, vFj_);
     
   end
   
