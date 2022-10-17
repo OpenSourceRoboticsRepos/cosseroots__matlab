@@ -3,12 +3,19 @@ classdef ( Abstract , Hidden ) Base < smms.internal.InternalAccess
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Visual (1, :)
+    
+  end
+  
+  
+  
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     Name (1, :) {mustBeText(Name)} = ''
-    
-    Visual (1, :)
     
   end
   
