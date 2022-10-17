@@ -174,6 +174,8 @@ sol = solver( ...
 % Y = RECONSTRUCTION(___)
 % Evaluate solution along the desired path coordinates
 y = deval(sol, s);
+% Normalize quaternions
+y(1:4,:) = quatnormalized(y(1:4,:));
 
 
 end

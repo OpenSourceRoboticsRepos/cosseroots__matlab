@@ -166,6 +166,8 @@ xspan = [ 0.0 , 1.0 ];
 
 % Y = FORWARD(___)
 y1 = transpose(yout(end,:));
+% Normalize quaternions
+y1(1:4,:) = quatnormalized(y1(1:4,:));
 
 
 end
