@@ -278,6 +278,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
+    function q = configurationHome(obj)
+      %% CONFIGURATIONHOME
+      
+      
+      
+      setup(obj);
+      
+      q = obj.HomePosition;
+      
+    end
+    
+    
     function q = configurationZeros(obj)
       %% CONFIGURATIONZEROS
       
