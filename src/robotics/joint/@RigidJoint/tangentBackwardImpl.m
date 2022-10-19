@@ -63,14 +63,19 @@ nargoutchk(0, 2);
 S     = obj.MotionSubspace;
 
 % Transformation of joint
-Tinv  = tform2inv(tform(obj, q));
+T    = tform(obj, q);
+Tinv = tform2inv(T);
 
 % Variation of geometric transformation
 vzeta = S * vq;
 
+% Ajoint force transformation
+ XJ = Ad(Tinv);
+vXJ = pagemult(-ad(vzeta), Ad(Tinv));
+
 % Variation of force transmitted by joint
-vF0 = permute(ad(Tinv), [2, 1, 3]) * vF1 + ...
-      + permute(ad(Tinv), [2, 1, 3]) * ( permute(-adaty(F), [2, 1, 3]) * vzeta );
+vF0 =   permute(pagemult(permute(vXJ, [2, 1, 3]), F1), [1, 3, 2]) + ...
+      + permute( XJ, [2, 1, 3]) * vF1;
 
 % Variation of internal actuation of joint
 vQa = transpose(S) * vF1;
