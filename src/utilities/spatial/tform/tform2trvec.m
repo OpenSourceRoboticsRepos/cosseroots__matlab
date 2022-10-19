@@ -1,14 +1,16 @@
-function tr = tform2trvec(T)%#codegen
+function trvec = tform2trvec(T)%#codegen
 %% TFORM2TRVEC Convert homogeneous transformation to translation vector
 %
-% TR = TFORM2TRVEC(T) converts homogenous transformation T to translation vector
-% TR.
+% TRVEC = TFORM2TRVEC(T) converts homogenous transformation T to translation
+% vector TRVEC.
 %
 % Inputs:
 %
 %   T                       4x4xN array of homogeneous transformations.
 %
 % Outputs:
+%
+%   TRVEC                   3xN array of normalized translation vectors.
 %
 % See also:
 %   TRVEC2TFORM
@@ -37,8 +39,19 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-% Extract and normalize by last element (which is a scaling factor)
-tr = permute(T(1:3,4,:) ./ repmat(T(4,4,:), [3, 1, 1]), [1, 3, 2]);
+% Get scaling factors
+s  = permute(T(4,4,:), [1, 3, 2]);
+
+% Build translation vectors
+trvec = permute(T(1:3,4,:), [1, 3, 2]);
+
+% Find out where scaling factor of transformation matrix is non-zero
+indone = ~isclose(s, 0);
+
+% Scale where scaling factor is non-zero
+if sum(indone) > 0
+  trvec(:,indone) = trvec(:,indone) ./ s;
+end
 
 
 end
