@@ -147,6 +147,57 @@ classdef SMMS < smms.internal.Base ...
       
     end
     
+    
+    function q = configurationHome(obj)
+      %% CONFIGURATIONHOME
+      
+      
+      
+      setup(obj);
+      
+      q = zeros(obj.PositionNumber, 1);
+      
+      for ib = 1:obj.NumBody
+        a = obj.PositionMap(ib,:);
+        q(a(1):a(2)) = configurationHome(obj.Body{ib}.Joint);
+      end
+      
+    end
+    
+    
+    function q = configurationRand(obj)
+      %% CONFIGURATIONRAND
+      
+      
+      
+      setup(obj);
+      
+      q = zeros(obj.PositionNumber, 1);
+      
+      for ib = 1:obj.NumBody
+        a = obj.PositionMap(ib,:);
+        q(a(1):a(2)) = configurationRand(obj.Body{ib}.Joint);
+      end
+      
+    end
+    
+    
+    function q = configurationRandn(obj)
+      %% CONFIGURATIONRANDN
+      
+      
+      
+      setup(obj);
+      
+      q = zeros(obj.PositionNumber, 1);
+      
+      for ib = 1:obj.NumBody
+        a = obj.PositionMap(ib,:);
+        q(a(1):a(2)) = configurationRandn(obj.Body{ib}.Joint);
+      end
+      
+    end
+    
   end
   
   
