@@ -49,9 +49,13 @@ nargoutchk(0, 2);
 % Local joint transformation: right -> left coordinates
 T  = tform(obj, q);
 
+% Adjoint/force transformation of joint
+XJ = Ad(tform2inv(T));
+
 % Force projected through
-F0 = permute(pagemult(permute(Ad(tform2inv(T)), [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
-Qa = transpose(obj.MotionSubspace) * F0;
+F0 = permute(pagemult(permute(XJ, [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
+% Internal actuation force
+Qa = transpose(obj.MotionSubspace) * F1;
 
 
 end
