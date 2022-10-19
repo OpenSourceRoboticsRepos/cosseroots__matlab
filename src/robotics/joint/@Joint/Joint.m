@@ -202,7 +202,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, ~] = validateDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, ~] = validateForwardDynamicsInput(obj, varargin{:});
       
       % Go through the joint
       [T_R2L, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
@@ -226,7 +226,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, Fb] = validateDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, Fb] = validateBackwardDynamicsInput(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
       F1 = transpose(obj.Right_Ad) * Fb;
@@ -248,7 +248,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, ~, vq, vqdot, vqddot, ~] = validateTangentDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, vq, vqdot, vqddot] = validateForwardDynamicsInput(obj, varargin{:});
       
       [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
       
@@ -262,7 +262,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateTangentDynamicsInputs(obj, varargin{:});
+      [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateBackwardDynamicsInput(obj, varargin{:});
       
       % Transform forces on body in body frame to forces on joint in joint frame
        F1 = transpose(obj.Right_Ad) * Fb;
@@ -401,18 +401,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
-    %% VALIDATEDYNAMICSINPUTS
+    [out1, out2, out3, out4, out5, out6] = validateForwardDynamicsInput(obj, varargin)
+    %% VALIDATEFORWARDDYNAMICSINPUT
     % 
-    % [Q, QDOT, QDDOT_TAU, F1] = VALIDATEDYNAMICSINPUTS(OBJ)
+    % [Q, QDOT, QDDOT_TAU, F1] = VALIDATEFORWARDDYNAMICSINPUT(OBJ)
     % 
-    % VALIDATEDYNAMICSINPUTS(OBJ, Q)
+    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q)
     % 
-    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT)
+    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT)
     % 
-    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
+    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU)
     % 
-    % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1)
     %
     % Inputs:
     %
@@ -429,26 +429,26 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     %   OUT4                    Description of argument OUT4
     
     
-    [out1, out2, out3, out4, out5, out6, out7, out8] = validateTangentDynamicsInputs(obj, varargin)
-    %% VALIDATETANGENTDYNAMICSINPUTS
+    [out1, out2, out3, out4, out5, out6, out7, out8] = validateBackwardDynamicsInput(obj, varargin)
+    %% VALIDATEBACKWARDDYNAMICSINPUT
     %
-    % [Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_VTAU, VF1] = VALIDATETANGENTDYNAMICSINPUTS(OBJ)
+    % [Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_VTAU, VF1] = VALIDATEBACKWARDDYNAMICSINPUT(OBJ)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU)
     % 
-    % VALIDATETANGENTDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU, VF1)
+    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU, VF1)
     %
     % Inputs:
     %
