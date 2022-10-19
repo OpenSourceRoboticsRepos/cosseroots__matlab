@@ -435,11 +435,38 @@ classdef SMMS < smms.internal.Base ...
       
       setup(obj);
       
-      % Validate input arguments and possible create defaults
+      % Validate input arguments and possibly create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
       
-      % Step through the Inverse Dynamics block
+      % Call the respective dynamics algorithm
       tau = SMMSAlgorithms.inverseDynamics(obj, q, qdot, qddot, fext);
+      
+    end
+    
+    
+    function vtau = tangentInverseDynamics(obj, varargin)
+      %% TANGENTINVERSEDYNAMICS
+      
+      
+      
+      % TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ)
+      % TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT)
+      % TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT)
+      % TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT,
+      % VFEXT)
+      narginchk(6, 9);
+      
+      % TANGENTINVERSEDYNAMICS(___)
+      % VTAU = TANGENTINVERSEDYNAMICS(___)
+      nargoutchk(0, 1);
+      
+      setup(obj);
+      
+      % Validate input arguments and possibly create defaults
+      [q, qdot, qddot, fext, vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin{:});
+      
+      % Call the respective dynamics algorithm
+      vtau = SMMSAlgorithms.tangentInverseDynamics(obj, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext);
       
     end
     
