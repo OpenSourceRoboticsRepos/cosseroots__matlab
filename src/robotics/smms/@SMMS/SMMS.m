@@ -127,6 +127,14 @@ classdef SMMS < smms.internal.Base ...
         error('SMMS:ADDBODY:BodyNotFound', 'No body found with name %s.', pname);
       end
       
+      % Set parent of body to the correct parent object handle
+      if pid == 0
+        pbody = obj.Ground;
+      else
+        pbody = obj.Body{pid};
+      end
+      body.Parent    = pbody;
+      
       % Place body into array of bodies
       bid = obj.NumBody + 1;
       obj.Body{bid}  = body;
