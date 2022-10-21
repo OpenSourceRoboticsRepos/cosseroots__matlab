@@ -50,7 +50,7 @@ nargoutchk(0, 3);
 S    = obj.MotionSubspace;
 Sdot = obj.VelocitySubspace;
 
-% Local transformation of joint from parent side to body side
+% Local transformation of joint from right side to left side
 T      = tform(obj, q);
 
 % Joint twist

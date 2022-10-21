@@ -62,8 +62,9 @@ vB = zeros(6, nb);
 % Spatial twist velocities of body i
 aB = zeros(6, nb);
 
-% Spatial force on body i
+% Spatial forces: body i -> joint i
 f = zeros(6, nb);
+% Spatial forces joint i -> parent(i)
 
 % Initialize outputs
 tau = zeros(size(qdot));

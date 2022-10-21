@@ -33,15 +33,16 @@ function [tB, vB, aB] = forward(robot, q, qdot, qddot)%#codegen
 
 %% Algorithm
 
+% Number of...
+nb = robot.NumBody;
 % Base configuration: always fixed
 v0 = zeros(6, 1);
 a0 = [ zeros(3, 1) ; -robot.Gravity ];
 
-nb = robot.NumBody;
+% Spatial transform across joint i, in frame i
 
 % Spatial transform from body parent(i) to body i
 xJ = cell(1, nb);
-% Spatial transform across joint i, in frame i
 tJ = cell(1, nb);
 % Spatial twists across joint i, in frame i
 vJ = zeros(6, nb);
@@ -54,13 +55,6 @@ tB = cell(1, nb);
 vB = zeros(6, nb);
 % Spatial twist velocities of body i
 aB = zeros(6, nb);
-
-% Required by codegen
-for kb = 1:nb
-  xJ{kb}    = eye(6, 6);
-  tJ{kb}    = eye(4, 4);
-  tB{kb}    = eye(4, 4);
-end
 
 % Forward projection
 for ib = 1:nb

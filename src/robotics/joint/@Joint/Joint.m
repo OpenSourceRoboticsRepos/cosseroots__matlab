@@ -207,7 +207,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % Go through the joint
       [T_R2L, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
       
-      % Calculate transformation of body frame wrt parent frame
+      % Calculate transformation: joint(i)-right -> parent(i)
       T = tformmul( ...
             obj.LeftInv_TForm ...
           , tformmul( ...
@@ -220,7 +220,16 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     
     function [Fp, Qa] = backward(obj, varargin)
-      %% BACKWARD
+      %% BACKWARD Calculate the joint's local force transport
+      %
+      % [FP, QA] = BACKWARD(JOINT, KC, KJ, F1) calculates the transport of
+      % forces F1 on the joint's right hand side expressed in the joint's
+      % deformed local frame to the joint's left-hand side expressed in the
+      % joint's undeformed local frame.
+      % Consequently, FP are the joint-transmitted forces on its parent joint
+      % epxressed in local coordinates of the parent joint.
+      %
+      % [FP, QA] = BACKWARD(JOINT, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
       
       
       
