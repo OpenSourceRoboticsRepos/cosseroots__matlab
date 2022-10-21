@@ -229,7 +229,7 @@ classdef SMMS < smms.internal.Base ...
       nb = obj.NumBody;
       pm = obj.PositionMap;
       
-      % Reconstruct states of each body
+      % Reconstruct states of each joint
       T = forward(obj, q);
       
       % Loop over each body and plot it
@@ -248,11 +248,11 @@ classdef SMMS < smms.internal.Base ...
         end
         
         % Draw joint of body at its parent's position
-        hj_ = draw(obj.Body{ib}.Joint, ax, Tp, q(pm(ib,1):pm(ib,2)));
+        hj_ = draw(obj.Body{ib}.Joint, ax, tformmul(Tp, obj.Body{ib}.Joint.JointToParentTransform), q(pm(ib,1):pm(ib,2)));
         set(hj_, 'Parent', hj);
         
         % Draw body at the given position
-        hb_ = draw(obj.Body{ib}, ax, T(:,:,ib));
+        hb_ = draw(obj.Body{ib}, ax, tformmul(T(:,:,ib), obj.Body{ib}.Joint.BodyToJointTransform));
         set(hb_, 'Parent', hb);
         
       end
