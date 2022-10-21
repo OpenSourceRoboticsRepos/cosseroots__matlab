@@ -6,8 +6,12 @@ classdef RigidBody < smms.internal.Base ...
   
   %% PUBLIC PROPERTIES
   properties
-        
+    
+    % Joint attached to this body
     Joint (1, 1) = missing
+    
+    % Parent body of the body
+    Parent (1, 1) = missing
     
   end
   
