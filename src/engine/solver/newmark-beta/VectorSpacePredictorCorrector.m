@@ -1,4 +1,4 @@
-classdef VectorSpacePredictorCorrector < PredictorCorrect
+classdef VectorSpacePredictorCorrector < PredictorCorrector
   %% VECTORSPACEPREDICTORCORRECTOR
   
   

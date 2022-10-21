@@ -1,5 +1,5 @@
-classdef ( Abstract , Hidden ) PredictorCorrect < handle
-  %% PREDICTORCORRECT
+classdef ( Abstract , Hidden ) PredictorCorrector < handle
+  %% PREDICTORCORRECTOR
   
   
   

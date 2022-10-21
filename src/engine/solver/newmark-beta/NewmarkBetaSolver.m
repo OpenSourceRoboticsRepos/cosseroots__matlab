@@ -3,6 +3,14 @@ classdef NewmarkBetaSolver < ImplicitSolver
   
   
   
+  properties
+    
+    PredictorCorrector (1, 1) PredictorCorrect
+    
+  end
+  
+  
+  
   methods ( Access = protected )
     
     function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, fext)
@@ -61,6 +69,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       %% PREDICT
       
       
+      
+      [up, udotp, uddotp] = predict(obj.predict
       
       % Special handling of a floating-base tree
       if obj.Tree.IsFloating

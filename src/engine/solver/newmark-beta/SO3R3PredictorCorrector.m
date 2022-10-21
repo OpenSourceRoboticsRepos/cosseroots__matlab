@@ -1,5 +1,5 @@
-classdef SO3R3PredictorCorrect < PredictorCorrect
-  %% SO3R3PREDICTORCORRECT
+classdef SO3R3PredictorCorrector < PredictorCorrector
+  %% SO3R3PREDICTORCORRECTOR
   
   
   
