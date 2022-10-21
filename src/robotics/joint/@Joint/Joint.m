@@ -197,12 +197,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     function [T, eta, etadot] = forward(obj, varargin)
       %% FORWARD
+      %
+      % FORWARD(JOINT, Q, QDOT, QDDOT)
       
       
       
       setup(obj);
       
-      [q, qdot, qddot, ~] = validateForwardDynamicsInput(obj, varargin{:});
+      [q, qdot, qddot] = validateForwardDynamicsInput(obj, varargin{:});
       
       % Go through the joint
       [T_R2L, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
@@ -210,10 +212,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % Calculate transformation: joint(i)-right -> parent(i)
       T = tformmul( ...
             obj.LeftInv_TForm ...
-          , tformmul( ...
-              T_R2L ...
-            , obj.RightInv_TForm ...
-          ) ...
+          , T_R2L ...
         );
       
     end
@@ -235,17 +234,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, Fb] = validateBackwardDynamicsInput(obj, varargin{:});
-      
-      % Transform forces on body in body frame to forces on joint in joint frame
-      F1 = transpose(obj.Right_Ad) * Fb;
+      [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateDynamicsInput(obj, varargin{:});
       
       % Project forces through joint
-      [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
+      [F0, Qa] = backwardImpl( ...
+          obj ...
+        , T1, eta1, eta1dot ...
+        , q, qdot, qddot ...
+        , F1 ...
+      );
       
-      % Transform forces on left side of joint in parent frame to forces on
-      % parent body in parent frame
-      Fp = transpose(obj.Left_Ad) * F0;
+      % Transform forces from joint-left to parent joint
+      Fp = permute(obj.LeftInv_Ad, [2, 1, 3]) * F0;
       
     end
     
@@ -257,9 +257,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, vq, vqdot, vqddot] = validateForwardDynamicsInput(obj, varargin{:});
+      [ q,  qdot,  qddot] = validateDynamicsInput(obj, varargin(1:3));
+      [vq, vqdot, vqddot] = validateTangentDynamicsInput(obj, varargin(4:end));
       
-      [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+      [vzeta, veta, vetadot] = tangentForwardImpl( ...
+          obj ...
+        , q, qdot, qddot ...
+        , vq, vqdot, vqddot ...
+      );
       
     end
     
@@ -271,14 +276,19 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [q, qdot, qddot, Fb, vq, vqdot, vqddot, vFb] = validateBackwardDynamicsInput(obj, varargin{:});
+      [    T1,  eta1,  eta1dot,  q,  qdot,  qddot,  F1] = validateDynamicsInput(obj, varargin(1:7));
+      [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateTangentDynamicsInput(obj, varargin(8:end));
       
-      % Transform forces on body in body frame to forces on joint in joint frame
-       F1 = transpose(obj.Right_Ad) * Fb;
-      vF1 = transpose(obj.Right_Ad) * vFb;
-      
-      % Project forces backwards through joint
-      [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+      % Project forces backwards through joint: F1 -> F0
+      [vF0, vQa] = tangentBackwardImpl( ...
+          obj ...
+        , T1, eta1, eta1dot ...
+        , q, qdot, qddot ...
+        , F1 ...
+        , vzeta1, veta1, veta1dot ...
+        , vq, vqdot, vqddot ...
+        , vF1 ...
+      );
       
       % Transform forces on left side of joint in parent frame to forces on
       % parent body in parent frame
@@ -502,11 +512,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     T = tformImpl(obj, q);
     
-    [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+    [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
     
     [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1);
     
-    [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+    [vT, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
     
     [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
     
