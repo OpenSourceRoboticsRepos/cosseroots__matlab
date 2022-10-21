@@ -13,7 +13,7 @@ classdef ( Sealed ) Ground < smms.internal.Base
       
       obj@smms.internal.Base();
       
-      obj.Name = 'base';
+      obj.Name = 'ground';
       
     end
     
