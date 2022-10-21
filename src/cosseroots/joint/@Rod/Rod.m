@@ -194,7 +194,7 @@ classdef Rod < ElasticJoint
       %% FORWARDIMPL
     
     
-    [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)
+    [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
       %% BACKWARDIMPL
     
     
@@ -202,7 +202,7 @@ classdef Rod < ElasticJoint
       %% TANGENTFORWARDIMPL
     
     
-    [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
+    [vF0, vQa] = tangentBackwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1, vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1)
       %% TANGENTBACKWARDIMPL
       
       

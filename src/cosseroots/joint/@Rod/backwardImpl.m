@@ -1,4 +1,4 @@
-function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
+function [F0, Qa] = backwardImpl(obj, T, eta, etadot, q, qdot, qddot, F1)%#codegen
 %% BACKWARDIMPL
 %
 % Inputs:
@@ -34,8 +34,8 @@ function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
 
 %% Parse arguments
 
-% BACKWARDIMPL(OBJ, Q, QDOT, QDDOT, F1)
-narginchk(5, 5);
+% BACKWARDIMPL(OBJ, G, ETA, ETADOT, Q, QDOT, QDDOT, F1)
+narginchk(8, 8);
 
 % BACKWARDIMPL(___)
 % F0 = BACKWARDIMPL(___)
@@ -52,9 +52,9 @@ nn = specopts.Nodes;
 nq = obj.PositionNumber;
 
 % Interval of integration
-sspan = [ 0.0 , 1.0 ];
+sspan = [ 1.0 , 0.0 ];
 % Node points on forward abscissae
-sout = obj.SpectralNodes;
+sout = flip(obj.SpectralNodes);
 
 % Evaluate strains
 [xi, xidot, xiddot] = strain(obj, sout, q, qdot, qddot);
@@ -71,12 +71,15 @@ e_ = zeros(6 + nq, nn);
 % Empty parameter structure
 p_ = struct();
 
+% Convert distal homogeneous transformation matrix to its homogeneous parameters
+g = tform2tpar(T);
 
 
-%% Forward Reconstruction
+
+%% Kinematic Reconstruction on Backward
 
 % Quaternions
-Q_0 = quatzeros();
+Q_0 = tpar2quat(g);
 
 [A, b]    = odeQ(obj, sout, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
@@ -84,7 +87,7 @@ k_(1:4,:) = quatnormalized(transpose(Q));
 
 
 % Positions
-r_0 = trveczeros();
+r_0 = tpar2trvec(g);
 
 [A, b]    = odeR(obj, sout, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
@@ -92,7 +95,7 @@ k_(5:7,:) = transpose(r);
 
 
 % Twists
-eta_0    = twistzeros();
+eta_0    = eta;
 
 [A, b]     = odeEta(obj, sout, k_, d_, p_);
 [~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
@@ -100,24 +103,11 @@ k_(8:13,:) = transpose(eta);
 
 
 % Twist Velocities
-etadot_0 = twistzeros();
+etadot_0 = etadot();
 
 [A, b]      = odeEtadot(obj, sout, k_, d_, p_);
 [~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
 k_(14:19,:) = transpose(etadot);
-
-
-
-%% Change from Forward to Backward
-
-% Integration interval
-sspan = flip(sspan, 2);
-% Integration nodes
-sout = flip(sout, 2);
-% Reverse the order of kinematics ...
-k_ = flip(k_, 2);
-% and of deformation
-d_ = flip(d_, 2);
 
 
 
