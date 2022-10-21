@@ -38,15 +38,15 @@ function [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)%#codeg
 
 %% Parse arguments
 
-% VALIDATEDYNAMICSINPUTS(OBJ)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
 % VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, FEXT)
-narginchk(1, 5);
+narginchk(2, 5);
 
+% [Q, QDOT, QDDOT_TAU] = VALIDATEDYNAMICSINPUTS(___)
 % [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(___)
-nargoutchk(4, 4);
+nargoutchk(3, 4);
 
 
 
