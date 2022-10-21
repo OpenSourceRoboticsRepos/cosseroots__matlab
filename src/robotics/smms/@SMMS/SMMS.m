@@ -376,30 +376,27 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
-    function [T, eta, etadot] = forward(obj, q, qdot, qddot)
+    function [T, eta, etadot] = forward(obj, varargin)
       %% FORWARD
       
       
       
+      % FORWARD(OBJ, Q)
+      % FORWARD(OBJ, Q, QDOT)
+      % FORWARD(OBJ, Q, QDOT, QDDOT)
       narginchk(2, 4);
       
-      nargoutchk(0, 3);
+      % T = FORWARD(___)
+      % [T, ETA] = FORWARD(___)
+      % [T, ETA, ETADOT] = FORWARD(___)
+      nargoutchk(1, 3);
       
       setup(obj);
       
-      if nargin < 3 || isempty(qdot)
-        qdot = zeros(obj.VelocityNumber, 1);
-      end
-      
-      if nargin < 4 || isempty(qddot)
-        qddot = zeros(obj.VelocityNumber, 1);
-      end
+      [q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
       
       % Step through the Forward Kinematics block
-      T_ = SMMSAlgorithms.forward(obj, q, qdot, qddot);
-      
-      % Stack transformation matrices of bodies along the third dimension
-      T = cat(3, T_{:});
+      [T, eta, etadot] = SMMSAlgorithms.forward(obj, q, qdot, qddot);
       
     end
     
@@ -413,6 +410,7 @@ classdef SMMS < smms.internal.Base ...
       narginchk(2, 2);
       
       % GRAVITYTORQUE(OBJ, Q)
+      % TAU = GRAVITYTORQUE(OBJ, Q)
       nargoutchk(0, 1);
       
       setup(obj);
@@ -471,7 +469,8 @@ classdef SMMS < smms.internal.Base ...
       setup(obj);
       
       % Validate input arguments and possibly create defaults
-      [q, qdot, qddot, fext, vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin{:});
+      [ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin(1:4));
+      [vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin(5:end));
       
       % Call the respective dynamics algorithm
       vtau = SMMSAlgorithms.tangentInverseDynamics(obj, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext);
