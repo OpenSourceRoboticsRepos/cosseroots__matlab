@@ -35,22 +35,23 @@ function [tB, vB, aB] = forward(robot, q, qdot, qddot)%#codegen
 
 % Number of...
 nb = robot.NumBody;
+
 % Base configuration: always fixed
+t0 = tformzeros();
 v0 = zeros(6, 1);
 a0 = [ zeros(3, 1) ; -robot.Gravity ];
 
 % Spatial transform across joint i, in frame i
-
+tJ = tformzeros(nb);
 % Spatial transform from body parent(i) to body i
-xJ = cell(1, nb);
-tJ = cell(1, nb);
+xJ = Ad(tJ);
 % Spatial twists across joint i, in frame i
 vJ = zeros(6, nb);
 % Spatial twist velocities across joint i, in frame i
 aJ = zeros(6, nb);
 
 % Spatial transform of body i
-tB = cell(1, nb);
+tB = tformzeros(nb);
 % Spatial twists of body i
 vB = zeros(6, nb);
 % Spatial twist velocities of body i
@@ -61,43 +62,43 @@ for ib = 1:nb
   a = robot.PositionMap(ib,:);
   b = robot.VelocityMap(ib,:);
   
+  % Parent index
+  pid = robot.Parent(ib);
+  
+  % Parent is another body
+  if pid > 0
+    tP = tB(:,:,pid);
+    vP = vB(:,pid);
+    aP = aB(:,pid);
+    
+  % Parent is base
+  else
+    tP = t0;
+    vP = v0;
+    aP = a0;
+    
+  end
+  
   % Go through joint: i -> parent(i)
-  [tJ{ib}, vJ(:,ib), aJ(:,ib)] = forward( ...
+  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forward( ...
       robot.Body{ib}.Joint ...
     , q(a(1):a(2)) ...
     , qdot(b(1):b(2)) ...
     , qddot(b(1):b(2)) ...
   );
   
-  % Parent index
-  pid = robot.Parent(ib);
-  
-  % Parent is another body
-  if pid > 0
-    tP = tB{pid};
-    vP = vB(:,pid);
-    aP = aB(:,pid);
-    
-  % Parent is base
-  else
-    tP = tformzeros();
-    vP = v0;
-    aP = a0;
-    
-  end
-  
   % Transformation: i -> parent(i) -> ... -> 0
-  tB{ib} = tformmul(tP, tJ{ib});
+  tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
   
   % Adjoint transformation: parent(i) -> i
-  xJ{ib} = Ad(tform2inv(tJ{ib}));
+  xJ(:,:,ib) = Ad(tform2inv(tJ(:,:,ib)));
   
   % Velocities of body
-  vB(:,ib) = xJ{ib} * vP + ...
+  vB(:,ib) = xJ(:,:,ib) * vP + ...
             + vJ(:,ib);
   
   % Accelerations of body
-  aB(:,ib) = xJ{ib} * aP + ...
+  aB(:,ib) = xJ(:,:,ib) * aP + ...
             + ad(vB(:,ib)) * vJ(:,ib) ...
             + aJ(:,ib);
   
