@@ -11,6 +11,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       
       
       
+      % Split state into components of SO3xIR3 and regular vector space
       so3_u     = u(1:7,:,:);
       so3_udot  = udot(1:6,:,:);
       so3_uddot = uddot(1:6,:,:);
@@ -19,10 +20,11 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       vs_udot  = udot(7:end,:,:);
       vs_uddot = uddot(7:end,:,:);
       
-      [so3_up, so3_udotp, so3_uddotp] = predictSO3R3Impl(obj, so3_u, so3_udot, so3_uddot);
+      % Correct each part
+      [so3_up, so3_udotp, so3_uddotp] = predictImpl_SO3R3(obj, so3_u, so3_udot, so3_uddot);
+      [vs_up , vs_udotp , vs_uddotp ] = predictImpl_VS(obj, vs_u, vs_udot, vs_uddot);
       
-      [vs_up , vs_udotp , vs_uddotp] = predictImpl@VectorSpacePredictorCorrector(obj, vs_u, vs_udot, vs_uddot);
-      
+      % And put it all back together
       up     = cat(1, so3_up    , vs_up);
       udotp  = cat(1, so3_udotp , vs_udotp);
       uddotp = cat(1, so3_uddotp, vs_uddotp);
@@ -33,8 +35,9 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
     function [uc, udotc, uddotc] = correctImpl(obj, up, udotp, uddotp, inc)
       %% CORRECTIMPL
       
-      si
       
+      
+      % Split state into components of SO3xIR3 and regular vector space
       so3_up     = up(1:7,:,:);
       so3_udotp  = udotp(1:6,:,:);
       so3_uddotp = uddotp(1:6,:,:);
@@ -45,10 +48,11 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       vs_uddotp = uddotp(7:end,:,:);
       vs_inc   = inc(7:end);
       
-      [so3_uc, so3_udotc, so3_uddotc] = correctSO3R3Impl(obj, so3_up, so3_udotp, so3_uddotp, so3_inc);
+      % Correct each part
+      [so3_uc, so3_udotc, so3_uddotc] = correctImpl_SO3R3(obj, so3_up, so3_udotp, so3_uddotp, so3_inc);
+      [vs_uc , vs_udotc , vs_uddotc ] = correctImpl_VS(obj, vs_up, vs_udotp, vs_uddotp, vs_inc);
       
-      [vs_uc , vs_udotc , vs_uddotc] = correctImpl@VectorSpacePredictorCorrector(obj, vs_up, vs_udotp, vs_uddotp, vs_inc);
-      
+      % And put it all back together
       uc     = cat(1, so3_uc    , vs_uc);
       udotc  = cat(1, so3_udotc , vs_udotc);
       uddotc = cat(1, so3_uddotc, vs_uddotc);
@@ -56,13 +60,13 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
     end
     
     
-    function [up, udotp, uddotp] = predictSO3R3Impl(obj, u, udot, uddot)
-      %% PREDICTSO3R3IMPL
+    function [up, udotp, uddotp] = predictImpl_SO3R3(obj, u, udot, uddot)
+      %% PREDICTIMPL_SO3R3
       
       
       
       % Split data at time step K
-      Q_px = tpar2quat(u);
+      Q_p = tpar2quat(u);
       r_p = tpar2trvec(u);
       % Current rotation matrix
       R_p = quat2rotm(Q_p);
@@ -77,7 +81,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       % of the convected relative rotation and the associated angular velocities and
       % accelerations.
       T_p = [ 0.0 ; 0.0 ; 0.0 ];
-      [T_n, O_n, Odot_n] = predictImpl@VectorSpacePredictorCorrector(obj, T_p, O_p, Odot_p, options);
+      [T_n, O_n, Odot_n] = predictImpl_VS(obj, T_p, O_p, Odot_p, options);
       
       % Corrected rotation matrix and its associated quaternion
       R_n  = R_p * expSO3(T_n);
@@ -87,7 +91,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       [~, v_p, a_p] = SE32SO3xR3(u, udot, uddot);
       
       % Corrected linear positions, velocities, and accelerations in world frame
-      [r_n, v_n, a_n] = predictImpl@VectorSpacePredictorCorrector( ...
+      [r_n, v_n, a_n] = predictImpl_VS( ...
           obj ...
         , r_p ...
         , twist2lin(v_p) ...
@@ -105,8 +109,8 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
     end
     
     
-    function [uc, udotc, uddotc] = correctSO3R3Impl(obj, up, udotp, uddotp, inc)
-      %% CORRECTSO3R3IMPL
+    function [uc, udotc, uddotc] = correctImpl_SO3R3(obj, up, udotp, uddotp, inc)
+      %% CORRECTIMPL_SO3R3
       
       
       
@@ -129,7 +133,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       % of the convected relative rotation and the associated angular velocities and
       % accelerations.
       T_p = [ 0.0 ; 0.0 ; 0.0 ];
-      [T_n, O_n, Odot_n] = correctVs(obj, T_p, O_p, Odot_p, inct, options);
+      [T_n, O_n, Odot_n] = correctImpl_VS(obj, T_p, O_p, Odot_p, inct, options);
       
       % Corrected rotation matrix and its associated quaternion
       R_n  = R_p * expSO3(T_n);
@@ -139,7 +143,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       [~, v_p, a_p] = SE32SO3xR3(up, udotp, uddotp);
       
       % Corrected linear positions, velocities, and accelerations in world frame
-      [r_n, v_n, a_n] = correctVs( ...
+      [r_n, v_n, a_n] = correctImpl_VS( ...
           obj ...
         , r_p ...
         , twist2lin(v_p) ...
@@ -154,46 +158,6 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
         , cart2twist(O_n, v_n) ...
         , cart2twist(Odot_n, a_n) ...
       );
-      
-    end
-    
-    
-    
-    function [up, udotp, uddotp] = predictVs(obj, u, udot, uddot)
-      %% PREDICTVS
-      
-      
-      
-      b = obj.Beta;
-      g = obj.Gamma;
-      h = obj.StepSize;
-      
-      % Assume next accelerations to be zero
-      uddotp = 0 .* uddot;
-      
-      % New velocities
-      udotp  =            udot +     h     * ( 1 - g )    * uddot;
-      
-      % New positions
-      up     = u    + h * udot + h * h / 2 * ( 1 - 2 * b) * uddot;
-      
-    end
-    
-    
-    function [uc, udotc, uddotc] = correctVs(obj, up, udotp, uddotp, inc)
-      %% CORRECTVS
-      
-      
-      
-      % Extract parametrization of Newmark-Beta scheme from options structure
-      b = obj.Beta;
-      g = obj.Gamma;
-      h = obj.StepSize;
-      
-      % Corrected solutions: positions, velocities, and accelerations
-      uc     = up     + b * h * h * inc;
-      udotc  = udotp  +     g * h * inc;
-      uddotc = uddotp +             inc;
       
     end
     

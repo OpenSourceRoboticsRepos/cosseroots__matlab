@@ -11,6 +11,26 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       
       
+      [up, udotp, uddotp] = predictImpl_VS(obj, u, udot, uddot);
+      
+    end
+    
+    
+    function [uc, udotc, uddotc] = correctImpl(obj, up, udotp, uddotp, inc)
+      %% CORRECTIMPL
+      
+      
+      
+      [uc, udotc, uddotc] = correctImpl_VS(obj, up, udotp, uddotp, inc);
+      
+    end
+    
+    
+    function [up, udotp, uddotp] = predictImpl_VS(obj, u, udot, uddot)
+      %% PREDICTIMPL_VS
+      
+      
+      
       b = obj.Beta;
       g = obj.Gamma;
       h = obj.StepSize;
@@ -27,8 +47,8 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
     end
     
     
-    function [uc, udotc, uddotc] = correctImpl(obj, up, udotp, uddotp, inc)
-      %% CORRECTIMPL
+    function [uc, udotc, uddotc] = correctImpl_VS(obj, up, udotp, uddotp, inc)
+      %% CORRECTIMPL_VS
       
       
       
