@@ -7,10 +7,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
   %% PUBLIC PROPERTIES
   properties
     
-    % 
+    % Px1 array of joint's zero i.e., home position values
     HomePosition (:, 1) double
     
-    %
+    % Px2 array of [ MIN(:) , MAX(:) ] positions limits of joint
     PositionLimits (:, 2) double
     
   end
@@ -23,8 +23,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     % Body object associated to this joint
     Body (1, 1)
     
+    % Number of position DoF
     PositionNumber (1, 1) double = 0
     
+    % Number of velocity DoF
     VelocityNumber (1, 1) double = 0
     
   end
