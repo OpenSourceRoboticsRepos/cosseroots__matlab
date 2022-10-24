@@ -113,20 +113,20 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   %% FINAL KINEMATICS METHODS
   methods ( Sealed , Access = protected )
     
-    [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot)
-      %% FORWARDIMPL
+    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)
+      %% FORWARDRNEAIMPL
     
     
-    [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
-      %% BACKWARDIMPL
+    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
+      %% BACKWARDRNEAIMPL
     
     
-    [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
-      %% TANGENTFORWARDIMPL
+    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
+      %% TANGENTFORWARDRNEAIMPL
     
     
-    [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
-      %% TANGENTBACKWARDIMPL
+    [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
+      %% TANGENTBACKWARDRNEAIMPL
       
       
   end

@@ -200,21 +200,21 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [T, eta, etadot] = forward(obj, varargin)
-      %% FORWARD
+    function [T, eta, etadot] = forwardRNEA(obj, varargin)
+      %% FORWARDRNEA
       %
-      % FORWARD(JOINT, Q, QDOT, QDDOT)
+      % FORWARDRNEA(JOINT, Q, QDOT, QDDOT)
       
       
       
       setup(obj);
       
-      [q, qdot, qddot] = validateForwardDynamicsInput(obj, varargin{:});
+      [q, qdot, qddot] = validateForwardRNEAInput(obj, varargin{:});
       
       % Go through the joint
-      [T_R2L, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+      [T_R2L, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot);
       
-      % Calculate transformation: joint(i)-right -> parent(i)
+      % Calculate transformation: joint(i)-right -> joint(i)-left -> parent(i)
       T = tformmul( ...
             obj.LeftInv_TForm ...
           , T_R2L ...
@@ -223,26 +223,26 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [Fp, Qa] = backward(obj, varargin)
-      %% BACKWARD Calculate the joint's local force transport
+    function [Fp, Qa] = backwardRNEA(obj, varargin)
+      %% BACKWARDRNEA Calculate the joint's local force transport
       %
-      % [FP, QA] = BACKWARD(JOINT, KC, KJ, F1) calculates the transport of
+      % [FP, QA] = BACKWARDRNEA(JOINT, KC, KJ, F1) calculates the transport of
       % forces F1 on the joint's right hand side expressed in the joint's
       % deformed local frame to the joint's left-hand side expressed in the
       % joint's undeformed local frame.
       % Consequently, FP are the joint-transmitted forces on its parent joint
       % epxressed in local coordinates of the parent joint.
       %
-      % [FP, QA] = BACKWARD(JOINT, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
+      % [FP, QA] = BACKWARDRNEA(JOINT, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
       
       
       
       setup(obj);
       
-      [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateBackwardDynamicsInput(obj, varargin{:});
+      [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateBackwardRNEAInput(obj, varargin{:});
       
       % Project forces through joint
-      [F0, Qa] = backwardImpl( ...
+      [F0, Qa] = backwardRNEAImpl( ...
           obj ...
         , T1, eta1, eta1dot ...
         , q, qdot, qddot ...
@@ -255,17 +255,17 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [vzeta, veta, vetadot] = tangentForward(obj, varargin)
-      %% TANGENTFORWARD
+    function [vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+      %% TANGENTFORWARDRNEA
       
       
       
       setup(obj);
       
-      [ q,  qdot,  qddot] = validateForwardDynamicsInput(obj, varargin{1:3});
-      [vq, vqdot, vqddot] = validateTangentDynamicsInput(obj, varargin{4:end});
+      [ q,  qdot,  qddot] = validateForwardRNEAInput(obj, varargin{1:3});
+      [vq, vqdot, vqddot] = validateTangentForwardRNEAInput(obj, varargin{4:end});
       
-      [vzeta, veta, vetadot] = tangentForwardImpl( ...
+      [vzeta, veta, vetadot] = tangentForwardRNEAImpl( ...
           obj ...
         , q, qdot, qddot ...
         , vq, vqdot, vqddot ...
@@ -274,18 +274,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [vFp, vQa] = tangentBackward(obj, varargin)
+    function [vFp, vQa] = tangentBackwardRNEA(obj, varargin)
       %% TANGENTBACKWARD
       
       
       
       setup(obj);
       
-      [    T1,  eta1,  eta1dot,  q,  qdot,  qddot,  F1] = validateForwardDynamicsInput(obj, varargin{1:7});
-      [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateTangentDynamicsInput(obj, varargin{8:end});
+      [    T1,  eta1,  eta1dot,  q,  qdot,  qddot,  F1] = validateInputBackwardRNEA(obj, varargin{1:7});
+      [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateInputTangentBackwardRNEA(obj, varargin{8:end});
       
       % Project forces backwards through joint: F1 -> F0
-      [vF0, vQa] = tangentBackwardImpl( ...
+      [vF0, vQa] = tangentBackwardRNEAImpl( ...
           obj ...
         , T1, eta1, eta1dot ...
         , q, qdot, qddot ...
@@ -453,18 +453,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    [out1, out2, out3, out4, out5, out6] = validateForwardDynamicsInput(obj, varargin)
-    %% VALIDATEFORWARDDYNAMICSINPUT
+    [out1, out2, out3, out4, out5, out6] = validateInputForwardRNEA(obj, varargin)
+    %% VALIDATEFORWARDRNEADYNAMICSINPUT
     % 
-    % [Q, QDOT, QDDOT_TAU, F1] = VALIDATEFORWARDDYNAMICSINPUT(OBJ)
+    % [Q, QDOT, QDDOT_TAU, F1] = VALIDATEFORWARDRNEADYNAMICSINPUT(OBJ)
     % 
-    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q)
+    % VALIDATEFORWARDRNEADYNAMICSINPUT(OBJ, Q)
     % 
-    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT)
+    % VALIDATEFORWARDRNEADYNAMICSINPUT(OBJ, Q, QDOT)
     % 
-    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU)
+    % VALIDATEFORWARDRNEADYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU)
     % 
-    % VALIDATEFORWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    % VALIDATEFORWARDRNEADYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1)
     %
     % Inputs:
     %
@@ -481,26 +481,26 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     %   OUT4                    Description of argument OUT4
     
     
-    [out1, out2, out3, out4, out5, out6, out7, out8] = validateBackwardDynamicsInput(obj, varargin)
-    %% VALIDATEBACKWARDDYNAMICSINPUT
+    [out1, out2, out3, out4, out5, out6, out7, out8] = validateInputBackwardRNEA(obj, varargin)
+    %% VALIDATEINPUTBACKWARDRNEA
     %
-    % [Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_VTAU, VF1] = VALIDATEBACKWARDDYNAMICSINPUT(OBJ)
+    % [Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_VTAU, VF1] = VALIDATEINPUTBACKWARDRNEA(OBJ)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU, F1)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU)
     % 
-    % VALIDATEBACKWARDDYNAMICSINPUT(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU, VF1)
+    % VALIDATEINPUTBACKWARDRNEA(OBJ, Q, QDOT, QDDOT_TAU, F1, VQ, VQDOT, VQDDOT_TAU, VF1)
     %
     % Inputs:
     %
@@ -533,13 +533,13 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     T = tformImpl(obj, q);
     
-    [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot);
+    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot);
     
-    [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1);
+    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1);
     
-    [vT, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+    [vT, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
     
-    [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+    [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
     
   end
   

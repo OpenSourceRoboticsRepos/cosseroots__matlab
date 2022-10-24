@@ -190,20 +190,20 @@ classdef Rod < ElasticJoint
     T = tformImpl(obj, q)
       %% TFORMIMPL
     
-    [g, eta, etadot] = forwardImpl(obj, q, qdot, qddot)
-      %% FORWARDIMPL
+    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)
+      %% FORWARDRNEAIMPL
     
     
-    [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
-      %% BACKWARDIMPL
+    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
+      %% BACKWARDRNEAIMPL
     
     
-    [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
-      %% TANGENTFORWARDIMPL
+    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
+      %% TANGENTFORWARDRNEAIMPL
     
     
-    [vF0, vQa] = tangentBackwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1, vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1)
-      %% TANGENTBACKWARDIMPL
+    [vF0, vQa] = tangentBackwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1, vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1)
+      %% TANGENTBACKWARDRNEAIMPL
       
       
   end
@@ -279,13 +279,13 @@ classdef Rod < ElasticJoint
   %% INTERNAL ODE METHODS
   methods ( Access = protected )
     
-    [A, b] = odeForward(obj, s, k, d, p)
-      %% ODEFORWARD
+    [A, b] = odeForwardRNEA(obj, s, k, d, p)
+      %% ODEFORWARDRNEA
     
     
     
-    [A, b] = odeBackward(obj, s, k, d, p)
-      %% ODEBACKWARD
+    [A, b] = odeBackwardRNEA(obj, s, k, d, p)
+      %% ODEBACKWARDRNEA
     
     
     
@@ -294,7 +294,7 @@ classdef Rod < ElasticJoint
     
     
     
-    [A, b] = odeTform(obj, s, k, d, p)
+    [A, b] = odeTForm(obj, s, k, d, p)
       %% ODETFORM
     
     
@@ -329,13 +329,13 @@ classdef Rod < ElasticJoint
     
     
     
-    [A, b] = odeTangentForward(obj, s, k, d, vk, vd, p)
-      %% ODETANGENTFORWARD
+    [A, b] = odeTangentForwardRNEA(obj, s, k, d, vk, vd, p)
+      %% ODETANGENTFORWARDRNEA
     
     
     
-    [A, b] = odeTangentBackward(obj, s, k, d, vk, vd, p)
-      %% ODETANGENTBACKWARD
+    [A, b] = odeTangentBackwardRNEA(obj, s, k, d, vk, vd, p)
+      %% ODETANGENTBACKWARDRNEA
     
     
     

@@ -1,5 +1,5 @@
-function [tB, vB, aB] = forward(robot, q, qdot, qddot)%#codegen
-%% FORWARD
+function [tB, vB, aB] = forwardRNEA(robot, q, qdot, qddot)%#codegen
+%% FORWARDRNEA
 %
 % Inputs:
 %
@@ -80,7 +80,7 @@ for ib = 1:nb
   end
   
   % Go through joint: i -> parent(i)
-  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forward( ...
+  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , q(a(1):a(2)) ...
     , qdot(b(1):b(2)) ...

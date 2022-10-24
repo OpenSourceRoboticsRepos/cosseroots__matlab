@@ -1,5 +1,5 @@
-function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
-%% FORWARDIMPL Forward projection of a rigid joint
+function [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)%#codegen
+%% FORWARDRNEAIMPL Forward projection of a rigid joint
 %
 % Inputs:
 %
@@ -33,13 +33,13 @@ function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
 
 %% Parse arguments
 
-% FORWARDIMPL(OBJ, Q, QDOT, QDDOT)
+% FORWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT)
 narginchk(4, 4);
 
-% FORWARDIMPL(___)
-% G = FORWARDIMPL(___)
-% [G, ETA] = FORWARDIMPL(___)
-% [G, ETA, ETADOT] = FORWARDIMPL(___)
+% FORWARDRNEAIMPL(___)
+% T = FORWARDRNEAIMPL(___)
+% [T, ETA] = FORWARDRNEAIMPL(___)
+% [T, ETA, ETADOT] = FORWARDRNEAIMPL(___)
 nargoutchk(0, 3);
 
 

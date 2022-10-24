@@ -1,4 +1,4 @@
-function dgds = odeTform(obj, s, k, d, p)%#codegen
+function dgds = odeTForm(obj, s, k, d, p)%#codegen
 %% ODETFORM Differential equation of coordinate transformation with respect to path coordinate
 %
 % DGDS = ODETFORM(OBJ, S, K, D, P)

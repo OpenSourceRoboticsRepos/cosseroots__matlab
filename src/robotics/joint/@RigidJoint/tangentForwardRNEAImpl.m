@@ -1,5 +1,5 @@
-function [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
-%% TANGENTFORWARDIMPL Tangent of a rigid joint's forward projection
+function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
+%% TANGENTFORWARDRNEAIMPL Tangent of a rigid joint's forward projection
 %
 % Inputs:
 %
@@ -44,13 +44,13 @@ function [vzeta, veta, vetadot] = tangentForwardImpl(obj, q, qdot, qddot, vq, vq
 
 %% Parse arguments
 
-% TANGENTFORWARDIMPL(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
+% TANGENTFORWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
 narginchk(7, 7);
 
-% TANGENTFORWARDIMPL(___)
-% VZETA = TANGENTFORWARDIMPL(___)
-% [VZETA, VETA] = TANGENTFORWARDIMPL(___)
-% [VZETA, VETA, VETADOT] = TANGENTFORWARDIMPL(___)
+% TANGENTFORWARDRNEAIMPL(___)
+% VZETA = TANGENTFORWARDRNEAIMPL(___)
+% [VZETA, VETA] = TANGENTFORWARDRNEAIMPL(___)
+% [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEAIMPL(___)
 nargoutchk(0, 3);
 
 

@@ -230,7 +230,7 @@ classdef SMMS < smms.internal.Base ...
       pm = obj.PositionMap;
       
       % Reconstruct states of each joint
-      T = forward(obj, q);
+      T = forwardRNEA(obj, q);
       
       % Loop over each body and plot it
       for ib = 1:nb
@@ -360,7 +360,7 @@ classdef SMMS < smms.internal.Base ...
       % If a configuration was given
       if nargin > 3 && ~isempty(q)
         % Reconstruct each body's coordinates
-        T = forward(obj, q);
+        T = forwardRNEA(obj, q);
         
         % Then calculate the adjoint transformation i -> 0 of the force
         X = Ad(tform2inv(T(:,:,bid)));
@@ -376,8 +376,8 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
-    function [T, eta, etadot] = forward(obj, varargin)
-      %% FORWARD
+    function [T, eta, etadot] = forwardRNEA(obj, varargin)
+      %% FORWARDRNEA
       
       
       
@@ -396,7 +396,7 @@ classdef SMMS < smms.internal.Base ...
       [q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
       
       % Step through the Forward Kinematics block
-      [T, eta, etadot] = SMMSAlgorithms.forward(obj, q, qdot, qddot);
+      [T, eta, etadot] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
       
     end
     

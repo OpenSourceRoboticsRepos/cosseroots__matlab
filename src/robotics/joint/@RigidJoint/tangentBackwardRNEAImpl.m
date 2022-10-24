@@ -1,5 +1,5 @@
-function [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)%#codegen
-%% TANGENTBACKWARDIMPL Tangent of a rigid joint's backwards projection
+function [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)%#codegen
+%% TANGENTBACKWARDRNEAIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
 %
@@ -47,12 +47,12 @@ function [vF0, vQa] = tangentBackwardImpl(obj, q, qdot, qddot, F1, vq, vqdot, vq
 
 %% Parse arguments
 
-% TANGENTBACKWARDIMPL(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT, VQDDOT, VF1)
+% TANGENTBACKWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT, VQDDOT, VF1)
 narginchk(9, 9);
 
-% TANGENTBACKWARDIMPL(___)
-% VF0 = TANGENTBACKWARDIMPL(___)
-% [VF0, VQA] = TANGENTBACKWARDIMPL(___)
+% TANGENTBACKWARDRNEAIMPL(___)
+% VF0 = TANGENTBACKWARDRNEAIMPL(___)
+% [VF0, VQA] = TANGENTBACKWARDRNEAIMPL(___)
 nargoutchk(0, 2);
 
 
