@@ -1,15 +1,11 @@
-function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
-%% FORWARDIMPL
+function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
+%% FORWARDRNEAIMPL
 %
 % Inputs:
+% 
+%   JOINT                   Joint object.
 %
-%   OBJ                     Rod object.
-% 
-%   Q                       PxN array of generalized joint positions.
-% 
-%   QDOT                    VxN array of generalized joint velocities.
-% 
-%   QDDOT                   VxN array of generalized joint accelerations.
+%   XQ                      XQ = { Q , QDOT , QDDOT }
 %
 % Outputs:
 %
@@ -31,16 +27,25 @@ function [T, eta, etadot] = forwardImpl(obj, q, qdot, qddot)%#codegen
 
 
 
-%% Parse arguments
+%% Parse Arguments
 
-% FORWARDIMPL(OBJ, Q, QDOT, QDDOT)
-narginchk(4, 4);
+% % Distal rigid body state
+% T1      = x1{1};
+% eta1    = x1{2};
+% eta1dot = x1{3};
+% Joint state
+q       = xq{1};
+qdot    = xq{2};
+qddot   = xq{3};
 
-% FORWARDIMPL(___)
-% G = FORWARDIMPL(___)
-% [G, ETA] = FORWARDIMPL(___)
-% [G, ETA, ETADOT] = FORWARDIMPL(___)
-nargoutchk(0, 3);
+% % Distal rigid body variation
+% vzeta1   = vx1{1};
+% veta1    = vx1{2};
+% veta1dot = vx1{3};
+% % Joint state variation
+% vq       = vxq{1};
+% vqdot    = vxq{2};
+% vqddot   = vxq{3};
 
 
 

@@ -1,27 +1,15 @@
-function [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)%#codegen
-%% BACKWARDIMPL
+function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
+%% BACKWARDRNEAIMPL
 %
 % Inputs:
-%
-%   OBJ                     Rod object.
-%
-%   T1                      4x4 homogeneous transformation matrices of global
-%                           distal displacement.
-%
-%   ETA1                    6x1 array of distal twists viewed in local joint
-%                           coordinates.
-%
-%   ETA1DOT                 6x1 array of global distal twist velocities viewed
-%                           in local joint coordinates.
 % 
-%   Q                       PxN array of generalized joint positions.
-% 
-%   QDOT                    VxN array of generalized joint velocities.
-% 
-%   QDDOT                   VxN array of generalized joint accelerations.
-% 
-%   F1                      6xN array of forces acting on the joint's right side
-%                           i.e., its succeeding body's side.
+%   JOINT                   Joint object.
+%
+%   X1                      X1 = { T1 , ETA1 , ETA1DOT }
+%
+%   XQ                      XQ = {  Q , QDOT , QDDOT   }
+%
+%   F1                      F1
 %
 % Outputs:
 %
@@ -41,15 +29,25 @@ function [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)%#co
 
 
 
-%% Parse arguments
+%% Parse Arguments
 
-% BACKWARDIMPL(OBJ, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
-narginchk(8, 8);
+% Distal rigid body state
+T1      = x1{1};
+eta1    = x1{2};
+eta1dot = x1{3};
+% Joint state
+q       = xq{1};
+qdot    = xq{2};
+qddot   = xq{3};
 
-% BACKWARDIMPL(___)
-% F0 = BACKWARDIMPL(___)
-% [F0, QA] = BACKWARDIMPL(___)
-nargoutchk(0, 2);
+% % Distal rigid body variation
+% vzeta1   = vx1{1};
+% veta1    = vx1{2};
+% veta1dot = vx1{3};
+% % Joint state variation
+% vq       = vxq{1};
+% vqdot    = vxq{2};
+% vqddot   = vxq{3};
 
 
 

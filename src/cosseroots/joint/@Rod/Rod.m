@@ -190,19 +190,19 @@ classdef Rod < ElasticJoint
     T = tformImpl(obj, q)
       %% TFORMIMPL
     
-    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)
+    [T, eta, etadot] = forwardRNEAImpl(obj, xq)
       %% FORWARDRNEAIMPL
     
     
-    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
+    [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)
       %% BACKWARDRNEAIMPL
     
     
-    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
+    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)
       %% TANGENTFORWARDRNEAIMPL
     
     
-    [vF0, vQa] = tangentBackwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1, vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1)
+    [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxzq, vF1)
       %% TANGENTBACKWARDRNEAIMPL
       
       
