@@ -490,8 +490,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       a(isinf(abs(a))) = -1;
       b(isinf(abs(b))) = +1;
       
+      % Limit interpolation values to lie in range [-1, 1]
+      qf = limit(qf, -1.0, +1.0);
+      
       % Linear interpolation on the interval [ A , B ] for the given range of Q
-      q = lerp(a, b, qf);
+      q = (1 - qf) .* a + qf .* b;
       
     end
     
