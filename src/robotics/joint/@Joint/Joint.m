@@ -204,8 +204,16 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       %% FORWARDRNEA
       %
       % FORWARDRNEA(JOINT, XQ)
+      %
+      % Inputs:
+      % 
+      %   JOINT                   Joint object.
+      %
+      %   XQ                      XQ = { Q , QDOT , QDDOT }
       
       
+      
+      narginchk(1, 2);
       
       setup(obj);
       
@@ -229,14 +237,18 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % [FP, QA] = BACKWARDRNEA(JOINT, X1, XQ, F1)
       %
       % Inputs:
+      % 
+      %   JOINT                   Joint object.
       %
       %   X1                      X1 = { T1 , ETA1 , ETA1DOT }
       %
-      %   XQ                      XQ  = {  Q ,  QDOT ,  QDDOT }
+      %   XQ                      XQ = {  Q , QDOT , QDDOT   }
       %
       %   F1                      F1
       
       
+      
+      narginchk(1, 4);
       
       setup(obj);
       
@@ -262,12 +274,16 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(JOINT, XQ, VXQ)
       %
       % Inputs:
+      % 
+      %   JOINT                   Joint object.
       %
       %   XQ                      XQ  = {  Q ,  QDOT ,  QDDOT }
       %
       %   VXQ                     VXQ = { VQ , VQDOT , VQDDOT }
       
       
+      
+      narginchk(1, 3);
       
       setup(obj);
       
@@ -288,20 +304,24 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % [VFP, VQA] = BACKWARDRNEA(JOINT, X1, XQ, F1, VX1, VQ, VF1)
       %
       % Inputs:
+      % 
+      %   JOINT                   Joint object.
       %
       %   X1                      X1 = { T1 , ETA1 , ETA1DOT }
       %
-      %   XQ                      XQ  = {  Q ,  QDOT ,  QDDOT }
+      %   XQ                      XQ = {  Q , QDOT , QDDOT   }
       %
       %   F1                      F1
       %
       %   VX1                     VX1 = { VZETA1 , VETA1 , VETA1DOT }
       %
-      %   VXQ                     VXQ = { VQ , VQDOT , VQDDOT }
+      %   VXQ                     VXQ = { VQ     , VQDOT , VQDDOT   }
       %
       %   VF1                     VF1
       
       
+      
+      narginchk(1, 7);
       
       setup(obj);
       

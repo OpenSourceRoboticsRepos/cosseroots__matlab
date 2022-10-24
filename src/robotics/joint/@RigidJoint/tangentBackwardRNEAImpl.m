@@ -2,29 +2,20 @@ function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#c
 %% TANGENTBACKWARDRNEAIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
+% 
+%   JOINT                   Joint object.
 %
-%   OBJ                     RigidJoint object.
-% 
-%   Q                       PxN array of generalized joint positions.
-% 
-%   QDOT                    VxN array of generalized joint velocities.
-% 
-%   QDDOT                   VxN array of generalized joint accelerations.
-% 
-%   F1                      6xN array of forces acting on the joint's right side
-%                           i.e., its succeeding body's side.
-% 
-%   VQ                      VxMxN array of variation of generalized joint
-%                           positions.
-% 
-%   VQDOT                   VxMxN array of variation of generalized joint
-%                           velocitites.
-% 
-%   VQDDOT                  VxMxN array of variation of generalized joint
-%                           accelerations.
-% 
-%   VF1                     6xVxN array of variation of forces acting on the
-%                           joint's right side i.e., its succeeding body's side.
+%   X1                      X1 = { T1 , ETA1 , ETA1DOT }
+%
+%   XQ                      XQ = {  Q , QDOT , QDDOT   }
+%
+%   F1                      F1
+%
+%   VX1                     VX1 = { VZETA1 , VETA1 , VETA1DOT }
+%
+%   VXQ                     VXQ = { VQ     , VQDOT , VQDDOT   }
+%
+%   VF1                     VF1
 %
 % Outputs:
 %
@@ -45,23 +36,29 @@ function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#c
 
 
 
-%% Parse arguments
+%% Parse Arguments
 
-% TANGENTBACKWARDRNEAIMPL(OBJ, X1, XQ, F1, VX1, VQ1, VF1)
-narginchk(7, 7);
+% Distal rigid body state
+T1      = x1{1};
+eta1    = x1{2};
+eta1dot = x1{3};
+% Joint state
+q       = xq{1};
+qdot    = xq{2};
+qddot   = xq{3};
 
-% TANGENTBACKWARDRNEAIMPL(___)
-% VF0 = TANGENTBACKWARDRNEAIMPL(___)
-% [VF0, VQA] = TANGENTBACKWARDRNEAIMPL(___)
-nargoutchk(0, 2);
+% Distal rigid body variation
+vzeta1   = vx1{1};
+veta1    = vx1{2};
+veta1dot = vx1{3};
+% Joint state variation
+vq       = vxq{1};
+vqdot    = vxq{2};
+vqddot   = vxq{3};
 
 
 
 %% Algorithm
-
-% Split state into displacement, velocity, acceleration
-[ q,  qdot,  qddot] = deal(xq{:});
-[vq, vqdot, vqddot] = deal(vxq{:});
 
 % Get model information of joint
 S     = obj.MotionSubspace;

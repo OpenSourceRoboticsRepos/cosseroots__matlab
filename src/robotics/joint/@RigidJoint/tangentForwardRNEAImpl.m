@@ -2,23 +2,12 @@ function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
 %% TANGENTFORWARDRNEAIMPL Tangent of a rigid joint's forward projection
 %
 % Inputs:
+% 
+%   JOINT                   Joint object.
 %
-%   OBJ                     RigidJoint object.
-% 
-%   Q                       PxN array of generalized joint positions.
-% 
-%   QDOT                    VxN array of generalized joint velocities.
-% 
-%   QDDOT                   VxN array of generalized joint accelerations.
-% 
-%   VQ                      VxMxN array of variation of generalized joint
-%                           positions.
-% 
-%   VQDOT                   VxMxN array of variation of generalized joint
-%                           velocitites.
-% 
-%   VQDDOT                  VxMxN array of variation of generalized joint
-%                           accelerations.
+%   XQ                      XQ  = {  Q ,  QDOT ,  QDDOT }
+%
+%   VXQ                     VXQ = { VQ , VQDOT , VQDDOT }
 %
 % Outputs:
 %
@@ -42,24 +31,29 @@ function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
 
 
 
-%% Parse arguments
+%% Parse Arguments
 
-% TANGENTFORWARDRNEAIMPL(OBJ, XQ, VXQ)
-narginchk(3, 3);
+% % Distal rigid body state
+% T1      = x1{1};
+% eta1    = x1{2};
+% eta1dot = x1{3};
+% Joint state
+q       = xq{1};
+qdot    = xq{2};
+qddot   = xq{3};
 
-% TANGENTFORWARDRNEAIMPL(___)
-% VZETA = TANGENTFORWARDRNEAIMPL(___)
-% [VZETA, VETA] = TANGENTFORWARDRNEAIMPL(___)
-% [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEAIMPL(___)
-nargoutchk(0, 3);
+% % Distal rigid body variation
+% vzeta1   = vx1{1};
+% veta1    = vx1{2};
+% veta1dot = vx1{3};
+% Joint state variation
+vq       = vxq{1};
+vqdot    = vxq{2};
+vqddot   = vxq{3};
 
 
 
 %% Algorithm
-
-% Split states into displacement, velocity, acceleration
-[ q,  qdot,  qddot] = deal( xq{:});
-[vq, vqdot, vqddot] = deal(vxq{:});
 
 % Get model information of joint
 S    = obj.MotionSubspace;
