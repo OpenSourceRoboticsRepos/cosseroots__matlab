@@ -1,4 +1,4 @@
-function [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)%#codegen
+function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
 %% TANGENTBACKWARDRNEAIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
@@ -47,8 +47,8 @@ function [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot
 
 %% Parse arguments
 
-% TANGENTBACKWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT, F1, VQ, VQDOT, VQDDOT, VF1)
-narginchk(9, 9);
+% TANGENTBACKWARDRNEAIMPL(OBJ, X1, XQ, F1, VX1, VQ1, VF1)
+narginchk(7, 7);
 
 % TANGENTBACKWARDRNEAIMPL(___)
 % VF0 = TANGENTBACKWARDRNEAIMPL(___)
@@ -58,6 +58,10 @@ nargoutchk(0, 2);
 
 
 %% Algorithm
+
+% Split state into displacement, velocity, acceleration
+[ q,  qdot,  qddot] = deal(xq{:});
+[vq, vqdot, vqddot] = deal(vxq{:});
 
 % Get model information of joint
 S     = obj.MotionSubspace;

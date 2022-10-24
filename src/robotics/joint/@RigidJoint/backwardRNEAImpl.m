@@ -1,4 +1,4 @@
-function [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)%#codegen
+function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
 %% BACKWARDRNEAIMPL Backward projection of a rigid joint
 %
 % Inputs:
@@ -34,8 +34,8 @@ function [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
 
 %% Parse arguments
 
-% BACKWARDRNEAIMPL(OBJ, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
-narginchk(8, 8);
+% BACKWARDRNEAIMPL(OBJ, X1, XQ, F1)
+narginchk(4, 4);
 
 % BACKWARDRNEAIMPL(___)
 % F0 = BACKWARDRNEAIMPL(___)
@@ -45,6 +45,9 @@ nargoutchk(0, 2);
 
 
 %% Algorithm
+
+% Split state into displacement, velocity, acceleration
+[q, ~, ~] = deal(xq{:});
 
 % Local joint transformation: right -> left coordinates
 T  = tform(obj, q);

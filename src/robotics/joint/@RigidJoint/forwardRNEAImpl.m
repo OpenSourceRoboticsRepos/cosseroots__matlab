@@ -1,4 +1,4 @@
-function [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)%#codegen
+function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
 %% FORWARDRNEAIMPL Forward projection of a rigid joint
 %
 % Inputs:
@@ -33,8 +33,8 @@ function [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)%#codegen
 
 %% Parse arguments
 
-% FORWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT)
-narginchk(4, 4);
+% FORWARDRNEAIMPL(OBJ, XQ)
+narginchk(2, 2);
 
 % FORWARDRNEAIMPL(___)
 % T = FORWARDRNEAIMPL(___)
@@ -45,6 +45,9 @@ nargoutchk(0, 3);
 
 
 %% Algorithm
+
+% Split state into displacement, velocity, acceleration
+[q, qdot, qddot] = deal(xq{:});
 
 % Get subspace matrices
 S    = obj.MotionSubspace;

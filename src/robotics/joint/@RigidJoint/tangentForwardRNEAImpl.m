@@ -1,4 +1,4 @@
-function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
+function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
 %% TANGENTFORWARDRNEAIMPL Tangent of a rigid joint's forward projection
 %
 % Inputs:
@@ -44,8 +44,8 @@ function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq
 
 %% Parse arguments
 
-% TANGENTFORWARDRNEAIMPL(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
-narginchk(7, 7);
+% TANGENTFORWARDRNEAIMPL(OBJ, XQ, VXQ)
+narginchk(3, 3);
 
 % TANGENTFORWARDRNEAIMPL(___)
 % VZETA = TANGENTFORWARDRNEAIMPL(___)
@@ -56,6 +56,10 @@ nargoutchk(0, 3);
 
 
 %% Algorithm
+
+% Split states into displacement, velocity, acceleration
+[ q,  qdot,  qddot] = deal( xq{:});
+[vq, vqdot, vqddot] = deal(vxq{:});
 
 % Get model information of joint
 S    = obj.MotionSubspace;
