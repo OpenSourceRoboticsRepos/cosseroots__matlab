@@ -250,7 +250,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       );
       
       % Transform forces from joint-left to parent joint
-      Fp = permute(obj.LeftInv_Ad, [2, 1, 3]) * F0;
+      Fp = permute(obj.Left_Ad, [2, 1, 3]) * F0;
       
     end
     
@@ -297,7 +297,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       % Transform forces on left side of joint in parent frame to forces on
       % parent body in parent frame
-      vFp = transpose(obj.Left_Ad) * vF0;
+      vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
       
     end
     
