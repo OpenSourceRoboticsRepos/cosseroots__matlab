@@ -237,7 +237,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateDynamicsInput(obj, varargin{:});
+      [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateBackwardDynamicsInput(obj, varargin{:});
       
       % Project forces through joint
       [F0, Qa] = backwardImpl( ...
@@ -260,8 +260,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [ q,  qdot,  qddot] = validateDynamicsInput(obj, varargin(1:3));
-      [vq, vqdot, vqddot] = validateTangentDynamicsInput(obj, varargin(4:end));
+      [ q,  qdot,  qddot] = validateForwardDynamicsInput(obj, varargin{1:3});
+      [vq, vqdot, vqddot] = validateTangentDynamicsInput(obj, varargin{4:end});
       
       [vzeta, veta, vetadot] = tangentForwardImpl( ...
           obj ...
@@ -279,8 +279,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      [    T1,  eta1,  eta1dot,  q,  qdot,  qddot,  F1] = validateDynamicsInput(obj, varargin(1:7));
-      [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateTangentDynamicsInput(obj, varargin(8:end));
+      [    T1,  eta1,  eta1dot,  q,  qdot,  qddot,  F1] = validateForwardDynamicsInput(obj, varargin{1:7});
+      [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateTangentDynamicsInput(obj, varargin{8:end});
       
       % Project forces backwards through joint: F1 -> F0
       [vF0, vQa] = tangentBackwardImpl( ...

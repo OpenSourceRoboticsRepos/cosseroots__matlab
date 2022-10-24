@@ -469,8 +469,8 @@ classdef SMMS < smms.internal.Base ...
       setup(obj);
       
       % Validate input arguments and possibly create defaults
-      [ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin(1:4));
-      [vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin(5:end));
+      [ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin{1:4});
+      [vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin{5:end});
       
       % Call the respective dynamics algorithm
       vtau = SMMSAlgorithms.tangentInverseDynamics(obj, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext);
