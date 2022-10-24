@@ -10,6 +10,13 @@ classdef RigidBody < smms.internal.Base ...
     % Joint attached to this body
     Joint (1, 1) = missing
     
+  end
+  
+  
+  
+  %% PUBLIC READ-ONLY PROPERTIES
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
+    
     % Parent body of the body
     Parent (1, 1) = missing
     
@@ -146,6 +153,7 @@ classdef RigidBody < smms.internal.Base ...
       end
       
     end
+    
     
     function n = drawNarginImpl(obj)
       %% DRAWNARGINIMPL
