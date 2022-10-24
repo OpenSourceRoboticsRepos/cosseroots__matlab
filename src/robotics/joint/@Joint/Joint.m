@@ -319,7 +319,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      q = zeros(obj.PositionNumber, 1);
+      q = obj.HomePosition;
       
     end
     
