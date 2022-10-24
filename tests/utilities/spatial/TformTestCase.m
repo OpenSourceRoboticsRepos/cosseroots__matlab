@@ -1,4 +1,4 @@
-classdef TformTestCase < matlab.unittest.TestCase
+classdef TFormTestCase < matlab.unittest.TestCase
   %% TFORMTESTCASE
   
   
@@ -16,7 +16,7 @@ classdef TformTestCase < matlab.unittest.TestCase
   %% TEST METHODS
   methods ( Test )
     
-    function testTformMul(obj, n)
+    function testTFormMul(obj, n)
       %% TESTTFORMMUL
       
       
@@ -36,7 +36,7 @@ classdef TformTestCase < matlab.unittest.TestCase
     end
     
     
-    function testTformDiv(obj, n)
+    function testTFormDiv(obj, n)
       %% TESTTFORMDIV
       
       

@@ -194,7 +194,7 @@ classdef AxangTestCase < matlab.unittest.TestCase
     end
     
     
-    function testTform2(obj, n)
+    function testTForm2(obj, n)
       %% TESTTFORM2
       
       
