@@ -20,6 +20,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
   %% READ-ONLY PUBLIC PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
+    % Body object associated to this joint
+    Body (1, 1)
+    
     PositionNumber (1, 1) double = 0
     
     VelocityNumber (1, 1) double = 0

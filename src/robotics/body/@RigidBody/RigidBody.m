@@ -71,6 +71,18 @@ classdef RigidBody < smms.internal.Base ...
   %% SETTERS
   methods
     
+    function set.Joint(obj, v)
+      %% SET.JOINT
+      
+      
+      
+      % Set this object as the joint's parent
+      v.Body = obj;
+      obj.Joint = v;
+      
+    end
+    
+    
     function set.Mass(obj, v)
       %% SET.MASS
       
