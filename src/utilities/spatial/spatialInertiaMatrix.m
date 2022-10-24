@@ -13,8 +13,9 @@ function sim = spatialInertiaMatrix(mass, inertia, com)%#codegen
 % 
 %   J                       3x3 moment of inertia tensor.
 % 
-%   COM                     3x1 vector of center of mass of body for which to
-%                           calculate the spatial inertia matrix.
+%   COM                     3x1 vector of center of mass of body with respect to
+%                           point P for which the spatial inertia matrix will be
+%                           calculated.
 %
 % Outputs:
 %
@@ -50,14 +51,13 @@ end
 
 %% Algorithm
 
-% Pre-calculate skew-symmetric matrix of center of mass
-scom = vec2skew(com);
+% Convert position of center of mass WRT to point of reference into a
+% transformation matrix
+T = trvec2tform(com);
 
-% Build spatial inertia matrix
-sim = [ ...
-  inertia                 , mass .* scom      ; ...
-  mass .* transpose(scom) , mass .* eye(3, 3) ; ...
-];
+% Then use Ad(T)' * M * Ad(T) to calculate the spatial inertia matrix as viewed
+% in point P
+sim = transpose(Ad(T)) * blkdiag(inertia, mass .* eye(3, 3)) * Ad(T);
 
 
 end
