@@ -1,9 +1,18 @@
-function [F0, Qa] = backwardImpl(obj, T, eta, etadot, q, qdot, qddot, F1)%#codegen
+function [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)%#codegen
 %% BACKWARDIMPL
 %
 % Inputs:
 %
 %   OBJ                     Rod object.
+%
+%   T1                      4x4 homogeneous transformation matrices of global
+%                           distal displacement.
+%
+%   ETA1                    6x1 array of distal twists viewed in local joint
+%                           coordinates.
+%
+%   ETA1DOT                 6x1 array of global distal twist velocities viewed
+%                           in local joint coordinates.
 % 
 %   Q                       PxN array of generalized joint positions.
 % 
@@ -34,7 +43,7 @@ function [F0, Qa] = backwardImpl(obj, T, eta, etadot, q, qdot, qddot, F1)%#codeg
 
 %% Parse arguments
 
-% BACKWARDIMPL(OBJ, G, ETA, ETADOT, Q, QDOT, QDDOT, F1)
+% BACKWARDIMPL(OBJ, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
 narginchk(8, 8);
 
 % BACKWARDIMPL(___)
@@ -72,7 +81,7 @@ e_ = zeros(6 + nq, nn);
 p_ = struct();
 
 % Convert distal homogeneous transformation matrix to its homogeneous parameters
-g = tform2tpar(T);
+g = tform2tpar(T1);
 
 
 
@@ -95,19 +104,19 @@ k_(5:7,:) = transpose(r);
 
 
 % Twists
-eta_0    = eta;
+eta_0    = eta1;
 
 [A, b]     = odeEta(obj, sout, k_, d_, p_);
-[~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
-k_(8:13,:) = transpose(eta);
+[~, eta1]   = odespec({A, b}, sspan, eta_0, specopts);
+k_(8:13,:) = transpose(eta1);
 
 
 % Twist Velocities
-etadot_0 = etadot();
+etadot_0 = eta1dot();
 
 [A, b]      = odeEtadot(obj, sout, k_, d_, p_);
-[~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
-k_(14:19,:) = transpose(etadot);
+[~, eta1dot] = odespec({A, b}, sspan, etadot_0, specopts);
+k_(14:19,:) = transpose(eta1dot);
 
 
 

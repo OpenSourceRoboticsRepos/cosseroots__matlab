@@ -117,7 +117,7 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
       %% FORWARDIMPL
     
     
-    [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)
+    [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
       %% BACKWARDIMPL
     
     

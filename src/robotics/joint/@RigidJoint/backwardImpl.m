@@ -1,4 +1,4 @@
-function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
+function [F0, Qa] = backwardImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)%#codegen
 %% BACKWARDIMPL Backward projection of a rigid joint
 %
 % Inputs:
@@ -34,8 +34,8 @@ function [F0, Qa] = backwardImpl(obj, q, qdot, qddot, F1)%#codegen
 
 %% Parse arguments
 
-% BACKWARDIMPL(OBJ, Q, QDOT, QDDOT, F1)
-narginchk(5, 5);
+% BACKWARDIMPL(OBJ, T1, ETA1, ETA1DOT, Q, QDOT, QDDOT, F1)
+narginchk(8, 8);
 
 % BACKWARDIMPL(___)
 % F0 = BACKWARDIMPL(___)
