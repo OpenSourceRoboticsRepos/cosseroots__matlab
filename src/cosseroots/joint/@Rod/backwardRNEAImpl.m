@@ -110,7 +110,7 @@ k_(8:13,:) = transpose(eta1);
 
 
 % Twist Velocities
-etadot_0 = eta1dot();
+etadot_0 = eta1dot;
 
 [A, b]      = odeEtadot(obj, sout, k_, d_, p_);
 [~, eta1dot] = odespec({A, b}, sspan, etadot_0, specopts);
