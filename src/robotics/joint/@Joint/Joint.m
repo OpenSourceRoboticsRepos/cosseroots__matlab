@@ -331,19 +331,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      % Uniformly distributed random numbers
-      q = rand([obj.PositionNumber, 1]);
-      
-      % Adjust for positions limites if all of them are non-finite
-      if ~isempty(obj.PositionLimits) && all(all(~isinf(obj.PositionLimits)))
-        % Interval boundaries
-        a = obj.PositionLimits(:,1);
-        b = obj.PositionLimits(:,2);
-
-        % Shift given coordinates to lie in [-1, 1] interval
-        q = ( 2 .* q - ( b + a ) ) ./ ( b - a );
-        
-      end
+      % Uniformly distributed random numbers within the range of position limits
+      q = scaleConfiguration(obj, rand([obj.PositionNumber, 1]));
       
     end
     
@@ -355,19 +344,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       setup(obj);
       
-      % Normally distributed random numbers
-      q = randn([obj.PositionNumber, 1]);
-      
-      % Adjust for positions limites if all of them are non-finite
-      if ~isempty(obj.PositionLimits) && all(all(~isinf(obj.PositionLimits)))
-        % Interval boundaries
-        a = obj.PositionLimits(:,1);
-        b = obj.PositionLimits(:,2);
-
-        % Shift given coordinates to lie in [-1, 1] interval
-        q = ( 2 .* q - ( b + a ) ) ./ ( b - a );
-        
-      end
+      % Normally distributed random numbers in the position limits
+      q = scaleConfiguration(obj, randn([obj.PositionNumber, 1]));
       
     end
     
@@ -442,6 +420,33 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       set(hd_l, 'Parent', hl);
       set(hd_r, 'Parent', hr);
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL METHODS
+  methods ( Access = protected )
+    
+    function q = scaleConfiguration(obj, qf)
+      %% SCALECONFIGURATION
+      
+      
+      
+      % Get lower and upper position limits
+      a = obj.PositionLimits(:,1);
+      b = obj.PositionLimits(:,2);
+      
+      % Per definition, position limit ranges that include -Inf or +Inf are
+      % mapped onto the interval [ -1 , B ], [ A , +1 ], or [ -1 , +1 ],
+      % respectively
+      a(isinf(abs(a))) = -1;
+      b(isinf(abs(b))) = +1;
+      
+      % Linear interpolation on the interval [ A , B ] for the given range of Q
+      q = lerp(a, b, qf);
       
     end
     
