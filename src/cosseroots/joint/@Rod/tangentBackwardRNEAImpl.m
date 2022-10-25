@@ -63,11 +63,13 @@ vqddot   = vxq{3};
 % Integration options for spectral integration
 specopts = obj.SpectralIntegrationOptions;
 nn = specopts.Nodes;
+nq = obj.PositionNumber;
+nv = size(vq, 2);
 
 % Interval of integration
-sspan = [ 0.0 , 1.0 ];
+sspan = [ 1.0 , 0.0 ];
 % Node points on forward and backward abscissae
-sout = obj.SpectralNodes;
+sout = flip(obj.SpectralNodes);
 
 % Evaluate strains and their variation
 [ xi,  xidot,  xiddot] = strain(obj, sout, q, qdot, qddot);
@@ -91,20 +93,23 @@ vk_ = zeros(18, nv, nn);
 % Variation of Efforts
 ve_ = zeros(6 + nq, nv, nn);
 
+% Options structure
+p_ = struct();
 
 
-%% Reconstruction of Forward Propagation
+
+%% Reconstruction of Backward Propagation
 
 % Quaternions
-Q_0 = quatzeros();
+Q_0 = tform2quat(T1);
 
 [A, b]    = odeQ(obj, sout, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
-k_(1:4,:) = transpose(Q);
+k_(1:4,:) = quatnormalized(transpose(Q));
 
 
 % Positions
-r_0 = trveczeros();
+r_0 = tform2trvec(T1);
 
 [A, b]    = odeR(obj, sout, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
@@ -112,7 +117,7 @@ k_(5:7,:) = transpose(r);
 
 
 % Twists
-eta_0 = twistzeros();
+eta_0 = eta1;
 
 [A, b]     = odeEta(obj, sout, k_, d_, p_);
 [~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
@@ -120,7 +125,7 @@ k_(8:13,:) = transpose(eta);
 
 
 % Twist Velocities
-etadot_0 = twistzeros();
+etadot_0 = eta1dot;
 
 [A, b]      = odeEtadot(obj, sout, k_, d_, p_);
 [~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
@@ -128,10 +133,10 @@ k_(14:19,:) = transpose(etadot);
 
 
 
-%% Reconstruction of Forward Tangent
+%% Reconstruction of Backward Tangent
 
 % Variation of Positions
-vzeta_0 = zeros(6, nv, nn);
+vzeta_0 = vzeta1;
 
 [A, b]       = odeTangentZeta(obj, sout, k_, d_, vk_, vd_, p_);
 [~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
@@ -139,7 +144,7 @@ vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 
 
 % Variation of Twists
-veta_0 = zeros(6, nv, nn);
+veta_0 = veta1;
 
 [A, b]        = odeTangentEta(obj, sout, k_, d_, vk_, vd_, p_);
 [~, veta]     = odespec({A, b}, sspan, veta_0, specopts);
@@ -147,28 +152,11 @@ vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
 
 
 % Variation of Twist Velocities
-vetadot_0 = zeros(6, nv, nn);
+vetadot_0 = veta1dot;
 
 [A, b]         = odeTangentEtadot(obj, sout, k_, d_, vk_, vd_, p_);
 [~, vetadot]   = odespec({A, b}, sspan, vetadot_0, specopts);
 vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
-
-
-
-%% Change from Forward to Backward
-
-% Integration interval
-sspan = flip(sspan, 2);
-% Integration nodes
-sout = flip(sout, 2);
-% Reverse the order of kinematics ...
-k_ = flip(k_, 2);
-% of kinematics variation ...
-vk_ = flip(vk_, 3);
-% of deformation ...
-d_ = flip(d_, 2);
-% and of deformation variation
-vd_ = flip(vd_, 3);
 
 
 
