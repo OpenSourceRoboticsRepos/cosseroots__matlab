@@ -1,4 +1,4 @@
-function vtau = tangentInverseDynamics(obj, g, eta, etadot, fext, vzeta, veta, vetadot, vfext)%#codegen
+function [tau, vtau] = tangentInverseDynamics(obj, T, eta, etadot, fext, vzeta, veta, vetadot, vfext)%#codegen
 %% TANGENTINVERSEDYNAMICS Calculate inverse dynamics of a rigid body
 %
 % VTAU = TANGENTINVERSEDYNAMICS(OBJ, G, ETA, ETADOT, FEXT, VZETA) calculates the
@@ -63,7 +63,7 @@ narginchk(6, 9);
 nargoutchk(0, 1);
 
 % Number of samples
-ns = size(g, 2);
+ns = size(T, 2);
 % Number of variations
 nv = size(vzeta, 2);
 
@@ -87,7 +87,10 @@ end
 %% Algorithm
 
 % Transformation from world to body coordinates.
-Tab = tpar2tform(g);
+Tab = tpar2tform(T);
+
+% Local variables
+M = obj.SpatialInertiaMatrix;
 
 % Adjoint of transformation from A frame to B frame
 AdTab = Ad(Tab);
@@ -113,8 +116,13 @@ vFext = pagemult(permute(AdTab, [2, 1, 3]), vfext) + ... % Varation of external 
             , vzeta ...
           );
 
-% Local variables
-M = obj.SpatialInertiaMatrix;
+% Project external forces from base coordinates to body coordinates
+Fext = permute(pagemult(permute(Ad(g), [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
+
+% Needed actuation
+tau = M * etadot + ...
+      - permute(pagemult(permute(ad(eta), [2, 1, 3]), permute(M * eta, [1, 3, 2])), [1, 3, 2]) + ...
+      - Fext;
 
 % Variation of total forces
 vtau = pagemult(M, vetadot) + ...

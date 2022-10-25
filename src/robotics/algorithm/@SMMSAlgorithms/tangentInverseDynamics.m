@@ -1,4 +1,4 @@
-function dtau = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext)%#codegen
+function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext)%#codegen
 %% TANGENTINVERSEDYNAMICS
 %
 % Inputs:
@@ -225,7 +225,6 @@ for ib = 1:1:nb
               );
   
 end
-
 
 
 %% Backward Reconstruction and Variation

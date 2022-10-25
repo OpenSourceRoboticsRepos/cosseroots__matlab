@@ -1,9 +1,9 @@
-function vfext = tangentExternalForce(obj, wrench, T, vzeta)%#codegen
+function [Fext, vFext] = tangentExternalForce(obj, wrench, T, vzeta)%#codegen
 %% TANGENTEXTERNALFORCE Calculate tangent of external force on body.
 %
-% VFEXT = TANGENTEXTERNALFORCE(OBJ, WRENCH, T, VZETA) calculates tangent of
-% external force VFEXT for wrench WRENCH applied to rigid body OBJ at position
-% coordinates T with variation VZETA.
+% [FEXT, VFEXT] = TANGENTEXTERNALFORCE(OBJ, WRENCH, T, VZETA) calculates tangent
+% of external force VFEXT for wrench WRENCH applied to rigid body OBJ at
+% position coordinates T with variation VZETA.
 %
 % Inputs:
 %
@@ -17,6 +17,9 @@ function vfext = tangentExternalForce(obj, wrench, T, vzeta)%#codegen
 %   VZETA                   4xVxN array of variation of body configuration.
 %
 % Outputs:
+%
+%   FEXT                    6xN array of external forces expressed in body
+%                           coordinates.
 %
 %   FEXT                    6xVxN array of variation of external forces
 %                           expressed in base frame.
@@ -37,17 +40,27 @@ function vfext = tangentExternalForce(obj, wrench, T, vzeta)%#codegen
 % TANGENTEXTERNALFORCE(OBJ, WRENCH, T, VZETA)
 narginchk(4, 4);
 
-% VFEXT = TANGENTEXTERNALFORCE(___)
-nargoutchk(0, 1);
+% [FEXT, VFEXT] = TANGENTEXTERNALFORCE(___)
+nargoutchk(2, 2);
 
 
 
 %% Algorithm
 
-% vfext = -Ad(T^-1)^T * ad(zeta)^T * w
-%       = -Ad(T^-1)^T * (-adt(w)^T * vzeta)
-%       =  Ad(T^-1)^T * ( adt(w)^T * vzeta )
-vfext = pagemult(permute(Ad(tform2inv(T)), [2, 1, 3]), pagemult(permute(adt(wrench), [2, 1, 3]), vzeta));
+% Fext = Ad(T)^T * W
+Fext_ = pagemult( ...
+    permute( ...
+        Ad(T) ...
+      , [2, 1, 3] ...
+    ) ...
+  , permute(wrench, [1, 3, 2]) ...
+);
+Fext = permute(Fext_, [1, 3, 2]);
+
+% vFext = ( Ad(T) * ad(zeta) ) ^ T * w
+%       = ad(zeta)^T * Ad(T)^T * w
+%       = ad(zeta)^T * Fext
+vFext = permute(pagemult(permute(ad(vzeta), [2, 1, 3]), Fext_), [1, 3, 2]);
 
 
 end

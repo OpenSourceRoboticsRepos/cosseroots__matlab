@@ -217,7 +217,7 @@ classdef RigidBody < smms.internal.Base ...
     %% INVERSEDYNAMICS
     
     
-    vtau = tangentInverseDynamics(obj, g, eta, etadot, fext, vzeta, veta, vetadot, vfext)
+    [tau, vtau] = tangentInverseDynamics(obj, g, eta, etadot, fext, vzeta, veta, vetadot, vfext)
     %% TANGENTINVERSEDYNAMICS
     
     
