@@ -46,7 +46,7 @@ classdef Algorithm < smms.internal.InternalAccess
       
       
       % Validate number of inputs/outputs
-      validateNumInputsOutputs(obj, nargin, nargout, varargin{:});
+      validateNumInputsOutputs(obj, nargin, [], varargin{:});
       
       % If object wasn't in use, we will release it
       if ~flagged(obj, 'InUse')
@@ -177,16 +177,20 @@ classdef Algorithm < smms.internal.InternalAccess
         
       end
       
-      % Validate number of outputs
-      numout = getNumOutputs(obj);
+      % Validate number of outputs only if they are given (this is not the case
+      % when validating inputs to the `SETUP` method
+      if ~isempty(nout)
+        % Validate number of outputs
+        numout = getNumOutputs(obj);
       
-      % Too few
-      if nout < numout(1)
-        throwAsCaller(MException(message('MATLAB:nargoutchk:notEnoughOutputs')));
-        
-      % Too many
-      elseif numout(2) < nout
-        throwAsCaller(MException(message('MATLAB:nargoutchk:tooManyOutputs')));
+        % Too few
+        if nout < numout(1)
+          throwAsCaller(MException(message('MATLAB:nargoutchk:notEnoughOutputs')));
+
+        % Too many
+        elseif numout(2) < nout
+          throwAsCaller(MException(message('MATLAB:nargoutchk:tooManyOutputs')));
+        end
         
       end
       
