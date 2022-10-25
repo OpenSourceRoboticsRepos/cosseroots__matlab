@@ -8,10 +8,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
   properties
     
     % Px1 array of joint's zero i.e., home position values
-    HomePosition (:, 1) double
+    HomePosition (:, 1) double = zeros(0, 1)
     
     % Px2 array of [ MIN(:) , MAX(:) ] positions limits of joint
-    PositionLimits (:, 2) double
+    PositionLimits (:, 2) double = zeros(0, 2)
     
   end
   
@@ -55,22 +55,22 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     % parent(i) -> joint-left(i)
     % ParentToJointTransform
-    Left_TForm     (4, 4) double = tformzeros()
+    Left_TForm     (4, 4) double = eye(4, 4)
     Left_Ad        (6, 6) double = eye(6, 6)
     
     % joint-left(i) -> parent(i)
     % JointToParentTransform
-    LeftInv_TForm  (4, 4) double = tformzeros()
+    LeftInv_TForm  (4, 4) double = eye(4, 4)
     LeftInv_Ad     (6, 6) double = eye(6, 6)
     
     % body(i) -> joint-right(i)
     % BodyToJointTransform
-    RightInv_TForm (4, 4) double = tformzeros()
+    RightInv_TForm (4, 4) double = eye(4, 4)
     RightInv_Ad    (6, 6) double = eye(6, 6)
     
     % joint-right(i) -> body(i)
     % JointToBodyTransform
-    Right_TForm    (4, 4) double = tformzeros()
+    Right_TForm    (4, 4) double = eye(4, 4)
     Right_Ad       (6, 6) double = eye(6, 6)
     
   end

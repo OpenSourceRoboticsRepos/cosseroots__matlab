@@ -8,7 +8,7 @@ classdef RigidBody < smms.internal.Base ...
   properties
     
     % Joint attached to this body
-    Joint (1, 1) = missing
+    Joint (1, 1)
     
   end
   
@@ -18,7 +18,7 @@ classdef RigidBody < smms.internal.Base ...
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     % Parent body of the body
-    Parent (1, 1) = missing
+    Parent (1, 1)
     
   end
   
