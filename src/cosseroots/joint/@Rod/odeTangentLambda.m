@@ -101,7 +101,7 @@ vf      = hslice(ve, 1, 1:6);
 
 % Distributed forces on rod
 fd = zeros(6, numel(s));
-vfd = zeros(6, size(k, 2), numel(s));
+vfd = zeros(6, size(vk, 2), numel(s));
 
 % Build matrices for linear ODE
 A = permute(ad(xi), [2, 1, 3]);
