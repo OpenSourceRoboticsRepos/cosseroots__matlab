@@ -343,6 +343,13 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
       
     end
+
+  end
+  
+  
+  
+  %% CONFIGURATION METHODS
+  methods
     
     
     function q = configurationHome(obj)
