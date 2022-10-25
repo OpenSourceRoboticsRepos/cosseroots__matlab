@@ -1,5 +1,5 @@
 %#ok<*MCSUP>
-classdef ( Abstract , Hidden ) Model < robotics.Object ...
+classdef ( Hidden ) Model < robotics.Object ...
     & viz.mixin.Animatable
   %% MODEL
   
