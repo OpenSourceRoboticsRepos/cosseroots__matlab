@@ -126,7 +126,7 @@ k_(14:19,:) = transpose(etadot);
 %% Forward Tangent
 
 % Variation of Positions
-vzeta_0 = twiszeros(nv);
+vzeta_0 = twistzeros(nv);
 
 [A, b]       = odeTangentZeta(obj, sout, k_, d_, vk_, vd_, p_);
 [~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
