@@ -78,7 +78,7 @@ nargoutchk(0, 2);
 
 % Quick variables
 L   = obj.Length;
-nq  = obj.NQ;
+nq  = obj.PositionNumber;
 
 % Extract values from state vectors
 % g      = hslice(k, 1, 1:7);
