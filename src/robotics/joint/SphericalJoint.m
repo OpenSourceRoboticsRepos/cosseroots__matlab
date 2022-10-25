@@ -26,6 +26,32 @@ classdef SphericalJoint < RigidJoint
   
   
   
+  %% CONFIGURATION METHODS
+  methods
+    
+    function q = configurationRand(~)
+      %% CONFIGURATIONRAND
+      
+      
+      
+      q = quatrand();
+      
+    end
+    
+    
+    function q = configurationRandn(~)
+      %% CONFIGURATIONRANDN
+      
+      
+      
+      q = quatrandn();
+      
+    end
+    
+  end
+  
+  
+  
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     

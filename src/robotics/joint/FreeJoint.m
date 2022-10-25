@@ -27,6 +27,32 @@ classdef FreeJoint < RigidJoint
   
   
   
+  %% CONFIGURATION METHODS
+  methods
+    
+    function q = configurationRand(~)
+      %% CONFIGURATIONRAND
+      
+      
+      
+      q = tparrand();
+      
+    end
+    
+    
+    function q = configurationRandn(~)
+      %% CONFIGURATIONRANDN
+      
+      
+      
+      q = tparrandn();
+      
+    end
+    
+  end
+  
+  
+  
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
@@ -37,7 +63,7 @@ classdef FreeJoint < RigidJoint
       
       q_ = q(1:7,:);
       
-      T = tform(quat2rotm(q_(1:4,:)), trvec(q_(5:7,:)));
+      T = tpar2tform(q_);
       
     end
     
