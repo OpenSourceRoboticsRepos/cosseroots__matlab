@@ -1,4 +1,5 @@
 classdef SMMS < smms.internal.Base ...
+    & smms.internal.Named ...
     & smms.mixin.Drawable
   %% SMMS
   
@@ -78,6 +79,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       obj@smms.internal.Base();
+      obj@smms.internal.Named();
       obj@smms.mixin.Drawable();
       
       obj.Ground = Ground();

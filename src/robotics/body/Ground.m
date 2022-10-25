@@ -1,4 +1,5 @@
-classdef ( Sealed ) Ground < smms.internal.Base
+classdef ( Sealed ) Ground < smms.internal.Base ...
+    & smms.internal.Named
   %% GROUND
   
   
@@ -12,6 +13,7 @@ classdef ( Sealed ) Ground < smms.internal.Base
       
       
       obj@smms.internal.Base();
+      obj@smms.internal.Named();
       
       obj.Name = 'ground';
       
