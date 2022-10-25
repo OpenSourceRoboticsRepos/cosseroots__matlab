@@ -128,7 +128,6 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
     [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
       %% TANGENTBACKWARDRNEAIMPL
       
-      
   end
   
 end

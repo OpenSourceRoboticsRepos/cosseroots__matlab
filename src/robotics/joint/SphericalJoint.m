@@ -26,32 +26,6 @@ classdef SphericalJoint < RigidJoint
   
   
   
-  %% CONFIGURATION METHODS
-  methods
-    
-    function q = configurationRand(~)
-      %% CONFIGURATIONRAND
-      
-      
-      
-      q = quatrand();
-      
-    end
-    
-    
-    function q = configurationRandn(~)
-      %% CONFIGURATIONRANDN
-      
-      
-      
-      q = quatrandn();
-      
-    end
-    
-  end
-  
-  
-  
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
@@ -75,6 +49,36 @@ classdef SphericalJoint < RigidJoint
       obj.MotionSubspace   = cat(1, eye(3, 3), zeros(3, 3));
       obj.VelocitySubspace = zeros(6, 3);
       obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      
+    end
+    
+    
+    function q = configurationZerosImpl(~, n)
+      %% CONFIGURATIONZEROSIMPL
+      
+      
+      
+      q = quatzeros(n);
+      
+    end
+    
+    
+    function q = configurationRandImpl(~, n)
+      %% CONFIGURATIONRANDIMPL
+      
+      
+      
+      q = quatrand(n);
+      
+    end
+    
+    
+    function q = configurationRandnImpl(~, n)
+      %% CONFIGURATIONRANDNIMPL
+      
+      
+      
+      q = quatrandn(n);
       
     end
     

@@ -27,32 +27,6 @@ classdef FreeJoint < RigidJoint
   
   
   
-  %% CONFIGURATION METHODS
-  methods
-    
-    function q = configurationRand(~)
-      %% CONFIGURATIONRAND
-      
-      
-      
-      q = tparrand();
-      
-    end
-    
-    
-    function q = configurationRandn(~)
-      %% CONFIGURATIONRANDN
-      
-      
-      
-      q = tparrandn();
-      
-    end
-    
-  end
-  
-  
-  
   %% CONCRETE INTERNAL METHODS
   methods ( Access = protected )
     
@@ -67,12 +41,6 @@ classdef FreeJoint < RigidJoint
       
     end
     
-  end
-  
-  
-  
-  %% CONCRETE MIXIN METHODS
-  methods ( Access = protected )
     
     function setupImpl(obj)
       %% SETUPIMPL
@@ -82,6 +50,36 @@ classdef FreeJoint < RigidJoint
       obj.MotionSubspace   = eye(6, 6);
       obj.VelocitySubspace = zeros(6, 6);
       obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      
+    end
+    
+    
+    function q = configurationZerosImpl(~, n)
+      %% CONFIGURATIONZEROSIMPL
+      
+      
+      
+      q = tparzeros(n);
+      
+    end
+    
+    
+    function q = configurationRandImpl(~, n)
+      %% CONFIGURATIONRANDIMPL
+      
+      
+      
+      q = tparrand(n);
+      
+    end
+    
+    
+    function q = configurationRandnImpl(~, n)
+      %% CONFIGURATIONRANDNIMPL
+      
+      
+      
+      q = tparrandn(n);
       
     end
     

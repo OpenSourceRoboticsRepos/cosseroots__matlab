@@ -343,61 +343,74 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
       
     end
-
-  end
-  
-  
-  
-  %% CONFIGURATION METHODS
-  methods
     
     
-    function q = configurationHome(obj)
+    function q = configurationHome(obj, n)
       %% CONFIGURATIONHOME
       
       
       
       setup(obj);
       
-      q = obj.HomePosition;
+      % CONFIGURATIONHOME(OBJ)
+      if nargin < 2 || isempty(n)
+        n = 1;
+      end
+      
+      q = repmat(obj.HomePosition, [1, n]);
       
     end
     
     
-    function q = configurationZeros(obj)
+    function q = configurationZeros(obj, n)
       %% CONFIGURATIONZEROS
       
       
       
       setup(obj);
       
-      q = obj.HomePosition;
+      % CONFIGURATIONZEROS(OBJ)
+      if nargin < 2 || isempty(n)
+        n = 1;
+      end
+      
+      q = scaleConfiguration(obj, configurationZerosImpl(obj, n));
       
     end
     
     
-    function q = configurationRand(obj)
+    function q = configurationRand(obj, n)
       %% CONFIGURATIONRAND
       
       
       
       setup(obj);
       
+      % CONFIGURATIONRAND(OBJ)
+      if nargin < 2 || isempty(n)
+        n = 1;
+      end
+      
       % Uniformly distributed random numbers within the range of position limits
-      q = scaleConfiguration(obj, rand([obj.PositionNumber, 1]));
+      q = scaleConfiguration(obj, configurationRandImpl(obj, n));
       
     end
     
     
-    function q = configurationRandn(obj)
+    function q = configurationRandn(obj, n)
       %% CONFIGURATIONRANDN
       
       
       
       setup(obj);
       
+      % CONFIGURATIONRANDN(OBJ)
+      if nargin < 2 || isempty(n)
+        n = 1;
+      end
+      
       % Normally distributed random numbers in the position limits
-      q = scaleConfiguration(obj, randn([obj.PositionNumber, 1]));
+      q = scaleConfiguration(obj, configurationRandnImpl(obj, n));
       
     end
     
@@ -517,6 +530,42 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateInputTangentBackwardRNEA(obj, varargin)
     
+    
+  end
+  
+  
+  
+  %% ABSTRACT CONFIGURATION METHODS
+  methods ( Access = protected )
+    
+    function q = configurationZerosImpl(obj, n)
+      %% CONFIGURATIONZEROSIMPL
+      
+      
+      
+      q = zeros(obj.PositionNumber, n);
+      
+    end
+    
+    
+    function q = configurationRandImpl(obj, n)
+      %% CONFIGURATIONRANDIMPL
+      
+      
+      
+      q = rand(obj.PositionNumber, n);
+      
+    end
+    
+    
+    function q = configurationRandnImpl(obj, n)
+      %% CONFIGURATIONRANDNIMPL
+      
+      
+      
+      q = randn(obj.PositionNumber, n);
+      
+    end
     
   end
   
