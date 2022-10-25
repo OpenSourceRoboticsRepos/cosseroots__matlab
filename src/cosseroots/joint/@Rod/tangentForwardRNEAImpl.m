@@ -58,6 +58,7 @@ vqddot   = vxq{3};
 % Integration options for spectral integration
 specopts = obj.SpectralIntegrationOptions;
 nn = specopts.Nodes;
+nv = size(vq, 2);
 
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
@@ -81,6 +82,9 @@ vd_ = cat(1, vxi, vxidot, vxiddot);
  k_ = cat(1, tparzeros(nn), twistzeros(nn), twistzeros(nn));
 % Variation of kinematics
 vk_ = zeros(18, nv, nn);
+
+% Options structure
+p_ = struct();
 
 
 
