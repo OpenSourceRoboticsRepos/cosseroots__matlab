@@ -359,12 +359,12 @@ classdef Rod < ElasticJoint
     
     
     
-    [A, b] = odeTangentLambda(obj, s, k, d, vk, vd, p)
+    [A, b] = odeTangentLambda(obj, s, k, d, e, vk, vd, ve, p)
       %% ODETANGENTLAMBDA
     
     
     
-    [A, b] = odeTangentQa(obj, s, k, d, vk, vd, p)
+    [A, b] = odeTangentQa(obj, s, k, d, e, vk, vd, ve, p)
       %% ODETANGENTQA
     
     
