@@ -1,16 +1,20 @@
-classdef ( Abstract ) Base < smms.internal.InternalAccess
+classdef ( Abstract ) Base < smms.internal.InternalAccess ...
+    & smms.mixin.Flaggable
   %% BASE
   
   
   
-  %% INTERNAL OBJECT PROPERTIES
-  properties ( Access = private )
+  %% CONSTRUCTOR METHODS
+  methods
     
-    % Structure of flags of object's state
-    Flags = struct( ...
-        'IsSetup', false ...
-      , 'InUse'  , false ...
-    )
+    function obj = Base()
+      %% BASE
+      
+      
+      obj@smms.internal.InternalAccess();
+      obj@smms.mixin.Flaggable('IsSetup', 'InUse');
+      
+    end
     
   end
   
@@ -35,20 +39,26 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
   %% PUBLIC FINAL METHODS
   methods ( Sealed )
     
-    function setup(obj)
+    function setup(obj, varargin)
       %% SETUP
       
       
-      % If object wasn't in use, we will release it
-      if ~flagged(obj, 'InUse')
+      % If the algorithm object is in NOT in use (object was just created or was
+      % released)
+      if ~isLocked(obj)
+        % Relase object
         release(obj);
+        
+        % Call one-time setup procedures
+        setupImpl(obj, varargin{:});
+        
+        % Lock object to prevent further changes
+        lock(obj);
+        
+        % Finally, reset object
+        reset(obj);
+        
       end
-      
-      % Call user-defined setup implementation
-      setupImpl(obj);
-      
-      % Mark object as set-up
-      flag(obj, 'IsSetup');
       
     end
     
@@ -58,7 +68,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
       
       
       % Reset object only if it has been used
-      if flagged(obj, 'InUse')
+      if isLocked(obj)
         resetImpl(obj);
       end
       
@@ -70,9 +80,21 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
       
       
       % Call release function
-      if flagged(obj, 'InUse')
+      if isLocked(obj)
         releaseImpl(obj);
+        
+        unlock(obj);
+        
       end
+      
+    end
+    
+    
+    function f = isLocked(obj)
+      %% ISLOCKED
+      
+      
+      f = isFlagged(obj, 'IsLocked');
       
     end
     
@@ -95,40 +117,25 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
     % pair inputs to the algorithm object during object construction. Use this
     % syntax if you want to allow users to specify one or more inputs by their
     % values only.
-      
-  end
-  
-  
-  
-  %% BASE CLASS INTERNAL METHODS
-  methods ( Access = private )
     
-    function flag(obj, k)
-      %% FLAG
+    
+    function lock(obj)
+      %% LOCK
       
       
-      obj.Flags.(k) = true;
+      flag(obj, 'IsLocked');
       
     end
     
     
-    function unflag(obj, k)
-      %% UNFLAG
+    function unlock(obj)
+      %% UNLOCK
       
       
-      obj.Flags.(k) = false;
-      
-    end
-    
-    
-    function f = flagged(obj, k)
-      %% FLAGGED
-      
-      
-      f = obj.Flags.(k);
+      unflag(obj, 'IsLocked');
       
     end
-    
+      
   end
   
   
