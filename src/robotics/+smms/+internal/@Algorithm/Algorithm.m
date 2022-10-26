@@ -1,4 +1,5 @@
-classdef Algorithm < smms.internal.InternalAccess
+classdef Algorithm < smms.internal.InternalAccess ...
+    & smms.mixin.Flaggable
   %% ALGORITHM
   
   
@@ -6,17 +7,27 @@ classdef Algorithm < smms.internal.InternalAccess
   %% INTERNAL OBJECT PROPERTIES
   properties ( Access = private )
     
-    % Structure of flags of object's state
-    Flags = struct( ...
-        'IsSetup', false ...
-      , 'InUse'  , false ...
-    )
-    
     % Number of inputs of `STEP` as [ MIN , MAX ]
     NumInputs
     
     % Number of outputs of `STEP` as [ MIN , MAX ]
     NumOutputs
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = Algorithm()
+      %% ALGORITHM
+      
+      
+      obj@smms.internal.InternalAccess();
+      obj@smms.mixin.Flaggable('IsSetup', 'InUse', 'IsLocked');
+      
+    end
     
   end
   
@@ -45,19 +56,25 @@ classdef Algorithm < smms.internal.InternalAccess
       %% SETUP
       
       
-      % Validate number of inputs/outputs
-      validateNumInputsOutputs(obj, nargin, [], varargin{:});
-      
-      % If object wasn't in use, we will release it
-      if ~flagged(obj, 'InUse')
+      % If the algorithm object is in NOT in use (object was just created or was
+      % released)
+      if ~isLocked(obj)
+        % Validate number of inputs/outputs
+        validateNumInputsOutputs(obj, nargin, []);
+        
+        % Relase object
         release(obj);
+        
+        % Call one-time setup procedures
+        setupImpl(obj, varargin{:});
+        
+        % Lock object to prevent further changes
+        lock(obj);
+        
+        % Finally, reset object
+        reset(obj);
+        
       end
-      
-      % Call user-defined setup implementation
-      setupImpl(obj, varargin{:});
-      
-      % Mark object as set-up
-      flag(obj, 'IsSetup');
       
     end
     
@@ -67,24 +84,10 @@ classdef Algorithm < smms.internal.InternalAccess
       
       
       % Validate number of inputs/outputs
-      validateNumInputsOutputs(obj, nargin, nargout, varargin{:});
+      validateNumInputsOutputs(obj, nargin, nargout);
       
-      % If the algorithm object is in NOT in use (object was just created or was
-      % released)
-      if ~flagged(obj, 'InUse')
-        % Relase object
-        release(obj);
-        
-        % Call one-time setup procedures
-        setup(obj, varargin{:});
-        
-        % Mark object as being used
-        flag(obj, 'InUse');
-        
-        % Finally, reset object
-        reset(obj);
-        
-      end
+      % Set up algorithm for a step
+      setup(obj, varargin{:});
       
       % Step through the object
       [varargout{1:nargout(obj)}] = stepImpl(obj, varargin{:});
@@ -97,7 +100,7 @@ classdef Algorithm < smms.internal.InternalAccess
       
       
       % Reset object only if it has been used
-      if flagged(obj, 'InUse')
+      if isLocked(obj)
         resetImpl(obj);
       end
       
@@ -109,19 +112,12 @@ classdef Algorithm < smms.internal.InternalAccess
       
       
       % Call release function
-      if flagged(obj, 'InUse')
+      if isLocked(obj)
         releaseImpl(obj);
+        
+        unlock(obj);
+        
       end
-      
-    end
-    
-    
-    function n = nargout(obj)
-      %% NARGOUT
-      
-      
-      
-      n = getNumOutputs(obj);
       
     end
     
@@ -131,6 +127,24 @@ classdef Algorithm < smms.internal.InternalAccess
       
       
       n = 1 + getNumInputs(obj);
+      
+    end
+    
+    
+    function n = nargout(obj)
+      %% NARGOUT
+      
+      
+      n = getNumOutputs(obj);
+      
+    end
+    
+    
+    function f = isLocked(obj)
+      %% ISLOCKED
+      
+      
+      f = isFlagged(obj, 'IsLocked');
       
     end
     
@@ -153,7 +167,25 @@ classdef Algorithm < smms.internal.InternalAccess
     % pair inputs to the algorithm object during object construction. Use this
     % syntax if you want to allow users to specify one or more inputs by their
     % values only.
+    
+    
+    function lock(obj)
+      %% LOCK
       
+      
+      flag(obj, 'IsLocked');
+      
+    end
+    
+    
+    function unlock(obj)
+      %% UNLOCK
+      
+      
+      unflag(obj, 'IsLocked');
+      
+    end
+    
   end
   
   
@@ -161,7 +193,7 @@ classdef Algorithm < smms.internal.InternalAccess
   %% BASE CLASS INTERNAL METHODS
   methods ( Access = private )
     
-    function validateNumInputsOutputs(obj, nin, nout, varargin)
+    function validateNumInputsOutputs(obj, nin, nout)
       %% VALIDATENUMINPUTSOUTPUTS
       
       
@@ -272,33 +304,6 @@ classdef Algorithm < smms.internal.InternalAccess
         n = [ 0 , 1 ];
         
       end
-      
-    end
-    
-    
-    function flag(obj, k)
-      %% FLAG
-      
-      
-      obj.Flags.(k) = true;
-      
-    end
-    
-    
-    function unflag(obj, k)
-      %% UNFLAG
-      
-      
-      obj.Flags.(k) = false;
-      
-    end
-    
-    
-    function f = flagged(obj, k)
-      %% FLAGGED
-      
-      
-      f = obj.Flags.(k);
       
     end
     
