@@ -40,8 +40,12 @@ nargoutchk(0, 1);
 % Count vectors
 nv = size(w, 2);
 
-% Norm of first vector
-wn = repmat(permute(sqrt(sum(w .^ 2, 1)), [1, 3, 2]), [3, 3, 1]);
+% Norm of vector
+wn_ = sum(w .^ 2, 1);
+% Set norms of singular vectors to 1
+wn_(isclose(wn_, 0)) = 1;
+% Create 3x3xN array of all vector norms for codegen
+wn = repmat(permute(wn_, [1, 3, 2]), [3, 3, 1]);
 
 % Obtain skew symmetric matrices
 wskew = vec2skew(w);
