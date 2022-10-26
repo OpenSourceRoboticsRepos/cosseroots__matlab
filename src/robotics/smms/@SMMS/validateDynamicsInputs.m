@@ -68,6 +68,7 @@ out4 = zeros(6, nb);
 if nargs > 0
   out1 = double(varargin{1});
 end
+nc = size(out1, 2);
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT)
 if nargs > 1 && ~isempty(varargin{2})
@@ -84,6 +85,19 @@ end
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU, FEXT)
 if nargs > 3 && ~isempty(varargin{4})
   out4 = double(varargin{4});
+end
+
+% Ensure all arguments have the same size of their last dimension
+if size(out2, 2) < nc
+  out2 = repmat(out2, [1, nc]);
+end
+
+if size(out3, 2) < nc
+  out3 = repmat(out3, [1, nc]);
+end
+
+if size(out4, 3) < nc
+  out4 = repmat(out4, [1, 1, nc]);
 end
 
 
