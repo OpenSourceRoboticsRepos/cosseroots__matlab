@@ -266,27 +266,15 @@ classdef RigidBody < smms.internal.Base ...
     end
     
     
-    function n = drawNarginImpl(obj)
-      %% DRAWNARGINIMPL
-      
-      
-      
-      % DRAW(OBJ, T)
-      n = 1;
-      
-    end
-    
-    
-    function h = drawImpl(obj, ax, T, varargin)
+    function h = drawImpl(obj, ax, varargin)
       %% DRAWIMPL
       
       
       
       % Visual group for the body and its visual shapes
-      h = hgtransform( ...
+      h = hggroup( ...
           ax ...
         , 'Tag', obj.Name ...
-        , 'Matrix', T ...
       );
       
       % Loop over all visual shapes

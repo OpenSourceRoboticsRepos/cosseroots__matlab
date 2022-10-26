@@ -14,7 +14,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = {?smms.internal.Base} )
+  properties ( Access = {?smms.internal.InternalAccess} )
     
     % Represent styling as a cell array
     StylingCell (1, :) cell = cell(1, 0)
@@ -23,21 +23,39 @@ classdef ( Abstract ) Drawable < smms.internal.Base
   
   
   
+  %% INTERNAL OBJECT PROPERTIES
+  properties ( Access = private )
+    
+    % Number of inputs of `DRAW` as [ MIN , MAX ]
+    NumInputs
+    
+    % Number of outputs of `DRAW` as [ MIN , MAX ]
+    NumOutputs
+    
+  end
+  
+  
+  
   %% PUBLIC DRAWING METHODS
   methods ( Sealed )
     
-    function n = drawNargin(obj)
-      %% DRAWNARGIN
+    
+    function n = nargin(obj)
+      %% NARGIN
       
       
+      nin = getNumInputs(obj);
+      n = 1 + nin(1);
       
-      % Call implementation
-      n = drawNarginImpl(obj);
+    end
+    
+    
+    function n = nargout(obj)
+      %% NARGOUT
       
-      % If not implemented, return 0 arguments required
-      if isempty(n)
-        n = 0;
-      end
+      
+      nout = getNumOutputs(obj);
+      n = nout(1);
       
     end
     
@@ -63,7 +81,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       end
       
       % Validate inputs
-      [rargs, kvargs] = drawValidateInputs(obj, args{:});
+      [rargs, kvargs] = validateInputs(obj, args{:});
       
       % Add to current axes
       if ~ishold(cax)
@@ -102,13 +120,10 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       
       
       % Require at least one argument
-      narginchk(1, Inf);
+      narginchk(2, Inf);
       
-      % Get required number of arguments
-      nin = drawNargin(obj);
-      
-      % Check we have as much required arguments as we need
-      narginchk(2 + nin, Inf);
+      % Validate number of inputs
+      validateNumInputsOutputs(obj, numel(varargin), []);
       
       % Redraw the graphics object
       redrawImpl(obj, h, varargin{:});
@@ -124,7 +139,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       % Call the underlying style implementation in order to let developers have
       % some freedom over how to process the style arguments
       if nargin > 2
-        drawStyleImpl(obj, h, varargin{:});
+        styleImpl(obj, h, varargin{:});
       end
       
     end
@@ -135,7 +150,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       
       
       
-      s = drawDefaultStyleImpl(obj);
+      s = defaultStyleImpl(obj);
       
     end
     
@@ -178,8 +193,121 @@ classdef ( Abstract ) Drawable < smms.internal.Base
   %% INTERNAL DRAWING METHODS
   methods ( Sealed, Access = protected )
     
-    function [rargs, kvargs] = drawValidateInputs(obj, varargin)
-      %% DRAWVALIDATEINPUTS
+    
+    function n = getNumInputs(obj)
+      %% GETNUMINPUTS
+      
+      
+      if isempty(obj.NumInputs)
+        obj.NumInputs = getNumInputsImpl(obj);
+        
+      end
+      
+      n = obj.NumInputs;
+      
+    end
+    
+    
+    function n = getNumOutputs(obj)
+      %% GETNUMOUTPUTS
+      
+      
+      if isempty(obj.NumOutputs)
+        obj.NumOutputs = getNumOutputsImpl(obj);
+        
+      end
+      
+      n = obj.NumOutputs;
+      
+    end
+    
+    
+    function n = getNumInputsImpl(obj)
+      %% GETNUMINPUTSIMPL
+      
+      
+      % Obtain number of `DRAWIMPL`s inputs by inspection
+      ml = meta.class.fromName(class(obj)).MethodList;
+      ms = ml(strcmp({ml.Name}, 'drawImpl'));
+      namesin = ms.InputNames;
+      
+      % Count the number of arguments to `DRAWIMPL` excluding "OBJ" and "AX"
+      n = [ numel(namesin) - 2 , Inf ];
+      % If user defined `VARARGIN` as argument, then subtract it from the
+      % minimum number of inputs
+      if any(strcmp('varargin', namesin))
+        n(1) = n(1) - 1;
+      end
+      
+    end
+    
+    
+    function n = getNumOutputsImpl(obj)
+      %% GETNUMOUTPUTSIMPL
+      
+      
+      % Obtain number of `DRAWIMPL`s outputs by inspection
+      ml = meta.class.fromName(class(obj)).MethodList;
+      ms = ml(strcmp({ml.Name}, 'drawImpl'));
+      namesout = ms.OutputNames;
+      
+      % Find `VARARGOUT` in the list of outputs
+      indVarg = find(strcmp('varargout', namesout), 1, 'first');
+      if ~isempty(indVarg)
+        n = [ indVarg - 1 , Inf ];
+        
+      % No `VARARGIN` so number of arguments can be inferred from list of
+      % arguments
+      elseif numel(namesout) > 1
+        n = [ 1 , 1 ] .* numel(namesout);
+      
+      % Just one output argument, per definition this can be optional
+      else
+        n = [ 0 , 1 ];
+        
+      end
+      
+    end
+    
+    
+    function validateNumInputsOutputs(obj, nin, nout)
+      %% VALIDATENUMINPUTSOUTPUTS
+      
+      
+      % Validate number of inputs
+      numin  = getNumInputs(obj);
+      % Too few
+      if nin < numin(1)
+        throwAsCaller(MException(message('MATLAB:narginchk:notEnoughInputs')));
+        
+      % Too many
+      elseif numin(2) < nin
+        throwAsCaller(MException(message('MATLAB:narginchk:tooManyInputs')));
+        
+      end
+      
+      % Validate number of outputs only if they are given (this is not the case
+      % when validating inputs to the `SETUP` method
+      if ~isempty(nout)
+        % Validate number of outputs
+        numout = getNumOutputs(obj);
+      
+        % Too few
+        if nout < numout(1)
+          throwAsCaller(MException(message('MATLAB:nargoutchk:notEnoughOutputs')));
+
+        % Too many
+        elseif numout(2) < nout
+          throwAsCaller(MException(message('MATLAB:nargoutchk:tooManyOutputs')));
+        end
+        
+      end
+      
+    end
+    
+    
+    function [rargs, kvargs] = validateInputs(obj, varargin)
+      %% VALIDATEINPUTS
       
       
       
@@ -188,28 +316,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       kvargs = matlab.graphics.internal.convertStringToCharArgs(kvargs);
       
       % Validate number of inputs
-      drawValidateNumInputs(obj, rargs)
-      
-    end
-    
-    
-    function drawValidateNumInputs(obj, rargs)
-      %% DRAWVALIDATENUMINPUTS
-      
-      
-      
-      % Get required number of arguments
-      nin = drawNargin(obj);
-      
-      % Check we have enough input arguments
-      if numel(rargs) < nin
-        error(message('MATLAB:narginchk:notEnoughInputs'));
-      
-      % Check we don't have too many input arguments
-      elseif numel(rargs) > nin
-        error(message('MATLAB:narginchk:tooManyInputs'));
-        
-      end
+      validateNumInputsOutputs(obj, numel(rargs), [])
       
     end
     
@@ -220,18 +327,8 @@ classdef ( Abstract ) Drawable < smms.internal.Base
   %% INTERNAL DRAWING IMPLEMENTATION METHODS
   methods ( Access = protected )
     
-    function n = drawNarginImpl(~)
-      %% DRAWNARGINIMPL
-      
-      
-      
-      n = [];
-      
-    end
-    
-    
-    function drawStyleImpl(~, h, varargin)
-      %% DRAWSTYLEIMPL
+    function styleImpl(~, h, varargin)
+      %% STYLEIMPL
       
       
       
@@ -240,8 +337,8 @@ classdef ( Abstract ) Drawable < smms.internal.Base
     end
     
     
-    function s = drawDefaultStyleImpl(~)
-      %% DRAWDEFAULTSTYLEIMPL
+    function s = defaultStyleImpl(~)
+      %% DEFAULTSTYLEIMPL
       
       
       

@@ -3,24 +3,8 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
   
   
   
-  %% CONSTRUCTOR METHODS
-  methods
-    
-    function obj = Animatable()
-      %% ANIMATABLE
-      
-      
-      
-      obj@smms.mixin.Drawable();
-      
-    end
-    
-  end
-  
-  
-  
   %% PUBLIC METHODS
-  methods
+  methods ( Sealed )
     
     function animate(obj, t, varargin)
       %% ANIMATE
@@ -28,10 +12,10 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       
       
       % Require at least one argument
-      narginchk(1, Inf);
+      narginchk(2, Inf);
       
       % Get an axes object
-      [cax, args] = axescheck(t, q, varargin{:});
+      [cax, args] = axescheck(t, varargin{:});
       
       % Prepare an axes object if none given
       if isempty(cax) || ishghandle(cax, 'axes')
@@ -50,10 +34,10 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       [rargs, kvargs] = validateInputs(obj, args{:});
       
       % Get options for animation
-      [opts, kvargs] = parseOptions(obj, kvargs);
+      [opts, kvargs] = parseAnimationOptions(obj, kvargs);
       
       % Prepare required arguments to be suitable for animation
-      rargs = deal(prepareArguments(obj, rargs{:}));
+      rargs = deal(parseAnimationArguments(obj, rargs{:}));
       
       % Add to current axes
       if ~ishold(cax)
@@ -67,9 +51,9 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       % Set parent of graphics object to be the axes object
       set(hh, 'Parent', pax);
       
-      % Style the graphics object
-      sargs = defaultstyle(obj);
-      style(obj, hh, sargs{:}, kvargs{:});
+%       % Style the graphics object
+%       sargs = defaultStyle(obj);
+%       style(obj, hh, sargs{:}, kvargs{:});
       
       % Initialize loop variables
       isdone = false;
@@ -125,22 +109,22 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
   %% INTERNAL METHODS
   methods ( Access = protected )
     
-    function rargs = prepareArguments(obj, varargin)
-      %% PREPAREARGUMENTS
+    function rargs = parseAnimationArguments(obj, varargin)
+      %% PARSEANIMATIONARGUMENTS
       
       
+      nin = getNumInputs(obj);
+      args = cell(1, nin(1));
       
-      args = cell(1, nargin(obj));
-      
-      [args{1:end}] = prepareArgumentsImpl(obj, varargin{:});
+      [args{1:end}] = parseAnimationArgumentsImpl(obj, varargin{:});
       
       rargs = cat(2, args{:});
       
     end
     
     
-    function [opts, kvargs] = parseOptions(obj, kvargs)
-      %% PARSEOPTIONS
+    function [opts, kvargs] = parseAnimationOptions(obj, kvargs)
+      %% PARSEANIMATIONOPTIONS
       
       
       
@@ -167,8 +151,8 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
   %% ABSTRACT INTERNAL IMPLEMENTATION METHODS
   methods ( Access = protected )
     
-    function varargout = prepareArgumentsImpl(obj, varargin)
-      %% PREPAREARGUMENTSIMPL
+    function varargout = parseAnimationArgumentsImpl(obj, varargin)
+      %% PARSEANIMATIONARGUMENTSIMPL
       
       
       

@@ -422,27 +422,15 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
   %% INTERNAL FINAL METHODS
   methods ( Sealed, Access = protected )
     
-    function n = drawNarginImpl(~)
-      %% DRAWNARGINIMPL
-      
-      
-      
-      % DRAW(OBJ, T, Q)
-      n = 2;
-      
-    end
-    
-    
-    function hp = drawImpl(obj, ax, T, q)
+    function hp = drawImpl(obj, ax, q, varargin)
       %% DRAWIMPL
       
       
       
       % Group of components
-      hp = hgtransform( ...
+      hp = hggroup( ...
           ax ...
         , 'Tag', obj.Name ...
-        , 'Matrix', T ...
       );
       
       hl = hgtransform( ...
@@ -486,6 +474,16 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       set(hd_l, 'Parent', hl);
       set(hd_r, 'Parent', hr);
+      
+    end
+    
+    
+    function redrawImpl(obj, h, q, varargin)
+      %% REDRAWIMPL
+      
+      
+      % Simply update the transformation of the joint's right side
+      set(findobj(h, 'Tag', 'RighSide'), 'Matrix', tform(obj, q));
       
     end
     
