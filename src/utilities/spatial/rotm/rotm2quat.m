@@ -74,16 +74,16 @@ K = permute(reshape(cat( ...
 % eigenvectors. The eigenvector corresponding to the largest eigenvalue is the
 % unit quaternion representing the same rotation.
 for i = 1:nr
-    [eigVec, eigVal] = eig(K(:,:,i), 'vector');
-    [~, indmax] = max(real(eigVal));
-    quat(:,i) = real(cat(2, eigVec(4,indmax), eigVec(1,indmax), eigVec(2,indmax), eigVec(3,indmax)));
-    
-    % By convention, always keep scalar quaternion element positive. Note that
-    % this does not change the rotation that is represented by the unit
-    % quaternion, since q and -q denote the same rotation.
-    if quat(1,i) < 0
-        quat(:,i) = -quat(:,i);
-    end
+  [eigVec, eigVal] = eig(K(:,:,i), 'vector');
+  [~, indmax] = max(real(eigVal));
+  quat(:,i) = real(cat(2, eigVec(4,indmax), eigVec(1,indmax), eigVec(2,indmax), eigVec(3,indmax)));
+  
+  % By convention, always keep scalar quaternion element positive. Note that
+  % this does not change the rotation that is represented by the unit
+  % quaternion, since q and -q denote the same rotation.
+  if quat(1,i) < 0
+    quat(:,i) = -quat(:,i);
+  end
 end
 
 
