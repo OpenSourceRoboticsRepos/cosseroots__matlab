@@ -1,6 +1,6 @@
 classdef SMMS < smms.internal.Base ...
     & smms.internal.Named ...
-    & smms.mixin.Drawable
+    & smms.mixin.Animatable
   %% SMMS
   
   
@@ -48,7 +48,7 @@ classdef SMMS < smms.internal.Base ...
     % Map of velocity/acceleration indices of each body (row === body)
     VelocityMap (:, 2) double
     
-    % Map of body index to f index
+    % Map of body index to parent index
     Parent   (1, :) double
     % Map of parent index to child indices
     Children (1, :) cell
@@ -80,7 +80,7 @@ classdef SMMS < smms.internal.Base ...
       
       obj@smms.internal.Base();
       obj@smms.internal.Named();
-      obj@smms.mixin.Drawable();
+      obj@smms.mixin.Animatable();
       
       obj.Ground = Ground();
       
@@ -249,13 +249,82 @@ classdef SMMS < smms.internal.Base ...
           
         end
         
+        % Get body and joint object
+        bdy = obj.Body{ib};
+        jnt = bdy.Joint;
+        
         % Draw joint of body at its parent's position
-        hj_ = draw(obj.Body{ib}.Joint, ax, tformmul(Tp, obj.Body{ib}.Joint.JointToParentTransform), q(pm(ib,1):pm(ib,2)));
-        set(hj_, 'Parent', hj);
+        hj_ = draw(jnt, ax, q(pm(ib,1):pm(ib,2)));
+        hjt = hgtransform( ...
+            ax ...
+          , 'Parent', hj ...
+          , 'Tag'   , sprintf('Joint%d_Transform', ib) ...
+          , 'Matrix', tformmul(Tp, jnt.JointToParentTransform) ...
+        );
+        set(hj_, 'Parent', hjt);
         
         % Draw body at the given position
-        hb_ = draw(obj.Body{ib}, ax, tformmul(T(:,:,ib), obj.Body{ib}.Joint.BodyToJointTransform));
-        set(hb_, 'Parent', hb);
+        hb_ = draw(bdy, ax);
+        hbt = hgtransform( ...
+            ax ...
+          , 'Parent', hb ...
+          , 'Tag'   , sprintf('Body%d_Transform', ib) ...
+          , 'Matrix', tformmul(T(:,:,ib), jnt.BodyToJointTransform) ...
+        );
+        set(hb_, 'Parent', hbt);
+        
+      end
+      
+    end
+    
+    
+    function redrawImpl(obj, h, q, varargin)
+      %% REDRAWIMPL
+      
+      
+      
+      % Group for bodies and joints
+      hb = findobj(h, 'Tag', 'Body');
+      hj = findobj(h, 'Tag', 'Joint');
+      
+      % Number of bodies/joints
+      nb = obj.NumBody;
+      pm = obj.PositionMap;
+      
+      % Reconstruct states of each joint
+      T = forwardRNEA(obj, q);
+      
+      % Loop over each body and plot it
+      for ib = 1:nb
+        % Get parent of object
+        pid = obj.Parent(ib);
+        
+        % Get location of parent object to draw joint at correct location
+        if pid > 0
+          Tp = T(:,:,pid);
+          
+        % No parent, so aligned with ground
+        else
+          Tp = tformzeros();
+          
+        end
+        
+        bdy = obj.Body{ib};
+        jnt = bdy.Joint;
+        
+        % Draw joint of body at its parent's position
+        redraw(jnt, findobj(hj, 'Tag', jnt.Name), q(pm(ib,1):pm(ib,2)));
+        set( ...
+            findobj(hj, 'Tag', sprintf('Joint%d_Transform', ib)) ...
+          , 'Matrix', tformmul(Tp, jnt.JointToParentTransform) ...
+        );
+        
+        % Draw body at the given position
+        redraw(bdy, findobj(hb, 'Tag', bdy.Name));
+        set( ...
+            findobj(hb, 'Tag', sprintf('Body%d_Transform', ib)) ...
+          , 'Matrix', tformmul(T(:,:,ib), jnt.BodyToJointTransform) ...
+        );
         
       end
       
