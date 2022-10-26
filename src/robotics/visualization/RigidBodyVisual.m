@@ -1,4 +1,5 @@
-classdef RigidBodyVisual < smms.mixin.Drawable
+classdef RigidBodyVisual < smms.mixin.Drawable ...
+    & smms.internal.Named
   %% RIGIDBODYVISUAL
   
   
@@ -10,7 +11,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable
     
     Vertices (:, 3) single = zeros(0, 3, 'uint32')
     
-    TForm    (4, 4) double = tformzeros()
+    TForm    (4, 4) double = eye(4, 4)
     
   end
   
@@ -28,7 +29,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable
   %% INTERNAL PROPERTIES
   properties ( Access = {?smms.internal.InternalAccess} )
     
-    DefaultStyling (1, 1) struct
+    DefaultStyling (1, 1) struct = struct()
     
   end
   
@@ -43,6 +44,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable
       
       
       obj@smms.mixin.Drawable();
+      obj@smms.internal.Named();
       
       setProperties(obj, nargin, varargin{:}, 'Name');
       
@@ -216,21 +218,30 @@ classdef RigidBodyVisual < smms.mixin.Drawable
   %% VISUALIZATION METHODS
   methods ( Sealed , Access = protected )
     
-    function hp = drawImpl(obj, cax, varargin)
+    function h = drawImpl(obj, ax, varargin)
       %% DRAWIMPL
       
       
       
-      hp = hgtransform(cax, 'Matrix', obj.TForm);
-      hp_ = patch('Faces', obj.Faces, 'Vertices', obj.Vertices);
+      h  = hgtransform( ...
+            ax ...
+          , 'Tag'   , obj.Name ...
+          , 'Matrix', obj.TForm ...
+        );
       
-      set(hp_, 'Parent', hp);
+      hf = patch( ...
+          ax ...
+        , 'Faces'   , obj.Faces ...
+        , 'Vertices', obj.Vertices ...
+      );
+      
+      set(hf, 'Parent', h);
       
     end
     
     
-    function drawStyleImpl(obj, hp, varargin)
-      %% DRAWSTYLEIMPL
+    function styleImpl(obj, hp, varargin)
+      %% STYLEIMPL
       
       
       
@@ -239,8 +250,8 @@ classdef RigidBodyVisual < smms.mixin.Drawable
     end
     
     
-    function s = drawDefaultStyleImpl(obj)
-      %% DRAWDEFAULTSTYLEIMPL
+    function s = defaultStyleImpl(obj)
+      %% DEFAULTSTYLEIMPL
       
       
       
