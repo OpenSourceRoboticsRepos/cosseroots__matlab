@@ -561,6 +561,30 @@ classdef SMMS < smms.internal.Base ...
       
     end
     
+    
+    function qad = jointActuation(obj, q, qdot, qddot)
+      %% JOINTACTUATION
+      
+      
+      
+      % For now, there is no internal actuation supported
+      qad = zeros(obj.VelocityNumber, 1);
+      
+    end
+    
+    
+    function [qad, vqad] = tangentJointActuation(obj, q, qdot, qddot, vq, vqdot, vqddot)
+      %% TANGENTJOINTACTUATION
+      
+      
+      
+      % For now, no internal actuation supported
+      qad  = zeros(obj.VelocityNumber, 1);
+      % Thus, also no tangent of the joint actuation
+      vqad = zeros(obj.VelocityNumber, obj.VelocityNumber);
+      
+    end
+    
   end
   
   
