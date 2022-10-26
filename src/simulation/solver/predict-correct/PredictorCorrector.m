@@ -1,5 +1,15 @@
-classdef ( Abstract , Hidden ) PredictorCorrector < handle
+classdef ( Abstract , Hidden ) PredictorCorrector < smms.internal.Algorithm
   %% PREDICTORCORRECTOR
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = {?smms.internal.InternalAccess} )
+    
+    % Solver object of this predictor-corrector
+    Parent
+    
+  end
   
   
   
@@ -10,6 +20,7 @@ classdef ( Abstract , Hidden ) PredictorCorrector < handle
       %% PREDICT
       
       
+      setup(obj);
       
       [up, udotp, uddotp] = predictImpl(obj, u, udot, uddot);
       
@@ -20,6 +31,7 @@ classdef ( Abstract , Hidden ) PredictorCorrector < handle
       %% CORRECT
       
       
+      setup(obj);
       
       [uc, udotc, uddotc] = correctImpl(obj, up, udotp, uddotp, inc);
       
@@ -28,9 +40,23 @@ classdef ( Abstract , Hidden ) PredictorCorrector < handle
   end
   
   
+  %% INTERNAL ALGORITHM METHODS
+  methods ( Access = protected )
+    
+    function stepImpl(obj)
+      %% STEPIMPL
+      
+      
+      throw(MException('NotImplemented', 'Not implemented'));
+      
+    end
+    
+  end
+  
+  
   
   %% ABSTRACT IMPLEMENTATION METHODS
-  methods ( Access = protected )
+  methods ( Abstract, Access = protected )
     
     [up, udotp, uddotp] = predictImpl(obj, u, udot, uddot)
     %% PREDICTIMPL

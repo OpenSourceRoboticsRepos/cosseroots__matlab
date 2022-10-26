@@ -31,9 +31,9 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       
       
-      b = obj.Beta;
-      g = obj.Gamma;
-      h = obj.StepSize;
+      b = obj.Parent.Beta;
+      g = obj.Parent.Gamma;
+      h = obj.Parent.StepSize;
       
       % Assume next accelerations to be zero
       uddotp = 0 .* uddot;
@@ -53,14 +53,16 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       
       % Extract parametrization of Newmark-Beta scheme from options structure
-      b = obj.Beta;
-      g = obj.Gamma;
-      h = obj.StepSize;
+      b = obj.Parent.Beta;
+      g = obj.Parent.Gamma;
+      h = obj.Parent.StepSize;
+      
+      bh = b * h;
       
       % Corrected solutions: positions, velocities, and accelerations
-      uc     = up     + b * h * h * inc;
-      udotc  = udotp  +     g * h * inc;
-      uddotc = uddotp +             inc;
+      uc     = up     + inc;
+      udotc  = udotp  + inc * g / ( bh );
+      uddotc = uddotp + inc     / ( bh * h) ;
       
     end
     

@@ -1,4 +1,4 @@
-classdef SO3R3PredictorCorrector < PredictorCorrector
+classdef SO3R3PredictorCorrector < VectorSpacePredictorCorrector
   %% SO3R3PREDICTORCORRECTOR
   
   
@@ -16,9 +16,9 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       so3_udot  = udot(1:6,:,:);
       so3_uddot = uddot(1:6,:,:);
       
-      vs_u     = u(8:end,:,:);
-      vs_udot  = udot(7:end,:,:);
-      vs_uddot = uddot(7:end,:,:);
+      vs_u      = u(8:end,:,:);
+      vs_udot   = udot(7:end,:,:);
+      vs_uddot  = uddot(7:end,:,:);
       
       % Correct each part
       [so3_up, so3_udotp, so3_uddotp] = predictImpl_SO3R3(obj, so3_u, so3_udot, so3_uddot);
@@ -41,12 +41,12 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       so3_up     = up(1:7,:,:);
       so3_udotp  = udotp(1:6,:,:);
       so3_uddotp = uddotp(1:6,:,:);
-      so3_inc   = inc(1:6);
+      so3_inc    = inc(1:6);
       
       vs_up     = up(8:end,:,:);
       vs_udotp  = udotp(7:end,:,:);
       vs_uddotp = uddotp(7:end,:,:);
-      vs_inc   = inc(7:end);
+      vs_inc    = inc(7:end);
       
       % Correct each part
       [so3_uc, so3_udotc, so3_uddotc] = correctImpl_SO3R3(obj, so3_up, so3_udotp, so3_uddotp, so3_inc);
@@ -66,10 +66,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       
       
       % Split data at time step K
-      Q_p = tpar2quat(u);
-      r_p = tpar2trvec(u);
-      % Current rotation matrix
-      R_p = quat2rotm(Q_p);
+      [R_p, r_p] = tpar2cart(u);
       
       % Split twists into linear and angular components
       O_p = twist2ang(udot);
@@ -81,7 +78,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       % of the convected relative rotation and the associated angular velocities and
       % accelerations.
       T_p = [ 0.0 ; 0.0 ; 0.0 ];
-      [T_n, O_n, Odot_n] = predictImpl_VS(obj, T_p, O_p, Odot_p, options);
+      [T_n, O_n, Odot_n] = predictImpl_VS(obj, T_p, O_p, Odot_p);
       
       % Corrected rotation matrix and its associated quaternion
       R_n  = R_p * expSO3(T_n);
@@ -96,7 +93,6 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
         , r_p ...
         , twist2lin(v_p) ...
         , twist2lin(a_p) ...
-        , options ...
       );
       
       % Project coordinates from SO(3) x IR(3) into SE(3)
@@ -133,7 +129,7 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
       % of the convected relative rotation and the associated angular velocities and
       % accelerations.
       T_p = [ 0.0 ; 0.0 ; 0.0 ];
-      [T_n, O_n, Odot_n] = correctImpl_VS(obj, T_p, O_p, Odot_p, inct, options);
+      [T_n, O_n, Odot_n] = correctImpl_VS(obj, T_p, O_p, Odot_p, inct);
       
       % Corrected rotation matrix and its associated quaternion
       R_n  = R_p * expSO3(T_n);
@@ -149,7 +145,6 @@ classdef SO3R3PredictorCorrector < PredictorCorrector
         , twist2lin(v_p) ...
         , twist2lin(a_p) ...
         , incp ...
-        , options ...
       );
       
       % Project coordinates from SO(3) x IR(3) into SE(3)
