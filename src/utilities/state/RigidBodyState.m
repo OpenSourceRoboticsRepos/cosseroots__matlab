@@ -51,17 +51,6 @@ end
 
 
 %% Algorithm
-
-% Ensure, state components are column vectors if they are vectors
-if isrow(pos)
-  pos = reshape(pos, [], 1);
-end
-if isrow(vel)
-  vel = reshape(vel, [], 1);
-end
-if isrow(acc)
-  acc = reshape(acc, [], 1);
-end
   
 % Ensure position, velocity, acceleration have the same number of columns
 [np, mp] = size(pos, [ 1 , 2 ]);
