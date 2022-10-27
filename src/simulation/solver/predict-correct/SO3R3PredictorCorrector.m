@@ -111,10 +111,7 @@ classdef SO3R3PredictorCorrector < VectorSpacePredictorCorrector
       
       
       % Split data at time step K
-      Q_p = tpar2quat(up);
-      r_p = tpar2trvec(up);
-      % Current rotation matrix
-      R_p = quat2rotm(Q_p);
+      [R_p, r_p] = tpar2cart(up);
       
       % Split twists into linear and angular components
       O_p = twist2ang(udotp);
