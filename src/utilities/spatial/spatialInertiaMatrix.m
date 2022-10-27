@@ -1,11 +1,11 @@
-function sim = spatialInertiaMatrix(mass, inertia, com)%#codegen
+function sim = spatialInertiaMatrix(mass, inertia, trref)%#codegen
 %% SPATIALINERTIAMATRIX Generate a spatial inertia matrix
 %
 % SIM = SPATIALINERTIAMATRIX(MASS, INERTIA) creates spatial inertia matrix SIM
 % from linear mass MASS and spatial moment of inertia tensor INERTIA.
 %
-% SIM = SPATIALINERTIAMATRIX(MASS, INERTIA, COM) takes into account the center
-% of mass offset COM when calculating SIM.
+% SIM = SPATIALINERTIAMATRIX(MASS, INERTIA, TRREF) takes into account the
+% translation vector of the point of reference to the center of mass.
 %
 % Inputs:
 %
@@ -13,9 +13,12 @@ function sim = spatialInertiaMatrix(mass, inertia, com)%#codegen
 % 
 %   J                       3x3 moment of inertia tensor.
 % 
-%   COM                     3x1 vector of center of mass of body with respect to
-%                           point P for which the spatial inertia matrix will be
-%                           calculated.
+%   TRREF                   3x1 vector defining the position of the point of
+%                           reference P with respect to the center of mass for
+%                           which to calculate the spatial inertia matrix. The
+%                           coordinates are given in body frames and translates
+%                           the frame attached to the center of mass to the
+%                           frame attached to the point P.
 %
 % Outputs:
 %
@@ -43,8 +46,8 @@ narginchk(2, 3);
 nargoutchk(0, 1);
 
 % SPATIALINERTIAMATRIX(MASS, INERTIA)
-if nargin < 3 || isempty(com)
-  com = zeros(3, 1)
+if nargin < 3 || isempty(trref)
+  trref = zeros(3, 1)
 end
 
 
@@ -53,7 +56,7 @@ end
 
 % Convert position of center of mass WRT to point of reference into a
 % transformation matrix
-T = trvec2tform(com);
+T = tform2inv(trvec2tform(trref));
 
 % Then use Ad(T)' * M * Ad(T) to calculate the spatial inertia matrix as viewed
 % in point P
