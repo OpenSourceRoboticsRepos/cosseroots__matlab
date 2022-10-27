@@ -18,12 +18,12 @@ rbt = SMMSFactory.Vee();
 rbt.Gravity = [ 0.0 ; 0.0 ; 0.0 ];
 
 engine = SimulationEngine();
-engine.StepSize = 5 * 1e-3;
+engine.StepSize = 2 * 1e-3;
 engine.TimeSpan = [ 0 , 5 ];
 
 engine.Solver = NewmarkBetaSolver();
 engine.Solver.PredictorCorrector = SO3R3PredictorCorrector();
-engine.Solver.Beta  = 1 / 6;
+engine.Solver.Beta  = 1 / 4;
 engine.Solver.Gamma = 1 / 2;
 engine.Solver.FunctionTolerance = 1e-18;
 engine.Solver.StepTolerance     = 1e-12;
@@ -43,6 +43,9 @@ hax = axes(hf);
 
 draw(rbt, hax, q0);
 
+hax.XAxis.Limits = [ -rbt.NumBody , +rbt.NumBody ];
+hax.YAxis.Limits = [ -rbt.NumBody , +rbt.NumBody ];
+hax.ZAxis.Limits = [ -rbt.NumBody , +rbt.NumBody ];
 viz.beautify(hax);
 viewdimetric(hax);
 drawnow();
@@ -58,10 +61,9 @@ q0dot(end) = deg2rad(-3);
 % q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(+20);
 simulate(engine, rbt, q0, q0dot, q0ddot);
 s = statistics(engine);
+[t, q, qdot, qddot] = output(engine);
 
 display(time2str(elapsedTime(engine)));
-
-[t, q, qdot, qddot] = output(engine);
 
 % Get indices of time vector matching a 30 FPS animation
 fps = 30;
@@ -70,26 +72,33 @@ fps = 30;
 hf = figure_(sprintf('%s: %s', rbt.Name, 'Dynamics State Evolution'));
 ht = tiledlayout(hf, 'flow');
 
-hax = [ nexttile(ht) , nexttile(ht) , nexttile(ht) , nexttile(ht) ];
+hax = nexttile(ht);
+plot(hax, t(1:end-1), s.Iterations);
 
-set( ...
-    hax ...
-  , 'XLim', t([1,end]) ...
-);
-xlabel(hax, 'Time $t / \mathrm{s}$', 'Interpreter', 'latex');
-linkaxes(hax, 'x');
+hax = nexttile(ht);
+angs = quat2axang(q(1:4,:));
+angs = angs(1:3,:) .* angs(4,:);
+plot(hax, t, angs);
+title('$q(1:4)$', 'Interpreter', 'latex');
 
-plot(hax(1), t, q);
-title('$q$', 'Interpreter', 'latex');
+hax = nexttile(ht);
+plot(hax, t, q(5:end,:));
+title('$q(5:end)$', 'Interpreter', 'latex');
 
-plot(hax(2), t, qdot);
+hax = nexttile(ht);
+plot(hax, t, qdot);
 title('$\dot{q}$', 'Interpreter', 'latex');
 
-plot(hax(3), t, qddot);
+hax = nexttile(ht);
+plot(hax, t, qddot);
 title('$\ddot{q}$', 'Interpreter', 'latex');
 
-plot(hax(4), t(1:end-1), s.Iterations);
+hax = nexttile(ht);
+plot(hax, t(1:end-1), s.Iterations);
 title('Number of iterations');
+
+set(findobj(hf, 'Type', 'axes'), 'XLim', t([1,end]));
+linkaxes(findobj(hf, 'Type', 'axes'), 'x');
 
 drawnow();
 

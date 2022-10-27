@@ -49,36 +49,51 @@ drawnow();
 
 %% Dynamics
 
-q0(rbt.Body{1}.Joint.PositionNumber + 1) = pi / 2;
-q0dot(1) = deg2rad(10);
-% q0dot(3 + 1) = 0.1;
-% q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(2);
+% q0(rbt.Body{1}.Joint.PositionNumber + 1) = pi / 2;
+q0dot(1)   = deg2rad(-8);
+q0dot(6+1) = deg2rad(10);
+
+df = fullfile(fileparts(mfilename('fullpath')), sprintf('%s.txt', mfilename()));
+delete(df);
+diary(df);
+
 simulate(engine, rbt, q0, q0dot, q0ddot);
+s = statistics(engine);
+[t, q, qdot, qddot] = output(engine);
 
 display(time2str(elapsedTime(engine)));
-
-[t, q, qdot, qddot] = output(engine);
+diary(diaryfile());
 
 hf = figure_(sprintf('%s: %s', rbt.Name, 'Dynamics State Evolution'));
 ht = tiledlayout(hf, 'flow');
 
-hax = [ nexttile(ht) , nexttile(ht) , nexttile(ht) ];
+hax = nexttile(ht);
+plot(hax, t(1:end-1), s.Iterations);
 
-set( ...
-    hax ...
-  , 'XLim', t([1,end]) ...
-);
-xlabel(hax, 'Time $t / \mathrm{s}$', 'Interpreter', 'latex');
-linkaxes(hax, 'x');
+hax = nexttile(ht);
+angs = quat2axang(q(1:4,:));
+angs = angs(1:3,:) .* angs(4,:);
+plot(hax, t, angs);
+title('$q(1:4)$', 'Interpreter', 'latex');
 
-plot(hax(1), t, q);
-title('$q$', 'Interpreter', 'latex');
+hax = nexttile(ht);
+plot(hax, t, q(5:end,:));
+title('$q(5:end)$', 'Interpreter', 'latex');
 
-plot(hax(2), t, qdot);
+hax = nexttile(ht);
+plot(hax, t, qdot);
 title('$\dot{q}$', 'Interpreter', 'latex');
 
-plot(hax(3), t, qddot);
+hax = nexttile(ht);
+plot(hax, t, qddot);
 title('$\ddot{q}$', 'Interpreter', 'latex');
+
+hax = nexttile(ht);
+plot(hax, t(1:end-1), s.Iterations);
+title('Number of iterations');
+
+set(findobj(hf, 'Type', 'axes'), 'XLim', t([1,end]));
+linkaxes(findobj(hf, 'Type', 'axes'), 'x');
 
 drawnow();
 
