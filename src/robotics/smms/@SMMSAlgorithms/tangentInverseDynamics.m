@@ -57,51 +57,46 @@ a0 = [ ...
   -robot.Gravity ; ...
 ];
 % Base variation: always fixed
-dz0 = zeros(6, nv);
-dT0 = zeros(4, 4, nv);
+dT0 = zeros(6, nv);
 dX0 = zeros(6, 6, nv);
 dv0 = zeros(6, nv);
 da0 = zeros(6, nv);
 
-% Spatial transform across joint i, in frame i
+% Spatial transform and variation across joint i, in frame i
  tJ = tformzeros(nb);
-dtJ = zeros(4, 4, nv, nb);
-% Incremental postions of each joint
-dzJ = zeros(6, nv, nb);
-% Spatial transform from body parent(i) to body i
+dtJ = zeros(6, nv, nb);
+% Spatial transform and variation from body parent(i) to body i
  xJ  = Ad(tJ);
 dxJ = zeros(6, 6, nv, nb);
-% Spatial twists across joint i, in frame i
+% Spatial twists and variation across joint i, in frame i
  vJ = zeros(6, nb);
 dvJ = zeros(6, nv, nb);
-% Spatial twist velocities across joint i, in frame i
+% Spatial twist and variation velocities across joint i, in frame i
  aJ = zeros(6, nb);
 daJ = zeros(6, nv, nb);
 
-% Spatial transform from body i to base
+% Spatial transform and variation from body i to base
  Xtree = Ad(tformzeros(nb));
 dXtree = zeros(6, 6, nv, nb);
-% Spatial transform of body i
+% Spatial transform and variation of body i
  tB = tformzeros(nb);
-dtB = zeros(4, 4, nv, nb);
-% Spatial twists of body i
+dtB = zeros(6, nv, nb);
+% Spatial twists and variation of body i
  vB = zeros(6, nb);
 dvB = zeros(6, nv, nb);
-% Spatial twist velocities of body i
+% Spatial twist velocities and variation of body i
  aB = zeros(6, nb);
 daB = zeros(6, nv, nb);
 
-% Spatial force on body i
+% Spatial force and variation on body i
  f1 = zeros(6, nb);
 df1 = zeros(6, nv, nb);
-% Spatial forces of each body on its parent (in parent frame)
- fp = zeros(6, nb);
-vfp = zeros(6, nv, nb);
+% Spatial forces and variation of each body on its parent (in parent frame)
+ f0 = zeros(6, nb);
+vf0 = zeros(6, nv, nb);
 
-% Internal actuation
-tau = zeros(size(qdot));
-
-% Initialize outputs
+% Internal actuation and variation
+ tau = zeros(size(qdot));
 dtau = zeros(size(vqdot));
 
 
@@ -124,7 +119,7 @@ for ib = 1:1:nb
     vP = vB(:,pid);
     aP = aB(:,pid);
     
-    dtP = dtB(:,:,:,pid);
+    dtP = dtB(:,:,pid);
     dxP = dXtree(:,:,:,pid);
     dvP = dvB(:,:,pid);
     daP = daB(:,:,pid);
@@ -183,23 +178,22 @@ for ib = 1:1:nb
           ) * fext(:,ib);
   
   % Go through joint's variation: i -> parent(i)
-  [dzJ(:,:,ib), dvJ(:,:,ib), daJ(:,:,ib)] = tangentForwardRNEA( ...
+  [dtJ(:,:,ib), dvJ(:,:,ib), daJ(:,:,ib)] = tangentForwardRNEA( ...
       robot.Body{ib}.Joint ...
     , {  q(a(1):a(2))   ,  qdot(b(1):b(2))   ,  qddot(b(1):b(2))   } ...
     , { vq(b(1):b(2),:) , vqdot(b(1):b(2),:) , vqddot(b(1):b(2),:) } ...
   );
   
-  % Variation of joint's transformation
-  dtJ(:,:,:,ib) = pagemult(tJ(:,:,ib), vec2skew(dzJ(:,:,ib)));
-  dtB(:,:,:,ib) = pagemult(dtP, tJ(:,:,ib)) + ...
-                  + pagemult(tP, dtJ(:,:,:,ib));
+  % Variation of the body
+  dtB(:,:,ib) = xJ(:,:,ib) * dtP + ...
+                  + dtJ(:,:,ib);
   
   % Variation of adjoint/force transformation: parnet(i) -> i
-  dxJ(:,:,:,ib) = pagemult(-ad(dzJ(:,:,ib)), xJ(:,:,ib));
+  dxJ(:,:,:,ib) = pagemult(-ad(dtJ(:,:,ib)), xJ(:,:,ib));
   
   % Variation of adjoint/force transformation: 0 -> 1 -> ... -> parent(i) -> i
   dXtree(:,:,:,ib) = pagemult(dxP, Ad(tJ(:,:,ib))) + ...
-                    + pagemult(xP * Ad(tJ(:,:,ib)), ad(dzJ(:,:,ib)));
+                    + pagemult(xP * Ad(tJ(:,:,ib)), ad(dtJ(:,:,ib)));
   
   % Variation of body twists
   dvB(:,:,ib) = xJ(:,:,ib) * dvP + ...
@@ -238,26 +232,29 @@ for ib = nb:-1:1
   pid = robot.Parent(ib);
   
   % Project forces through the joint and its internal actuation
-  [fp(:,ib), tau(b(1):b(2))] = backwardRNEA( ...
+  [f0(:,ib), tau(b(1):b(2))] = backwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { tB(:,:,ib)   , vB(:,ib)        , aB(:,ib)         } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
     , f1(:,ib) ...
   );
-  [vfp(:,:,ib), dtau(b(1):b(2),:)] = tangentBackwardRNEA( ...
+  [vf0(:,:,ib), dtau(b(1):b(2),:)] = tangentBackwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { tB(:,:,ib)   , vB(:,ib)        , aB(:,ib)         } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
     , f1(:,ib) ...
-    , { dzJ(:,:,ib)     , dvB(:,:,ib)        , daB(:,:,ib)         } ...
+    , { dtB(:,:,ib)     , dvB(:,:,ib)        , daB(:,:,ib)         } ...
     , { vq(b(1):b(2),:) , vqdot(b(1):b(2),:) , vqddot(b(1):b(2),:) } ...
     , df1(:,:,ib) ...
   );
   
   % Apply forces onto parent if body has a parent
   if pid > 0
-     f1(:,pid)   =  f1(:,pid)   +  fp(:,ib);
-    df1(:,:,pid) = df1(:,:,pid) + vfp(:,:,ib);
+     f1(:,pid)   =  f1(:,pid) + ...
+                    + permute(xJ(:,:,ib), [2, 1, 3]) * f0(:,ib);
+    df1(:,:,pid) = df1(:,:,pid) + ...
+                    + permute(xJ(:,:,ib), [2, 1, 3]) * vf0(:,:,ib) + ...
+                    + permute(pagemult(permute(dxJ(:,:,:,ib), [2, 1, 3]), f0(:,ib)), [1, 3, 2]);
     
   end
   

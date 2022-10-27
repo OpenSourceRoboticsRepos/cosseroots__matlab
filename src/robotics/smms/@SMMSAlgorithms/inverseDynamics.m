@@ -65,7 +65,7 @@ aB = zeros(6, nb);
 % Spatial forces: body i -> joint i
 f1 = zeros(6, nb);
 % Spatial forces joint i -> parent(i)
-fp = zeros(6, nb);
+f0 = zeros(6, nb);
 
 % Initialize outputs
 tau = zeros(size(qdot));
@@ -153,7 +153,7 @@ for ib = nb:-1:1
   pid = robot.Parent(ib);
   
   % Project forces through the joint and its internal actuation
-  [fp(:,ib), tau(b(1):b(2))] = backwardRNEA( ...
+  [f0(:,ib), tau(b(1):b(2))] = backwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { tB(:,:,ib)   , vB(:,ib)        , aB(:,ib)         } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
@@ -162,7 +162,8 @@ for ib = nb:-1:1
   
   % Apply forces onto parent if body has a parent
   if pid > 0
-    f1(:,pid) = f1(:,pid) + fp(:,ib);
+    f1(:,pid) = f1(:,pid) + ...
+                + permute(xJ(:,:,ib), [2, 1, 3]) * f0(:,ib);
     
   end
   
