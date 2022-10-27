@@ -186,6 +186,9 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       %% TIMESTEPRESIDUAL
       
       
+      
+      nargoutchk(1, 2);
+      
       % Local access to parent's variables
       tree = obj.Parent.Tree;
       
@@ -222,7 +225,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       % By default, all variations are unit variations
       vq     = eye(nv, nv);
       vqdot  = vq * g / bh;
-      vqddot = vq / bhh;
+      vqddot = vq     / bhh;
       
       % If tree is a floating base, we need to calculate the correct variation
       % of an SE(3) = SO(3) x IR(3) state
