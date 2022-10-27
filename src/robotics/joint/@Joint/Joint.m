@@ -232,10 +232,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [F0, Qa] = backwardRNEA(obj, varargin)
+    function [Fp, Qa] = backwardRNEA(obj, varargin)
       %% BACKWARDRNEA Calculate the joint's local force transport
       %
-      % [F0, QA] = BACKWARDRNEA(JOINT, X1, XQ, F1)
+      % [FP, QA] = BACKWARDRNEA(JOINT, X1, XQ, F1)
       %
       % Inputs:
       % 
@@ -263,8 +263,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
         , F1 ...
       );
       
-%       % Transform forces from joint-left to parent joint
-%       Fp = permute(obj.Left_Ad, [2, 1, 3]) * F0;
+      % Transform forces from joint-left to parent joint
+      Fp = permute(obj.Left_Ad, [2, 1, 3]) * F0;
       
     end
     
@@ -299,7 +299,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [vF0, vQa] = tangentBackwardRNEA(obj, varargin)
+    function [vFp, vQa] = tangentBackwardRNEA(obj, varargin)
       %% TANGENTBACKWARD
       %
       % [VF0, VQA] = BACKWARDRNEA(JOINT, X1, XQ, F1, VX1, VQ, VF1)
@@ -339,9 +339,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
         , vF1 ...
       );
       
-%       % Transform forces on left side of joint in parent frame to forces on
-%       % parent body in parent frame
-%       vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
+      % Transform forces on left side of joint in parent frame to forces on
+      % parent body in parent frame
+      vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
       
     end
     

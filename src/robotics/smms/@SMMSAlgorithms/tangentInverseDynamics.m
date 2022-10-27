@@ -138,14 +138,11 @@ for ib = 1:1:nb
     
   end
   
-  % Go through joint: i+ -> i-
-  [tJ_l, vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
+  % Go through joint: i+ -> i- -> parent(i)
+  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
-  
-  % Transformation joint: i+ -> i- -> parent(i)
-  tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ_l);
   
   % Transformation: i -> parent(i) -> ... -> 0
   tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
@@ -255,10 +252,8 @@ for ib = nb:-1:1
   if pid > 0
      f1(:,pid)   =  f1(:,pid) + ...
                     + f0(:,ib);
-%                     + permute(Ad(robot.Body{ib}.Joint.ParentToJointTransform), [2, 1, 3]) * f0(:,ib);
     df1(:,:,pid) = df1(:,:,pid) + ....
                     + vf0(:,:,ib);
-%                     + permute(Ad(robot.Body{ib}.Joint.ParentToJointTransform), [2, 1, 3]) * vf0(:,:,ib);
     
   end
   

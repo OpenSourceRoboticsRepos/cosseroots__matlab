@@ -163,7 +163,7 @@ for ib = nb:-1:1
   % Apply forces onto parent if body has a parent
   if pid > 0
     f1(:,pid) = f1(:,pid) + ...
-                + permute(xJ(:,:,ib), [2, 1, 3]) * f0(:,ib);
+                + f0(:,ib);
     
   end
   

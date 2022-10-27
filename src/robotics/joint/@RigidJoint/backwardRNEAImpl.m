@@ -32,13 +32,13 @@ function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
 %% Parse Arguments
 
 % Distal rigid body state
-T1      = x1{1};
-eta1    = x1{2};
-eta1dot = x1{3};
+% T1      = x1{1};
+% eta1    = x1{2};
+% eta1dot = x1{3};
 % Joint state
 q       = xq{1};
-qdot    = xq{2};
-qddot   = xq{3};
+% qdot    = xq{2};
+% qddot   = xq{3};
 
 % % Distal rigid body variation
 % vzeta1   = vx1{1};
