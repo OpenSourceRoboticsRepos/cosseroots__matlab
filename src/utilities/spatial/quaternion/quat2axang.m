@@ -54,10 +54,10 @@ th = wraptopi(2 * acos(q(1,:)));
 
 % Handle the zero rotation degenerate case
 % Can return an arbitrary axis, but fix on z-axis rotation
-singind  = issingular(th, 10 * eps(class(q)));
+singind  = isclose(th, 0, 10 * eps(class(q)));
 nsingind = sum(singind);
-v(:,singind) = repmat([0;0;1], 1, nsingind);
-th(singind)  = zeros(0, nsingind);
+v(:,singind) = repmat([1;0;0], 1, nsingind);
+th(singind)  = zeros(1, nsingind);
 
 % Concatenate axis and angles
 axang = cat(1, v, th);
