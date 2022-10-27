@@ -124,8 +124,8 @@ for ib = 1:1:nb
   Xtree(:,:,ib) = xP * Ad(tJ(:,:,ib));
   
   % Spatial inertia of body as seen from the joint
-  X_J2B = Ad(robot.Body{ib}.Joint.JointToBodyTransform);
-  IB    = transpose(X_J2B) * robot.Body{ib}.SpatialInertiaMatrix * X_J2B;
+  X_IB = Ad(robot.Body{ib}.Joint.JointToBodyTransform);
+  IB   = transpose(X_IB) * robot.Body{ib}.SpatialInertiaMatrix * X_IB;
   
   % Inertial forces on joint
   f1(:,ib) = IB * aB(:,ib) + ...
