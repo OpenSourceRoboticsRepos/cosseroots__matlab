@@ -132,6 +132,30 @@ classdef ( Sealed ) SMMSFactory < handle
       
     end
     
+    
+    function rbt = Manipulator()
+      %% MANIPULATOR
+      
+      
+      rbt = SMMS('Manipulator');
+      
+      % TCP body
+      w = 0.2;
+      d = 0.2;
+      h = 0.2;
+      m = 1.0;
+      
+      body1 = RigidBody( ...
+          'TCP' ...
+        , 'Visual', { RigidBodyVisual.cuboid('Shell', w, d, h) } ...
+        , 'Mass', m ...
+        , 'InertiaTensor', 1 / 12 .* diag([ d*d + h*h , w*w + h*h , w*w + d*d ]) ...
+      );
+      body1.Joint = Rod('Rod');
+      addBody(rbt, body1, rbt.Ground.Name);
+      
+    end
+    
   end
   
 end
