@@ -208,6 +208,7 @@ classdef SimulationEngine < smms.internal.Base
         
         % Check if simulation is done
         if isDone(obj)
+          fprintf('\n');
           break;
         end
         
@@ -354,12 +355,10 @@ classdef SimulationEngine < smms.internal.Base
       cnt = obj.CurrentTimeStep;
       
       fprintf('.');
-      if cnt > 1
-        if mod(cnt - 1, 40) == 0
-          fprintf('\n');
-        elseif mod(cnt - 1, 10) == 0
-          fprintf(' ');
-        end
+      if mod(cnt, 40) == 0
+        fprintf('\n');
+      elseif mod(cnt, 10) == 0
+        fprintf(' ');
       end
       
       % Step the engine with the configured time step size
