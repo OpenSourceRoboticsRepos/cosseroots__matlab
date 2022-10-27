@@ -60,6 +60,8 @@ classdef SimulationEngine < smms.internal.Base
     % Array of times per time integration step
     ElapsedTimes
     
+    Statistics
+    
   end
   
   
@@ -283,7 +285,22 @@ classdef SimulationEngine < smms.internal.Base
       %% ELAPSEDTIMES
       
       
-      ts = obj.ElapsedTimes(1:(obj.CurrentTimeStep-1));
+      ts = obj.ElapsedTimes(1:(obj.CurrentTimeStep - 1));
+      
+    end
+    
+    
+    function s = statistics(obj)
+      %% STATISTICS
+      
+      
+      s = struct();
+      s_ = cat(1, obj.Statistics{:});
+      k = obj.Solver.StatisticsKeys;
+      nk = numel(k);
+      for ik = 1:nk
+        s.(k{ik}) = cat(2, s_{1:(obj.CurrentTimeStep - 1),ik});
+      end
       
     end
     
@@ -329,8 +346,9 @@ classdef SimulationEngine < smms.internal.Base
       obj.Qdot  = zeros(numel(u0dot) , chunk, 'like', u0dot);
       obj.Qddot = zeros(numel(u0ddot), chunk, 'like', u0ddot);
       
-      % Initialize elapsed times array
+      % Initialize statistics array
       obj.ElapsedTimes = NaN(1, chunk);
+      obj.Statistics = cell(1, chunk);
       
       % And set initial values
       obj.T(cnt)       = obj.TimeSpan(1);
@@ -367,6 +385,9 @@ classdef SimulationEngine < smms.internal.Base
       obj.ElapsedTimes(cnt) = toc(tstart);
       obj.T(cnt+1) = obj.T(cnt) + obj.StepSize;
       
+      % Get statistics from the solver
+      obj.Statistics{cnt} = statistics(obj.Solver);
+      
       % Check our state holding array is big enough
       if size(obj.Q, 2) <= cnt
         chunk = obj.ChunkSize;
@@ -376,6 +397,7 @@ classdef SimulationEngine < smms.internal.Base
         obj.Qddot = [ obj.Qddot , zeros(obj.VelocityNumber, chunk) ];
         
         obj.ElapsedTimes = [ obj.ElapsedTimes, NaN(1, chunk) ];
+        obj.Statistics   = [ obj.Statistics , cell(1, chunk) ];
         
       end
       

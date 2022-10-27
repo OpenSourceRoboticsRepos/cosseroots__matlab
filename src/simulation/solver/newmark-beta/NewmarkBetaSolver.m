@@ -23,6 +23,19 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
   
   
   
+  %% INTERNAL STATISTICS METHODS
+  properties ( GetAccess = {?smms.internal.InternalAccess}, SetAccess = protected )
+    
+    % Keys of the statistics we capture
+    StatisticsKeys = { 'Iterations', 'Flag' , 'Residual' };
+    
+    % Statistics
+    Statistics = cell(1, 3);
+    
+  end
+  
+  
+  
   %% SETTERS
   methods
     
@@ -34,6 +47,21 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       
       v.Parent               = obj;
       obj.PredictorCorrector = v;
+      
+    end
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods ( Sealed )
+    
+    function s = statistics(obj)
+      %% STATISTICS
+      
+      
+      s = obj.Statistics;
       
     end
     
@@ -54,12 +82,21 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
     end
     
     
+    function resetImpl(obj)
+      %% RESETIMPL
+      
+      
+      obj.Statistics = cell(1, 3);
+      
+    end
+    
+    
     function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot)
       %% TIMESTEMPIMPL
       
       
       % Variables of Newton-Raphson solver
-      iteration = 0;
+      iteration = uint32(0);
       
       % Predict solutions at next time step
       [un_k, udotn_k, uddotn_k] = predict(obj.PredictorCorrector, u, udot, uddot);
@@ -96,11 +133,21 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
         
       end
       
-      % And store the last calculated value as the function's output i.e., new
-      % state
+      % And return the newly calculated value
       un     = un_k;
       udotn  = udotn_k;
       uddotn = uddotn_k;
+      
+      setStatistics(obj, iteration, flag, fval);
+      
+    end
+    
+    
+    function setStatistics(obj, iter, flag, residual)
+      %% SETSTATISTICS
+      
+      
+      obj.Statistics = { iter , flag , residual };
       
     end
     
@@ -121,8 +168,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
         flag = 1;
         
       % Step size too small
-      elseif ~isempty(stp) ...
-          && norm(stp, Inf) <= obj.StepTolerance
+      elseif norm(stp, Inf) <= obj.StepTolerance
         tf = true;
         flag = 2;
         
