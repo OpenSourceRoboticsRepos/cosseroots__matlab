@@ -105,27 +105,7 @@ r_0 = trveczeros();
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
-
-% Twists
-eta_0 = zeros(6, 1);
-
-[A, b]     = odeEta(obj, sout, k_, d_, p_);
-[~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
-k_(8:13,:) = transpose(eta);
-
-
-% Twist Velocities
-etadot_0 = zeros(6, 1);
-
-[A, b]      = odeEtadot(obj, sout, k_, d_, p_);
-[~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
-k_(14:19,:) = transpose(etadot);
-
-
-
-%% Forward Tangent
-
-% Variation of Positions
+% Variation of Transformations
 vzeta_0 = twistzeros(nv);
 
 [A, b]       = odeTangentZeta(obj, sout, k_, d_, vk_, vd_, p_);
@@ -134,9 +114,17 @@ vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 
 vzeta = vk_(1:6,:,end);
 
-
-% Variation of Twists
+% [VZETA, VETA] = TANGENTFORWARDRNEAIMPL(___)
+% [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEAIMPL(___)
 if nargout > 1
+  % Twists
+  eta_0 = zeros(6, 1);
+
+  [A, b]     = odeEta(obj, sout, k_, d_, p_);
+  [~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
+  k_(8:13,:) = transpose(eta);
+  
+  % Variation of Twists
   veta_0 = twistzeros(nv);
   
   [A, b]        = odeTangentEta(obj, sout, k_, d_, vk_, vd_, p_);
@@ -149,8 +137,16 @@ if nargout > 1
 end
 
 
-% Variation of Twist Velocities
+% [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEAIMPL(___)
 if nargout > 2
+  % Twist Velocities
+  etadot_0 = zeros(6, 1);
+
+  [A, b]      = odeEtadot(obj, sout, k_, d_, p_);
+  [~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
+  k_(14:19,:) = transpose(etadot);
+  
+  % Variation of Twist Velocities
   vetadot_0 = twistzeros(nv);
   
   [A, b]         = odeTangentEtadot(obj, sout, k_, d_, vk_, vd_, p_);

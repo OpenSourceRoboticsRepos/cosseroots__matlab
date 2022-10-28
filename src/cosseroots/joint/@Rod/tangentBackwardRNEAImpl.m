@@ -169,18 +169,6 @@ lambda_0 = -1 * F1(:,1);
 [~, lambda] = odespec({A, b}, sspan, lambda_0, specopts);
 e_(1:6,:)   = transpose(lambda);
 
-
-% Generalized internal actuation
-qa_0 = zeros(nq, 1);
-
-[A, b]      = odeQa(obj, sout, k_, d_, e_, p_);
-[~, qa]     = odespec({A, b}, sspan, qa_0, specopts);
-e_(7:end,:) = transpose(qa);
-
-
-
-%% Backward Tangent Propagation
-
 % Variation of Internal Stresses
 vlambda_0 = -1 * vF1;
 
@@ -194,6 +182,14 @@ vF0 = -ve_(1:6,:,end);
 
 % Variation of Generalized Internal Actuation
 if nargout > 1
+  % Generalized internal actuation
+  qa_0 = zeros(nq, 1);
+
+  [A, b]      = odeQa(obj, sout, k_, d_, e_, p_);
+  [~, qa]     = odespec({A, b}, sspan, qa_0, specopts);
+  e_(7:end,:) = transpose(qa);
+  
+  % Variation of internal actuation
   vqa_0 = zeros(nq, nv);
   
   [A, b]         = odeTangentQa(obj, sout, k_, d_, e_, vk_, vd_, ve_, p_);
