@@ -85,8 +85,8 @@ for ib = 1:nb
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
-%   % Go from joint to parent: i- -> parent(i)
-%   tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
+  % Go from joint to parent: i- -> parent(i)
+  tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));

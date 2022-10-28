@@ -144,8 +144,8 @@ for ib = 1:1:nb
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
-%   % Go from joint to parent: i- -> parent(i)
-%   tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
+  % Go from joint to parent: i- -> parent(i)
+  tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
@@ -220,16 +220,6 @@ for ib = 1:1:nb
   
 end
 
-assignin('base', 'tB_new', tB);
-assignin('base', 'vB_new', vB);
-assignin('base', 'aB_new', aB);
-assignin('base', 'dtB_new', dtB);
-assignin('base', 'dvB_new', dvB);
-assignin('base', 'daB_new', daB);
-
-assignin('base', 'F1_new', f1);
-assignin('base', 'vF1_new', df1);
-
 
 
 %% Backward Reconstruction and Variation
@@ -274,9 +264,6 @@ for ib = nb:-1:1
   end
   
 end
-
-assignin('base', 'F0_new', f0);
-assignin('base', 'vF0_new', vf0);
 
 
 end
