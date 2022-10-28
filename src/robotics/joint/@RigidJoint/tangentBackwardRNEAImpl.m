@@ -64,15 +64,14 @@ vqddot   = vxq{3};
 S     = obj.MotionSubspace;
 
 % Transformation of joint
-T    = tform(obj, q);
-Tinv = tform2inv(T);
+Tinv = tform2inv(tform(obj, q));
 
 % Variation of geometric transformation
 vzeta = S * vq;
 
 % Ajoint force transformation
  XJ = Ad(Tinv);
-vXJ = pagemult(-ad(vzeta), Ad(Tinv));
+vXJ = pagemult(ad(vzeta), XJ);
 
 % Variation of force transmitted by joint
 vF0 =   permute(pagemult(permute(vXJ, [2, 1, 3]), F1), [1, 3, 2]) + ...

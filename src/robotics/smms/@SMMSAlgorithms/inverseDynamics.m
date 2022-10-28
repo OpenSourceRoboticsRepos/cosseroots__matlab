@@ -99,11 +99,14 @@ for ib = 1:1:nb
     
   end
   
-  % Go through joint: i -> parent(i)
+  % Go through joint: i+ -> i-
   [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
+  
+%   % Go from joint to parent: i- -> parent(i)
+%   tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
@@ -111,11 +114,11 @@ for ib = 1:1:nb
   % Adjoint transformation: parent(i) -> i
   xJ(:,:,ib) = Ad(tform2inv(tJ(:,:,ib)));
   
-  % Velocities of body
+  % Twists of body
   vB(:,ib) = xJ(:,:,ib) * vP + ...
             + vJ(:,ib);
   
-  % Accelerations of body
+  % Twist velocities of body
   aB(:,ib) = xJ(:,:,ib) * aP + ...
             + ad(vB(:,ib)) * vJ(:,ib) ...
             + aJ(:,ib);
@@ -131,7 +134,7 @@ for ib = 1:1:nb
   f1(:,ib) = IB * aB(:,ib) + ...
           - permute( ...
               ad(vB(:,ib)) ...
-            , [2, 1] ...
+            , [2, 1, 3] ...
           ) * ( IB * vB(:,ib) ) + ...
           - permute( ...
               Xtree(:,:,ib) ...
@@ -162,8 +165,12 @@ for ib = nb:-1:1
   
   % Apply forces onto parent if body has a parent
   if pid > 0
-    f1(:,pid) = f1(:,pid) + ...
-                + f0(:,ib);
+    % Transform forces of child joint's left side onto parent joint
+    X_pid   = permute(Ad(robot.Body{ib}.Joint.ParentToJointTransform), [2, 1, 3]);
+    f0_pid  = X_pid *  f0(:,ib);
+    
+     f1(:,pid)   =  f1(:,pid) + ...
+                    + f0_pid;
     
   end
   
