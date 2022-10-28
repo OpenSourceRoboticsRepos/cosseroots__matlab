@@ -1,11 +1,11 @@
-function [jT, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, pos2acc)
+function [jg, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, pos2acc)
 %% JACOBIAN_SO3XR32SE3 Calculate variation on SO(3) x IR(3)
 %
-% [JT, JETA, JETADOT] = JACOBIAN_SO3XR32SE3(G, ETA, ETADOT, NU, POS2VEL, POS2ACC)
+% [JG, JETA, JETADOT] = JACOBIAN_SO3XR32SE3(G, ETA, ETADOT, NU, POS2VEL, POS2ACC)
 %
 % Inputs:
 %
-%   T                       4x4xN array of homogeneous transformation matrices.
+%   G                       7xN array of homogeneous transformations.
 % 
 %   ETA                     6xN array of twists.
 % 
@@ -34,37 +34,42 @@ function [jT, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-26
+% Date: 2022-04-25
 % Changelog:
-%   2022-10-26
-%       * Initial release in v2
+%   2022-04-25
+%       * Initial release
 
 
 
 %% Parse arguments
 
-% JACOBIAN_SO3XR32SE3(T, ETA, ETADOT, NU, POS2VEL, POS2ACC)
+% JACOBIAN_SO3XR32SE3(G, ETA, ETADOT, NU, POS2VEL, POS2ACC)
 narginchk(6, 6);
 
-% [JT, JETA, JETADOT] = JACOBIAN_SO3XR32SE3(___)
+% [JG, JETA, JETADOT] = JACOBIAN_SO3XR32SE3(___)
 nargoutchk(3, 3);
 
 
 
 %% Algorithm
 
+if size(T, 1) == 7
+  T = tpar2tform(T);
+end
+
 % Count states
 nn = size(T, 3);
 
 % Pre-allocated variables
-e_3_3_nn = repmat(eye(3, 3), 1, 1, nn);
+e_3_3 = eye(3, 3);
+e_3_3_nn = repmat(e_3_3, 1, 1, nn);
 
 % Get rotation matrix and its transpose
 R  = tform2rotm(T);
 Rt = permute(R, [2, 1, 3]);
 
 % Extract angular and linear velocities and accelerations
-[O, V]    = twist2cart(eta);
+[O, V] = twist2cart(eta);
 [~, Vdot] = twist2cart(etadot);
 
 % Pre-calculate some skew-symmetric matrices
@@ -78,24 +83,24 @@ Th  = nu([1,2,3],:);
 TTh = tSO3(Th);
 
 % Jacobian of position mapping
-jT = zeros(6, 6, nn);
-jT([1,2,3],[1,2,3],:) = TTh;
-jT([4,5,6],[4,5,6],:) = Rt;
+jg = zeros(6, 6, nn);
+jg([1,2,3],[1,2,3],:) = TTh;
+jg([4,5,6],[4,5,6],:) = Rt;
 
 % Jacobian of velocity mapping
 jeta = zeros(6, 6, nn);
-jeta([1,2,3],[1,2,3],:) = pos2vel .* e_3_3_nn;
+jeta([1,2,3],[1,2,3],:) = pos2vel * e_3_3_nn;
 jeta([4,5,6],[1,2,3],:) = pagemult(V_skew, TTh);
-jeta([4,5,6],[4,5,6],:) = pos2vel .* Rt;
+jeta([4,5,6],[4,5,6],:) = pos2vel * Rt;
 
 % Jacobian of acceleration mapping
 jetadot = zeros(6, 6, nn);
-jetadot([1,2,3],[1,2,3],:) = pos2acc .* e_3_3_nn;
+jetadot([1,2,3],[1,2,3],:) = pos2acc * e_3_3_nn;
 jetadot([4,5,6],[1,2,3],:) = ( ...
   pagemult(A_skew - pagemult(O_skew, V_skew), TTh) + ...
-  + pos2vel .* V_skew ...
+  + pos2vel * V_skew ...
 );
-jetadot([4,5,6],[4,5,6],:) = pagemult(pos2acc .* e_3_3_nn - pos2vel .* O_skew, Rt);
+jetadot([4,5,6],[4,5,6],:) = pagemult(pos2acc * e_3_3_nn - pos2vel * O_skew, Rt);
 
 
 end

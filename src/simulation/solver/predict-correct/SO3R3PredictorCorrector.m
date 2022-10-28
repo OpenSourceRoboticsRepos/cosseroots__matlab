@@ -85,7 +85,7 @@ classdef SO3R3PredictorCorrector < VectorSpacePredictorCorrector
       Q_n  = rotm2quat(R_n);
       
       % Convert body-frame velocities, accelerations into world-frame quantities
-      [~, v_p, a_p] = SE32SO3xR3(u, udot, uddot);
+      [~, v_p, a_p] = SE32SO3xR3(tpar2tform(u), udot, uddot);
       
       % Corrected linear positions, velocities, and accelerations in world frame
       [r_n, v_n, a_n] = predictImpl_VS( ...

@@ -9,7 +9,7 @@ function l = liebrkt(a, b)%#codegen
 %
 % Outputs:
 %
-%   L                       6xN vector Lie-bracket of A with B.
+%   L                       Lie-Bracket of A with B.
 
 
 
@@ -43,6 +43,7 @@ ada = ad(a);
 adb = ad(b);
 
 l = ad2y(pagemult(ada, adb) - pagemult(adb, ada));
+
 
 
 end

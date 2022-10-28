@@ -78,12 +78,10 @@ nu = size(u, 2);
 
 % Norm of first vector
 un = sqrt(sum(u .^ 2, 1));
-
 % Square of norm of first vector
 un2 = un .^ 2;
-un3 = un .^ 3;
 
-a = sin(un) ./ un3;
+a = sin(un) ./ un;
 b = 2 * ( 1 - cos(un) ) ./ un2;
 
 % Where vector U is singular i.e., almost zero
