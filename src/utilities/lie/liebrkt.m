@@ -39,11 +39,10 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-ada = ady(a);
-adb = ady(b);
+ada = ad(a);
+adb = ad(b);
 
-l = adyinv(pagemult(ada, adb) - pagemult(adb, ada));
-
+l = ad2y(pagemult(ada, adb) - pagemult(adb, ada));
 
 
 end
