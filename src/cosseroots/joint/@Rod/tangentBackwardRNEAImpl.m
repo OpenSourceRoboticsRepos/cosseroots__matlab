@@ -98,7 +98,7 @@ p_ = struct();
 
 
 
-%% Reconstruction of Backward Propagation
+%% Reconstruction of Backward Kinematics
 
 % Quaternions
 Q_0 = tform2quat(T1);
@@ -160,7 +160,7 @@ vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
 
 
-%% Reconstruction of Backward Projection
+%% Backward Tangent Propagation
 
 % Internal Stresses
 lambda_0 = -1 * F1(:,1);

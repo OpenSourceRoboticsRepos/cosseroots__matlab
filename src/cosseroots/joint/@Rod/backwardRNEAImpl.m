@@ -105,16 +105,16 @@ k_(5:7,:) = transpose(r);
 eta_0    = eta1;
 
 [A, b]     = odeEta(obj, sout, k_, d_, p_);
-[~, eta1]   = odespec({A, b}, sspan, eta_0, specopts);
+[~, eta1]  = odespec({A, b}, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta1);
 
 
 % Twist Velocities
 etadot_0 = eta1dot;
 
-[A, b]      = odeEtadot(obj, sout, k_, d_, p_);
+[A, b]       = odeEtadot(obj, sout, k_, d_, p_);
 [~, eta1dot] = odespec({A, b}, sspan, etadot_0, specopts);
-k_(14:19,:) = transpose(eta1dot);
+k_(14:19,:)  = transpose(eta1dot);
 
 
 

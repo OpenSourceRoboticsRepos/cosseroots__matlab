@@ -53,11 +53,8 @@ q       = xq{1};
 
 %% Algorithm
 
-% Local joint transformation: right -> left coordinates
-T  = tform(obj, q);
-
-% Adjoint/force transformation of joint
-XJ = Ad(tform2inv(T));
+% Adjoint/force transformation of joint: j+ -> j-
+XJ = Ad(tform2inv(tform(obj, q)));
 
 % Force projected through
 F0 = permute(pagemult(permute(XJ, [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);

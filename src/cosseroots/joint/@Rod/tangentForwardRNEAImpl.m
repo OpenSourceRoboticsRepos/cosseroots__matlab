@@ -88,7 +88,7 @@ p_ = struct();
 
 
 
-%% Reconstruction of Forward Propagation
+%% Forward Propagation of Kinematics and Tangent
 
 % Quaternion
 Q_0 = quatzeros();
