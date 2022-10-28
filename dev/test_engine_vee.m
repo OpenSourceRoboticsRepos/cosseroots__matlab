@@ -18,7 +18,7 @@ rbt = SMMSFactory.Vee();
 rbt.Gravity = [ 0.0 ; 0.0 ; 0.0 ];
 
 engine = SimulationEngine();
-engine.StepSize = 2 * 1e-3;
+engine.StepSize = 20 * 1e-3;
 engine.TimeSpan = [ 0 , 5 ];
 
 engine.Solver = NewmarkBetaSolver();
@@ -55,8 +55,8 @@ drawnow();
 %% Dynamics
 
 % q0(rbt.Body{1}.Joint.PositionNumber + 1) = pi / 2;
-q0dot(2)   = deg2rad(+7);
-q0dot(end) = deg2rad(-3);
+q0dot(1)   = deg2rad(-29);
+q0dot(6+1) = deg2rad(-47);
 % q0dot(3 + 1) = 0.1;
 % q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(+20);
 simulate(engine, rbt, q0, q0dot, q0ddot);

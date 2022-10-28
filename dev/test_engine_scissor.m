@@ -18,7 +18,7 @@ rbt = SMMSFactory.Scissor();
 rbt.Gravity = [ 0.0 ; 0.0 ; 0.0 ];
 
 engine = SimulationEngine();
-engine.StepSize = 1 / 25;
+engine.StepSize = 1 / 50;
 engine.TimeSpan = [ 0 , 10 ];
 
 engine.Solver = NewmarkBetaSolver();
@@ -49,9 +49,10 @@ drawnow();
 
 %% Dynamics
 
-% q0(rbt.Body{1}.Joint.PositionNumber + 1) = pi / 2;
-q0dot(1)   = deg2rad(-8);
-q0dot(6+1) = deg2rad(10);
+q0(7 + 1) = deg2rad(90);
+q0dot(1)   = deg2rad(-29);
+q0dot(6+1) = deg2rad(+47);
+
 
 df = fullfile(fileparts(mfilename('fullpath')), sprintf('%s.txt', mfilename()));
 delete(df);
