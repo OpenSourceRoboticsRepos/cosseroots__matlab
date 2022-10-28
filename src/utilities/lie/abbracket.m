@@ -67,7 +67,7 @@ if nargin < 3 || isempty(stol)
 end
 
 % [A, B, CB] = ABBRACKET(___)
-calc_bracket = ~(isempty(v) || nargout < 3);
+calc_bracket = ~( isempty(v) || nargout < 3 );
 
 
 
@@ -78,6 +78,7 @@ nu = size(u, 2);
 
 % Norm of first vector
 un = sqrt(sum(u .^ 2, 1));
+
 % Square of norm of first vector
 un2 = un .^ 2;
 un3 = un .^ 3;

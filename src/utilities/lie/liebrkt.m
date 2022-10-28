@@ -9,7 +9,7 @@ function l = liebrkt(a, b)%#codegen
 %
 % Outputs:
 %
-%   L                       Lie-Bracket of A with B.
+%   L                       6xN vector Lie-bracket of A with B.
 
 
 
