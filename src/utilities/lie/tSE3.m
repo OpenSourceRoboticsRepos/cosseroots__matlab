@@ -1,13 +1,23 @@
-function a = tSE3(v, d, stol)%#codegen
+function y = tSE3(v, d, stol)%#codegen
 %% TSE3
+%
+% M = TSE3(V, D)
+%
+% M = TSE3(V, D, STOL)
 %
 % Inputs:
 %
-%   V                       Description of argument V
+%   V                       3xN array of rotation vectors.
+%
+%   D                       3xN array of displacement vectors.
+%
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   A                       Description of argument A
+%   M                       6xN array of tangent on SE(3) associated with V and
+%                           D.
 
 
 
@@ -47,6 +57,7 @@ end
 
 %% Algorithm
 
+% Calculate A-B-bracket of rotation and direction
 [a, b, cb] = abbracket(v, d);
 
 nv = size(v, 2);
@@ -72,18 +83,21 @@ indsing = isclose(vn, 0, stol);
 tb = - ( b ./ 2 ) .* dskew;
 % Relative 
 c = ( ( 1 - a ) ./ vn2 ) .* cb + ...
-      + ( vd ./ vn2 ) .* ( ( b - a ) .* vskew + ( ( b ./ 2 ) - ( 3 * ( 1 - a ) ./ vn2 ) ) .* pagemult(vskew, vskew) );
-% Set C equal to 0 where norm of V is almost 0
+    + ( vd ./ vn2 ) .* ( ( b - a ) .* vskew + ...
+    + ( ( b ./ 2 ) - ( 3 * ( 1 - a ) ./ vn2 ) ) .* pagemult(vskew, vskew) );
+
+% Handle singular i.e., close-to-zero vectors
 c(:,:,indsing) = 0;
 % Then calculate all matrices
 tc = tb + c;
 
 tso3_v = tso3(v);
 
-a = zeros(6, 6, nv);
-a([1,2,3],[1,2,3],:) = tso3_v;
-a([4,5,6],[1,2,3],:) = tc;
-a([4,5,6],[4,5,6],:) = tso3_v;
+% Build output
+y = zeros(6, 6, nv);
+y(1:3,1:3,:) = tso3_v;
+y(4:6,1:3,:) = tc;
+y(4:6,4:6,:) = tso3_v;
 
 
 end

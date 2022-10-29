@@ -1,17 +1,23 @@
-function v = logSE3(R, p, stol)%#codegen
+function y = logSE3(R, p, stol)%#codegen
 %% LOGSE3
+%
+% LOGSE3(R, P)
+%
+% LOGSE3(R, P, STOL)
 %
 % Inputs:
 %
-%   R                       Description of argument R
+%   R                       3x3xN array of rotation matrices.
 %
-%   P                       Description of argument P
+%   P                       3xN array of displacement vectors.
 %
-%   STOL                    Description of argument STOL
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   V                       Description of argument V
+%   M                       6xN array of logarithm on SE(3) associated with R
+%                           and P.
 
 
 
@@ -45,9 +51,16 @@ end
 
 %% Algorithm
 
+% Count number of vectors
+nv = size(R, 3);
+
+% Pre-calculate logarithm of rotation matrix
 t = logSO3(R, stol);
 
-v = [ t ; permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]) ];
+% Build output
+y = zeros(6, nv);
+y(1:3,:) = t;
+y(4:6,:) = permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]);
 
 
 end

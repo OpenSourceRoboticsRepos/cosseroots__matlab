@@ -1,15 +1,16 @@
-function a = expSO3(v)%#codegen
-%% EXPSO3 exponential map of vector in SO3
+function R = expSO3(v)%#codegen
+%% EXPSO3 Exponential map of vector in SO3
 %
-% A = EXPSO3(V) calculates the exponential  map of vector V in SO3.
+% R = EXPSO3(V) calculates the exponential  map of vector V in SO3.
 %
 % Inputs:
 %
-%   V                       3xN vector
+%   V                       3xN array of rotation vectors.
 %
 % Outputs:
 %
-%   A                       3x3xN array
+%   R                       3x3xN array of rotation matrices associated with
+%                           rotation vector on SO(3).
 
 
 
@@ -51,7 +52,9 @@ b = repmat(permute(b, [1, 3, 2]), 3, 3, 1);
 vskew = vec2skew(v);
 
 % And all matrices
-a = repmat(eye(3, 3), 1, 1, nv) + a .* vskew + ( 1 / 2 .* b ) .* pagemult(vskew, vskew);
+R = repmat(eye(3, 3), 1, 1, nv) + ...
+    + a .* vskew + ...
+    + ( b ./ 2 ) .* pagemult(vskew, vskew);
 
 
 end
