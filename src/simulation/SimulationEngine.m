@@ -46,7 +46,7 @@ classdef SimulationEngine < smms.internal.Base
     CurrentTimeStep
     
     % To keep track of simulation output
-    T
+    Time
     Q
     Qdot
     Qddot
@@ -256,7 +256,7 @@ classdef SimulationEngine < smms.internal.Base
       % [T, Q] = OUTPUT(___)
       % [T, Q, QDOT] = OUTPUT(___)
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      t = obj.T;
+      t = obj.Time;
       q = obj.Q(:,1:cnt);
       
       % [T, Q, QDOT] = OUTPUT(___)
@@ -341,7 +341,7 @@ classdef SimulationEngine < smms.internal.Base
       u0ddot = obj.Q0ddot;
       
       % Initialize state arrays to the a reasonable data size
-      obj.T     = NaN(1, chunk);
+      obj.Time  = NaN(1, chunk);
       obj.Q     = zeros(numel(u0)    , chunk, 'like', u0);
       obj.Qdot  = zeros(numel(u0dot) , chunk, 'like', u0dot);
       obj.Qddot = zeros(numel(u0ddot), chunk, 'like', u0ddot);
@@ -351,7 +351,7 @@ classdef SimulationEngine < smms.internal.Base
       obj.Statistics = cell(1, chunk);
       
       % And set initial values
-      obj.T(cnt)       = obj.TimeSpan(1);
+      obj.Time(cnt)    = obj.TimeSpan(1);
       obj.Q(:,cnt)     = u0;
       obj.Qdot(:,cnt)  = u0dot;
       obj.Qddot(:,cnt) = u0ddot;
@@ -383,7 +383,8 @@ classdef SimulationEngine < smms.internal.Base
       tstart = tic();
       [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot);
       obj.ElapsedTimes(cnt) = toc(tstart);
-      obj.T(cnt+1) = obj.T(cnt) + obj.StepSize;
+      
+      obj.Time(cnt+1) = obj.Time(cnt) + obj.StepSize;
       
       % Get statistics from the solver
       obj.Statistics{cnt} = statistics(obj.Solver);
@@ -391,7 +392,7 @@ classdef SimulationEngine < smms.internal.Base
       % Check our state holding array is big enough
       if size(obj.Q, 2) <= cnt
         chunk = obj.ChunkSize;
-        obj.T     = [ obj.T     , NaN(1, chunk)                    ];
+        obj.Time  = [ obj.Time  , NaN(1, chunk)                    ];
         obj.Q     = [ obj.Q     , zeros(obj.PositionNumber, chunk) ];
         obj.Qdot  = [ obj.Qdot  , zeros(obj.VelocityNumber, chunk) ];
         obj.Qddot = [ obj.Qddot , zeros(obj.VelocityNumber, chunk) ];
