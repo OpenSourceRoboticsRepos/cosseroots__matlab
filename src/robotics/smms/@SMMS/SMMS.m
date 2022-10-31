@@ -602,7 +602,7 @@ classdef SMMS < smms.internal.Base ...
   
   
   %% INTERNAL METHODS
-  methods ( Access = protected )
+  methods ( Sealed, Access = protected )
     
     function drawAxesLimits(obj, ax, Tb)
       %% DRAWAXESLIMITS
@@ -645,7 +645,8 @@ classdef SMMS < smms.internal.Base ...
       
       % Loop over each joint
       for ij = 1:obj.NumBody
-        % Set up each joint
+        % Set up each body and joint
+        setup(obj.Body{ij});
         setup(obj.Joint{ij});
         
         % Set its parent index
@@ -669,7 +670,8 @@ classdef SMMS < smms.internal.Base ...
       
       % Loop over each joint
       for ij = 1:obj.NumBody
-        % Reset each joint
+        % Reset each body and each joint
+        reset(obj.Body{ij});
         reset(obj.Joint{ij});
         
       end
