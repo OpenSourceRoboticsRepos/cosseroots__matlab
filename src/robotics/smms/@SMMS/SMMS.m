@@ -242,6 +242,8 @@ classdef SMMS < smms.internal.Base ...
       
       % Reconstruct states of each joint
       T = forwardRNEA(obj, q);
+      % Displacement of each body
+      Tb = zeros(size(T));
       
       % Loop over each body and plot it
       for ib = 1:nb
@@ -273,16 +275,20 @@ classdef SMMS < smms.internal.Base ...
         set(hj_, 'Parent', hjt);
         
         % Draw body at the given position
+        Tb(:,:,ib) = tformmul(T(:,:,ib), jnt.BodyToJointTransform);
         hb_ = draw(bdy, ax);
         hbt = hgtransform( ...
             ax ...
           , 'Parent', hb ...
           , 'Tag'   , sprintf('Body%d_Transform', ib) ...
-          , 'Matrix', tformmul(T(:,:,ib), jnt.BodyToJointTransform) ...
+          , 'Matrix', Tb(:,:,ib) ...
         );
         set(hb_, 'Parent', hbt);
         
       end
+      
+      % Update axes limits
+      drawAxesLimits(obj, ancestor(h, 'axes'), Tb);
       
     end
     
@@ -300,8 +306,10 @@ classdef SMMS < smms.internal.Base ...
       nb = obj.NumBody;
       pm = obj.PositionMap;
       
-      % Reconstruct states of each joint
+      % Reconstruct displacement of each joint
       T = forwardRNEA(obj, q);
+      % Displacement of each body
+      Tb = zeros(size(T));
       
       % Loop over each body and plot it
       for ib = 1:nb
@@ -329,13 +337,17 @@ classdef SMMS < smms.internal.Base ...
         );
         
         % Draw body at the given position
+        Tb(:,:,ib) = tformmul(T(:,:,ib), jnt.BodyToJointTransform);
         redraw(bdy, findobj(hb, 'Tag', bdy.Name));
         set( ...
             findobj(hb, 'Tag', sprintf('Body%d_Transform', ib)) ...
-          , 'Matrix', tformmul(T(:,:,ib), jnt.BodyToJointTransform) ...
+          , 'Matrix', Tb(:,:,ib) ...
         );
         
       end
+      
+      % Update axes limits
+      drawAxesLimits(obj, ancestor(h, 'axes'), Tb);
       
     end
     
@@ -591,6 +603,36 @@ classdef SMMS < smms.internal.Base ...
   
   %% INTERNAL METHODS
   methods ( Access = protected )
+    
+    function drawAxesLimits(obj, ax, Tb)
+      %% DRAWAXESLIMITS
+      
+      
+      
+      % Position vectors of all bodies' center of mass
+      rb = tform2trvec(Tb);
+      
+      % Minimum, maximum of data, and their mid-point
+      mind = min(rb, [], 2);
+      maxd = max(rb, [], 2);
+      midd = ( maxd + mind ) ./ 2;
+      
+      % Data range
+      dr = maxd - mind;
+      % New data limits with 5% margin
+      axl = midd + 1.10 * [ -dr , +dr ] / 2;
+      
+      % Get all axes extrema
+      xl = [ ax.XAxis.Limits , axl(1,:) ];
+      yl = [ ax.YAxis.Limits , axl(2,:) ];
+      zl = [ ax.ZAxis.Limits , axl(3,:) ];
+      
+      % And update axes limits to new minumum and maximum levels
+      ax.XAxis.Limits = minmax(xl);
+      ax.YAxis.Limits = minmax(yl);
+      ax.ZAxis.Limits = minmax(zl);
+      
+    end
     
     function setupImpl(obj)
       %% SETUPIMPL
