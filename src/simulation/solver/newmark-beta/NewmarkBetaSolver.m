@@ -91,7 +91,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
     end
     
     
-    function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot)
+    function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, Fext)
       %% TIMESTEMPIMPL
       
       
@@ -110,7 +110,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       % This is MATLAB's version of a do-while loop...
       while true
         % First, solve the residual for the predicted state
-        [fval, jac] = timestepResidual(obj, un_k, udotn_k, uddotn_k, inc_k);
+        [fval, jac] = timestepResidual(obj, un_k, udotn_k, uddotn_k, inc_k, Fext);
         
         % Calculate step size from residual value and Jacobian
         inc_k = -lsqminnorm(jac, fval);
@@ -182,7 +182,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
     end
     
     
-    function [fval, jac] = timestepResidual(obj, q, qdot, qddot, incu)
+    function [fval, jac] = timestepResidual(obj, q, qdot, qddot, incu, Fext)
       %% TIMESTEPRESIDUAL
       
       
@@ -196,7 +196,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       [vq, vqdot, vqddot] = variation(obj, q, qdot, qddot, incu);
       
       % Evaluate inverse dynamics of kinematic tree
-      [idm, vidm] = tangentInverseDynamics(tree, q, qdot, qddot, [], vq, vqdot, vqddot);
+      [idm, vidm] = tangentInverseDynamics(tree, q, qdot, qddot, Fext, vq, vqdot, vqddot);
       
       % Evaluation actuation of system
       [act, vact] = tangentJointActuation(tree, q, qdot, qddot, vq, vqdot, vqddot);

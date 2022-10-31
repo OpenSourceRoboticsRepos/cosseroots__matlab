@@ -23,6 +23,9 @@ classdef SimulationEngine < smms.internal.Base
     Q0dot
     Q0ddot
     
+    % Body forces function
+    BodyForcesFun (1, 1) 
+    
   end
   
   
@@ -210,8 +213,8 @@ classdef SimulationEngine < smms.internal.Base
         
         % Check if simulation is done
         if isDone(obj)
-          fprintf('\n');
           break;
+          
         end
         
       end
@@ -268,6 +271,32 @@ classdef SimulationEngine < smms.internal.Base
       if nargout > 3
         qddot = obj.Qddot(:,1:cnt);
       end
+      
+    end
+    
+    
+    function Fext = bodyForces(obj, t, q, qdot)
+      %% BODYFORCES Calculate forces on body 
+      %
+      % BODYFORCES(OBJ, T, Q)
+      %
+      % BODYFORCES(OBJ, T, Q, QDOT)
+      
+      
+      % BODYFORCES(OBJ, T, Q)
+      % BODYFORCES(OBJ, T, Q, QDOT)
+      narginchk(3, 4);
+      
+      % BODYFORCES(OBJ, T, Q)
+      if nargin < 4 || isempty(qdot)
+        qdot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      % Calculate kinematics of bodies
+      [T_, eta_] = forwardRNEA(obj.Tree, q, qdot);
+      
+      % Call internal implementation for the calculation of body forces
+      Fext = bodyForcesImpl(obj, t, T_, eta_);
       
     end
     
@@ -363,14 +392,18 @@ classdef SimulationEngine < smms.internal.Base
       %% STEPIMPL
       
       
+      % Current time index and current time
+      cnt = obj.CurrentTimeStep;
+      tcur = ( cnt - 1 ) * obj.StepSize;
+      
       % Get current system state
       [q, qdot, qddot] = state(obj);
       
 %       % Run control loop of system
 %       control(rbt, q, qdot, qddot);
       
-      % Current time index
-      cnt = obj.CurrentTimeStep;
+      % Calculate actuation forces in system
+      Fext = bodyForces(obj, tcur, q, qdot);
       
       fprintf('.');
       if mod(cnt, 40) == 0
@@ -381,7 +414,7 @@ classdef SimulationEngine < smms.internal.Base
       
       % Step the engine with the configured time step size
       tstart = tic();
-      [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot);
+      [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot, Fext);
       obj.ElapsedTimes(cnt) = toc(tstart);
       
       obj.Time(cnt+1) = obj.Time(cnt) + obj.StepSize;
@@ -404,6 +437,21 @@ classdef SimulationEngine < smms.internal.Base
       
       % Finally, advance step counter after doing a time step
       obj.CurrentTimeStep = cnt + 1; 
+      
+    end
+    
+    
+    function Fext = bodyForcesImpl(obj, t, T, eta)
+      %% BODYFORCESIMPL
+      
+      
+      % Initialize external forces
+      Fext = zeros(6, obj.Tree.NumBody);
+      
+      % Evaluate callback if it exists
+      if ~isempty(obj.BodyForcesFun)
+        Fext = obj.BodyForcesFun(obj.Tree, t, T, eta);
+      end
       
     end
     
