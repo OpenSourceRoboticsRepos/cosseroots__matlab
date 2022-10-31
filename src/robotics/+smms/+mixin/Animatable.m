@@ -51,10 +51,6 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       % Set parent of graphics object to be the axes object
       set(hh, 'Parent', pax);
       
-%       % Style the graphics object
-%       sargs = defaultStyle(obj);
-%       style(obj, hh, sargs{:}, kvargs{:});
-      
       % Initialize loop variables
       isdone = false;
       it = 1;
