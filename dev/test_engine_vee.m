@@ -64,7 +64,7 @@ drawnow();
 % q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(+20);
 simulate(engine, rbt, q0, q0dot, q0ddot);
 s = statistics(engine);
-[t, q, qdot, qddot] = output(engine);
+[t, q, qdot, qddot, Fext] = output(engine);
 
 display(time2str(elapsedTime(engine)));
 
@@ -98,7 +98,6 @@ plot(hax, t, qddot);
 title('$\ddot{q}$', 'Interpreter', 'latex');
 
 hax = nexttile(ht);
-Fext = bodyForces(rbt, t, [], []);
 plot(hax, t, squeeze(Fext(:,1,:)));
 title('$F_{1}^{\mathrm{ext}}$', 'Interpreter', 'latex');
 
