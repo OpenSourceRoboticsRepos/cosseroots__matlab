@@ -285,28 +285,28 @@ classdef SimulationEngine < smms.internal.Base
     end
     
     
-    function Fext = bodyForces(obj, t, q, qdot)
+    function Fext = bodyForces(obj, q, qdot)
       %% BODYFORCES Calculate forces on body 
       %
-      % BODYFORCES(OBJ, T, Q)
+      % BODYFORCES(OBJ, Q)
       %
-      % BODYFORCES(OBJ, T, Q, QDOT)
+      % BODYFORCES(OBJ, Q, QDOT)
       
       
-      % BODYFORCES(OBJ, T, Q)
-      % BODYFORCES(OBJ, T, Q, QDOT)
+      % BODYFORCES(OBJ, Q)
+      % BODYFORCES(OBJ, Q, QDOT)
       narginchk(3, 4);
       
-      % BODYFORCES(OBJ, T, Q)
-      if nargin < 4 || isempty(qdot)
+      % BODYFORCES(OBJ, Q)
+      if nargin < 3 || isempty(qdot)
         qdot = zeros(obj.VelocityNumber, 1);
       end
       
-      % Calculate kinematics of bodies
-      [T_, eta_] = forwardRNEA(obj.Tree, q, qdot);
+%       % Calculate kinematics of bodies
+%       [T_, eta_] = forwardRNEA(obj.Tree, q, qdot);
       
       % Call internal implementation for the calculation of body forces
-      Fext = bodyForcesImpl(obj, t, T_, eta_);
+      Fext = bodyForcesImpl(obj, q, qdot);
       
     end
     
@@ -404,16 +404,15 @@ classdef SimulationEngine < smms.internal.Base
       
       % Current time index and current time
       cnt = obj.CurrentTimeStep;
-      tcur = ( cnt - 1 ) * obj.StepSize;
       
       % Get current system state
       [q, qdot, qddot] = state(obj);
       
-%       % Run control loop of system
-%       control(rbt, q, qdot, qddot);
+      % Reset system i.e., remove all external forces etc.
+      reset(obj.Tree);
       
       % Calculate actuation forces in system
-      Fext = bodyForces(obj, tcur, q, qdot);
+      Fext = bodyForces(obj, q, qdot);
       
       fprintf('.');
       if mod(cnt, 40) == 0
@@ -451,7 +450,7 @@ classdef SimulationEngine < smms.internal.Base
     end
     
     
-    function Fext = bodyForcesImpl(obj, t, T, eta)
+    function Fext = bodyForcesImpl(obj, q, qdot)
       %% BODYFORCESIMPL
       
       
@@ -460,7 +459,7 @@ classdef SimulationEngine < smms.internal.Base
       
       % Evaluate callback if it exists
       if ~isempty(obj.BodyForcesFun)
-        Fext = obj.BodyForcesFun(obj.Tree, t, T, eta);
+        Fext = obj.BodyForcesFun(obj, obj.Tree, q, qdot);
       end
       
     end
