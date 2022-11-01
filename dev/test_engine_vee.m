@@ -140,7 +140,7 @@ figure(hf);
 end
 
 
-function Fext = bodyForces(tree, t, T, eta)
+function Fext = bodyForces(ngn, tree, q, qdot)
 %% BODYFORCES
 
 
