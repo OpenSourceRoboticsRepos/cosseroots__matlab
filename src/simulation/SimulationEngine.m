@@ -53,6 +53,7 @@ classdef SimulationEngine < smms.internal.Base
     Q
     Qdot
     Qddot
+    Fext
     
     PositionNumber (1, 1) double
     VelocityNumber (1, 1) double
@@ -256,12 +257,16 @@ classdef SimulationEngine < smms.internal.Base
     end
     
     
-    function [t, q, qdot, qddot] = output(obj)
+    function [t, q, qdot, qddot, fext] = output(obj)
       %% OUTPUT
       
       
       narginchk(1, 1);
-      nargoutchk(2, 4);
+      % [T, Q] = OUTPUT(___)
+      % [T, Q, QDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
+      nargoutchk(2, 5);
       
       % Get current time step
       cnt = obj.CurrentTimeStep;
@@ -269,7 +274,8 @@ classdef SimulationEngine < smms.internal.Base
       % [T, Q] = OUTPUT(___)
       % [T, Q, QDOT] = OUTPUT(___)
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      t = obj.Time;
+      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
+      t = obj.Time(1:cnt);
       q = obj.Q(:,1:cnt);
       
       % [T, Q, QDOT] = OUTPUT(___)
@@ -280,6 +286,11 @@ classdef SimulationEngine < smms.internal.Base
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
       if nargout > 3
         qddot = obj.Qddot(:,1:cnt);
+      end
+      
+      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
+      if nargout > 4
+        fext = obj.Fext(:,:,1:cnt);
       end
       
     end
@@ -384,6 +395,7 @@ classdef SimulationEngine < smms.internal.Base
       obj.Q     = zeros(numel(u0)    , chunk, 'like', u0);
       obj.Qdot  = zeros(numel(u0dot) , chunk, 'like', u0dot);
       obj.Qddot = zeros(numel(u0ddot), chunk, 'like', u0ddot);
+      obj.Fext  = zeros(6, obj.Tree.NumBody, chunk);
       
       % Initialize statistics array
       obj.ElapsedTimes = NaN(1, chunk);
@@ -412,7 +424,7 @@ classdef SimulationEngine < smms.internal.Base
       reset(obj.Tree);
       
       % Calculate actuation forces in system
-      Fext = bodyForces(obj, q, qdot);
+      fext_ = bodyForces(obj, q, qdot);
       
       fprintf('.');
       if mod(cnt, 40) == 0
@@ -421,31 +433,31 @@ classdef SimulationEngine < smms.internal.Base
         fprintf(' ');
       end
       
-      % Step the engine with the configured time step size
-      tstart = tic();
-      [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot, Fext);
-      obj.ElapsedTimes(cnt) = toc(tstart);
-      
-      obj.Time(cnt+1) = obj.Time(cnt) + obj.StepSize;
-      
-      % Get statistics from the solver
-      obj.Statistics{cnt} = statistics(obj.Solver);
-      
-      % Check our state holding array is big enough
-      if size(obj.Q, 2) <= cnt
+      % Increase buffer if needed
+      if cnt >= size(obj.Q, 2)
         chunk = obj.ChunkSize;
         obj.Time  = [ obj.Time  , NaN(1, chunk)                    ];
         obj.Q     = [ obj.Q     , zeros(obj.PositionNumber, chunk) ];
         obj.Qdot  = [ obj.Qdot  , zeros(obj.VelocityNumber, chunk) ];
         obj.Qddot = [ obj.Qddot , zeros(obj.VelocityNumber, chunk) ];
+        obj.Fext  = cat(3, obj.Fext, zeros(6, obj.Tree.NumBody, chunk));
         
         obj.ElapsedTimes = [ obj.ElapsedTimes, NaN(1, chunk) ];
         obj.Statistics   = [ obj.Statistics , cell(1, chunk) ];
-        
       end
       
+      % Step the engine with the configured time step size
+      tstart = tic();
+      [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot, fext_);
+      
+      % Store additional time-step related data
+      obj.ElapsedTimes(cnt) = toc(tstart);
+      obj.Fext(:,:,cnt) = fext_;
+      obj.Time(cnt+1) = obj.Time(cnt) + obj.StepSize;
+      obj.Statistics{cnt} = statistics(obj.Solver);
+      
       % Finally, advance step counter after doing a time step
-      obj.CurrentTimeStep = cnt + 1; 
+      obj.CurrentTimeStep = cnt + 1;
       
     end
     
