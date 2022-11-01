@@ -132,7 +132,6 @@ classdef SimulationEngine < smms.internal.Base
       %% GET.CURRENTTIME
       
       
-      
       v = ( obj.CurrentTimeStep - 1 ) *  obj.StepSize;
       
     end
@@ -143,6 +142,15 @@ classdef SimulationEngine < smms.internal.Base
   
   %% ENGINE METHODS
   methods ( Sealed )
+    
+    function t = currentTime(obj)
+      %% CURRENTTIME
+      
+      
+      t = ( obj.CurrentTimeStep - 1 ) * obj.StepSize;
+      
+    end
+    
     
     function f = isDone(obj)
       %% ISDONE
@@ -213,6 +221,8 @@ classdef SimulationEngine < smms.internal.Base
         
         % Check if simulation is done
         if isDone(obj)
+          fprintf('\n');
+          
           break;
           
         end
