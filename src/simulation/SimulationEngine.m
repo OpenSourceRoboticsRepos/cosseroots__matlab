@@ -24,7 +24,7 @@ classdef SimulationEngine < smms.internal.Base
     Q0ddot
     
     % Body forces function
-    BodyForcesFun (1, 1) 
+    BodyForcesFun (1, :) = []
     
   end
   
