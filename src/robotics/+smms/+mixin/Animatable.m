@@ -37,7 +37,18 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       [opts, kvargs] = parseAnimationOptions(obj, kvargs);
       
       % Prepare required arguments to be suitable for animation
-      rargs = deal(parseAnimationArguments(obj, rargs{:}));
+      rargs = parseAnimationArguments(obj, rargs{:});
+      
+      % Prepare input to match FPS data
+      fps = optsget(opts, 'FPS', 25, 'fast');
+      tframe = 1 / fps;
+      tdelta = max(abs(diff(t)));
+      if tframe - tdelta < 0 && ~isclose(tframe, tdelta)
+        warning('Frame rate higher than simulation rate. Setting frame rate to simulation rate');
+        tframe = tdelta;
+      end
+      tanim = unique([t(1):tframe:t(end), t(end)]);
+      [~, indT] = min(abs(t(:) - tanim));
       
       % Add to current axes
       if ~ishold(cax)
@@ -53,8 +64,9 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       
       % Initialize loop variables
       isdone = false;
-      it = 1;
-      nt = numel(t);
+      iframe = 1;
+      it = indT(iframe);
+      nframes = numel(indT);
       
       % Initialize axes title
       thstr = [ '%.3fs / ' , sprintf('%.3fs', t(end)) ];
@@ -74,6 +86,9 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       
       % Loop for animation
       while ~isdone && isvalid(cax)
+        % Get time index based on frame index
+        it = indT(iframe);
+        
         % Redraw everything
         redraw(obj, hh, rargs{:,it});
         
@@ -87,9 +102,9 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
         opts.UpdateFcn(cax, t(it));
         
         % Advance counter
-        it = it + 1;
+        iframe = iframe + 1;
         % And check if we are done animating
-        isdone = it > nt;
+        isdone = iframe > nframes;
         
       end
       
@@ -128,11 +143,12 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
           'StartFcn'  , @noop ...
         , 'StopFcn'   , @noop ...
         , 'UpdateFcn' , @noop ...
+        , 'FPS'       , 25 ...
       );
       
       kvargs_ = cell2struct(kvargs(2:2:end), kvargs(1:2:end), 2);
       
-      opts   = animopts * kvargs_;
+      opts    = animopts * kvargs_;
       kvargs_ = kvargs_ - opts;
       
       kvargs = transpose([ fieldnames(kvargs_) , struct2cell(kvargs_) ]);
