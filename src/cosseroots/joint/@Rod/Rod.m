@@ -267,6 +267,40 @@ classdef Rod < ElasticJoint
     end
     
     
+    function hp = drawDeformationImpl(obj, ax, q, varargin)
+      %% DRAWDEFORMATIONIMPL
+      
+      
+      T = reconstruction(obj, {q});
+      [~, p] = tform2cart(T);
+      
+      hp = plot3( ...
+        ax ...
+        , p(1,:), p(2,:), p(3,:) ...
+        , 'LineStyle', '-' ...
+        , 'Color', color('black') ...
+        , 'Tag', 'Centerline' ...
+      );
+      
+    end
+    
+    
+    function redrawDeformationImpl(obj, h, q, varargin)
+      %% REDRAWDEFORMATIONIMPL
+      
+      
+      T = reconstruction(obj, {q});
+      [~, p] = tform2cart(T);
+      
+      set( ...
+        findobj(h, 'Tag', 'Centerline') ...
+        , 'XData', p(1,:) ...
+        , 'YData', p(2,:) ...
+        , 'ZData', p(3,:) ...
+      );
+      
+    end
+    
     
     function Mr = reduceMatrix(obj, M)
       %% REDUCEMATRIX
