@@ -170,6 +170,10 @@ classdef Rod < ElasticJoint
     Dee = generalizedDamping(obj, mode, options)
       %% GENERALIZEDDAMPING
     
+    
+    [T, eta] = reconstruction(obj, xq, s)
+      %% RECONSTRUCTION
+    
   end
   
   
@@ -189,6 +193,11 @@ classdef Rod < ElasticJoint
     
     T = tformImpl(obj, q)
       %% TFORMIMPL
+    
+    
+    [T, eta] = reconstructionImpl(obj, xq, s)
+      %% RECONSTRUCTIONIMPL
+    
     
     [T, eta, etadot] = forwardRNEAImpl(obj, xq)
       %% FORWARDRNEAIMPL
