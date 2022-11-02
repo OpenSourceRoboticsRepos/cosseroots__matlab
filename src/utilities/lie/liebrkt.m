@@ -20,9 +20,9 @@ function l = liebrkt(a, b)%#codegen
 %   2022-04-07
 %     * Add codegen directive
 %   2022-03-01
-%       * Update H1 documentation
+%     * Update H1 documentation
 %   2022-02-03
-%       * Initial release
+%     * Initial release
 
 
 
@@ -39,10 +39,10 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-ada = ady(a);
-adb = ady(b);
+ada = ad(a);
+adb = ad(b);
 
-l = adyinv(pagemult(ada, adb) - pagemult(adb, ada));
+l = ad2y(pagemult(ada, adb) - pagemult(adb, ada));
 
 
 

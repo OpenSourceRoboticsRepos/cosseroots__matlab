@@ -1,4 +1,4 @@
-function [gp, etap, etadotp] = nwmrkpredict_so3r3(g, eta, etadot, options)
+function [Tp, etap, etadotp] = nwmrkpredict_so3r3(T, eta, etadot, options)
 %% NWMRKPREDICT_SO3R3 Newmark-Beta prediction step in SO3 x R3
 %
 % [GP, ETAP, ETADOTP] = NWMRKPREDICT_SO3R3(G, ETA, ETADOT) predicts next
@@ -70,8 +70,8 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Split data at time step K
-Q_p = tpar2quat(g);
-r_p = tpar2trvec(g);
+Q_p = tform2quat(T);
+r_p = tform2trvec(T);
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
 
@@ -92,7 +92,7 @@ R_n  = R_p * expSO3(T_n);
 Q_n  = rotm2quat(R_n);
 
 % Convert body-frame velocities, accelerations into world-frame quantities
-[~, v_p, a_p] = SE32SO3xR3(g, eta, etadot);
+[~, v_p, a_p] = SE32SO3xR3(T, eta, etadot);
 
 % Corrected linear positions, velocities, and accelerations in world frame
 [r_n, v_n, a_n] = nwmrkpredict( ...
@@ -103,8 +103,8 @@ Q_n  = rotm2quat(R_n);
 );
 
 % Project coordinates from SO(3) x IR(3) into SE(3)
-[gp, etap, etadotp] = SO3xR32SE3( ...
-    tpar(Q_n, r_n) ...
+[Tp, etap, etadotp] = SO3xR32SE3( ...
+    tform(quat2rotm(Q_n), r_n) ...
   , cart2twist(O_n, v_n) ...
   , cart2twist(Odot_n, a_n) ...
 );

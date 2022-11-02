@@ -1,13 +1,20 @@
-function a = tSO3(v, stol)
+function R = tSO3(v, stol)%#codegen
 %% TSO3
+%
+% R = TSO3(V)
+%
+% R = TSO3(V, STOL)
 %
 % Inputs:
 %
-%   V                       Description of argument V
+%   V                       3xN array of rotation vectors.
+%
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   A                       Description of argument A
+%   R                       3x3xN array of rotation matrices.
 
 
 
@@ -21,7 +28,7 @@ function a = tSO3(v, stol)
 %     * Perform singularity check with `ISCLOSE(___, 0)` rather than
 %     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
-%       * Initial release
+%     * Initial release
 
 
 
@@ -49,14 +56,18 @@ nv = size(v, 2);
 
 [a, b] = abbracket(v);
 
-vn = sqrt(sum(v .^ 2, 1));
-vn2 = vn .* vn;
+% Get norm of vectors
+vn2 = sum(v .^ 2, 1);
+vn = sqrt(vn2);
 
-indsing = isclose(vn, 0, stol);
-
+% Coefficients on pages
 c1 = permute(-b / 2, [1, 3, 2]);
 c2 = permute(( 1 - a ) ./ vn2, [1, 3, 2]);
 
+% Find singular i.e., close-to-zero vector norms
+indsing = isclose(vn, 0, stol);
+
+% Handle singular values
 c1(:,:,indsing) = -1 / 2;
 c2(:,:,indsing) = +1 / 6;
 
@@ -64,7 +75,9 @@ c2(:,:,indsing) = +1 / 6;
 vskew = vec2skew(v);
 
 % Matrix 
-a = repmat(eye(3, 3), 1, 1, nv) + c1 .* vskew + c2 .* pagemult(vskew, vskew);
+R = repmat(eye(3, 3), 1, 1, nv) + ...
+    + c1 .* vskew + ...
+    + c2 .* pagemult(vskew, vskew);
 
 
 end

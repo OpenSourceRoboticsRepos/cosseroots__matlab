@@ -18,13 +18,13 @@ function o = twist2ang(eta)%#codegen
 % Date: 2022-09-06
 % Changelog:
 %   2022-09-06
-%       * Remove persistent indices array in favor of faster inline colon
+%     * Remove persistent indices array in favor of faster inline colon
 %       operator
 %   2022-08-05
-%       * Use `HSLICE` in order to preserve array dimensionality
-%       * Comment code
+%     * Use `HSLICE` in order to preserve array dimensionality
+%     * Comment code
 %   2022-04-25
-%       * Initial release
+%     * Initial release
 
 
 

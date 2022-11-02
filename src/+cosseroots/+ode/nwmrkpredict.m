@@ -58,12 +58,12 @@ nargoutchk(3, 3);
 [uddot_r, uddot_e] = unbundle(uddot, 6, -1);
 
 % Predict rigid solutions using SO3
-[up_r, udotp_r, uddotp_r] = nwmrkpredict_so3r3(u_r, udot_r, uddot_r, options);
+[up_r, udotp_r, uddotp_r] = nwmrkpredict_so3r3(tpar2tform(u_r), udot_r, uddot_r, options);
 % And predict elastic solutions using standard vector space prediction
 [up_e, udotp_e, uddotp_e] = nwmrkpredict(u_e, udot_e, uddot_e, options);
 
 % Re-combine solutions
-up     = [ up_r ;     up_e ];
+up     = [ tform2tpar(up_r) ;     up_e ];
 udotp  = [ udotp_r ;  udotp_e ];
 uddotp = [ uddotp_r ; uddotp_e ];
 

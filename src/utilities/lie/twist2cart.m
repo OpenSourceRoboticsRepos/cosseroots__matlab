@@ -21,7 +21,7 @@ function [o, v] = twist2cart(eta)%#codegen
 % Date: 2022-04-25
 % Changelog:
 %   2022-04-25
-%       * Initial release
+%     * Initial release
 
 
 

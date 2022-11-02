@@ -3,7 +3,7 @@ function w = twistones(n)%#codegen
 %
 % W = TWISTONES() creates a 6D unit twist i.e., a 6x1 vector of all ones.
 %
-% W = TWISTONES(N) creates a N 6x1 unit twist vectors i.e., a 6xN unit twist
+% W = TWISTONESS(N) creates a N 6x1 unit twist vectors i.e., a 6xN unit twist
 % array.
 %
 % Inputs:
@@ -18,14 +18,16 @@ function w = twistones(n)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-08-09
+% Date: 2022-10-05
 % Changelog:
+%   2022-10-05
+%     * Make sure argument N is used as full integer
 %   2022-08-09
-%       * Update H1
-%       * Change definition of "unit twist" now following the math definition
+%     * Update H1
+%     * Change definition of "unit twist" now following the math definition
 %       i.e., a unit twist is a twist of all ones
 %   2022-04-26
-%       * Initial release
+%     * Initial release
 
 
 
@@ -48,7 +50,7 @@ end
 
 %% Algorithm
 
-w = ones(6, n);
+w = ones(6, fix(abs(n)));
 
 
 end

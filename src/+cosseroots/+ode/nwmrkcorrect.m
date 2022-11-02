@@ -71,12 +71,12 @@ nargoutchk(3, 3);
 [incu_r,   incu_e]   = unbundle(inck  , 6, -1);
 
 % Correct rigid solutions using SO3
-[un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(un_r, udotn_r, uddotn_r, incu_r, options);
+[un_r, udotn_r, uddotn_r] = nwmrkcorrect_so3r3(tpar2tform(un_r), udotn_r, uddotn_r, incu_r, options);
 % And correct elastic solutions using standard vector space prediction
 [un_e, udotn_e, uddotn_e] = nwmrkcorrect(un_e, udotn_e, uddotn_e, incu_e, options);
 
 % Re-combine solutions4
-un     = [ un_r     ; un_e     ];
+un     = [ tform2tpar(un_r)     ; un_e     ];
 udotn  = [ udotn_r  ; udotn_e  ];
 uddotn = [ uddotn_r ; uddotn_e ];
 

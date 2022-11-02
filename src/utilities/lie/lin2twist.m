@@ -1,45 +1,41 @@
-function w = twistzeros(n)%#codegen
-%% TWISTZERO
+function eta = lin2twist(v)%#codegen
+%% LIN2TWIST Convert linear velocities to spatial twist
+%
+% ETA = LIN2TWIST(V) converts linear velocities V to spatial twist ETA.
 %
 % Inputs:
-% 
-%   N                       Description of argument N
+%
+%   V                       3xN array of linear velocities.
 %
 % Outputs:
 %
-%   W                       Description of argument W
+%   ETA                     6xN array of twists.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-26
+% Date: 2022-04-25
 % Changelog:
-%   2022-04-26
-%       * Initial release
+%   2022-04-25
+%     * Initial release
 
 
 
 %% Parse arguments
 
-% twistzeros()
-% twistzeros(N)
-narginchk(0, 1);
+% LIN2TWIST(V)
+narginchk(1, 1);
 
-% twistzeros(___)
-% W = twistzeros(___)
+% ETA = LIN2TWIST(__)
 nargoutchk(0, 1);
-
-% twistzeros()
-if nargin < 1 || isempty(n)
-  n = 1;
-end
 
 
 
 %% Algorithm
 
-w = zeros(6, n);
+% Dispatch
+eta = cart2twist(0 .* v, v);
 
 
 end

@@ -36,12 +36,12 @@ function [a, b, cb] = abbracket(u, v, stol)%#codegen
 % Date: 2022-03-01
 % Changelog:
 %   2022-03-01
-%       * Update H1 documentation
+%     * Update H1 documentation
 %   2022-02-17
 %     * Perform singularity check with `ISCLOSE(___, 0)` rather than
 %     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
-%       * Initial release
+%     * Initial release
 
 
 
@@ -67,7 +67,7 @@ if nargin < 3 || isempty(stol)
 end
 
 % [A, B, CB] = ABBRACKET(___)
-calc_bracket = ~(isempty(v) || nargout < 3);
+calc_bracket = ~( isempty(v) || nargout < 3 );
 
 
 
@@ -80,9 +80,8 @@ nu = size(u, 2);
 un = sqrt(sum(u .^ 2, 1));
 % Square of norm of first vector
 un2 = un .^ 2;
-un3 = un .^ 3;
 
-a = sin(un) ./ un3;
+a = sin(un) ./ un;
 b = 2 * ( 1 - cos(un) ) ./ un2;
 
 % Where vector U is singular i.e., almost zero

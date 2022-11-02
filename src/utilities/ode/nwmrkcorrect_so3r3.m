@@ -1,4 +1,4 @@
-function [gn, etan, etadotn] = nwmrkcorrect_so3r3(gp, etap, etadotp, inck, options)
+function [Tn, etan, etadotn] = nwmrkcorrect_so3r3(Tp, etap, etadotp, inck, options)
 %% NWMRKCORRECT_SO3R3 Newmark-Beta correction step in SO3 x R3
 %
 % [UN, UDOTN, UDDOTN] = NWMRKCORRECT_SO3R3(UP, UDOTP, UDDOTP, INCK, OPTIONS)
@@ -87,8 +87,8 @@ nargoutchk(3, 3);
 %% Algorithm
 
 % Split data at time step K
-Q_p = tpar2quat(gp);
-r_p = tpar2trvec(gp);
+Q_p = tform2quat(Tp);
+r_p = tform2trvec(Tp);
 % Current rotation matrix
 R_p = quat2rotm(Q_p);
 
@@ -112,7 +112,7 @@ R_n  = R_p * expSO3(T_n);
 Q_n  = rotm2quat(R_n);
 
 % Convert body-frame velocities, accelerations into world-frame quantities
-[~, v_p, a_p] = SE32SO3xR3(gp, etap, etadotp);
+[~, v_p, a_p] = SE32SO3xR3(Tp, etap, etadotp);
 
 % Corrected linear positions, velocities, and accelerations in world frame
 [r_n, v_n, a_n] = nwmrkcorrect( ...
@@ -124,8 +124,8 @@ Q_n  = rotm2quat(R_n);
 );
 
 % Project coordinates from SO(3) x IR(3) into SE(3)
-[gn, etan, etadotn] = SO3xR32SE3( ...
-    tpar(Q_n, r_n) ...
+[Tn, etan, etadotn] = SO3xR32SE3( ...
+    tform(quat2rotm(Q_n), r_n) ...
   , cart2twist(O_n, v_n) ...
   , cart2twist(Odot_n, a_n) ...
 );

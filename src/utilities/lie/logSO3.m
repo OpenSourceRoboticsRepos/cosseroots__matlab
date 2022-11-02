@@ -1,13 +1,20 @@
-function v = logSO3(a, stol)%#codegen
+function v = logSO3(R, stol)%#codegen
 %% LOGSO3
+%
+% V = LOGSO3(R)
+%
+% V = LOGSO3(R, STOL)
 %
 % Inputs:
 %
-%   A                       Description of argument A
+%   R                       3x3xN array of SO3 rotation matrices.
+%
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   V                       Description of argument V
+%   V                       3xN array of rotation vectors.
 
 
 
@@ -21,7 +28,7 @@ function v = logSO3(a, stol)%#codegen
 %     * Perform singularity check with `ISCLOSE(___, 0)` rather than
 %     `ISSINGULAR` as the latter excludes 0 from being checked
 %   2022-02-16
-%       * Initial release
+%     * Initial release
 
 
 
@@ -45,13 +52,13 @@ end
 %% Algorithm
 
 % Trace over pages
-tr = a(1,1,:) + a(2,2,:) + a(3,3,:);
+tr = permute(R(1,1,:) + R(2,2,:) + R(3,3,:), [1, 3, 2]);
 
 % Rotation angle associated with rotation matrix
-theta = permute(acos( 0.5 .* ( tr - 1 ) ), [1, 3, 2]);
+theta = acos( ( tr - 1 ) ./ 2 );
 
 % Rotation vector associated with rotation matrix
-v = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(a - permute(a, [2, 1, 3]));
+v = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(R - permute(R, [2, 1, 3]));
 
 % Set singular rotation vectors to 0
 v(:,isclose(theta, 0, stol)) = 0;

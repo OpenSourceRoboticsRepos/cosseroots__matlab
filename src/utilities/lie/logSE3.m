@@ -1,21 +1,23 @@
-function v = logSE3(R, p, stol)%#codegen
+function y = logSE3(R, p, stol)%#codegen
 %% LOGSE3
+%
+% LOGSE3(R, P)
+%
+% LOGSE3(R, P, STOL)
 %
 % Inputs:
 %
 %   R                       3x3xN array of rotation matrices.
 %
-%   P                       3xN array of positions.
+%   P                       3xN array of displacement vectors.
 %
-%   STOL                    Scalar value of singularity tolerance used in
-%                           calculating singular rotations.
+%   STOL                    Scalar value for singularity tolerance.
+%                           Default: 1e-6
 %
 % Outputs:
 %
-%   V                       6xN array of logarithms of (R,p) on SE3
-%
-% See also:
-%   EXPSE3 LOGSO3 EXPSO3
+%   M                       6xN array of logarithm on SE(3) associated with R
+%                           and P.
 
 
 
@@ -26,7 +28,7 @@ function v = logSE3(R, p, stol)%#codegen
 %   2022-04-07
 %     * Add codegen directive
 %   2022-02-16
-%       * Initial release
+%     * Initial release
 
 
 
@@ -49,39 +51,16 @@ end
 
 %% Algorithm
 
-% Count samples
-nr = size(R, 3);
+% Count number of vectors
+nv = size(R, 3);
 
-% Push columns into pages
-p = permute(p, [1, 3, 2]);
+% Pre-calculate logarithm of rotation matrix
+t = logSO3(R, stol);
 
-% Logarithm of rotation matrix
-w = logSO3(R, stol);
-wn_ = sqrt(sum(w .^ 2, 1));
-singind = isclose(wn_, 0, stol);
-wn = repmat(permute(wn_, [1, 3, 2]), [3, 3, 1]);
-
-% Pre-calculated matrices
-wskew = vec2skew(w);
-E = repmat(eye(3, 3), 1, 1, nr);
-
-% Mapping of A
-A = E + ...
-    + ( E - cos(wn) ) ./ ( wn .^ 2 ) .* wskew + ...
-    + ( wn - sin(wn) ) ./ ( wn .^ 3 ) .* pagemult(wskew, wskew);
-% Singular rotation vectors mean unit rotation matrix
-A(:,:,singind) = E(:,:,singind);
-% Mapping of A^{-1}
-Ainv = pageinv(A);
-% Calculate A^{-1} * p
-Aip = permute(pagemult(Ainv, p), [1, 3, 2]);
-
-% Concatenate vectors
-v = cat( ...
-    1 ...
-  , w ...
-  , Aip ...
-);
+% Build output
+y = zeros(6, nv);
+y(1:3,:) = t;
+y(4:6,:) = permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]);
 
 
 end

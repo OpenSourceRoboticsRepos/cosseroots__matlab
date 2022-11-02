@@ -1,4 +1,4 @@
-function [jg, jeta, jetadot] = jacobian_SO3xR32SE3(g, eta, etadot, nu, pos2vel, pos2acc)
+function [jg, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, pos2acc)
 %% JACOBIAN_SO3XR32SE3 Calculate variation on SO(3) x IR(3)
 %
 % [JG, JETA, JETADOT] = JACOBIAN_SO3XR32SE3(G, ETA, ETADOT, NU, POS2VEL, POS2ACC)
@@ -53,15 +53,19 @@ nargoutchk(3, 3);
 
 %% Algorithm
 
+if size(T, 1) == 7
+  T = tpar2tform(T);
+end
+
 % Count states
-nn = size(g, 2);
+nn = size(T, 3);
 
 % Pre-allocated variables
 e_3_3 = eye(3, 3);
 e_3_3_nn = repmat(e_3_3, 1, 1, nn);
 
 % Get rotation matrix and its transpose
-R  = tpar2rotm(g);
+R  = tform2rotm(T);
 Rt = permute(R, [2, 1, 3]);
 
 % Extract angular and linear velocities and accelerations

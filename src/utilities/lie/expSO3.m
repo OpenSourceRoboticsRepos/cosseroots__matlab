@@ -1,15 +1,16 @@
-function ew = expSO3(w)%#codegen
-%% EXPSO3 exponential map of vector in SO3
+function R = expSO3(v)%#codegen
+%% EXPSO3 Exponential map of vector in SO3
 %
-% A = EXPSO3(W) calculates the exponential  map of vector W in SO3.
+% R = EXPSO3(V) calculates the exponential  map of vector V in SO3.
 %
 % Inputs:
 %
-%   W                       3xN vector.
+%   V                       3xN array of rotation vectors.
 %
 % Outputs:
 %
-%   A                       3x3xN array.
+%   R                       3x3xN array of rotation matrices associated with
+%                           rotation vector on SO(3).
 
 
 
@@ -20,13 +21,13 @@ function ew = expSO3(w)%#codegen
 %   2022-04-07
 %     * Add codegen directive
 %   2022-02-16
-%       * Initial release
+%     * Initial release
 
 
 
 %% Parse arguments
 
-% EXPSO3(W)
+% EXPSO3(V)
 narginchk(1, 1);
 
 % EXPSO3(___)
@@ -38,19 +39,22 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Count vectors
-nv = size(w, 2);
+nv = size(v, 2);
 
-% Norm of first vector
-wn = repmat(permute(sqrt(sum(w .^ 2, 1)), [1, 3, 2]), [3, 3, 1]);
+% Obtain their ceil brackets
+[a, b] = abbracket(v);
+
+% Shift A and B into the right shape for multiplication
+a = repmat(permute(a, [1, 3, 2]), 3, 3, 1);
+b = repmat(permute(b, [1, 3, 2]), 3, 3, 1);
 
 % Obtain skew symmetric matrices
-wskew = vec2skew(w);
+vskew = vec2skew(v);
 
-% Rodrigue's formula
-E = repmat(eye(3, 3), 1, 1, nv);
-ew = E + ...
-    + ( sin(wn) ./ wn ) .* wskew + ...
-    + ( E - cos(wn) ) ./ ( wn .^ 2 ) .* pagemult(wskew, wskew);
+% And all matrices
+R = repmat(eye(3, 3), 1, 1, nv) + ...
+    + a .* vskew + ...
+    + ( b ./ 2 ) .* pagemult(vskew, vskew);
 
 
 end

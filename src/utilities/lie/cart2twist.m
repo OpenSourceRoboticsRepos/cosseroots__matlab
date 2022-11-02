@@ -1,33 +1,38 @@
-function eta = ang2twist(o)%#codegen
-%% ANG2TWIST Convert angular velocities to spatial twist
+function eta = cart2twist(o, v)%#codegen
+%% CART2TWIST Convert Cartesian velocities to spatial twist
 %
-% ETA = ANG2TWIST(O) converts angular velocities O to spatial twist ETA.
+% ETA = CART2TWIST(O, V) converts angular velocities O and linear velocities V to
+% spatial twist ETA.
 %
 % Inputs:
 %
 %   O                       3xN array of angular velocities.
 %
+%   V                       3xN array of linear velocities.
+%
 % Outputs:
 %
-%   ETA                     6xN array of twists.
+%   ETA                     6xN array of spatial twists.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
+% Date: 2022-08-05
 % Changelog:
+%   2022-08-05
+%     * Update to use `cat` instead of explicit array concatenation
 %   2022-04-25
-%       * Initial release
+%     * Initial release
 
 
 
 %% Parse arguments
 
-% ANG2TWIST(O)
-narginchk(1, 1);
+% CART2TWIST(O, V)
+narginchk(2, 2);
 
-% ETA = ANG2TWIST(__)
+% ETA = CART2TWIST(__)
 nargoutchk(0, 1);
 
 
@@ -35,8 +40,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Dispatch
-eta = cart2twist(o, 0 .* o);
-
+eta = cat(1, o, v);
 
 
 end
