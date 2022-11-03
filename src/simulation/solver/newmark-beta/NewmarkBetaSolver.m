@@ -91,6 +91,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       obj.Statistics = cell(1, 3);
       
+      resetImpl@ImplicitSolver(obj);
+      
       reset(obj.PredictorCorrector);
       
     end
@@ -219,7 +221,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       b = obj.Beta;
       g = obj.Gamma;
-      h = obj.StepSize;
+      h = obj.Simulator.StepSize;
       
       bh  = b * h;
       bhh = bh * h;

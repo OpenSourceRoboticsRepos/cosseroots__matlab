@@ -24,7 +24,7 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       obj.Beta     = obj.Parent.Beta;
       obj.Gamma    = obj.Parent.Gamma;
-      obj.StepSize = obj.Parent.StepSize;
+      obj.StepSize = obj.Parent.Simulator.StepSize;
       
     end
     
