@@ -40,7 +40,7 @@ engine.Solver.Beta  = 1 / 4;
 engine.Solver.Gamma = 1 / 2;
 
 % Set callback for external forces
-engine.BodyForcesFun = @bodyForces;
+engine.Environment = SimpleEnvironment('Callback', @bodyForces);
 
 q0     = configurationHome(rbt);
 q0dot  = zeros(rbt.VelocityNumber, 1);
