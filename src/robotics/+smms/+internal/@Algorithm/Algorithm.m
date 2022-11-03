@@ -60,7 +60,9 @@ classdef Algorithm < smms.internal.InternalAccess ...
       % released)
       if ~isLocked(obj)
         % Validate number of inputs/outputs
-        validateNumInputsOutputs(obj, nargin, []);
+        if nargin > 1
+          validateNumInputsOutputs(obj, nargin, []);
+        end
         
         % Relase object
         release(obj);
