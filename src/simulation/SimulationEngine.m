@@ -12,6 +12,9 @@ classdef SimulationEngine < smms.internal.Base
     % Kinematic tree used in the engine
     Tree
     
+    % Simulation environment
+    Environment
+    
     % Time span of integration
     TimeSpan (1, 2) double {mustBeFinite} = [ 0.0 , 1.0 ]
     
@@ -22,9 +25,6 @@ classdef SimulationEngine < smms.internal.Base
     Q0
     Q0dot
     Q0ddot
-    
-    % Body forces function
-    BodyForcesFun
     
   end
   
@@ -85,9 +85,14 @@ classdef SimulationEngine < smms.internal.Base
   %% SETTERS
   methods
     
+    function set.Environment(obj, v)
+      %% SET.ENVIRONMENT
       
       
-      obj = SimulationEngine.Instance;
+      validateattributes(v, {'Environment'}, {'nonempty'}, 'set.Environment', 'Environment');
+      
+      v.Simulator     = obj;
+      obj.Environment = v;
       
     end
     
@@ -305,32 +310,6 @@ classdef SimulationEngine < smms.internal.Base
     end
     
     
-    function Fext = bodyForces(obj, q, qdot)
-      %% BODYFORCES Calculate forces on body 
-      %
-      % BODYFORCES(OBJ, Q)
-      %
-      % BODYFORCES(OBJ, Q, QDOT)
-      
-      
-      % BODYFORCES(OBJ, Q)
-      % BODYFORCES(OBJ, Q, QDOT)
-      narginchk(3, 4);
-      
-      % BODYFORCES(OBJ, Q)
-      if nargin < 3 || isempty(qdot)
-        qdot = zeros(obj.VelocityNumber, 1);
-      end
-      
-%       % Calculate kinematics of bodies
-%       [T_, eta_] = forwardRNEA(obj.Tree, q, qdot);
-      
-      % Call internal implementation for the calculation of body forces
-      Fext = bodyForcesImpl(obj, q, qdot);
-      
-    end
-    
-    
     function t = elapsedTime(obj)
       %% ELAPSEDTIME
       
@@ -439,7 +418,7 @@ classdef SimulationEngine < smms.internal.Base
       reset(obj.Tree);
       
       % Calculate actuation forces in system
-      fext_ = bodyForces(obj, q, qdot);
+      fext_ = externalForces(obj.Environment, q, qdot);
       
       fprintf('.');
       if mod(cnt, 50) == 0
@@ -473,21 +452,6 @@ classdef SimulationEngine < smms.internal.Base
       
       % Finally, advance step counter after doing a time step
       obj.CurrentTimeStep = cnt + 1;
-      
-    end
-    
-    
-    function Fext = bodyForcesImpl(obj, q, qdot)
-      %% BODYFORCESIMPL
-      
-      
-      % Initialize external forces
-      Fext = zeros(6, obj.Tree.NumBody);
-      
-      % Evaluate callback if it exists
-      if ~isempty(obj.BodyForcesFun)
-        Fext = obj.BodyForcesFun(obj, obj.Tree, q, qdot);
-      end
       
     end
     
