@@ -427,7 +427,7 @@ classdef SimulationEngine < smms.internal.Base
       fext_ = bodyForces(obj, q, qdot);
       
       fprintf('.');
-      if mod(cnt, 40) == 0
+      if mod(cnt, 50) == 0
         fprintf('\n');
       elseif mod(cnt, 10) == 0
         fprintf(' ');
