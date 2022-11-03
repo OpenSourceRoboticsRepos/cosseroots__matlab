@@ -36,7 +36,6 @@ classdef ( Abstract, Hidden ) Solver < smms.internal.Algorithm
       %% SETUPIMPL
       
       
-      obj.Simulator = SimulationEngine.instance();
       obj.Tree        = obj.Simulator.Tree;
       obj.StepSize    = obj.Simulator.StepSize;
       

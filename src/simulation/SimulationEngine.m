@@ -3,15 +3,6 @@ classdef SimulationEngine < smms.internal.Base
   
   
   
-  %% CLASS PROPERTIES
-  properties ( Constant, Access = protected )
-    
-    Instance = SimulationEngine()
-    
-  end
-  
-  
-  
   %% PUBLIC PROPERTIES
   properties
     
@@ -80,7 +71,7 @@ classdef SimulationEngine < smms.internal.Base
   
   
   %% CONSTRUCTOR METHODS
-  methods ( Access = protected )
+  methods
     
     function obj = SimulationEngine(varargin)
       %% SIMULATIONENGINE
@@ -94,23 +85,15 @@ classdef SimulationEngine < smms.internal.Base
   
   
   
-  %% STATIC METHODS
-  methods ( Static )
+  %% SETTERS
+  methods
     
-    function obj = instance()
-      %% INSTANCE
       
       
       obj = SimulationEngine.Instance;
       
     end
     
-  end
-  
-  
-  
-  %% SETTERS
-  methods
     
     function set.Solver(obj, v)
       %% SET.SOLVER
@@ -118,7 +101,8 @@ classdef SimulationEngine < smms.internal.Base
       
       validateattributes(v, {'Solver'}, {'nonempty'}, 'set.Solver', 'Solver');
       
-      obj.Solver = v;
+      v.Simulator = obj;
+      obj.Solver  = v;
       
     end
     
