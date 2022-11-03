@@ -3,14 +3,23 @@ classdef SimulationEngine < smms.internal.Base
   
   
   
+  %% CLASS PROPERTIES
+  properties ( Constant, Access = protected )
+    
+    Instance = SimulationEngine()
+    
+  end
+  
+  
+  
   %% PUBLIC PROPERTIES
   properties
     
     % Dynamics solver object
-    Solver (1, 1)
+    Solver
     
     % Kinematic tree used in the engine
-    Tree (1, 1)
+    Tree
     
     % Time span of integration
     TimeSpan (1, 2) double {mustBeFinite} = [ 0.0 , 1.0 ]
@@ -24,7 +33,7 @@ classdef SimulationEngine < smms.internal.Base
     Q0ddot
     
     % Body forces function
-    BodyForcesFun (1, :) = []
+    BodyForcesFun
     
   end
   
@@ -71,13 +80,28 @@ classdef SimulationEngine < smms.internal.Base
   
   
   %% CONSTRUCTOR METHODS
-  methods
+  methods ( Access = protected )
     
     function obj = SimulationEngine(varargin)
       %% SIMULATIONENGINE
       
       
       setProperties(obj, nargin, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% STATIC METHODS
+  methods ( Static )
+    
+    function obj = instance()
+      %% INSTANCE
+      
+      
+      obj = SimulationEngine.Instance;
       
     end
     
@@ -94,8 +118,6 @@ classdef SimulationEngine < smms.internal.Base
       
       validateattributes(v, {'Solver'}, {'nonempty'}, 'set.Solver', 'Solver');
       
-      % Link engine to solver so that it can access properties
-      v.Parent   = obj;
       obj.Solver = v;
       
     end
@@ -214,6 +236,12 @@ classdef SimulationEngine < smms.internal.Base
       
       % Setup simulation engine
       initialize(obj, rbt, q0, varargin{:});
+      
+      % Reset engine
+      reset(obj);
+      
+      % And set up engine
+      setup(obj);
       
       % MATLAB's way of doing a do-while block
       while true

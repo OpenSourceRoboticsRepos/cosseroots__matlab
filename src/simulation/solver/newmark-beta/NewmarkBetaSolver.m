@@ -1,5 +1,4 @@
-classdef NewmarkBetaSolver < ImplicitSolver ...
-    & smms.mixin.Parentable
+classdef NewmarkBetaSolver < ImplicitSolver
   %% NEWMARKBETASOLVER
   
   
@@ -45,7 +44,9 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       
       validateattributes(v, {'PredictorCorrector'}, {'nonempty'});
       
+      % Set parent of predictor/corrector to this object
       v.Parent               = obj;
+      % And assign object locally
       obj.PredictorCorrector = v;
       
     end
@@ -76,11 +77,12 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       %% SETUPIMPL
       
       
-      % Pull configuration as needed from engine
-      obj.StepSize = obj.Parent.StepSize;
+      setupImpl@ImplicitSolver(obj, varargin{:});
+      
+      % Set up the predictor-corrector object
+      setup(obj.PredictorCorrector);
       
     end
-    
     
     function resetImpl(obj)
       %% RESETIMPL
@@ -190,7 +192,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       nargoutchk(1, 2);
       
       % Local access to parent's variables
-      tree = obj.Parent.Tree;
+      tree = obj.Tree;
       
       % Calculate tangent increments
       [vq, vqdot, vqddot] = variation(obj, q, qdot, qddot, incu);
@@ -213,7 +215,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       
       
       % Number of variations
-      nv = obj.Parent.Tree.VelocityNumber;
+      nv = obj.Tree.VelocityNumber;
       
       b = obj.Beta;
       g = obj.Gamma;
@@ -229,7 +231,7 @@ classdef NewmarkBetaSolver < ImplicitSolver ...
       
       % If tree is a floating base, we need to calculate the correct variation
       % of an SE(3) = SO(3) x IR(3) state
-      if obj.Parent.Tree.FloatingBase
+      if obj.Tree.FloatingBase
         % Get kinematic state of floating base
         T      = tpar2tform(q(1:7));
         eta    = qdot(1:6);

@@ -2,9 +2,31 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
   %% VECTORSPACEPREDICTORCORRECTOR
   
   
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Beta
+    
+    Gamma
+    
+    StepSize
+    
+  end
+  
+  
   
   %% FINAL IMPLEMENTATION METHODS
   methods ( Access = protected )
+    
+    function setupImpl(obj, varargin)
+      %% SETUPIMPL
+      
+      
+      obj.Beta     = obj.Parent.Beta;
+      obj.Gamma    = obj.Parent.Gamma;
+      obj.StepSize = obj.Parent.StepSize;
+      
+    end
     
     function [up, udotp, uddotp] = predictImpl(obj, u, udot, uddot)
       %% PREDICTIMPL
@@ -31,9 +53,9 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       
       
-      b = obj.Parent.Beta;
-      g = obj.Parent.Gamma;
-      h = obj.Parent.StepSize;
+      b = obj.Beta;
+      g = obj.Gamma;
+      h = obj.StepSize;
       
       % Assume next accelerations to be zero
       uddotp = 0 .* uddot;
@@ -53,9 +75,9 @@ classdef VectorSpacePredictorCorrector < PredictorCorrector
       
       
       % Extract parametrization of Newmark-Beta scheme from options structure
-      b = obj.Parent.Beta;
-      g = obj.Parent.Gamma;
-      h = obj.Parent.StepSize;
+      b = obj.Beta;
+      g = obj.Gamma;
+      h = obj.StepSize;
       
       bh = b * h;
       
