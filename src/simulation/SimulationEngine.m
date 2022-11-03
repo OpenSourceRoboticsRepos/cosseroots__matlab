@@ -55,9 +55,6 @@ classdef SimulationEngine < smms.internal.Base
     Qddot
     Fext
     
-    PositionNumber (1, 1) double
-    VelocityNumber (1, 1) double
-    
     % Size of data chunks to append to Q, QDOT, QDDOT when data limit is reached
     ChunkSize (1, 1) double
     
@@ -376,12 +373,14 @@ classdef SimulationEngine < smms.internal.Base
       %% SETUPIMPL
       
       
-      obj.PositionNumber = obj.Tree.PositionNumber;
-      obj.VelocityNumber = obj.Tree.VelocityNumber;
       
       % Calculate total number of states
       obj.MaxTimeStep = max(1, ceil(diff(obj.TimeSpan) ./ obj.StepSize));
-      obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.VelocityNumber));
+      obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.Tree.VelocityNumber));
+      
+      setup(obj.Tree);
+      setup(obj.Environment);
+      setup(obj.Solver);
       
     end
     
@@ -419,6 +418,10 @@ classdef SimulationEngine < smms.internal.Base
       obj.Qdot(:,cnt)  = u0dot;
       obj.Qddot(:,cnt) = u0ddot;
       
+      reset(obj.Tree);
+      reset(obj.Environment);
+      reset(obj.Solver);
+      
     end
     
     
@@ -449,9 +452,9 @@ classdef SimulationEngine < smms.internal.Base
       if cnt >= size(obj.Q, 2)
         chunk = obj.ChunkSize;
         obj.Time  = [ obj.Time  , NaN(1, chunk)                    ];
-        obj.Q     = [ obj.Q     , zeros(obj.PositionNumber, chunk) ];
-        obj.Qdot  = [ obj.Qdot  , zeros(obj.VelocityNumber, chunk) ];
-        obj.Qddot = [ obj.Qddot , zeros(obj.VelocityNumber, chunk) ];
+        obj.Q     = [ obj.Q     , zeros(obj.Tree.PositionNumber, chunk) ];
+        obj.Qdot  = [ obj.Qdot  , zeros(obj.Tree.VelocityNumber, chunk) ];
+        obj.Qddot = [ obj.Qddot , zeros(obj.Tree.VelocityNumber, chunk) ];
         obj.Fext  = cat(3, obj.Fext, zeros(6, obj.Tree.NumBody, chunk));
         
         obj.ElapsedTimes = [ obj.ElapsedTimes, NaN(1, chunk) ];

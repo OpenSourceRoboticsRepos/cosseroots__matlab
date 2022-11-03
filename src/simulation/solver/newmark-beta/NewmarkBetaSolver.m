@@ -84,11 +84,14 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
     end
     
+    
     function resetImpl(obj)
       %% RESETIMPL
       
       
       obj.Statistics = cell(1, 3);
+      
+      reset(obj.PredictorCorrector);
       
     end
     
@@ -191,17 +194,14 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       nargoutchk(1, 2);
       
-      % Local access to parent's variables
-      tree = obj.Tree;
-      
       % Calculate tangent increments
       [vq, vqdot, vqddot] = variation(obj, q, qdot, qddot, incu);
       
       % Evaluate inverse dynamics of kinematic tree
-      [idm, vidm] = tangentInverseDynamics(tree, q, qdot, qddot, Fext, vq, vqdot, vqddot);
+      [idm, vidm] = tangentInverseDynamics(obj.Simulator.Tree, q, qdot, qddot, Fext, vq, vqdot, vqddot);
       
       % Evaluation actuation of system
-      [act, vact] = tangentJointActuation(tree, q, qdot, qddot, vq, vqdot, vqddot);
+      [act, vact] = tangentJointActuation(obj.Simulator.Environment, q, qdot, qddot, vq, vqdot, vqddot);
       
       % Build residual and jacobian
       fval =  idm -  act;
@@ -215,7 +215,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       
       % Number of variations
-      nv = obj.Tree.VelocityNumber;
+      nv = obj.Simulator.Tree.VelocityNumber;
       
       b = obj.Beta;
       g = obj.Gamma;
@@ -231,7 +231,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       % If tree is a floating base, we need to calculate the correct variation
       % of an SE(3) = SO(3) x IR(3) state
-      if obj.Tree.FloatingBase
+      if obj.Simulator.Tree.FloatingBase
         % Get kinematic state of floating base
         T      = tpar2tform(q(1:7));
         eta    = qdot(1:6);

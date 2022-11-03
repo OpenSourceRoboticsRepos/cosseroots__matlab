@@ -22,8 +22,8 @@ classdef ( Abstract, Hidden ) Solver < smms.internal.Algorithm
   %% PUBLIC PROPERTIES
   properties
     
-    % Fixed step size of simulator
-    StepSize (1, 1) double {mustBeNonnegative,mustBeReal} = 50 * 1e-3
+    % Fixed step size of solver inferred from simulation engine
+    StepSize
     
   end
   
