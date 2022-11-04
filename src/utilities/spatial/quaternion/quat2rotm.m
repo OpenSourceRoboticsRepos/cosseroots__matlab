@@ -66,7 +66,7 @@ tempR = cat( ...
 R = permute(reshape(tempR, [3, 3, nq]), [2, 1, 3]);
 
 % Vanish singular values
-R(issingular(R, 10 * eps(class(q)))) = 0;
+R(issingular(R, 100 * eps(class(q)))) = 0;
 
 
 end
