@@ -254,8 +254,7 @@ classdef RigidBodyVisual < smms.mixin.Drawable ...
       %% DEFAULTSTYLEIMPL
       
       
-      
-      s = obj.DefaultStyling;
+      s = reshape([ fieldnames(obj.DefaultStyling).' ; struct2cell(obj.DefaultStyling).' ], 1, []);
       
     end
     
