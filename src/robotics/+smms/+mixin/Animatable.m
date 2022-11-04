@@ -82,7 +82,7 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       rotate3d(cax);
       
       % Run start function
-      opts.StartFcn(cax, t(it));
+      opts.StartFcn(cax, t(it), rargs{:,it});
       
       % Loop for animation
       while ~isdone && isvalid(cax)
@@ -99,7 +99,7 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
         drawnow('limitrate');
       
         % Run update function
-        opts.UpdateFcn(cax, t(it));
+        opts.UpdateFcn(cax, t(it), rargs{:,it});
         
         % Advance counter
         iframe = iframe + 1;
@@ -109,7 +109,7 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       end
       
       % Run stop function
-      opts.StopFcn(cax, t(end));
+      opts.StopFcn(cax, t(it), rargs{:,it});
       
     end
     
