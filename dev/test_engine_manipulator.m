@@ -26,6 +26,8 @@ engine.Solver.PredictorCorrector = VectorSpacePredictorCorrector();
 engine.Solver.Beta  = 1 / 4;
 engine.Solver.Gamma = 1 / 2;
 
+engine.Environment = EmptyEnvironment();
+
 q0     = configurationHome(rbt);
 q0dot  = zeros(rbt.VelocityNumber, 1);
 q0ddot = zeros(rbt.VelocityNumber, 1);
