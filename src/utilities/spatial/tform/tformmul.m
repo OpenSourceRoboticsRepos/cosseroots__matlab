@@ -54,6 +54,9 @@ T = tform( ...
       + permute(pagemult(R1, p2), [1, 3, 2]) ...
 );
 
+% Remove singular values
+T(issingular(T, 100 * eps(class(T)))) = 0;
+
 
 end
 
