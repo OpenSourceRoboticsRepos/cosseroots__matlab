@@ -151,6 +151,9 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       
       
       s = defaultStyleImpl(obj);
+      if isstruct(s)
+        s = reshape([ fieldnames(s).' ; struct2cell(s).' ], 1, []);
+      end
       
     end
     
