@@ -198,6 +198,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       T = tformImpl(obj, q);
       
+      % Remove singular values
+      T(issingular(T, 100 * eps(class(T)))) = 0;
+      
     end
     
     
@@ -223,11 +226,8 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % Go through the joint
       [T, eta, etadot] = forwardRNEAImpl(obj, xq);
       
-      % Calculate transformation: joint(i)-right -> joint(i)-left -> parent(i)
-%       T = tformmul( ...
-%             obj.LeftInv_TForm ...
-%           , T_R2L ...
-%         );
+      % Remove singular values
+      T(issingular(T, 100 * eps(class(T)))) = 0;
       
     end
     
