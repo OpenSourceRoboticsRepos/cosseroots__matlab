@@ -171,6 +171,40 @@ classdef SimulationEngine < matlab.System ...
   %% ENGINE METHODS
   methods ( Sealed )
     
+    function [t, q, qdot, qddot] = result(obj)
+      %% RESULT
+      
+      
+      narginchk(1, 1);
+      
+      % [T, Q] = OUTPUT(___)
+      % [T, Q, QDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      nargoutchk(2, 4);
+      
+      % Get counter of current value
+      mend = obj.Counter;
+      
+      % [T, Q] = OUTPUT(___)
+      % [T, Q, QDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      t = obj.Time_(:,1:mend);
+      q = obj.Q_(:,1:mend);
+      
+      % [T, Q, QDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      if nargout > 2
+        qdot = obj.Qdot_(:,1:mend);
+      end
+      
+      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      if nargout > 3
+        qddot = obj.Qddot_(:,1:mend);
+      end
+      
+    end
+    
+    
     function t = currentTime(obj)
       %% CURRENTTIME
       
