@@ -140,10 +140,10 @@ classdef ( Sealed ) SMMSFactory < handle
       rbt = SMMS('Manipulator');
       
       % TCP body
-      w = 0.2;
-      d = 0.2;
-      h = 0.2;
-      m = 1.0;
+      w = 0.10;
+      d = 0.10;
+      h = 0.10;
+      m = 1.00;
       
       body1 = RigidBody( ...
           'TCP' ...
