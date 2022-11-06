@@ -27,7 +27,13 @@ engine.Solver.Corrector = VectorSpaceCorrector();
 engine.Solver.Beta  = 1 / 4;
 engine.Solver.Gamma = 1 / 2;
 
+t0 = 1.0;
+T = engine.TimeSpan(2) / 2;
+
 engine.Environment = Environment();
+engine.Environment = ManipulatorEnvironment(@(t_) lerp(zeros(6, 1), delta(6, 6), ( t_ - t0 ) / T));
+
+rod = rbt.Body{1}.Joint;
 
 q0     = configurationHome(rbt);
 q0dot  = zeros(rbt.VelocityNumber, 1);
@@ -42,7 +48,9 @@ hf = figure_(sprintf('%s: %s', rbt.Name, 'Statics'));
 hax = axes(hf);
 % cla(hax);
 
-draw(rbt, hax, configurationRand(rbt));
+% fax = 2;
+% q0((fax - 1) * rod.StrainNumber + 1) = rod.Length * 1/4 * pi;
+draw(rbt, hax, q0);
 
 viz.beautify(hax);
 viewdimetric(hax);
@@ -56,12 +64,13 @@ drawnow();
 % q0dot(1) = deg2rad(10);
 % q0dot(3 + 1) = 0.1;
 % q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(2);
-fax = 2;
-q0dot((fax - 1) * rbt.Body{1}.Joint.StrainNumber + 1) = deg2rad(45);
+% fax = 2;
+% q0((fax - 1) * rod.StrainNumber + 1) = rod.Length * pi;
+% q0dot((fax - 1) * rbt.Body{1}.Joint.StrainNumber + 1) = deg2rad(45);
 
 engine.Tree = rbt;
-engine.Q0 = q0;
-engine.Q0dot = q0dot;
+engine.Q0     = q0;
+engine.Q0dot  = q0dot;
 engine.Q0ddot = q0ddot;
 
 while ~isDone(engine)
