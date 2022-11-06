@@ -22,11 +22,12 @@ engine.StepSize = 1 / 25;
 engine.TimeSpan = [ 0 , 10 ];
 
 engine.Solver = NewmarkBetaSolver();
-engine.Solver.PredictorCorrector = VectorSpacePredictorCorrector();
+engine.Solver.Predictor = VectorSpacePredictor();
+engine.Solver.Corrector = VectorSpaceCorrector();
 engine.Solver.Beta  = 1 / 4;
 engine.Solver.Gamma = 1 / 2;
 
-engine.Environment = EmptyEnvironment();
+engine.Environment = Environment();
 
 q0     = configurationHome(rbt);
 q0dot  = zeros(rbt.VelocityNumber, 1);
@@ -57,11 +58,19 @@ drawnow();
 % q0dot(rbt.Body{1}.Joint.VelocityNumber + 1) = deg2rad(2);
 fax = 2;
 q0dot((fax - 1) * rbt.Body{1}.Joint.StrainNumber + 1) = deg2rad(45);
-simulate(engine, rbt, q0, q0dot, q0ddot);
 
-display(time2str(elapsedTime(engine)));
+engine.Tree = rbt;
+engine.Q0 = q0;
+engine.Q0dot = q0dot;
+engine.Q0ddot = q0ddot;
 
-[t, q, qdot, qddot] = output(engine);
+while ~isDone(engine)
+  step(engine);
+end
+
+display(time2str(totalTime(engine)));
+
+[t, q, qdot, qddot] = result(engine);
 
 hf = figure_(sprintf('%s: %s', rbt.Name, 'Dynamics State Evolution'));
 ht = tiledlayout(hf, 'flow');
