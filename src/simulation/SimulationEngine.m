@@ -1,10 +1,12 @@
-classdef SimulationEngine < smms.internal.Base
+classdef SimulationEngine < matlab.System ...
+    & matlab.system.mixin.FiniteSource ...
+    & smms.internal.InternalAccess
   %% SIMULATIONENGINE
   
   
   
   %% PUBLIC PROPERTIES
-  properties
+  properties ( Nontunable )
     
     % Dynamics solver object
     Solver
@@ -12,8 +14,11 @@ classdef SimulationEngine < smms.internal.Base
     % Kinematic tree used in the engine
     Tree
     
-    % Simulation environment
-    Environment
+    % Actuation object
+    Actuation (1, 1) Actuation = Actuation()
+    
+    % Environment providing external forces
+    Environment (1, 1) Environment = Environment()
     
     % Time span of integration
     TimeSpan (1, 2) double {mustBeFinite} = [ 0.0 , 1.0 ]
@@ -30,38 +35,30 @@ classdef SimulationEngine < smms.internal.Base
   
   
   
-  %% PUBLIC DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent , SetAccess = protected )
-    
-    CurrentTime
-    
-  end
-  
-  
-  
   %% SMMS INTERNAL PROPERTIES
-  properties ( Access = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     % Number of time steps to perform
     MaxTimeStep
     
     % Current time step
-    CurrentTimeStep
-    
-    % To keep track of simulation output
-    Time
-    Q
-    Qdot
-    Qddot
-    Fext
+    Counter
     
     % Size of data chunks to append to Q, QDOT, QDDOT when data limit is reached
     ChunkSize (1, 1) double
     
     % Array of times per time integration step
-    ElapsedTimes
+    Timers_
     
-    Statistics
+    % Cell array of statistics per time step as provided by the underlying
+    % solver object
+    Statistics_
+    
+    % Results from integration
+    Time_
+    Q_
+    Qdot_
+    Qddot_
     
   end
   
@@ -74,6 +71,10 @@ classdef SimulationEngine < smms.internal.Base
       %% SIMULATIONENGINE
       
       
+      % Set default actuation and environment objects
+      obj.Actuation   = Actuation();
+      obj.Environment = Environment();
+      
       setProperties(obj, nargin, varargin{:});
       
     end
@@ -85,13 +86,39 @@ classdef SimulationEngine < smms.internal.Base
   %% SETTERS
   methods
     
+    function set.Actuation(obj, v)
+      %% SET.ACTUATION
+      
+      
+      validateattributes(v, {'Actuation'}, {'nonempty'}, 'set.Actuation', 'Actuation');
+      
+      if ~isempty(obj.Actuation)
+        parent(obj.Actuation, []);
+      end
+      
+      if isa(v, 'smms.mixin.Parentable')
+      	parent(v, obj);
+      end
+      
+      obj.Actuation = v;
+      
+    end
+    
+    
     function set.Environment(obj, v)
       %% SET.ENVIRONMENT
       
       
       validateattributes(v, {'Environment'}, {'nonempty'}, 'set.Environment', 'Environment');
       
-      v.Simulator     = obj;
+      if ~isempty(obj.Environment)
+        parent(obj.Environment, []);
+      end
+      
+      if isa(v, 'smms.mixin.Parentable')
+      	parent(v, obj);
+      end
+      
       obj.Environment = v;
       
     end
@@ -103,8 +130,15 @@ classdef SimulationEngine < smms.internal.Base
       
       validateattributes(v, {'Solver'}, {'nonempty'}, 'set.Solver', 'Solver');
       
-      v.Simulator = obj;
-      obj.Solver  = v;
+      if ~isempty(obj.Solver)
+        parent(obj.Solver, []);
+      end
+      
+      if isa(v, 'smms.mixin.Parentable')
+      	parent(v, obj);
+      end
+      
+      obj.Solver = v;
       
     end
     
@@ -115,7 +149,7 @@ classdef SimulationEngine < smms.internal.Base
       
       validateattributes(v, {'numeric'}, {'increasing'}, 'set.TimeSpan', 'TimeSpan');
       
-      obj.TimeSpan = reshape(v, 1, 2);
+      obj.TimeSpan = reshape(v, 1, []);
       
     end
     
@@ -134,21 +168,6 @@ classdef SimulationEngine < smms.internal.Base
   
   
   
-  %% GETTERS
-  methods
-    
-    function v = get.CurrentTime(obj)
-      %% GET.CURRENTTIME
-      
-      
-      v = ( obj.CurrentTimeStep - 1 ) *  obj.StepSize;
-      
-    end
-    
-  end
-  
-  
-  
   %% ENGINE METHODS
   methods ( Sealed )
     
@@ -156,189 +175,25 @@ classdef SimulationEngine < smms.internal.Base
       %% CURRENTTIME
       
       
-      t = ( obj.CurrentTimeStep - 1 ) * obj.StepSize;
+      t = ( obj.Counter - 1 ) * obj.StepSize;
       
     end
     
     
-    function f = isDone(obj)
-      %% ISDONE
+    function t = stepTimes(obj)
+      %% STEPTIMES
       
       
-      
-      f = obj.CurrentTimeStep > obj.MaxTimeStep;
-      
-    end
-    
-    
-    function initialize(obj, rbt, q0, q0dot, q0ddot)
-      %% INITIALIZE
-      
-      
-      % INITIALIZE(OBJ, TREE, Q0)
-      % INITIALIZE(OBJ, TREE, Q0, Q0DOT)
-      % INITIALIZE(OBJ, TREE, Q0, Q0DOT, Q0DDOT)
-      narginchk(3, 5);
-      
-      % INITIALIZE(OBJ, TREE, Q0)
-      if nargin < 4 || isempty(q0dot)
-        q0dot = zeros(rbt.VelocityNumber, 1);
-      end
-      
-      % INITIALIZE(OBJ, TREE, Q0, Q0DOT)
-      if nargin < 5 || isempty(q0ddot)
-        q0ddot = 0 .* q0dot;
-      end
-      
-      obj.Tree   = rbt;
-      obj.Q0     = q0;
-      obj.Q0dot  = q0dot;
-      obj.Q0ddot = q0ddot;
+      t = obj.Timers_(:,1:min(obj.Counter, obj.MaxTimeStep));
       
     end
     
     
-    function step(obj)
-      %% STEP
+    function t = totalTime(obj)
+      %% TOTALTIME
       
       
-      % Ensure object is set-up for use
-      setup(obj);
-      
-      % Step through the solver
-      stepImpl(obj);
-      
-    end
-    
-    
-    function simulate(obj, rbt, q0, varargin)
-      %% SIMULATE
-      
-      
-      % SIMULATE(OBJ, TREE, Q0)
-      % SIMULATE(OBJ, TREE, Q0, Q0DOT)
-      % SIMULATE(OBJ, TREE, Q0, Q0DOT, Q0DDOT)
-      narginchk(3, 5);
-      
-      % Setup simulation engine
-      initialize(obj, rbt, q0, varargin{:});
-      
-      % Reset engine
-      reset(obj);
-      
-      % And set up engine
-      setup(obj);
-      
-      % MATLAB's way of doing a do-while block
-      while true
-        % Step the simulation engine
-        step(obj);
-        
-        % Check if simulation is done
-        if isDone(obj)
-          fprintf('\n');
-          
-          break;
-          
-        end
-        
-      end
-      
-    end
-    
-    
-    function [q, qdot, qddot] = state(obj)
-      %% STATE
-      
-      
-      cnt = obj.CurrentTimeStep;
-      
-      % Q = STATE(___)
-      % [Q, QDOT] = STATE(___)
-      % [Q, QDOT, QDDOT] = STATE(___)
-      q = obj.Q(:,cnt);
-      
-      % [Q, QDOT] = STATE(___)
-      if nargout > 1
-        qdot = obj.Qdot(:,cnt);
-      end
-      
-      % [Q, QDOT, QDDOT] = STATE(___)
-      if nargout > 2
-        qddot = obj.Qddot(:,cnt);
-      end
-      
-    end
-    
-    
-    function [t, q, qdot, qddot, fext] = output(obj)
-      %% OUTPUT
-      
-      
-      narginchk(1, 1);
-      % [T, Q] = OUTPUT(___)
-      % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      nargoutchk(2, 5);
-      
-      % Get current time step
-      cnt = obj.CurrentTimeStep;
-      
-      % [T, Q] = OUTPUT(___)
-      % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      t = obj.Time(1:cnt);
-      q = obj.Q(:,1:cnt);
-      
-      % [T, Q, QDOT] = OUTPUT(___)
-      if nargout > 2
-        qdot = obj.Qdot(:,1:cnt);
-      end
-      
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      if nargout > 3
-        qddot = obj.Qddot(:,1:cnt);
-      end
-      
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      if nargout > 4
-        fext = obj.Fext(:,:,1:cnt);
-      end
-      
-    end
-    
-    
-    function t = elapsedTime(obj)
-      %% ELAPSEDTIME
-      
-      
-      t = sum(elapsedTimes(obj));
-      
-    end
-    
-    
-    function ts = elapsedTimes(obj)
-      %% ELAPSEDTIMES
-      
-      
-      ts = obj.ElapsedTimes(1:(obj.CurrentTimeStep - 1));
-      
-    end
-    
-    
-    function s = statistics(obj)
-      %% STATISTICS
-      
-      
-      s = struct();
-      s_ = cat(1, obj.Statistics{:});
-      k = obj.Solver.StatisticsKeys;
-      nk = numel(k);
-      for ik = 1:nk
-        s.(k{ik}) = cat(2, s_{1:(obj.CurrentTimeStep - 1),ik});
-      end
+      t = sum(stepTimes(obj));
       
     end
     
@@ -357,9 +212,23 @@ classdef SimulationEngine < smms.internal.Base
       obj.MaxTimeStep = max(1, ceil(diff(obj.TimeSpan) ./ obj.StepSize));
       obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.Tree.VelocityNumber));
       
+      if isempty(obj.Q0)
+        obj.Q0 = configurationHome(obj.Tree);
+      end
+      
+      if isempty(obj.Q0dot)
+        obj.Q0dot = zeros(obj.Tree.VelocityNumber, 1);
+      end
+      
+      if isempty(obj.Q0ddot)
+        obj.Q0ddot = 0 .* obj.Q0dot;
+      end
+      
+      % Also set up composite objects
       setup(obj.Tree);
-      setup(obj.Environment);
       setup(obj.Solver);
+      setup(obj.Actuation);
+      setup(obj.Environment);
       
     end
     
@@ -372,8 +241,8 @@ classdef SimulationEngine < smms.internal.Base
       chunk = obj.ChunkSize;
       
       % Set time stepping information
-      obj.CurrentTimeStep = 1;
-      cnt = obj.CurrentTimeStep;
+      obj.Counter = 1;
+      cnt = obj.Counter;
       
       % Get initial values
       u0     = obj.Q0;
@@ -381,77 +250,159 @@ classdef SimulationEngine < smms.internal.Base
       u0ddot = obj.Q0ddot;
       
       % Initialize state arrays to the a reasonable data size
-      obj.Time  = NaN(1, chunk);
-      obj.Q     = zeros(numel(u0)    , chunk, 'like', u0);
-      obj.Qdot  = zeros(numel(u0dot) , chunk, 'like', u0dot);
-      obj.Qddot = zeros(numel(u0ddot), chunk, 'like', u0ddot);
-      obj.Fext  = zeros(6, obj.Tree.NumBody, chunk);
+      obj.Time_  = NaN(1, chunk);
+      obj.Q_     = zeros(numel(u0)    , chunk, 'like', u0);
+      obj.Qdot_  = zeros(numel(u0dot) , chunk, 'like', u0dot);
+      obj.Qddot_ = zeros(numel(u0ddot), chunk, 'like', u0ddot);
       
       % Initialize statistics array
-      obj.ElapsedTimes = NaN(1, chunk);
-      obj.Statistics = cell(1, chunk);
+      obj.Timers_     = NaN(1, chunk);
+      obj.Statistics_ = cell(1, chunk);
       
       % And set initial values
-      obj.Time(cnt)    = obj.TimeSpan(1);
-      obj.Q(:,cnt)     = u0;
-      obj.Qdot(:,cnt)  = u0dot;
-      obj.Qddot(:,cnt) = u0ddot;
+      obj.Time_(cnt)    = obj.TimeSpan(1);
+      obj.Q_(:,cnt)     = u0;
+      obj.Qdot_(:,cnt)  = u0dot;
+      obj.Qddot_(:,cnt) = u0ddot;
       
+      % Also reset composite objects
       reset(obj.Tree);
-      reset(obj.Environment);
       reset(obj.Solver);
+      reset(obj.Actuation);
+      reset(obj.Environment);
       
     end
     
     
-    function stepImpl(obj)
+    function releaseImpl(obj)
+      %% RELEASEIMPL
+      
+      
+      % Release composite objects
+      release(obj.Tree);
+      release(obj.Solver);
+      release(obj.Actuation);
+      release(obj.Environment);
+      
+    end
+    
+    
+    function updateImpl(obj)
       %% STEPIMPL
       
       
       % Current time index and current time
-      cnt = obj.CurrentTimeStep;
+      cnt  = obj.Counter;
+      cntn = cnt + 1;
       
       % Get current system state
-      [q, qdot, qddot] = state(obj);
+      q     = obj.Q_(:,cnt);
+      qdot  = obj.Qdot_(:,cnt);
+      qddot = obj.Qddot_(:,cnt);
       
-      % Reset system i.e., remove all external forces etc.
-      reset(obj.Tree);
-      
-      % Calculate actuation forces in system
-      fext_ = externalForces(obj.Environment, q, qdot);
+      % Current time
+      t = obj.Time_(cnt) + obj.StepSize;
       
       fprintf('.');
       if mod(cnt, 50) == 0
         fprintf('\n');
+        
       elseif mod(cnt, 10) == 0
         fprintf(' ');
+        
       end
       
       % Increase buffer if needed
-      if cnt >= size(obj.Q, 2)
+      if size(obj.Q_, 2) <= cnt
         chunk = obj.ChunkSize;
-        obj.Time  = [ obj.Time  , NaN(1, chunk)                    ];
-        obj.Q     = [ obj.Q     , zeros(obj.Tree.PositionNumber, chunk) ];
-        obj.Qdot  = [ obj.Qdot  , zeros(obj.Tree.VelocityNumber, chunk) ];
-        obj.Qddot = [ obj.Qddot , zeros(obj.Tree.VelocityNumber, chunk) ];
-        obj.Fext  = cat(3, obj.Fext, zeros(6, obj.Tree.NumBody, chunk));
+        obj.Time_  = [ obj.Time_  , NaN(1, chunk)                    ];
+        obj.Q_     = [ obj.Q_     , zeros(obj.Tree.PositionNumber, chunk) ];
+        obj.Qdot_  = [ obj.Qdot_  , zeros(obj.Tree.VelocityNumber, chunk) ];
+        obj.Qddot_ = [ obj.Qddot_ , zeros(obj.Tree.VelocityNumber, chunk) ];
         
-        obj.ElapsedTimes = [ obj.ElapsedTimes, NaN(1, chunk) ];
-        obj.Statistics   = [ obj.Statistics , cell(1, chunk) ];
+        obj.Timers_     = [ obj.Timers_, NaN(1, chunk) ];
+        obj.Statistics_ = [ obj.Statistics_ , cell(1, chunk) ];
+        
       end
       
-      % Step the engine with the configured time step size
+      % Start timer
       tstart = tic();
-      [obj.Q(:,cnt+1), obj.Qdot(:,cnt+1), obj.Qddot(:,cnt+1)] = step(obj.Solver, q, qdot, qddot, fext_);
+      
+      % Calculate external forces and internal actuation
+      Fext = step(obj.Environment, t, q, qdot);
+      Qad  = step(obj.Actuation, t, q, qdot);
+      
+      % Step the engine with the configured time step size
+      [obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn)] = step(obj.Solver, q, qdot, qddot, Fext, Qad);
+      obj.Time_(cntn) = t;
+      
+      % Stop timer
+      elt = toc(tstart);
       
       % Store additional time-step related data
-      obj.ElapsedTimes(cnt) = toc(tstart);
-      obj.Fext(:,:,cnt) = fext_;
-      obj.Time(cnt+1) = obj.Time(cnt) + obj.StepSize;
-      obj.Statistics{cnt} = statistics(obj.Solver);
+      obj.Timers_(cnt)     = elt;
+      obj.Statistics_{cnt} = statistics(obj.Solver);
       
       % Finally, advance step counter after doing a time step
-      obj.CurrentTimeStep = cnt + 1;
+      obj.Counter = cnt + 1;
+      
+    end
+    
+    
+    function [q, qdot, qddot, t] = outputImpl(obj)
+      %% OUTPUTIMPL
+      
+      
+      narginchk(1, 1);
+      % OUTPUT(___)
+      % Q = OUTPUT(___)
+      % [Q, QDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT, T] = OUTPUT(___)
+      nargoutchk(0, 4);
+      
+      % OUTPUT(___)
+      if nargout == 0
+        return
+      end
+      
+      % Get counter of current value
+      cnt = obj.Counter;
+      
+      % OUTPUT(___)
+      % Q = OUTPUT(___)
+      % [Q, QDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT, T] = OUTPUT(___)
+      q = obj.Q_(:,cnt);
+      
+      % [Q, QDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT, T] = OUTPUT(___)
+      if nargout > 1
+        qdot = obj.Qdot_(:,cnt);
+      end
+      
+      % [Q, QDOT, QDDOT] = OUTPUT(___)
+      % [Q, QDOT, QDDOT, T] = OUTPUT(___)
+      if nargout > 2
+        qddot = obj.Qddot_(:,cnt);
+      end
+      
+      % [Q, QDOT, QDDOT, T] = OUTPUT(___)
+      if nargout > 3
+        t = obj.Time_(:,cnt);
+      end
+      
+    end
+    
+    
+    function f = isDoneImpl(obj)
+      %% ISDONEIMPL
+      
+      
+      
+      f = obj.Counter > obj.MaxTimeStep;
       
     end
     

@@ -7,7 +7,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
   properties
     
     % Object to use for predicting/correcting in the Newmark-Beta update
-    PredictorCorrector (1, 1) PredictorCorrector = SO3R3PredictorCorrector()
+    Predictor (1, 1) Predictor = SO3R3Predictor()
+    Corrector (1, 1) Corrector = SO3R3Corrector()
     
     % Newmark-Beta parameters
     Beta          (1, 1) double {mustBePositive,mustBeFinite} = 1 / 6
@@ -25,11 +26,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
   %% INTERNAL STATISTICS METHODS
   properties ( GetAccess = {?smms.internal.InternalAccess}, SetAccess = protected )
     
-    % Keys of the statistics we capture
-    StatisticsKeys = { 'Iterations', 'Flag' , 'Residual' };
-    
-    % Statistics
-    Statistics = cell(1, 3);
+    % Statistics structure we capture
+    Statistics_ struct = struct()
     
   end
   
@@ -38,16 +36,40 @@ classdef NewmarkBetaSolver < ImplicitSolver
   %% SETTERS
   methods
     
-    function set.PredictorCorrector(obj, v)
-      %% SET.PREDICTORCORRECTOR
+    function set.Corrector(obj, v)
+      %% SET.CORRECTOR
       
       
-      validateattributes(v, {'PredictorCorrector'}, {'nonempty'});
+      % Remove association with existing corrector object if it exists
+      if ~isempty(obj.Corrector)
+        parent(obj.Corrector, []);
+      end
       
-      % Set parent of predictor/corrector to this object
-      v.Parent               = obj;
+      % Set parent to this object
+      if ~isempty(v)
+        parent(v, obj);
+      end
       % And assign object locally
-      obj.PredictorCorrector = v;
+      obj.Corrector = v;
+      
+    end
+    
+    
+    function set.Predictor(obj, v)
+      %% SET.PREDICTOR
+      
+      
+      % Remove association with existing predictor object if it exists
+      if ~isempty(obj.Predictor)
+        parent(obj.Predictor, []);
+      end
+      
+      % Set parent to this object if v is a parentable object
+      if isa(v, 'smms.mixin.Parentable')
+        parent(v, obj);
+      end
+      % And assign object locally
+      obj.Predictor = v;
       
     end
     
@@ -62,7 +84,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       %% STATISTICS
       
       
-      s = obj.Statistics;
+      s = obj.Statistics_;
       
     end
     
@@ -77,10 +99,9 @@ classdef NewmarkBetaSolver < ImplicitSolver
       %% SETUPIMPL
       
       
-      setupImpl@ImplicitSolver(obj, varargin{:});
-      
-      % Set up the predictor-corrector object
-      setup(obj.PredictorCorrector);
+      % Set up the predictor and corrector objects
+      setup(obj.Corrector);
+      setup(obj.Predictor);
       
     end
     
@@ -89,35 +110,50 @@ classdef NewmarkBetaSolver < ImplicitSolver
       %% RESETIMPL
       
       
-      obj.Statistics = cell(1, 3);
+      % Initialize statistics structure
+      obj.Statistics_ = struct('iteration', [], 'flag', [], 'time', [], 'residual', []);
       
-      resetImpl@ImplicitSolver(obj);
-      
-      reset(obj.PredictorCorrector);
+      % Reset the predictor and corrector objects
+      reset(obj.Corrector);
+      reset(obj.Predictor);
       
     end
     
     
-    function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, Fext)
+    function releaseImpl(obj)
+      %% RELEASEIMPL
+      
+      
+      % Release the predictor and corrector objects
+      release(obj.Corrector);
+      release(obj.Predictor);
+      
+    end
+    
+    
+    function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, Fext, Qad)
       %% TIMESTEMPIMPL
       
       
       % Variables of Newton-Raphson solver
       iteration = uint32(0);
       
-      % Predict solutions at next time step
-      [un_k, udotn_k, uddotn_k] = predict(obj.PredictorCorrector, u, udot, uddot);
+      % Flag why solver has stopped moving
+      flag = [];
       
       % Increment of Newmark-Beta step
       inc_k = 0 .* uddot;
       
-      % Flag why solver has stopped moving
-      flag = [];
+      % Start timer
+      tstart = tic();
+      
+      % Predict solutions at next time step
+      [un_k, udotn_k, uddotn_k] = step(obj.Predictor, u, udot, uddot);
       
       % This is MATLAB's version of a do-while loop...
       while true
         % First, solve the residual for the predicted state
-        [fval, jac] = timestepResidual(obj, un_k, udotn_k, uddotn_k, inc_k, Fext);
+        [fval, jac] = timestepResidual(obj, un_k, udotn_k, uddotn_k, Fext, Qad, inc_k);
         
         % Calculate step size from residual value and Jacobian
         inc_k = -lsqminnorm(jac, fval);
@@ -133,28 +169,26 @@ classdef NewmarkBetaSolver < ImplicitSolver
         
         % If we get here, we haven't converged so we need to do a Newton-Raphson
         % step which we do using the Predictor-Corrector's `correct` function
-        [un_k, udotn_k, uddotn_k] = correct(obj.PredictorCorrector, un_k, udotn_k, uddotn_k, inc_k);
+        [un_k, udotn_k, uddotn_k] = step(obj.Corrector, un_k, udotn_k, uddotn_k, inc_k);
         
         % Increase iteration counter
         iteration = iteration + 1;
         
       end
       
+      % Stop timer
+      elt = toc(tstart);
+      
       % And return the newly calculated value
       un     = un_k;
       udotn  = udotn_k;
       uddotn = uddotn_k;
       
-      setStatistics(obj, iteration, flag, fval);
-      
-    end
-    
-    
-    function setStatistics(obj, iter, flag, residual)
-      %% SETSTATISTICS
-      
-      
-      obj.Statistics = { iter , flag , residual };
+      % Store statistics
+      obj.Statistics_.iteration = iteration;
+      obj.Statistics_.flag = flag;
+      obj.Statistics_.residual = fval;
+      obj.Statistics_.time = elt;
       
     end
     
@@ -189,7 +223,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
     end
     
     
-    function [fval, jac] = timestepResidual(obj, q, qdot, qddot, incu, Fext)
+    function [fval, jac] = timestepResidual(obj, q, qdot, qddot, Fext, Qad, incu)
       %% TIMESTEPRESIDUAL
       
       
@@ -200,14 +234,11 @@ classdef NewmarkBetaSolver < ImplicitSolver
       [vq, vqdot, vqddot] = variation(obj, q, qdot, qddot, incu);
       
       % Evaluate inverse dynamics of kinematic tree
-      [idm, vidm] = tangentInverseDynamics(obj.Simulator.Tree, q, qdot, qddot, Fext, vq, vqdot, vqddot);
-      
-      % Evaluation actuation of system
-      [act, vact] = tangentJointActuation(obj.Simulator.Environment, q, qdot, qddot, vq, vqdot, vqddot);
+      [idm, vidm] = tangentInverseDynamics(obj.Parent.Tree, q, qdot, qddot, Fext, vq, vqdot, vqddot);
       
       % Build residual and jacobian
-      fval =  idm -  act;
-      jac  = vidm - vact;
+      fval =  idm - Qad;
+      jac  = vidm;
       
     end
     
@@ -217,11 +248,11 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       
       % Number of variations
-      nv = obj.Simulator.Tree.VelocityNumber;
+      nv = obj.Parent.Tree.VelocityNumber;
       
       b = obj.Beta;
       g = obj.Gamma;
-      h = obj.Simulator.StepSize;
+      h = obj.StepSize;
       
       bh  = b * h;
       bhh = bh * h;
@@ -233,7 +264,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       % If tree is a floating base, we need to calculate the correct variation
       % of an SE(3) = SO(3) x IR(3) state
-      if obj.Simulator.Tree.FloatingBase
+      if obj.Parent.Tree.FloatingBase
         % Get kinematic state of floating base
         T      = tpar2tform(q(1:7));
         eta    = qdot(1:6);

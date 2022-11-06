@@ -4,9 +4,32 @@ classdef ( Abstract ) Parentable < smms.internal.InternalAccess
   
   
   %% SMMS INTERNAL PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( Access = protected )
     
     Parent
+    
+  end
+  
+  
+  
+  %% PUBLIC METHODS
+  methods
+    
+    function pobj = parent(obj, pobj)
+      %% PARENT
+      
+      
+      % PARENT(OBJ, POBJ)
+      if nargin > 1
+        obj.Parent = pobj;
+        
+      % POBJ = PARENT(OBJ)
+      else
+        pobj = obj.Parent;
+        
+      end
+      
+    end
     
   end
   
