@@ -1,0 +1,79 @@
+classdef SimpleSimulationProgress < SimulationProgress
+  %% SIMPLESIMULATIONPROGRESS
+  
+  
+  
+  %% NONTUNABLE PUBLIC PROPERTIES
+  properties ( Nontunable )
+    
+    NumBlocks (1, 1) double {mustBePositive, mustBeFinite} = 5
+    
+    NumDots   (1, 1) double {mustBePositive, mustBeFinite} = 10
+    
+  end
+  
+  
+  
+  %% INTERNAL NONTUNABLE PROPERTIES
+  properties ( Nontunable, Access = protected )
+    
+    LineWidth
+    
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    Counter = 0
+    
+  end
+  
+  
+  
+  %% CONCRETE IMPLEMENTATION METHODS
+  methods ( Access = protected )
+    
+    function setupImpl(obj)
+      %% SETUPIMPL
+      
+      
+      obj.LineWidth = obj.NumBlocks * obj.NumDots + ( obj.NumBlocks - 1 );
+      
+    end
+    
+    
+    function resetImpl(obj)
+      %% RESET
+      
+      
+      obj.Counter = 0;
+      
+    end
+    
+    
+    function stepImpl(obj)
+      %% STEPIMPL
+      
+      
+      cnt  = obj.Counter;
+      cntn = cnt + 1;
+      
+      fprintf('.');
+      
+      if mod(cnt, obj.LineWidth) == 0
+        fprintf('\n');
+        
+      elseif mod(cnt, obj.NumDots) == 0
+        fprintf(' ');
+        
+      end
+      
+      obj.Counter = cntn;
+      
+    end
+    
+  end
+  
+end

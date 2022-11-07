@@ -26,6 +26,9 @@ classdef SimulationEngine < matlab.System ...
     % Step size of integration
     StepSize (1, 1) double {mustBePositive,mustBeFinite} = 50 * 1e-3
     
+    % Simulation progress object
+    Progress (1, 1) SimulationProgress = SimpleSimulationProgress()
+    
     % Initial states of simulation
     Q0
     Q0dot
@@ -76,6 +79,7 @@ classdef SimulationEngine < matlab.System ...
       % Set default actuation and environment objects
       obj.Actuation   = Actuation();
       obj.Environment = Environment();
+      obj.Progress    = SimpleSimulationProgress();
       
       setProperties(obj, nargin, varargin{:});
       
@@ -103,6 +107,23 @@ classdef SimulationEngine < matlab.System ...
       end
       
       obj.Actuation = v;
+      
+    end
+    
+    
+    function set.Progress(obj, v)
+      %% SET.PROGRESS
+      
+      
+      if isa(obj.Progress, 'smms.mixin.Parentable')
+        parent(obj.Progress, []);
+      end
+      
+      if isa(v, 'smms.mixin.Parentable')
+        parent(v, obj);
+      end
+      
+      obj.Progress = v;
       
     end
     
@@ -278,6 +299,7 @@ classdef SimulationEngine < matlab.System ...
       setup(obj.Solver);
       setup(obj.Actuation);
       setup(obj.Environment);
+      setup(obj.Progress);
       
     end
     
@@ -326,6 +348,7 @@ classdef SimulationEngine < matlab.System ...
       reset(obj.Solver);
       reset(obj.Actuation);
       reset(obj.Environment);
+      reset(obj.Progress);
       
     end
     
@@ -339,6 +362,7 @@ classdef SimulationEngine < matlab.System ...
       release(obj.Solver);
       release(obj.Actuation);
       release(obj.Environment);
+      release(obj.Progress);
       
     end
     
@@ -383,6 +407,9 @@ classdef SimulationEngine < matlab.System ...
       % Store additional time-step related data
       obj.Timers_(cnt)     = elt;
       obj.Statistics_{cnt} = statistics(obj.Solver);
+      
+      % Step the progress block
+      step(obj.Progress);
       
       % Finally, advance step counter after doing a time step
       obj.Counter = cnt + 1;
