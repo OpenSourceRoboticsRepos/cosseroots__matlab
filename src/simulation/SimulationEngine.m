@@ -237,6 +237,15 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
+    function s = statistics(obj)
+      %% STATISTICS
+      
+      
+      s = cat(2, obj.Statistics_{1:obj.Counter});
+      
+    end
+    
+    
     function t = currentTime(obj)
       %% CURRENTTIME
       
