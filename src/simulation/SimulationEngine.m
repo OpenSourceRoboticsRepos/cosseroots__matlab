@@ -484,22 +484,25 @@ classdef SimulationEngine < matlab.System ...
       %% PADSTORAGE
       
       
-      % Number of
+      % Number of ...
       nb = obj.Tree.NumBody;
       np = obj.Tree.PositionNumber;
       nv = obj.Tree.VelocityNumber;
+      nc = obj.ChunkSize;
       
-      chunk = obj.ChunkSize;
-      obj.Time_  = [ obj.Time_  , NaN(1, chunk)    ];
-      obj.Q_     = [ obj.Q_     , zeros(np, chunk) ];
-      obj.Qdot_  = [ obj.Qdot_  , zeros(nv, chunk) ];
-      obj.Qddot_ = [ obj.Qddot_ , zeros(nv, chunk) ];
+      % Increase time and state
+      obj.Time_  = cat(2, obj.Time_ , NaN(1, nc)   );
+      obj.Q_     = cat(2, obj.Q_    , zeros(np, nc));
+      obj.Qdot_  = cat(2, obj.Qdot_ , zeros(nv, nc));
+      obj.Qddot_ = cat(2, obj.Qddot_, zeros(nv, nc));
       
-      obj.ExternalForces_  = cat(3, obj.ExternalForces_ , zeros(6, nb, chunk));
-      obj.ActuationForces_ = cat(2, obj.ActuationForces_, zeros(nv, chunk));
+      % External and internal forces
+      obj.ExternalForces_  = cat(3, obj.ExternalForces_ , zeros(6, nb, nc));
+      obj.ActuationForces_ = cat(2, obj.ActuationForces_, zeros(nv, nc)   );
       
-      obj.Timers_     = [ obj.Timers_     , NaN(1, chunk) ];
-      obj.Statistics_ = [ obj.Statistics_ , cell(1, chunk) ];
+      % Statistics
+      obj.Timers_     = cat(2, obj.Timers_    , NaN(1, nc) );
+      obj.Statistics_ = cat(2, obj.Statistics_, cell(1, nc));
       
     end
     
