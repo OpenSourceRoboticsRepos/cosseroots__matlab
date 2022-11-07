@@ -179,40 +179,40 @@ classdef SimulationEngine < matlab.System ...
       
       narginchk(1, 1);
       
-      % [T, Q] = OUTPUT(___)
-      % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
+      % [T, Q] = RESULT(___)
+      % [T, Q, QDOT] = RESULT(___)
+      % [T, Q, QDOT, QDDOT] = RESULT(___)
+      % [T, Q, QDOT, QDDOT, FEXT] = RESULT(___)
+      % [T, Q, QDOT, QDDOT, FEXT, QAD] = RESULT(___)
       nargoutchk(2, 6);
       
       % Get counter of current value
       mend = obj.Counter;
       
-      % [T, Q] = OUTPUT(___)
-      % [T, Q, ___] = OUTPUT(___)
+      % [T, Q] = RESULT(___)
+      % [T, Q, ___] = RESULT(___)
       t = obj.Time_(:,1:mend);
       q = obj.Q_(:,1:mend);
       
-      % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, ___] = OUTPUT(___)
+      % [T, Q, QDOT] = RESULT(___)
+      % [T, Q, QDOT, ___] = RESULT(___)
       if nargout > 2
         qdot = obj.Qdot_(:,1:mend);
       end
       
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, ___] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT] = RESULT(___)
+      % [T, Q, QDOT, QDDOT, ___] = RESULT(___)
       if nargout > 3
         qddot = obj.Qddot_(:,1:mend);
       end
       
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT, ___] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, FEXT] = RESULT(___)
+      % [T, Q, QDOT, QDDOT, FEXT, ___] = RESULT(___)
       if nargout > 4
-        fext = obj.ExternalForces_(:,1:mend);
+        fext = obj.ExternalForces_(:,:,1:mend);
       end
       
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, FEXT, QAD] = RESULT(___)
       if nargout > 5
         qad = obj.ActuationForces_(:,1:mend);
       end
