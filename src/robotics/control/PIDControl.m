@@ -36,7 +36,7 @@ classdef PIDControl < matlab.System
   
   
   %% INTERNAL PROPERTIES
-  properties ( Hidden , SetAccess = protected )
+  properties ( Access = protected )
     
     % Array of error backtracking for PID components
     ErrorBacktrack
@@ -49,6 +49,21 @@ classdef PIDControl < matlab.System
     
     % Dimension of input/output
     Dimension
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = PIDControl(varargin)
+      %% PIDCONTROL
+      
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
     
   end
   
@@ -147,7 +162,12 @@ classdef PIDControl < matlab.System
       %% SETUPIMPL
       
       
-      obj.Dimension = numel(e);
+      ne = numel(e);
+      obj.Dimension = ne;
+      
+      obj.Counter = 1;
+      obj.ErrorBacktrack = zeros(ne, 3);
+      obj.OutputHistory  = zeros(ne, 100);
       
     end
     
@@ -182,7 +202,7 @@ classdef PIDControl < matlab.System
       cnt = obj.Counter;
       
       % Ensure internal storage is of the right size
-      if size(obj.OutputHistory, 2) >= cnt
+      if size(obj.OutputHistory, 2) <= cnt
         obj.OutputHistory = [ obj.OutputHistory , zeros(obj.Dimension, 100) ];
       end
       
