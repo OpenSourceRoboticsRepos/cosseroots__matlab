@@ -96,9 +96,7 @@ classdef SimulationEngine < matlab.System ...
       %% SET.ACTUATION
       
       
-      validateattributes(v, {'Actuation'}, {'nonempty'}, 'set.Actuation', 'Actuation');
-      
-      if ~isempty(obj.Actuation)
+      if isa(obj.Actuation, 'smms.mixin.Parentable')
         parent(obj.Actuation, []);
       end
       
@@ -132,9 +130,7 @@ classdef SimulationEngine < matlab.System ...
       %% SET.ENVIRONMENT
       
       
-      validateattributes(v, {'Environment'}, {'nonempty'}, 'set.Environment', 'Environment');
-      
-      if ~isempty(obj.Environment)
+      if isa(obj.Environment, 'smms.mixin.Parentable')
         parent(obj.Environment, []);
       end
       
@@ -153,7 +149,7 @@ classdef SimulationEngine < matlab.System ...
       
       validateattributes(v, {'Solver'}, {'nonempty'}, 'set.Solver', 'Solver');
       
-      if ~isempty(obj.Solver)
+      if isa(obj.Solver, 'smms.mixin.Parentable')
         parent(obj.Solver, []);
       end
       
