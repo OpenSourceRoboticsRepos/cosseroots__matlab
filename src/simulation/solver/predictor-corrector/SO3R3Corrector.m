@@ -17,9 +17,26 @@ classdef SO3R3Corrector < Corrector
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  properties ( Nontunable )
     
     VSCorrector (1, 1) Corrector = VectorSpaceCorrector()
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = SO3R3Corrector(varargin)
+      %% SO3R3CORRECTOR
+      
+      
+      obj.VSCorrector = VectorSpaceCorrector();
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
     
   end
   
@@ -33,9 +50,12 @@ classdef SO3R3Corrector < Corrector
       
       
       % Associate parent
-      parent(v, obj);
+      if isa(v, 'smms.mixin.Parentable')
+        parent(v, obj);
+      end
+      
       % Set property
-      obj.VSCorrector = obj;
+      obj.VSCorrector = v;
       
     end
     

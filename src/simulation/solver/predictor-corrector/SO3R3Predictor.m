@@ -19,7 +19,24 @@ classdef SO3R3Predictor < Predictor
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
     
-    VSPredictor (1, 1) Corrector = VectorSpaceCorrector()
+    VSPredictor (1, 1) Predictor = VectorSpacePredictor()
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = SO3R3Predictor(varargin)
+      %% SO3R3PREDICTOR
+      
+      
+      obj.VSPredictor = VectorSpacePredictor();
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
     
   end
   
@@ -33,9 +50,12 @@ classdef SO3R3Predictor < Predictor
       
       
       % Associate parent
-      parent(v, obj);
+      if isa(v, 'smms.mixin.Parentable')
+        parent(v, obj);
+      end
+      
       % Set property
-      obj.VSPredictor = obj;
+      obj.VSPredictor = v;
       
     end
     

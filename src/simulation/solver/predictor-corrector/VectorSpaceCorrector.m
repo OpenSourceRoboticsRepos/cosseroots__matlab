@@ -31,6 +31,7 @@ classdef VectorSpaceCorrector < Corrector
       
     end
     
+    
     function [uc, udotc, uddotc] = stepImpl(obj, up, udotp, uddotp, inc)
       %% STEPIMPL
       
