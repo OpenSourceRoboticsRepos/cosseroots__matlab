@@ -59,6 +59,8 @@ classdef SimulationEngine < matlab.System ...
     Q_
     Qdot_
     Qddot_
+    ExternalForces_
+    ActuationForces_
     
   end
   
@@ -171,7 +173,7 @@ classdef SimulationEngine < matlab.System ...
   %% ENGINE METHODS
   methods ( Sealed )
     
-    function [t, q, qdot, qddot] = result(obj)
+    function [t, q, qdot, qddot, fext, qad] = result(obj)
       %% RESULT
       
       
@@ -180,26 +182,39 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q] = OUTPUT(___)
       % [T, Q, QDOT] = OUTPUT(___)
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      nargoutchk(2, 4);
+      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
+      nargoutchk(2, 6);
       
       % Get counter of current value
       mend = obj.Counter;
       
       % [T, Q] = OUTPUT(___)
-      % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      % [T, Q, ___] = OUTPUT(___)
       t = obj.Time_(:,1:mend);
       q = obj.Q_(:,1:mend);
       
       % [T, Q, QDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      % [T, Q, QDOT, ___] = OUTPUT(___)
       if nargout > 2
         qdot = obj.Qdot_(:,1:mend);
       end
       
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, ___] = OUTPUT(___)
       if nargout > 3
         qddot = obj.Qddot_(:,1:mend);
+      end
+      
+      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
+      % [T, Q, QDOT, QDDOT, FEXT, ___] = OUTPUT(___)
+      if nargout > 4
+        fext = obj.ExternalForces_(:,1:mend);
+      end
+      
+      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
+      if nargout > 5
+        qad = obj.ActuationForces_(:,1:mend);
       end
       
     end
@@ -282,22 +297,29 @@ classdef SimulationEngine < matlab.System ...
       u0     = obj.Q0;
       u0dot  = obj.Q0dot;
       u0ddot = obj.Q0ddot;
+      t0 = obj.TimeSpan(1);
+      fext0 = step(obj.Environment, t0, u0, u0dot);
+      qad0  = step(obj.Actuation, t0, u0, u0dot);
       
       % Initialize state arrays to the a reasonable data size
       obj.Time_  = NaN(1, chunk);
       obj.Q_     = zeros(numel(u0)    , chunk, 'like', u0);
       obj.Qdot_  = zeros(numel(u0dot) , chunk, 'like', u0dot);
       obj.Qddot_ = zeros(numel(u0ddot), chunk, 'like', u0ddot);
+      obj.ExternalForces_  = zeros([size(fext0), chunk], 'like', fext0);
+      obj.ActuationForces_ = zeros([numel(qad0), chunk], 'like', qad0);
       
       % Initialize statistics array
       obj.Timers_     = NaN(1, chunk);
       obj.Statistics_ = cell(1, chunk);
       
       % And set initial values
-      obj.Time_(cnt)    = obj.TimeSpan(1);
+      obj.Time_(cnt)    = t0;
       obj.Q_(:,cnt)     = u0;
       obj.Qdot_(:,cnt)  = u0dot;
       obj.Qddot_(:,cnt) = u0ddot;
+      obj.ExternalForces_(:,:,cnt) = fext0;
+      obj.ActuationForces_(:,cnt) = qad0;
       
       % Also reset composite objects
       reset(obj.Tree);
@@ -337,38 +359,23 @@ classdef SimulationEngine < matlab.System ...
       % Current time
       t = obj.Time_(cnt) + obj.StepSize;
       
-      fprintf('.');
-      if mod(cnt, 50) == 0
-        fprintf('\n');
-        
-      elseif mod(cnt, 10) == 0
-        fprintf(' ');
-        
-      end
-      
       % Increase buffer if needed
       if size(obj.Q_, 2) <= cnt
-        chunk = obj.ChunkSize;
-        obj.Time_  = [ obj.Time_  , NaN(1, chunk)                    ];
-        obj.Q_     = [ obj.Q_     , zeros(obj.Tree.PositionNumber, chunk) ];
-        obj.Qdot_  = [ obj.Qdot_  , zeros(obj.Tree.VelocityNumber, chunk) ];
-        obj.Qddot_ = [ obj.Qddot_ , zeros(obj.Tree.VelocityNumber, chunk) ];
-        
-        obj.Timers_     = [ obj.Timers_, NaN(1, chunk) ];
-        obj.Statistics_ = [ obj.Statistics_ , cell(1, chunk) ];
-        
+        padStorage(obj);
       end
       
       % Start timer
       tstart = tic();
       
       % Calculate external forces and internal actuation
-      Fext = step(obj.Environment, t, q, qdot);
+      fext = step(obj.Environment, t, q, qdot);
       Qad  = step(obj.Actuation, t, q, qdot);
       
       % Step the engine with the configured time step size
-      [obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn)] = step(obj.Solver, q, qdot, qddot, Fext, Qad);
+      [obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn)] = step(obj.Solver, q, qdot, qddot, fext, Qad);
       obj.Time_(cntn) = t;
+      obj.ExternalForces_(:,:,cnt) = fext;
+      obj.ActuationForces_(:,cnt) = Qad;
       
       % Stop timer
       elt = toc(tstart);
@@ -437,6 +444,30 @@ classdef SimulationEngine < matlab.System ...
       
       
       f = obj.Counter > obj.MaxTimeStep;
+      
+    end
+    
+    
+    function padStorage(obj)
+      %% PADSTORAGE
+      
+      
+      % Number of
+      nb = obj.Tree.NumBody;
+      np = obj.Tree.PositionNumber;
+      nv = obj.Tree.VelocityNumber;
+      
+      chunk = obj.ChunkSize;
+      obj.Time_  = [ obj.Time_  , NaN(1, chunk)    ];
+      obj.Q_     = [ obj.Q_     , zeros(np, chunk) ];
+      obj.Qdot_  = [ obj.Qdot_  , zeros(nv, chunk) ];
+      obj.Qddot_ = [ obj.Qddot_ , zeros(nv, chunk) ];
+      
+      obj.ExternalForces_  = cat(3, obj.ExternalForces_ , zeros(6, nb, chunk));
+      obj.ActuationForces_ = cat(2, obj.ActuationForces_, zeros(nv, chunk));
+      
+      obj.Timers_     = [ obj.Timers_     , NaN(1, chunk) ];
+      obj.Statistics_ = [ obj.Statistics_ , cell(1, chunk) ];
       
     end
     
