@@ -81,7 +81,7 @@ classdef SO3R3Corrector < Corrector
     end
     
     
-    function [up, udotp, uddotp] = stepImpl(obj, u, udot, uddot)
+    function [up, udotp, uddotp] = stepImpl(obj, u, udot, uddot, incu)
       %% STEPIMPL
       
       
@@ -89,14 +89,16 @@ classdef SO3R3Corrector < Corrector
       so3_u     = u(1:7,:,:);
       so3_udot  = udot(1:6,:,:);
       so3_uddot = uddot(1:6,:,:);
+      so3_inc   = incu(1:6,:);
       
       vs_u      = u(8:end,:,:);
       vs_udot   = udot(7:end,:,:);
       vs_uddot  = uddot(7:end,:,:);
+      vs_inc    = incu(7:end,:);
       
       % Correct each part
-      [so3_up, so3_udotp, so3_uddotp] = correctSO3(obj, so3_u, so3_udot, so3_uddot);
-      [vs_up , vs_udotp , vs_uddotp ] = step(obj.VSCorrector, vs_u, vs_udot, vs_uddot);
+      [so3_up, so3_udotp, so3_uddotp] = correctSO3(obj, so3_u, so3_udot, so3_uddot, so3_inc);
+      [vs_up , vs_udotp , vs_uddotp ] = step(obj.VSCorrector, vs_u, vs_udot, vs_uddot, vs_inc);
       
       % And put it all back together
       up     = cat(1, so3_up    , vs_up);
@@ -106,7 +108,7 @@ classdef SO3R3Corrector < Corrector
     end
     
     
-    function [uc, udotc, uddotc] = correctSO3(obj, up, udotp, uddotp)
+    function [uc, udotc, uddotc] = correctSO3(obj, up, udotp, uddotp, inc)
       %% CORRECTSO3
       
       
