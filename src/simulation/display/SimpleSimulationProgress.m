@@ -39,7 +39,7 @@ classdef SimpleSimulationProgress < SimulationProgress
       %% SETUPIMPL
       
       
-      obj.LineWidth = obj.NumBlocks * obj.NumDots + ( obj.NumBlocks - 1 );
+      obj.LineWidth = obj.NumBlocks * obj.NumDots;
       
     end
     
@@ -58,9 +58,10 @@ classdef SimpleSimulationProgress < SimulationProgress
       
       
       cnt  = obj.Counter;
-      cntn = cnt + 1;
       
       fprintf('.');
+      
+      cnt = cnt + 1;
       
       if mod(cnt, obj.LineWidth) == 0
         fprintf('\n');
@@ -70,7 +71,7 @@ classdef SimpleSimulationProgress < SimulationProgress
         
       end
       
-      obj.Counter = cntn;
+      obj.Counter = cnt;
       
     end
     
