@@ -100,8 +100,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       
       % Set up the predictor and corrector objects
-      setup(obj.Corrector);
       setup(obj.Predictor);
+      setup(obj.Corrector);
       
     end
     
@@ -114,8 +114,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       obj.Statistics_ = struct('iteration', [], 'flag', [], 'time', [], 'residual', []);
       
       % Reset the predictor and corrector objects
-      reset(obj.Corrector);
       reset(obj.Predictor);
+      reset(obj.Corrector);
       
     end
     
@@ -125,8 +125,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       
       % Release the predictor and corrector objects
-      release(obj.Corrector);
       release(obj.Predictor);
+      release(obj.Corrector);
       
     end
     
