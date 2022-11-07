@@ -475,8 +475,7 @@ classdef SimulationEngine < matlab.System ...
       %% ISDONEIMPL
       
       
-      
-      f = obj.Counter > obj.MaxTimeStep;
+      f = obj.MaxTimeStep < obj.Counter;
       
     end
     
