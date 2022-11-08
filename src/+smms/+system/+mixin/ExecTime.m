@@ -19,7 +19,7 @@ classdef ExecTime < matlab.System
       %% EXECUTES
       
       
-      tf = isclose(round(rem(t, obj.ExecutionTime) * 1e3, 2), 0);
+      tf = isclose(rem(round(t * 1e3, 2), obj.ExecutionTime), 0);
       
     end
     
