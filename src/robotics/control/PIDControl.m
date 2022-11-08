@@ -17,7 +17,7 @@ classdef PIDControl < matlab.System ...
     Kd (:, 1) double = 0.00
     
     % Sampling rate
-    Ts (:, 1) double = 1e-3
+    Ts (:, 1) double = 5 * 1e-3
     
   end
   
