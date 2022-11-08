@@ -1,4 +1,5 @@
-classdef PIDControl < matlab.System
+classdef PIDControl < matlab.System ...
+    & smms.system.mixin.ExecTime
   %% PIDCONTROL
   
   
@@ -60,6 +61,9 @@ classdef PIDControl < matlab.System
     function obj = PIDControl(varargin)
       %% PIDCONTROL
       
+      
+      % Sample time: 100 ms
+      obj.ExecutionTime = 100 * 1e-3;
       
       setProperties(obj, nargin, varargin{:});
       
