@@ -15,7 +15,7 @@ classdef Rod < ElasticJoint
   
   
   %% CONSTRUCTABLE PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
     AllowedStrain (1, 6) double
