@@ -287,9 +287,6 @@ classdef SMMS < smms.internal.Base ...
         
       end
       
-      % Update axes limits
-      drawAxesLimits(obj, ancestor(h, 'axes'));
-      
     end
     
     
@@ -345,9 +342,6 @@ classdef SMMS < smms.internal.Base ...
         );
         
       end
-      
-      % Update axes limits
-      drawAxesLimits(obj, ancestor(h, 'axes'));
       
     end
     
@@ -603,26 +597,6 @@ classdef SMMS < smms.internal.Base ...
   
   %% INTERNAL METHODS
   methods ( Sealed, Access = protected )
-    
-    function drawAxesLimits(obj, ax)
-      %% DRAWAXESLIMITS
-      
-      
-      % Get the full data range from the axes
-      [xdr, ydr, zdr] = axisdatarange(findall(ax));
-      
-      % Get the current axes limits
-      xl = ax.XAxis.Limits;
-      yl = ax.YAxis.Limits;
-      zl = ax.ZAxis.Limits;
-      
-      % Set the new axis limits to the extrema of the current axes limits and
-      % data ranges
-      ax.XAxis.Limits = minmax([ xl , xdr ]);
-      ax.YAxis.Limits = minmax([ yl , ydr ]);
-      ax.ZAxis.Limits = minmax([ zl , zdr ]);
-      
-    end
     
     function setupImpl(obj)
       %% SETUPIMPL
