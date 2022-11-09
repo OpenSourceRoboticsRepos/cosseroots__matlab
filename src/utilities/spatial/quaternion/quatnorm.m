@@ -43,7 +43,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Calculate norm
-qn = sqrt(sum(q .^ 2, 1));
+qn = vecnorm(q, 2, 1);
 
 
 end

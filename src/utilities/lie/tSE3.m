@@ -61,10 +61,10 @@ end
 [a, b, cb] = abbracket(v, d);
 
 nv = size(v, 2);
-% Square of norm of each vector V
-vn2 = sum(v .^ 2, 1);
 % Norm of each vector V
-vn = sqrt(vn2);
+vn = vecnorm(v, 2, 1);
+% Square of norm of each vector V
+vn2 = vn .* vn;
 
 % Pre-calculate some skew-symmetric matrices
 dskew = vec2skew(d);

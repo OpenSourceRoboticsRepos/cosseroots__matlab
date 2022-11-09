@@ -57,8 +57,8 @@ nv = size(v, 2);
 [a, b] = abbracket(v);
 
 % Get norm of vectors
-vn2 = sum(v .^ 2, 1);
-vn = sqrt(vn2);
+vn = vecnorm(v, 2, 1);
+vn2 = vn .^ 2;
 
 % Coefficients on pages
 c1 = permute(-b / 2, [1, 3, 2]);
