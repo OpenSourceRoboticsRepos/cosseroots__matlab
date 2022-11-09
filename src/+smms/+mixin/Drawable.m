@@ -185,7 +185,7 @@ classdef ( Abstract ) Drawable < smms.internal.Base
       
       
       
-      obj.StylingCell = transpose(cat(2, fieldnames(v), struct2cell(v)));
+      obj.StylingCell = reshape(transpose(cat(2, fieldnames(v), struct2cell(v))), 1, []);
       
     end
     
