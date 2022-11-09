@@ -494,27 +494,8 @@ classdef SMMS < smms.internal.Base ...
       
       [q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
       
-      % Count number of time values given
-      nt     = size(q, 2);
-      
-%       % Multiple time values given
-%       if nt > 1
-%         T_      = cell(1, nt);
-%         eta_    = cell(1, nt);
-%         etadot_ = cell(1, nt);
-%         for it = 1:nt
-%           [T_{it}, eta_{it}, etadot_{it}] = SMMSAlgorithms.forwardRNEA(obj, q(:,it), qdot(:,it), qddot(:,it));
-%         end
-%         T      = cat(4, T_{:});
-%         eta    = cat(3, eta_{:});
-%         etadot = cat(3, etadot_{:});
-%         
-%       % Single time value given
-%       else
-        % Step through the Forward Kinematics block
-        [T, eta, etadot] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
-        
-%       end
+      % Step through the Forward Kinematics block
+      [T, eta, etadot] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
       
     end
     
