@@ -37,7 +37,7 @@ end
 %% Algorithm
 
 % Get all plotted objects
- hp = findall(hobj, {'Type', 'line'}, '-or', {'Type', 'quiver'});
+ hp = findall(hobj, {'Type', 'line'}, '-or', {'Type', 'quiver'}, '-or', {'Type', 'patch'});
 nhp = numel(hp);
 
 pd_ = cell(1, nhp);
@@ -46,14 +46,14 @@ pd_ = cell(1, nhp);
 for ihp = 1:nhp
   % Get plotted object
   hp_ = hp(ihp);
-  % Get its data
-  d = cat( ...
-      1 ...
-    , get(hp_, 'XData') ...
-    , get(hp_, 'YData') ...
-    , get(hp_, 'ZData') ...
-  );
   if isequal(char(get(hp_, 'Type')), 'quiver')
+    % Get its data
+    xyz = cat( ...
+        1 ...
+      , get(hp_, 'XData') ...
+      , get(hp_, 'YData') ...
+      , get(hp_, 'ZData') ...
+    );
     uvw = cat( ...
         1 ...
       , get(hp_, 'UData') ...
@@ -62,17 +62,31 @@ for ihp = 1:nhp
     );
     
     % And append the quiver data to the data points
-    d = [ d , d + uvw];
+    d = [ xyz , xyz + uvw];
     
+  % Patch objects
+  elseif isequal(char(get(hp_, 'Type')), 'patch')
+    d = transpose(get(hp_, 'Vertices'));
+    
+  else
+    % Get its data
+    d = cat( ...
+        1 ...
+      , get(hp_, 'XData') ...
+      , get(hp_, 'YData') ...
+      , get(hp_, 'ZData') ...
+    );
   end
   
   % Lets proceed through the parents. If they are hgtransform, we will
   % recursively apply their transformations to the data
   p = hp_.Parent;
   d_ = cat(1, d, ones(1, size(d, 2)));
-  while isequal(char(get(p, 'Type')), 'hgtransform')
+  while ~isequal(char(get(p, 'Type')), 'axes')
     % Transform
-    d_ = get(p, 'Matrix') * d_;
+    if isequal(char(get(p, 'Type')), 'hgtransform')
+      d_ = get(p, 'Matrix') * d_;
+    end
     % And shift parent
     p = p.Parent;
     
