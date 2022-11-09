@@ -288,7 +288,7 @@ classdef SMMS < smms.internal.Base ...
       end
       
       % Update axes limits
-      drawAxesLimits(obj, ancestor(h, 'axes'), Tb);
+      drawAxesLimits(obj, ancestor(h, 'axes'));
       
     end
     
@@ -347,7 +347,7 @@ classdef SMMS < smms.internal.Base ...
       end
       
       % Update axes limits
-      drawAxesLimits(obj, ancestor(h, 'axes'), Tb);
+      drawAxesLimits(obj, ancestor(h, 'axes'));
       
     end
     
@@ -604,33 +604,23 @@ classdef SMMS < smms.internal.Base ...
   %% INTERNAL METHODS
   methods ( Sealed, Access = protected )
     
-    function drawAxesLimits(obj, ax, Tb)
+    function drawAxesLimits(obj, ax)
       %% DRAWAXESLIMITS
       
       
+      % Get the full data range from the axes
+      [xdr, ydr, zdr] = axisdatarange(findall(ax));
       
-      % Position vectors of all bodies' center of mass
-      rb = tform2trvec(Tb);
+      % Get the current axes limits
+      xl = ax.XAxis.Limits;
+      yl = ax.YAxis.Limits;
+      zl = ax.ZAxis.Limits;
       
-      % Minimum, maximum of data, and their mid-point
-      mind = min(rb, [], 2);
-      maxd = max(rb, [], 2);
-      midd = ( maxd + mind ) ./ 2;
-      
-      % Data range
-      dr = maxd - mind;
-      % New data limits with 5% margin
-      axl = midd + 1.10 * [ -dr , +dr ] / 2;
-      
-      % Get all axes extrema
-      xl = [ ax.XAxis.Limits , axl(1,:) ];
-      yl = [ ax.YAxis.Limits , axl(2,:) ];
-      zl = [ ax.ZAxis.Limits , axl(3,:) ];
-      
-      % And update axes limits to new minumum and maximum levels
-      ax.XAxis.Limits = minmax(xl);
-      ax.YAxis.Limits = minmax(yl);
-      ax.ZAxis.Limits = minmax(zl);
+      % Set the new axis limits to the extrema of the current axes limits and
+      % data ranges
+      ax.XAxis.Limits = minmax([ xl , xdr ]);
+      ax.YAxis.Limits = minmax([ yl , ydr ]);
+      ax.ZAxis.Limits = minmax([ zl , zdr ]);
       
     end
     
