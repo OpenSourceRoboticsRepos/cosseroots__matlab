@@ -289,6 +289,20 @@ classdef RigidBody < smms.internal.Base ...
       
     end
     
+    
+    function styleImpl(obj, h, varargin)
+      %% STYLEIMPL
+      
+      
+      % Loop over all visual shapes
+      for is = 1:numel(obj.Visual)
+        % Style visual shape
+        style(obj.Visual{is}, findobj(h, 'Tag', obj.Visual{is}.Name));
+        
+      end
+      
+    end
+    
   end
   
   
