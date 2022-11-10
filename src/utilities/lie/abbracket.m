@@ -77,7 +77,7 @@ calc_bracket = ~( isempty(v) || nargout < 3 );
 nu = size(u, 2);
 
 % Norm of first vector
-un = vecnorm(A, 2, 1);
+un = vecnorm(u, 2, 1);
 % Square of norm of first vector
 un2 = un .^ 2;
 
