@@ -59,6 +59,7 @@ for ihp = 1:nhp
       , get(hp_, 'UData') ...
       , get(hp_, 'VData') ...
     );
+    w = get(hp_, 'WData');
     
     if isempty(z)
       z = zeros(1, size(xy, 2));
@@ -66,8 +67,8 @@ for ihp = 1:nhp
     if isempty(w)
       w = zeros(1, size(uv, 2));
     end
-    xyz = cat(1, x, y, z);
-    uvw = cat(1, u, v, w);
+    xyz = cat(1, xy, z);
+    uvw = cat(1, uv, w);
     
     % And append the quiver data to the data points
     d = [ xyz , xyz + uvw];
