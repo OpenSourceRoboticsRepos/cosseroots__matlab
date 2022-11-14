@@ -13,10 +13,10 @@ classdef ( Sealed ) SMMSFactory < handle
       rbt = SMMS('Scissor');
       
       % Dimensions of scissor's arms
-      w = 1.0;
-      d = 0.2;
-      h = 0.2;
-      m = 1.0;
+      w = 1.000;
+      d = 0.100;
+      h = 0.050;
+      m = 1.00;
       
       body1 = RigidBody( ...
           'LeftBlade' ...
@@ -33,7 +33,7 @@ classdef ( Sealed ) SMMSFactory < handle
         , 'Mass', m ...
         , 'InertiaTensor', 1 / 12 .* diag([ d*d + h*h , w*w + h*h , w*w + d*d ]) ...
       );
-      body2.Joint = RevoluteJoint.Z('Joint2');
+      body2.Joint = RevoluteJoint.Z('Joint2', 'JointToParentTransform', trvec2tform([ 0 ; 0 ; h ]));
       addBody(rbt, body2, body1);
       
     end
