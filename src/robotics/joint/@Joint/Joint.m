@@ -531,17 +531,17 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       a = obj.PositionLimits(:,1);
       b = obj.PositionLimits(:,2);
       
-      % Per definition, position limit ranges that include -Inf or +Inf are
-      % mapped onto the interval [ -1 , B ], [ A , +1 ], or [ -1 , +1 ],
-      % respectively
-      a(isinf(abs(a))) = -1;
-      b(isinf(abs(b))) = +1;
+      % Copy to initialize output
+      q = qf;
       
-      % Limit interpolation values to lie in range [-1, 1]
-      qf = limit(qf, -1.0, +1.0);
+      % Find where limits are not infinity
+      ainf = ~isinf(abs(a));
+      binf = ~isinf(abs(b));
+      cinf = ainf & binf;
       
-      % Linear interpolation on the interval [ A , B ] for the given range of Q
-      q = (1 - qf) .* a + qf .* b;
+      % Scale only coordinates where its limits are not infinity
+      qc = limit(q(cinf), -1.0, +1.0);
+      q(cinf) = (1 - qc) .* a(ainf) + qc .* b(binf);
       
     end
     
