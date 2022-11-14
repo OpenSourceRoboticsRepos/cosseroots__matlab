@@ -6,7 +6,7 @@ classdef ( Abstract ) Flaggable < handle
   %% INTERNAL PROPERTIES
   properties ( Access = private )
     
-    Flags (1, 1) struct = struct()
+    Flags (2,:) cell = cell(2, 0);
     
   end
   
@@ -22,9 +22,7 @@ classdef ( Abstract ) Flaggable < handle
       obj@handle();
       
       % Initialize flags
-      for iarg = 1:nargin
-        obj.Flags.(varargin{iarg}) = false;
-      end
+      obj.Flags = cat(1, varargin, num2cell(false(1, nargin)));
       
     end
     
@@ -50,8 +48,9 @@ classdef ( Abstract ) Flaggable < handle
       
       f = false;
       
-      if isfield(obj.Flags, k)
-        f = obj.Flags.(k);
+      ind = find(strcmp(k, obj.Flags(1,:)), 1, 'first');
+      if ~isempty(ind)
+        f = obj.Flags{2,ind};
       end
       
     end
@@ -61,7 +60,13 @@ classdef ( Abstract ) Flaggable < handle
       %% FLAG
       
       
-      obj.Flags.(k) = true;
+      ind = find(strcmp(k, obj.Flags), 1, 'first');
+      if isempty(ind)
+        obj.Flags = cat(2, obj.Flags, { k ; false });
+        ind = size(obj.Flags, 2);
+      end
+      
+      obj.Flags{2,ind} = true;
       
     end
     
@@ -70,7 +75,13 @@ classdef ( Abstract ) Flaggable < handle
       %% UNFLAG
       
       
-      obj.Flags.(k) = false;
+      ind = find(strcmp(k, obj.Flags), 1, 'first');
+      if isempty(ind)
+        obj.Flags = cat(2, obj.Flags, { k ; false });
+        ind = size(obj.Flags, 2);
+      end
+      
+      obj.Flags{2,ind} = false;
       
     end
     
