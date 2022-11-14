@@ -1,4 +1,4 @@
-classdef ( Abstract ) Drawable < smms.internal.Base
+classdef ( Abstract ) Drawable < handle
   %% DRAWABLE
   
   
