@@ -47,7 +47,7 @@ nargoutchk(0, 1);
 
 % SPATIALINERTIAMATRIX(MASS, INERTIA)
 if nargin < 3 || isempty(trref)
-  trref = zeros(3, 1)
+  trref = zeros(3, 1);
 end
 
 
