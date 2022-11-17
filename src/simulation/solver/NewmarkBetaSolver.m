@@ -11,7 +11,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
     Corrector (1, 1) Corrector = SO3R3Corrector()
     
     % Newmark-Beta parameters
-    Beta          (1, 1) double {mustBePositive,mustBeFinite} = 1 / 6
+    Beta          (1, 1) double {mustBePositive,mustBeFinite} = 1 / 4
     Gamma         (1, 1) double {mustBePositive,mustBeFinite} = 1 / 2
     MaxIterations (1, 1) double {mustBePositive,mustBeFinite} = 10
     
