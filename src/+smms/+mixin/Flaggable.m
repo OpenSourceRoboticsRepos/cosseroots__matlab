@@ -6,7 +6,8 @@ classdef ( Abstract ) Flaggable < handle
   %% INTERNAL PROPERTIES
   properties ( Access = private )
     
-    Flags (2,:) cell = cell(2, 0);
+    Flags      = cell(1, 0);
+    FlagValues = false(1, 0);
     
   end
   
@@ -22,7 +23,8 @@ classdef ( Abstract ) Flaggable < handle
       obj@handle();
       
       % Initialize flags
-      obj.Flags = cat(1, varargin, num2cell(false(1, nargin)));
+      obj.Flags = varargin;
+      obj.FlagValues = false(1, nargin);
       
     end
     
@@ -48,9 +50,9 @@ classdef ( Abstract ) Flaggable < handle
       
       f = false;
       
-      ind = find(strcmp(k, obj.Flags(1,:)), 1, 'first');
+      ind = find(strcmp(k, obj.Flags), 1, 'first');
       if ~isempty(ind)
-        f = obj.Flags{2,ind};
+        f = obj.FlagValues(ind);
       end
       
     end
@@ -62,11 +64,12 @@ classdef ( Abstract ) Flaggable < handle
       
       ind = find(strcmp(k, obj.Flags), 1, 'first');
       if isempty(ind)
-        obj.Flags = cat(2, obj.Flags, { k ; false });
-        ind = size(obj.Flags, 2);
+        obj.Flags      = cat(2, obj.Flags, k);
+        obj.FlagValues = cat(2, obj.FlagValues, false);
+        ind = numel(obj.Flags);
       end
       
-      obj.Flags{2,ind} = true;
+      obj.FlagValues(ind) = true;
       
     end
     
@@ -77,11 +80,12 @@ classdef ( Abstract ) Flaggable < handle
       
       ind = find(strcmp(k, obj.Flags), 1, 'first');
       if isempty(ind)
-        obj.Flags = cat(2, obj.Flags, { k ; false });
-        ind = size(obj.Flags, 2);
+        obj.Flags      = cat(2, obj.Flags, k);
+        obj.FlagValues = cat(2, obj.FlagValues, false);
+        ind = numel(obj.Flags);
       end
       
-      obj.Flags{2,ind} = false;
+      obj.FlagValues(ind) = false;
       
     end
     
