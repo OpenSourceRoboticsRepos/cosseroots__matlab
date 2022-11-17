@@ -6,7 +6,7 @@ classdef Named < handle
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
-    Name (1, :) {mustBeText(Name)} = ''
+    Name (1, :) char = 'UNNAMED';
     
   end
   
