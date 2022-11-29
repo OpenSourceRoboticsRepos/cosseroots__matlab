@@ -101,7 +101,7 @@ classdef RigidBodyVisual < smms.internal.Base ...
     end
     
     
-    function obj = cylinder(name, r, h, varargin)
+    function obj = cylinder(name, r, h, n, varargin)
       %% CYLINDER
       
       
@@ -109,6 +109,7 @@ classdef RigidBodyVisual < smms.internal.Base ...
       % CYLINDER(NAME)
       % CYLINDER(NAME, RADIUS)
       % CYLINDER(NAME, RADIUS, HEIGHT)
+      % CYLINDER(NAME, RADIUS, HEIGHT, NUMFACES)
       narginchk(1, Inf);
       
       % CYLINDER(___)
@@ -125,8 +126,18 @@ classdef RigidBodyVisual < smms.internal.Base ...
         h = 1.0;
       end
       
+      % CYLINDER(NAME, RADIUS, HEIGHT)
+      if nargin < 4 || isempty(n)
+        n = 13;
+      end
+      % Backwards compatability
+      if ~isnumeric(n) && isodd(numel(varargin))
+        varargin = [ {n} , varargin ];
+        n = 13;
+      end
+      
       % Create mesh for cylinder
-      [f, v] = meshgen.cylinder([r, h]);
+      [f, v] = meshgen.cylinder([r, h], n);
       
       dfltstylng = struct( ...
           'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
