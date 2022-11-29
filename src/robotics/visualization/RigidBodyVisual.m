@@ -8,9 +8,9 @@ classdef RigidBodyVisual < smms.internal.Base ...
   %% INTERNAL PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
-    Faces    (:, 3) uint32 = zeros(0, 3, 'uint32')
+    Faces    (:, :) single = zeros(0, 3, 'single')
     
-    Vertices (:, 3) single = zeros(0, 3, 'uint32')
+    Vertices (:, 3) single = zeros(0, 3, 'single')
     
     TForm    (4, 4) double = eye(4, 4)
     
