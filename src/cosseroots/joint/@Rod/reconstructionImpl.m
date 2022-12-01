@@ -1,5 +1,5 @@
-function [T, eta] = reconstructionRNEAImpl(obj, xq)%#codegen
-%% RECONSTRUCTIONRNEAIMPL
+function [T, eta] = reconstructionImpl(obj, xq)%#codegen
+%% RECONSTRUCTIONIMPL
 %
 % Inputs:
 % 
