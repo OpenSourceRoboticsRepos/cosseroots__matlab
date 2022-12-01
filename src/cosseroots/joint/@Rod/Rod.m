@@ -271,15 +271,21 @@ classdef Rod < ElasticJoint
       %% DRAWDEFORMATIONIMPL
       
       
+      % Reconstruct centerline
       T = reconstruction(obj, {q});
-      [~, p] = tform2cart(T);
       
-      hp = plot3( ...
-        ax ...
-        , p(1,:), p(2,:), p(3,:) ...
-        , 'LineStyle', '-' ...
-        , 'Color', color('black') ...
-        , 'Tag', 'Centerline' ...
+      % Get faces and vertices of visual shape
+      [f, v] = visualShapeImpl(obj, T);
+      
+      % And create a patch object for the surface
+      hp = patch( ...
+          ax ...
+        , 'Faces', f ...
+        , 'Vertices', v ...
+        , 'FaceColor', color('LightGray') ...
+        , 'EdgeColor', color('DarkGray') ...
+        , 'Tag', 'Surface' ...
+        , 'Clipping', 'off' ...
       );
       
     end
@@ -289,15 +295,76 @@ classdef Rod < ElasticJoint
       %% REDRAWDEFORMATIONIMPL
       
       
+      % Reconstruct the centerline path
       T = reconstruction(obj, {q});
-      [~, p] = tform2cart(T);
       
+      % Obtain the new vertices
+      [~, v] = visualShapeImpl(obj, T);
+      
+      % And update the surface object with the new vertices positions
       set( ...
-        findobj(h, 'Tag', 'Centerline') ...
-        , 'XData', p(1,:) ...
-        , 'YData', p(2,:) ...
-        , 'ZData', p(3,:) ...
+          findobj(h, 'Tag', 'Surface') ...
+        , 'Vertices', v ...
       );
+      
+    end
+    
+    
+    function [f, v] = visualShapeImpl(obj, T)
+      %% VISUALSHAPEIMPL
+      
+      
+      % Number of faces
+      nf = 7;
+      
+      % Geometric properties of swept cross section
+      d = 0.04;
+      r = d / 2;
+      
+      % Angle of circle to reconstruct shape
+      theta = linspace(0, 2 * pi, nf + 1);
+      theta = reshape(theta(1:end-1), [], 1);
+      
+      % Circular shape of rod in XY plane but in 3D
+      XYZ = cat( ...
+          2 ...
+        , r * cos(theta) ...
+        , r * sin(theta) ...
+        , zeros(size(theta)) ...
+      );
+      
+      % Transform vertices to not lie in the XY plane but in the YZ plane
+      XYZ = circshift(XYZ, 1, 2);
+      
+      % Reconstruct shape
+      [R, p] = tform2cart(T);
+      ns = size(T, 3) - 1;
+      
+      % And sweep the shape along the path
+      XYZ = sweep3(XYZ, p, R);
+      
+      % Reconstruct vertices from the XYZ surface coordinates
+      v = permute(reshape(XYZ, nf * (ns + 1), 1, 3), [1, 3, 2]);
+      
+      % Faces of the circle
+      f = 1:nf;
+      
+      % Pre-calculate some faces values
+      fn = reshape(1:nf, [], 1);
+      fnn = fn + nf;
+      
+      % Put all faces together
+      f = [ ...
+        ... % Bottom face
+        f ; ...
+        ... % Side faces
+        [ ...
+            reshape(permute([ fn , circshift(fn, -1) , circshift(fnn, -1), fnn ] + permute(nf * (0:(ns - 1)), [3, 1, 2]), [1, 3, 2]), [], 4) ...
+          , NaN(nf * ns, size(f, 2) - 4) ...
+        ] ; ...
+        ... % Top faces
+        f + nf * ns;
+      ];
       
     end
     
