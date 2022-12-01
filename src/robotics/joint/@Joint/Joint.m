@@ -504,16 +504,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       %% DRAWDEFORMATION
       
       
-      hp_ = drawDeformationImpl(obj, ax, q, varargin{:});
-      
-      if ~isa(hp_, 'hggroup')
-        hp = hggroup(ax, 'Tag', 'Deformation');
-        set(hp_, 'Parent', hp);
-        
-      else
-        hp = hp_;
-        
-      end
+      hp = drawDeformationImpl(obj, ax, q, varargin{:});
       
     end
     
