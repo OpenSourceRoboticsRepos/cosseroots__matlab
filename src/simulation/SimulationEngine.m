@@ -39,7 +39,7 @@ classdef SimulationEngine < matlab.System ...
   
   
   %% SMMS INTERNAL PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( Access = {?smms.internal.InternalAccess} )
     
     % Number of time steps to perform
     MaxTimeStep
