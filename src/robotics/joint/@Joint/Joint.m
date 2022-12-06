@@ -558,16 +558,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    [q, qdot, qddot] = validateInputForwardRNEA(obj, varargin)
+    [xq, vxq] = validateInputForwardRNEA(obj, varargin)
     
     
-    [T1, eta1, eta1dot, q, qdot, qddot, F1] = validateInputBackwardRNEA(obj, varargin)
-    
-    
-    [vq, vqdot, vqddot] = validateInputTangentForwardRNEA(obj, varargin)
-    
-    
-    [vzeta1, veta1, veta1dot, vq, vqdot, vqddot, vF1] = validateInputTangentBackwardRNEA(obj, varargin)
+    [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardRNEA(obj, varargin)
     
     
   end

@@ -58,7 +58,7 @@ vxq = { ...
   , zeros(nv, nv) ...
 };
 
-% VALIDATEDYNAMICSINPUT(___, XQ)
+% VALIDATEINPUTFORWARDRNEA(___, XQ)
 if nargs > 0 && nout > 0
   in  = args{1};
   nin = numel(in);
@@ -69,7 +69,7 @@ if nargs > 0 && nout > 0
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, XQ, VXQ)
+% VALIDATEINPUTFORWARDRNEA(___, XQ, VXQ)
 if nargs > 1 && nout > 1
   in  = args{2};
   nin = numel(in);

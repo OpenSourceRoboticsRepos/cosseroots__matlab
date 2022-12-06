@@ -96,7 +96,7 @@ vxq = { ...
 };
 vF1 = zeros(6, nv);
 
-% VALIDATEDYNAMICSINPUT(___, X1)
+% VALIDATEINPUTBACKWARDRNEA(___, X1)
 if nargs > 0 && nout > 0
   in  = args{1};
   nin = numel(in);
@@ -107,7 +107,7 @@ if nargs > 0 && nout > 0
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, X1, XQ)
+% VALIDATEINPUTBACKWARDRNEA(___, X1, XQ)
 if nargs > 1 && nout > 1
   in  = args{2};
   nin = numel(in);
@@ -118,14 +118,14 @@ if nargs > 1 && nout > 1
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, X1, XQ, F1)
+% VALIDATEINPUTBACKWARDRNEA(___, X1, XQ, F1)
 if nargs > 2 && nout > 2
   if ~isempty(args{3})
     F1 = double(args{3});
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, X1, XQ, F1, VX1)
+% VALIDATEINPUTBACKWARDRNEA(___, X1, XQ, F1, VX1)
 if nargs > 3 && nout > 3
   in  = args{4};
   nin = numel(in);
@@ -136,7 +136,7 @@ if nargs > 3 && nout > 3
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, X1, XQ, VX1, VQ)
+% VALIDATEINPUTBACKWARDRNEA(___, X1, XQ, VX1, VQ)
 if nargs > 4 && nout > 4
   in  = args{5};
   nin = numel(in);
@@ -147,7 +147,7 @@ if nargs > 4 && nout > 4
   end
 end
 
-% VALIDATEDYNAMICSINPUT(___, X1, XQ, F1, VX1, VQ, VF1)
+% VALIDATEINPUTBACKWARDRNEA(___, X1, XQ, F1, VX1, VQ, VF1)
 if nargs > 5 && nout > 5
   if ~isempty(args{6})
     vF1 = double(args{6});
