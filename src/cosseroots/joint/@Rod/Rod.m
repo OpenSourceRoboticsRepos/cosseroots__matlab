@@ -174,6 +174,10 @@ classdef Rod < ElasticJoint
     [T, eta] = reconstruction(obj, s, varargin)
       %% RECONSTRUCTION
     
+    
+    [vzeta, veta] = tangentRecontruction(obj, s, varargin)
+      %% TANGENTRECONTRUCTION
+    
   end
   
   
