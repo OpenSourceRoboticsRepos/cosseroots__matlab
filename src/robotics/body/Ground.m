@@ -4,10 +4,19 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
   
   
   
+  %% PUBLIC PROPERTIES
+  properties
+    
+    T0 (4, 4) double = tformzeros()
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = Ground()
+    function obj = Ground(varargin)
       %% GROUND
       
       
@@ -16,6 +25,8 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
       obj@smms.internal.Named();
       
       obj.Name = 'ground';
+      
+      setProperties(obj, nargin, varargin{:});
       
     end
     

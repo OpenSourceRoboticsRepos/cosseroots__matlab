@@ -49,10 +49,10 @@ nb = robot.NumBody;
 nv = size(vq, 2);
 
 % Base configuration: always fixed
-T0 = tformzeros();
+T0 = robot.Ground.T0;
 X0 = Ad(T0);
-v0 = zeros(6, 1);
-a0 = [ ...
+v0 = X0 * zeros(6, 1);
+a0 = X0 * [ ...
   zeros(3, 1) ; ...
   -robot.Gravity ; ...
 ];

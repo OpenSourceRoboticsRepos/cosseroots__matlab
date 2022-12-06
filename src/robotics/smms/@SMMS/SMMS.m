@@ -256,7 +256,7 @@ classdef SMMS < smms.internal.Base ...
           
         % No parent, so aligned with ground
         else
-          Tp = tformzeros();
+          Tp = obj.Ground.T0;
           
         end
         
@@ -319,7 +319,7 @@ classdef SMMS < smms.internal.Base ...
           
         % No parent, so aligned with ground
         else
-          Tp = tformzeros();
+          Tp = obj.Ground.T0;
           
         end
         

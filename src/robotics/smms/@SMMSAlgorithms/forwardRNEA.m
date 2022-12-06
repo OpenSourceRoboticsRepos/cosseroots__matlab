@@ -37,7 +37,7 @@ function [tB, vB, aB] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 nb = robot.NumBody;
 
 % Base configuration: always fixed
-t0 = tformzeros();
+t0 = robot.Ground.T0;
 v0 = zeros(6, 1);
 a0 = [ zeros(3, 1) ; -robot.Gravity ];
 
