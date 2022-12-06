@@ -112,7 +112,7 @@ vzeta_0 = twistzeros(nv);
 [~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
 vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 
-vzeta = Rod.deval(sspan, vk_, s, 1:6);
+vzeta = Rod.deval(sout, vk_, s, 1:6);
 
 % [VZETA, VETA] = TANGENTRECONSTRUCTIONIMPL(___)
 % [VZETA, VETA, VETADOT] = TANGENTRECONSTRUCTIONIMPL(___)
@@ -132,7 +132,7 @@ if nargout > 1
   vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
   
   % Variation of distal twists
-  veta = Rod.deval(sspan, vk_, s, 7:12);
+  veta = Rod.deval(sout, vk_, s, 7:12);
   
 end
 

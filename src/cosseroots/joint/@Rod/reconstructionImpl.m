@@ -95,7 +95,7 @@ k_(5:7,:) = transpose(r);
 
 % Interpolate transformation parameters on requested abscissae, then turn them
 % into a homogeneous transformation parameters
-T = tpar2tform(Rod.deval(sspan, k_, s, 1:7));
+T = tpar2tform(Rod.deval(sout, k_, s, 1:7));
 
 % Twists
 if nargout > 1
@@ -106,7 +106,7 @@ if nargout > 1
   k_(8:13,:) = transpose(eta_);
   
   % Interpolate twists on requested abscissae
-  eta    = Rod.deval(sspan, k_, s, 8:13);
+  eta    = Rod.deval(sout, k_, s, 8:13);
   
 end
 
