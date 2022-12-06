@@ -263,9 +263,6 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
         , F1 ...
       );
       
-%       % Transform forces from joint-left to parent joint
-%       Fp = permute(obj.Left_Ad, [2, 1, 3]) * F0;
-      
     end
     
     
@@ -338,10 +335,6 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
         , vq1 ...
         , vF1 ...
       );
-      
-%       % Transform forces on left side of joint in parent frame to forces on
-%       % parent body in parent frame
-%       vFp = permute(obj.Left_Ad, [2, 1, 3]) * vF0;
       
     end
     
@@ -562,7 +555,6 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     
     [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardRNEA(obj, varargin)
-    
     
   end
   
