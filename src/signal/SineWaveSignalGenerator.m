@@ -55,7 +55,7 @@ classdef SineWaveSignalGenerator < SignalGenerator
       
       m = max([ na , nf , np ]);
       
-      obj.AmplitudeInternal = diag(padarray(          obj.Amplitude, m - na, [], 'post', 'circular'));
+      obj.AmplitudeInternal = diag(padarray(     obj.Amplitude, m - na, [], 'post', 'circular'));
       obj.FrequencyInternal = padarray(2 * pi .* obj.Frequency, m - nf, [], 'post', 'circular');
       obj.PhaseInternal     = padarray(          obj.Phase    , m - np, [], 'post', 'circular');
       
