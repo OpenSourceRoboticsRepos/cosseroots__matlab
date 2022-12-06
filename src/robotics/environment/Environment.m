@@ -33,6 +33,8 @@ classdef Environment < matlab.System ...
     
     function Fext = stepImpl(obj, t, ~, ~)
       %% STEPIMPL
+      %
+      % STEPIMPL(OBJ, T, Q, QDOT)
       
       
       Fext = zeros(6, obj.Parent.Tree.NumBody, numel(t));
