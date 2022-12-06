@@ -66,8 +66,11 @@ classdef Poolnoodle < Rod
       %% DRAWDEFORMATIONIMPL
       
       
+      % Space of deformation
+      s = linspace(0, 1, 7);
+      
       % Reconstruct centerline
-      T = reconstruction(obj, {q});
+      T = reconstruction(obj, s, {q});
       
       % Get faces and vertices of visual shape
       [f, v] = visualShapeImpl(obj, T);
