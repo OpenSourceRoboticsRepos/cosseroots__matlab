@@ -99,9 +99,6 @@ classdef NewmarkBetaSolver < ImplicitSolver
       %% SETUPIMPL
       
       
-      % Set up the predictor and corrector objects
-      setup(obj.Predictor);
-      setup(obj.Corrector);
       
     end
     

@@ -75,9 +75,6 @@ classdef SO3R3Corrector < Corrector
       obj.Gamma    = p.Gamma;
       obj.StepSize = p.StepSize;
       
-      % Set up the underlying vector-space object
-      setup(obj.VSCorrector);
-      
     end
     
     

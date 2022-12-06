@@ -46,9 +46,6 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       % If the algorithm object is in NOT in use (object was just created or was
       % released)
       if ~isLocked(obj)
-        % Relase object
-        release(obj);
-        
         % Call one-time setup procedures
         setupImpl(obj, varargin{:});
         

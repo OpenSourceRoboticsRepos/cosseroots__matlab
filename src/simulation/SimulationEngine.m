@@ -300,11 +300,11 @@ classdef SimulationEngine < matlab.System ...
       end
       
       % Also set up composite objects
+      setup(obj.Progress);
       setup(obj.Tree);
       setup(obj.Solver);
-      setup(obj.Actuation);
       setup(obj.Environment);
-      setup(obj.Progress);
+      setup(obj.Actuation);
       
     end
     
@@ -312,6 +312,13 @@ classdef SimulationEngine < matlab.System ...
     function resetImpl(obj)
       %% RESETIMPL
       
+      
+      % First, reset all composite objects
+      reset(obj.Progress);
+      reset(obj.Tree);
+      reset(obj.Solver);
+      reset(obj.Environment);
+      reset(obj.Actuation);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
@@ -347,13 +354,6 @@ classdef SimulationEngine < matlab.System ...
       obj.Qddot_(:,cnt) = u0ddot;
       obj.ExternalForces_(:,:,cnt) = fext0;
       obj.ActuationForces_(:,cnt) = qad0;
-      
-      % Also reset composite objects
-      reset(obj.Tree);
-      reset(obj.Solver);
-      reset(obj.Actuation);
-      reset(obj.Environment);
-      reset(obj.Progress);
       
     end
     
