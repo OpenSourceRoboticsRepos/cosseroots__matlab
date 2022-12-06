@@ -12,7 +12,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       
       
       obj@smms.internal.InternalAccess();
-      obj@smms.mixin.Flaggable('IsSetup', 'InUse');
+      obj@smms.mixin.Flaggable('IsSetup', 'IsLocked');
       
     end
     
