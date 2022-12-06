@@ -171,7 +171,7 @@ classdef Rod < ElasticJoint
       %% GENERALIZEDDAMPING
     
     
-    [T, eta] = reconstruction(obj, xq, s)
+    [T, eta] = reconstruction(obj, s, varargin)
       %% RECONSTRUCTION
     
   end
@@ -215,6 +215,36 @@ classdef Rod < ElasticJoint
       %% TANGENTBACKWARDRNEAIMPL
       
       
+  end
+  
+  
+  
+  %% STATIC INTERNAL METHODS
+  methods ( Static , Access = protected )
+    
+    function yint = deval(t, y, xq, idx)
+      %% DEVAL
+      
+      
+      % Interpolation for spectral integration is based on Lagrange
+      % interpolation
+      tint = transpose(xq(:));
+      
+      % Get data from spectral result array
+      y_ = permute(y(idx,:), [2, 1]);
+      ny = size(y_, 2);
+      
+      % Lagrange interpolation for result of spectral integration
+      yint = laginterp(t, y_, tint);
+      
+      % Make sure that YINT is an NxT array
+      if ny > 1
+        yint = permute(yint, [2, 1]);
+        
+      end
+      
+    end
+    
   end
   
   

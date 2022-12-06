@@ -1,14 +1,14 @@
-function [T, eta] = reconstruction(obj, varargin)%#codegen
+function [T, eta] = reconstruction(obj, s, varargin)%#codegen
 %% RECONSTRUCTION
 %
 % Inputs:
 % 
 %   JOINT                   Joint object.
 %
-%   XQ                       Px1 array of joint positions.
-%
 %   S                       1xN array of coordinates at which to evaluate T and
 %                           eta.
+%
+%   XQ                      Px1 array of joint positions.
 %
 % Outputs:
 %
@@ -30,8 +30,8 @@ function [T, eta] = reconstruction(obj, varargin)%#codegen
 
 %% Parse Arguments
 
-% RECONSTRUCTION(OBJ, XQ)
-narginchk(2, 2);
+% RECONSTRUCTION(OBJ, S, XQ)
+narginchk(3, 3);
 
 
 
@@ -41,8 +41,8 @@ setup(obj);
 
 xq = validateInputForwardRNEA(obj, varargin{:});
 
-% Go through the joint
-[T, eta] = reconstructionImpl(obj, xq);
+% Go through joint
+[T, eta] = reconstructionImpl(obj, s, xq);
 
 
 end

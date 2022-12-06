@@ -1,9 +1,12 @@
-function [T, eta] = reconstructionImpl(obj, xq)%#codegen
+function [T, eta] = reconstructionImpl(obj, s, xq)%#codegen
 %% RECONSTRUCTIONIMPL
 %
 % Inputs:
 % 
 %   JOINT                   Joint object.
+%
+%   S                       1xN array of coordinates at which to evaluate T and
+%                           ETA.
 %
 %   XQ                      XQ = { Q , QDOT , QDDOT }
 %
@@ -90,8 +93,9 @@ r_0 = trveczeros();
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
-% Transformation through joint from parent to child
-T = tpar2tform(k_(1:7,:));
+% Interpolate transformation parameters on requested abscissae, then turn them
+% into a homogeneous transformation parameters
+T = tpar2tform(Rod.deval(sspan, k_, s, 1:7));
 
 % Twists
 if nargout > 1
@@ -101,7 +105,8 @@ if nargout > 1
   [~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
   k_(8:13,:) = transpose(eta_);
   
-  eta    = k_(8:13,:);
+  % Interpolate twists on requested abscissae
+  eta    = Rod.deval(sspan, k_, s, 8:13);
   
 end
 
