@@ -67,7 +67,7 @@ classdef Poolnoodle < Rod
       
       
       % Space of deformation
-      s = linspace(0, 1, 7);
+      s = linspace(0, 1, 17);
       
       % Reconstruct centerline
       T = reconstruction(obj, s, {q});
@@ -93,8 +93,11 @@ classdef Poolnoodle < Rod
       %% REDRAWDEFORMATIONIMPL
       
       
-      % Reconstruct the centerline path
-      T = reconstruction(obj, {q});
+      % Space of deformation
+      s = linspace(0, 1, 17);
+      
+      % Reconstruct centerline
+      T = reconstruction(obj, s, {q});
       
       % Obtain the new vertices
       [~, v] = visualShapeImpl(obj, T);
