@@ -1,15 +1,13 @@
-function y = logSE3(R, p, stol)%#codegen
+function y = logSE3(T, stol)%#codegen
 %% LOGSE3
 %
-% LOGSE3(R, P)
+% LOGSE3(T)
 %
-% LOGSE3(R, P, STOL)
+% LOGSE3(T, STOL)
 %
 % Inputs:
 %
-%   R                       3x3xN array of rotation matrices.
-%
-%   P                       3xN array of displacement vectors.
+%   T                       4x4xN array of homogeneous transformation matrices.
 %
 %   STOL                    Scalar value for singularity tolerance.
 %                           Default: 1e-6
@@ -23,8 +21,11 @@ function y = logSE3(R, p, stol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
+% Date: 2023-01-30
 % Changelog:
+%   2023-01-30
+%     * Change function declaration to expect homogeneous transformation matrix
+%     T instead of R and P separately
 %   2022-04-07
 %     * Add codegen directive
 %   2022-02-16
@@ -34,16 +35,16 @@ function y = logSE3(R, p, stol)%#codegen
 
 %% Parse arguments
 
-% LOGSE3(R, P)
-% LOGSE3(R, P, STOL)
-narginchk(2, 3);
+% LOGSE3(T)
+% LOGSE3(T, STOL)
+narginchk(1, 2);
 
 % LOGSE3(___)
 % V = LOGSE3(___)
 nargoutchk(0, 1);
 
-% LOGSE3(R, P)
-if nargin < 3
+% LOGSE3(T)
+if nargin < 2 || isempty(stol)
   stol = [];
 end
 
@@ -52,7 +53,10 @@ end
 %% Algorithm
 
 % Count number of vectors
-nv = size(R, 3);
+nv = size(T, 3);
+
+% Split transformation matrices into their rotation and translation parts
+[R, p] = tform2cart(T);
 
 % Pre-calculate logarithm of rotation matrix
 t = logSO3(R, stol);
