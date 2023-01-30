@@ -150,8 +150,17 @@ classdef RigidBody < smms.internal.Base ...
       %% GET.CENTEROFMASS
       
       
+      % If the body has some mass, then
+      if obj.Mass > 0
+        % Infer body mass from the spatial inertia matrix
+        v = skew2vec(obj.SpatialInertiaMatrix(1:3,4:6)) ./ obj.Mass;
       
-      v = skew2vec(obj.SpatialInertiaMatrix(1:3,4:6)) ./ obj.Mass;
+      % Else, no body mass i.e., no center of mass respectively it is at the
+      % geometric center
+      else
+        v = zeros(3, 1);
+        
+      end
       
     end
     
