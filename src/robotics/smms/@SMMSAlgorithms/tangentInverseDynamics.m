@@ -3,7 +3,7 @@ function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, v
 %
 % Inputs:
 %
-%   OBJ                     InverseDynamicsBlock object.
+%   ROBOT                   SMMS robot object.
 % 
 %   Q                       Px1 array of generalized joint positions.
 % 
