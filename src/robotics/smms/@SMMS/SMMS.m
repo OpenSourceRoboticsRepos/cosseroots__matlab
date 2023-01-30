@@ -494,6 +494,18 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+      %% TANGENTFORWARDRNEA
+      
+      
+      [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
+      [vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, varargin{4:6});
+      
+      [T, eta, etadot, vzeta, veta, vetadot] = SMMSAlgorithms.tangentForwardRNEA(obj, q, qdot, qddot, vq, vqdot, vqddot);
+      
+    end
+    
+    
     function tau = gravityTorque(obj, varargin)
       %% GRAVITYTORQUE
       
