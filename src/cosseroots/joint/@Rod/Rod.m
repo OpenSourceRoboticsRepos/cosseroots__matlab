@@ -101,7 +101,6 @@ classdef Rod < ElasticJoint
       
       obj.AllowedStrain        = [ 1 , 1 , 1 , 0 , 0 , 0 ];
       obj.DampingMatrix        = zeros(6, 6);
-%       obj.Visual                = viz.body.Circle('Radius', 0.1);
       obj.HookeanMatrix        = eye(6, 6);
       obj.Length               = 1.0;
       obj.ReferenceStrain      = [ 0.0 , 0.0 , 0.0 , 1.0 , 0.0 , 0.0 ];
