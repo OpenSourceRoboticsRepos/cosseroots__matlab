@@ -1,4 +1,4 @@
-function [tB, vB, aB] = forwardRNEA(robot, q, qdot, qddot)%#codegen
+function [Tb, Vb, Ab] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 %% FORWARDRNEA
 %
 % Inputs:
@@ -37,25 +37,25 @@ function [tB, vB, aB] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 nb = robot.NumBody;
 
 % Base configuration: always fixed
-t0 = robot.Ground.T0;
-v0 = zeros(6, 1);
-a0 = [ zeros(3, 1) ; -robot.Gravity ];
+T0 = robot.Ground.T0;
+V0 = zeros(6, 1);
+A0 = [ zeros(3, 1) ; -robot.Gravity ];
 
 % Spatial transform across joint i, in frame i
-tJ = tformzeros(nb);
+Tj = tformzeros(nb);
 % Spatial transform from body parent(i) to body i
-xJ = Ad(tJ);
+Xj = Ad(Tj);
 % Spatial twists across joint i, in frame i
-vJ = zeros(6, nb);
+Vj = zeros(6, nb);
 % Spatial twist velocities across joint i, in frame i
-aJ = zeros(6, nb);
+Aj = zeros(6, nb);
 
 % Spatial transform of body i
-tB = tformzeros(nb);
+Tb = tformzeros(nb);
 % Spatial twists of body i
-vB = zeros(6, nb);
+Vb = zeros(6, nb);
 % Spatial twist velocities of body i
-aB = zeros(6, nb);
+Ab = zeros(6, nb);
 
 % Forward projection
 for ib = 1:nb
@@ -67,41 +67,41 @@ for ib = 1:nb
   
   % Parent is another body
   if pid > 0
-    tP = tB(:,:,pid);
-    vP = vB(:,pid);
-    aP = aB(:,pid);
+    Tp = Tb(:,:,pid);
+    Vp = Vb(:,pid);
+    Ap = Ab(:,pid);
     
   % Parent is base
   else
-    tP = t0;
-    vP = v0;
-    aP = a0;
+    Tp = T0;
+    Vp = V0;
+    Ap = A0;
     
   end
   
   % Go through joint: i+ -> i-
-  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
+  [Tj(:,:,ib), Vj(:,ib), Aj(:,ib)] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
+  Tj(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, Tj(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
-  tB(:,:,ib) = tformmul(tP, tJ(:,:,ib));
+  Tb(:,:,ib) = tformmul(Tp, Tj(:,:,ib));
   
   % Adjoint transformation: parent(i) -> i
-  xJ(:,:,ib) = Ad(tform2inv(tJ(:,:,ib)));
+  Xj(:,:,ib) = Ad(tform2inv(Tj(:,:,ib)));
   
   % Twists of body
-  vB(:,ib) = xJ(:,:,ib) * vP + ...
-            + vJ(:,ib);
+  Vb(:,ib) = Xj(:,:,ib) * Vp + ...
+            + Vj(:,ib);
   
   % Twist velocities of body
-  aB(:,ib) = xJ(:,:,ib) * aP + ...
-            + ad(vB(:,ib)) * vJ(:,ib) ...
-            + aJ(:,ib);
+  Ab(:,ib) = Xj(:,:,ib) * Ap + ...
+            + ad(Vb(:,ib)) * Vj(:,ib) ...
+            + Aj(:,ib);
   
 end
 
