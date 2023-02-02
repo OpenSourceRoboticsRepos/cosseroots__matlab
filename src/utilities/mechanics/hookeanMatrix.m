@@ -46,7 +46,10 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-H = diag([ G * J , E * J , E * J , E * A , G * A , G * A ]);
+H = blkdiag( ...
+    diag([ G , E , E ]) .* J ...
+  , diag([ E , G , G ]) .* A ...
+);
 
 
 end
