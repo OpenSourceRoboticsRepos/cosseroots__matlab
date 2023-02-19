@@ -1,4 +1,4 @@
-function [vzeta, veta] = tangentReconstructionImpl(obj, xq, vxq)%#codegen
+function [vzeta, veta] = tangentReconstructionImpl(obj, s, xq, vxq)%#codegen
 %% TANGENTRECONSTRUCTIONIMPL Tangent of reconstruction equation
 %
 % Inputs:
@@ -64,6 +64,8 @@ nv = size(vq, 2);
 sspan = [ 0.0 , 1.0 ];
 % Node points on forward and backward abscissae
 sout = obj.SpectralNodes;
+% Number of points at which to evaluate
+ns = numel(s);
 
 % Evaluate strains and their variation
 [ xi,  xidot] =        strain(obj, sout,  q,  qdot);
@@ -112,7 +114,7 @@ vzeta_0 = twistzeros(nv);
 [~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
 vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 
-vzeta = Rod.deval(sout, vk_, s, 1:6);
+vzeta = reshape(Rod.deval(sout, reshape(vk_(1:6,:,:), 6 * nv, nn), s), 6, nv, ns);
 
 % [VZETA, VETA] = TANGENTRECONSTRUCTIONIMPL(___)
 % [VZETA, VETA, VETADOT] = TANGENTRECONSTRUCTIONIMPL(___)
@@ -132,7 +134,7 @@ if nargout > 1
   vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
   
   % Variation of distal twists
-  veta = Rod.deval(sout, vk_, s, 7:12);
+  veta = reshape(Rod.deval(sout, reshape(vk_(7:12,:,:), 6 * nv, nn), s), 6, nv, ns);
   
 end
 
