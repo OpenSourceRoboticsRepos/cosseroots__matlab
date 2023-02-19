@@ -229,6 +229,11 @@ classdef Rod < ElasticJoint
       %% DEVAL
       
       
+      % DEVAL(T, Y, XQ)
+      if nargin < 4 || isempty(idx)
+        idx = 1:size(y, 1);
+      end
+      
       % Interpolation for spectral integration is based on Lagrange
       % interpolation
       tint = transpose(xq(:));
