@@ -451,13 +451,13 @@ classdef Rod < ElasticJoint
   %% INTERNAL ODE METHODS
   methods ( Access = protected )
     
-    [A, b] = odeForwardRNEA(obj, s, k, d, p)
-      %% ODEFORWARDRNEA
+    [A, b] = odeForward(obj, s, k, d, p)
+      %% ODEFORWARD
     
     
     
-    [A, b] = odeBackwardRNEA(obj, s, k, d, p)
-      %% ODEBACKWARDRNEA
+    [A, b] = odeBackward(obj, s, k, d, p)
+      %% ODEBACKWARD
     
     
     
@@ -501,13 +501,13 @@ classdef Rod < ElasticJoint
     
     
     
-    [A, b] = odeTangentForwardRNEA(obj, s, k, d, vk, vd, p)
-      %% ODETANGENTFORWARDRNEA
+    [A, b] = odeTangentForward(obj, s, k, d, vk, vd, p)
+      %% ODETANGENTFORWARD
     
     
     
-    [A, b] = odeTangentBackwardRNEA(obj, s, k, d, vk, vd, p)
-      %% ODETANGENTBACKWARDRNEA
+    [A, b] = odeTangentBackward(obj, s, k, d, vk, vd, p)
+      %% ODETANGENTBACKWARD
     
     
     
