@@ -48,7 +48,7 @@ classdef VectorSpacePredictor < Predictor
       udotp  =         udot +     h     * ( 1 - g )    * uddot;
       
       % New positions
-      up     = u + h * udot + h * h / 2 * ( 1 - 2 * b) * uddot;
+      up     = u + h * udot + h * h / 2 * ( 1 - 2 * b ) * uddot;
       
     end
     
