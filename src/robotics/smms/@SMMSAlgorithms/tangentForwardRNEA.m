@@ -56,13 +56,14 @@ nb = robot.NumBody;
 nv = size(vq, 2);
 
 % Base configuration: always fixed
-T0 = robot.Ground.T0;
-X0 = Ad(T0);
-v0 = X0 * zeros(6, 1);
-a0 = X0 * [ ...
-  zeros(3, 1) ; ...
-  -robot.Gravity ; ...
-];
+T0 = robot.Ground.T;
+X0 = Ad(tform2inv(T0));
+V0 = zeros(6, 1);
+A0 = X0 * [ ...
+     zeros(3, 1)   ; ...
+    -robot.Gravity ; ...
+  ];
+
 % Base variation: always fixed
 dT0 = zeros(6, nv);
 dv0 = zeros(6, nv);

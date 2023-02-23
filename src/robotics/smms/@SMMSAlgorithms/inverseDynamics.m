@@ -36,13 +36,13 @@ function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
 nb = robot.NumBody;
 
 % Base configuration: always fixed
-T0 = robot.Ground.T0;
-X0 = Ad(T0);
-V0 = X0 * zeros(6, 1);
+T0 = robot.Ground.T;
+X0 = Ad(tform2inv(T0));
+V0 = zeros(6, 1);
 A0 = X0 * [ ...
-  zeros(3, 1) ; ...
-  -robot.Gravity ; ...
-];
+     zeros(3, 1)   ; ...
+    -robot.Gravity ; ...
+  ];
 
 % Spatial transform across joint i, in frame i
 Tj = tformzeros(nb);

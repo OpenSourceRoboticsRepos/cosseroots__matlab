@@ -7,7 +7,17 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
   %% PUBLIC PROPERTIES
   properties
     
-    T0 (4, 4) double = tformzeros()
+    % Transformation from ground to inertial frame
+    T    (4, 4) double = tformzeros()
+    
+  end
+  
+  
+  
+  %% DEPENDENT PUBLIC PROPERTIES
+  properties ( Dependent )
+    
+    T0 (4, 4) double
     
   end
   
@@ -27,6 +37,36 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
       obj.Name = 'ground';
       
       setProperties(obj, nargin, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.T0(obj)
+      %% GET.T0
+      
+      
+      v = obj.T;
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.T0(obj, v)
+      %% SET.T0
+      
+      
+      obj.T = v;
       
     end
     
