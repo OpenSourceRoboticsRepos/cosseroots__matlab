@@ -190,6 +190,11 @@ classdef NewmarkBetaSolver < ImplicitSolver
         
       end
       
+      % Throw an error if the Newton-Raphson did not converge
+      if flag == 3
+        throw(MException('COSSEROOTS:NewmarkBetaSolver:FailedToConverge', 'Failed to converge with residual %.5f.', norm(fval)));
+      end
+      
       % Stop timer
       elt = toc(tstart);
       
