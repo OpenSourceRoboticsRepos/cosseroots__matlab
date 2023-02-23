@@ -1,4 +1,4 @@
-function [Tb, Vb, Ab, dTb, dVb, dAb] = tangentForwardRNEA(robot, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
+function [T, V, Vdot, dZ, dV, dVdot] = tangentForwardRNEA(robot, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
 %% TANGENTFORWARDRNEA
 %
 % Inputs:
@@ -59,38 +59,38 @@ nv = size(vq, 2);
 T0 = robot.Ground.T;
 X0 = Ad(tform2inv(T0));
 V0 = zeros(6, 1);
-A0 = X0 * [ ...
+Vdot0 = X0 * [ ...
      zeros(3, 1)   ; ...
     -robot.Gravity ; ...
   ];
 
 % Base variation: always fixed
 dT0 = zeros(6, nv);
-dv0 = zeros(6, nv);
-da0 = zeros(6, nv);
+dV0 = zeros(6, nv);
+dVdot0 = zeros(6, nv);
 
 % Spatial transform and variation across joint i, in frame i
- tJ = tformzeros(nb);
-dtJ = zeros(6, nv, nb);
+ TJ = tformzeros(nb);
+dTJ = zeros(6, nv, nb);
 % Spatial transform and variation from body parent(i) to body i
- xJ  = Ad(tJ);
-dxJ = zeros(6, 6, nv, nb);
+ XJ  = Ad(TJ);
+dXJ = zeros(6, 6, nv, nb);
 % Spatial twists and variation across joint i, in frame i
- vJ = zeros(6, nb);
-dvJ = zeros(6, nv, nb);
+ VJ = zeros(6, nb);
+dVJ = zeros(6, nv, nb);
 % Spatial twist and variation velocities across joint i, in frame i
- aJ = zeros(6, nb);
-daJ = zeros(6, nv, nb);
+ VdotJ = zeros(6, nb);
+dVdotJ = zeros(6, nv, nb);
 
 % Spatial transform and variation of body i
- Tb = tformzeros(nb);
-dTb = zeros(6, nv, nb);
+ T = tformzeros(nb);
+dZ = zeros(6, nv, nb);
 % Spatial twists and variation of body i
- Vb = zeros(6, nb);
-dVb = zeros(6, nv, nb);
+ V = zeros(6, nb);
+dV = zeros(6, nv, nb);
 % Spatial twist velocities and variation of body i
- Ab = zeros(6, nb);
-dAb = zeros(6, nv, nb);
+ Vdot = zeros(6, nb);
+dVdot = zeros(6, nv, nb);
 
 
 
@@ -107,76 +107,76 @@ for ib = 1:1:nb
   
   % Parent is another body
   if pid > 0
-    tP = Tb(:,:,pid);
-    vP = Vb(:,pid);
-    aP = Ab(:,pid);
+    TP    = T(:,:,pid);
+    VP    = V(:,pid);
+    VPdot = Vdot(:,pid);
     
-    dtP = dTb(:,:,pid);
-    dvP = dVb(:,:,pid);
-    daP = dAb(:,:,pid);
+    dTP    = dZ(:,:,pid);
+    dVP    = dV(:,:,pid);
+    dVdotP = dVdot(:,:,pid);
     
   % Parent is base
   else
-    tP = T0;
-    vP = v0;
-    aP = a0;
+    TP    = T0;
+    VP    = V0;
+    VPdot = Vdot0;
     
-    dtP = dT0;
-    dvP = dv0;
-    daP = da0;
+    dTP    = dT0;
+    dVP    = dV0;
+    dVdotP = dVdot0;
     
   end
   
   % Go through joint: i+ -> i-
-  [tJ(:,:,ib), vJ(:,ib), aJ(:,ib)] = forwardRNEA( ...
+  [ TJ(:,:,ib) , VJ(:,ib) , VdotJ(:,ib) ] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  tJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, tJ(:,:,ib));
+  TJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, TJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
-  Tb(:,:,ib) = tformmul(tP, tJ(:,:,ib));
+  T(:,:,ib) = tformmul(TP, TJ(:,:,ib));
   
   % Adjoint transformation: parent(i) -> i
-  xJ(:,:,ib) = Ad(tform2inv(tJ(:,:,ib)));
+  XJ(:,:,ib) = Ad(tform2inv(TJ(:,:,ib)));
   
   % Twists of body
-  Vb(:,ib) = xJ(:,:,ib) * vP + ...
-            + vJ(:,ib);
+  V(:,ib) = XJ(:,:,ib) * VP + ...
+            + VJ(:,ib);
   
   % Twist velocities of body
-  Ab(:,ib) = xJ(:,:,ib) * aP + ...
-            + ad(Vb(:,ib)) * vJ(:,ib) ...
-            + aJ(:,ib);
+  Vdot(:,ib) = XJ(:,:,ib) * VPdot + ...
+              + ad(V(:,ib)) * VJ(:,ib) ...
+              + VdotJ(:,ib);
   
   %%%
   % Variation of kinematics
   %%%
   
   % Go through joint's variation: i -> parent(i)
-  [dtJ(:,:,ib), dvJ(:,:,ib), daJ(:,:,ib)] = tangentForwardRNEA( ...
+  [ dTJ(:,:,ib) , dVJ(:,:,ib) , dVdotJ(:,:,ib) ] = tangentForwardRNEA( ...
       robot.Body{ib}.Joint ...
     , {  q(a(1):a(2))   ,  qdot(b(1):b(2))   ,  qddot(b(1):b(2))   } ...
     , { vq(b(1):b(2),:) , vqdot(b(1):b(2),:) , vqddot(b(1):b(2),:) } ...
   );
   
   % Variation of adjoint transformation
-  dxJ(:,:,:,ib) = pagemult(-ad(dtJ(:,:,ib)), xJ(:,:,ib));
+  dXJ(:,:,:,ib) = pagemult(-ad(dTJ(:,:,ib)), XJ(:,:,ib));
   
   % Variation of transformation
-  dTb(:,:,ib) = xJ(:,:,ib) * dtP + ...
-                + dtJ(:,:,ib);
+  dZ(:,:,ib) = XJ(:,:,ib) * dTP + ...
+                + dTJ(:,:,ib);
   
   % Varation of twists of body
-  dVb(:,:,ib) = xJ(:,:,ib) * dvP + permute(pagemult(dxJ(:,:,:,ib), vP), [1, 3, 2]) + ...
-                + dvJ(:,:,ib);
+  dV(:,:,ib) = XJ(:,:,ib) * dVP + permute(pagemult(dXJ(:,:,:,ib), VP), [1, 3, 2]) + ...
+                + dVJ(:,:,ib);
   
   % Variation of twist velocities of body
-  dAb(:,:,ib) = xJ(:,:,ib) * daP + permute(pagemult(dxJ(:,:,:,ib), aP), [1, 3, 2]) + ...
-                - ad(vJ(:,ib)) * dVb(:,:,ib) + ad(Vb(:,ib)) * dvJ(:,:,ib) + ...
-                + daJ(:,:,ib);
+  dVdot(:,:,ib) = XJ(:,:,ib) * dVdotP + permute(pagemult(dXJ(:,:,:,ib), VPdot), [1, 3, 2]) + ...
+                  - ad(VJ(:,ib)) * dV(:,:,ib) + ad(V(:,ib)) * dVJ(:,:,ib) + ...
+                  + dVdotJ(:,:,ib);
   
 end
 

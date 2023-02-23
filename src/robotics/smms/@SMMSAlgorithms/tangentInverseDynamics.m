@@ -64,30 +64,30 @@ dV0 = zeros(6, nv);
 dA0 = zeros(6, nv);
 
 % Spatial transform and variation across joint i, in frame i
- Tj = tformzeros(nb);
-dTj = zeros(6, nv, nb);
+ TJ = tformzeros(nb);
+dTJ = zeros(6, nv, nb);
 % Spatial transform and variation from body parent(i) to body i
- Xj  = Ad(Tj);
-dXj = zeros(6, 6, nv, nb);
+ XJ  = Ad(TJ);
+dXJ = zeros(6, 6, nv, nb);
 % Spatial twists and variation across joint i, in frame i
- Vj = zeros(6, nb);
-dVj = zeros(6, nv, nb);
+ VJ = zeros(6, nb);
+dVJ = zeros(6, nv, nb);
 % Spatial twist and variation velocities across joint i, in frame i
- Aj = zeros(6, nb);
-dAj = zeros(6, nv, nb);
+ VdotJ = zeros(6, nb);
+dVdotJ = zeros(6, nv, nb);
 
 % Spatial transform and variation from body i to base
  Xtree = Ad(tformzeros(nb));
 dXtree = zeros(6, 6, nv, nb);
 % Spatial transform and variation of body i
- Tb = tformzeros(nb);
-dTb = zeros(6, nv, nb);
+ T = tformzeros(nb);
+dT = zeros(6, nv, nb);
 % Spatial twists and variation of body i
- Vb = zeros(6, nb);
-dVb = zeros(6, nv, nb);
+ V = zeros(6, nb);
+dV = zeros(6, nv, nb);
 % Spatial twist velocities and variation of body i
- Ab = zeros(6, nb);
-dAb = zeros(6, nv, nb);
+ Vdot = zeros(6, nb);
+dVdot = zeros(6, nv, nb);
 
 % Spatial force and variation on body i
  F1 = zeros(6, nb);
@@ -115,107 +115,107 @@ for ib = 1:1:nb
   
   % Parent is another body
   if pid > 0
-    Tp = Tb(:,:,pid);
-    Xp = Xtree(:,:,pid);
-    Vp = Vb(:,pid);
-    Ap = Ab(:,pid);
+    TP    = T(:,:,pid);
+    XP    = Xtree(:,:,pid);
+    VP    = V(:,pid);
+    VdotP = Vdot(:,pid);
     
-    dTp = dTb(:,:,pid);
-    dXp = dXtree(:,:,:,pid);
-    dVp = dVb(:,:,pid);
-    dAp = dAb(:,:,pid);
+    dTP    = dT(:,:,pid);
+    dXP    = dXtree(:,:,:,pid);
+    dVP    = dV(:,:,pid);
+    dVdotP = dVdot(:,:,pid);
     
   % Parent is base
   else
-    Tp = T0;
-    Xp = X0;
-    Vp = V0;
-    Ap = A0;
+    TP = T0;
+    XP = X0;
+    VP = V0;
+    VdotP = A0;
     
-    dTp = dT0;
-    dXp = dX0;
-    dVp = dV0;
-    dAp = dA0;
+    dTP = dT0;
+    dXP = dX0;
+    dVP = dV0;
+    dVdotP = dA0;
     
   end
   
   % Go through joint: i+ -> i-
-  [Tj(:,:,ib), Vj(:,ib), Aj(:,ib)] = forwardRNEA( ...
+  [ TJ(:,:,ib) , VJ(:,ib) , VdotJ(:,ib) ] = forwardRNEA( ...
       robot.Body{ib}.Joint ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  Tj(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, Tj(:,:,ib));
+  TJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, TJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
-  Tb(:,:,ib) = tformmul(Tp, Tj(:,:,ib));
+  T(:,:,ib) = tformmul(TP, TJ(:,:,ib));
   
   % Adjoint transformation: parent(i) -> i
-  Xj(:,:,ib) = Ad(tform2inv(Tj(:,:,ib)));
+  XJ(:,:,ib) = Ad(tform2inv(TJ(:,:,ib)));
   
   % Twists of body
-  Vb(:,ib) = Xj(:,:,ib) * Vp + ...
-            + Vj(:,ib);
+  V(:,ib) = XJ(:,:,ib) * VP + ...
+            + VJ(:,ib);
   
   % Twist velocities of body
-  Ab(:,ib) = Xj(:,:,ib) * Ap + ...
-            + ad(Vb(:,ib)) * Vj(:,ib) ...
-            + Aj(:,ib);
+  Vdot(:,ib) = XJ(:,:,ib) * VdotP + ...
+                + ad(V(:,ib)) * VJ(:,ib) ...
+                + VdotJ(:,ib);
   
   % Force transformation: 0 -> 1 -> ... -> parent(i) -> i
-  Xtree(:,:,ib) = Xp * Ad(Tj(:,:,ib));
+  Xtree(:,:,ib) = XP * Ad(TJ(:,:,ib));
   
   % Spatial inertia of body as seen from the joint
   X_IB = Ad(robot.Body{ib}.Joint.JointToBodyTransform);
   IB   = transpose(X_IB) * robot.Body{ib}.SpatialInertiaMatrix * X_IB;
   
   % Inertial forces on joint
-  F1(:,ib) = IB * Ab(:,ib) + ...
-          - permute( ...
-              ad(Vb(:,ib)) ...
-            , [2, 1, 3] ...
-          ) * ( IB * Vb(:,ib) ) + ...
-          - permute( ...
-              Xtree(:,:,ib) ...
-            , [2, 1, 3] ...
-          ) * fext(:,ib);
+  F1(:,ib) = IB * Vdot(:,ib) + ...
+              - permute( ...
+                  ad(V(:,ib)) ...
+                , [2, 1, 3] ...
+              ) * ( IB * V(:,ib) ) + ...
+              - permute( ...
+                  Xtree(:,:,ib) ...
+                , [2, 1, 3] ...
+              ) * fext(:,ib);
   
   %%%
   % Variation of kinematics
   %%%
   
   % Go through joint's variation: i -> parent(i)
-  [dTj(:,:,ib), dVj(:,:,ib), dAj(:,:,ib)] = tangentForwardRNEA( ...
+  [ dTJ(:,:,ib) , dVJ(:,:,ib) , dVdotJ(:,:,ib) ] = tangentForwardRNEA( ...
       robot.Body{ib}.Joint ...
     , {  q(a(1):a(2))   ,  qdot(b(1):b(2))   ,  qddot(b(1):b(2))   } ...
     , { vq(b(1):b(2),:) , vqdot(b(1):b(2),:) , vqddot(b(1):b(2),:) } ...
   );
   
   % Variation of adjoint transformation
-  dXj(:,:,:,ib) = pagemult(-ad(dTj(:,:,ib)), Xj(:,:,ib));
+  dXJ(:,:,:,ib) = pagemult(-ad(dTJ(:,:,ib)), XJ(:,:,ib));
   
   % Variation of transformation
-  dTb(:,:,ib) = Xj(:,:,ib) * dTp + ...
-                + dTj(:,:,ib);
+  dT(:,:,ib) = XJ(:,:,ib) * dTP + ...
+                + dTJ(:,:,ib);
   
   % Varation of twists of body
-  dVb(:,:,ib) = Xj(:,:,ib) * dVp + permute(pagemult(dXj(:,:,:,ib), Vp), [1, 3, 2]) + ...
-                + dVj(:,:,ib);
+  dV(:,:,ib) = XJ(:,:,ib) * dVP + permute(pagemult(dXJ(:,:,:,ib), VP), [1, 3, 2]) + ...
+                + dVJ(:,:,ib);
   
   % Variation of twist velocities of body
-  dAb(:,:,ib) = Xj(:,:,ib) * dAp + permute(pagemult(dXj(:,:,:,ib), Ap), [1, 3, 2]) + ...
-                - ad(Vj(:,ib)) * dVb(:,:,ib) + ad(Vb(:,ib)) * dVj(:,:,ib) + ...
-                + dAj(:,:,ib);
+  dVdot(:,:,ib) = XJ(:,:,ib) * dVdotP + permute(pagemult(dXJ(:,:,:,ib), VdotP), [1, 3, 2]) + ...
+                  - ad(VJ(:,ib)) * dV(:,:,ib) + ad(V(:,ib)) * dVJ(:,:,ib) + ...
+                  + dVdotJ(:,:,ib);
   
   % Varation of force transformation: 0 -> 1 -> ... -> parent(i) -> i
-  dXtree(:,:,:,ib) = pagemult(dXp, Ad(Tj(:,:,ib))) + pagemult(Xp * Ad(Tj(:,:,ib)), ad(dTj(:,:,ib)));
+  dXtree(:,:,:,ib) = pagemult(dXP, Ad(TJ(:,:,ib))) + pagemult(XP * Ad(TJ(:,:,ib)), ad(dTJ(:,:,ib)));
   
   % Variation of joint-applied forces
-  dF1(:,:,ib) = IB * dAb(:,:,ib) + ...
+  dF1(:,:,ib) = IB * dVdot(:,:,ib) + ...
                 - ( ...
-                  permute(pagemult(permute(ad(dVb(:,:,ib)), [2, 1, 3]), IB * Vb(:,ib) ), [1, 3, 2]) + ...
-                  + permute(ad(Vb(:,ib)), [2, 1, 3]) * IB * dVb(:,:,ib) ...
+                  permute(pagemult(permute(ad(dV(:,:,ib)), [2, 1, 3]), IB * V(:,ib) ), [1, 3, 2]) + ...
+                  + permute(ad(V(:,ib)), [2, 1, 3]) * IB * dV(:,:,ib) ...
                 ) + ...
                 - permute(pagemult(permute(dXtree(:,:,:,ib), [2, 1, 3]), fext(:,ib)), [1, 3, 2]);
   
@@ -234,18 +234,18 @@ for ib = nb:-1:1
   pid = robot.Parent(ib);
   
   % Project forces through the joint and its internal actuation
-  [F0(:,ib), tau(b(1):b(2))] = backwardRNEA( ...
+  [ F0(:,ib) , tau(b(1):b(2)) ] = backwardRNEA( ...
       robot.Body{ib}.Joint ...
-    , { Tb(:,:,ib)   , Vb(:,ib)        , Ab(:,ib)         } ...
+    , { T(:,:,ib)    , V(:,ib)         , Vdot(:,ib)       } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
     , F1(:,ib) ...
   );
-  [dF0(:,:,ib), dtau(b(1):b(2),:)] = tangentBackwardRNEA( ...
+  [ dF0(:,:,ib) , dtau(b(1):b(2),:) ] = tangentBackwardRNEA( ...
       robot.Body{ib}.Joint ...
-    , { Tb(:,:,ib)   , Vb(:,ib)        , Ab(:,ib)         } ...
+    , { T(:,:,ib)    , V(:,ib)         , Vdot(:,ib)       } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
     , F1(:,ib) ...
-    , { dTb(:,:,ib)     , dVb(:,:,ib)        , dAb(:,:,ib)         } ...
+    , { dT(:,:,ib)      , dV(:,:,ib)         , dVdot(:,:,ib)       } ...
     , { vq(b(1):b(2),:) , vqdot(b(1):b(2),:) , vqddot(b(1):b(2),:) } ...
     , dF1(:,:,ib) ...
   );
@@ -253,9 +253,8 @@ for ib = nb:-1:1
   % Apply forces onto parent if body has a parent
   if pid > 0
     % Transform forces of child joint's left side onto parent joint
-    X_pid   = permute(Ad(robot.Body{ib}.Joint.ParentToJointTransform), [2, 1, 3]);
-    
-     F1(:,pid)   =  F1(:,pid) + ...
+    X_pid        = permute(Ad(robot.Body{ib}.Joint.ParentToJointTransform), [2, 1, 3]);
+    F1(:,pid)    =  F1(:,pid) + ...
                     + X_pid *  F0(:,ib);
     dF1(:,:,pid) = dF1(:,:,pid) + ....
                     + X_pid * dF0(:,:,ib);
