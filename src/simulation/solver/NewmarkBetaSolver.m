@@ -33,6 +33,23 @@ classdef NewmarkBetaSolver < ImplicitSolver
   
   
   
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = NewmarkBetaSolver(varargin)
+      %% NEWMARKBETASOLVER
+      
+      
+      obj@ImplicitSolver();
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
   %% SETTERS
   methods
     
