@@ -30,7 +30,7 @@ function R = rotmzeros(n)%#codegen
 
 % ROTMZEROS()
 % ROTMZEROS(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % ROTMZEROS(___)
 % R = ROTMZEROS(___)
