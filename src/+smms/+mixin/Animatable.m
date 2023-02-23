@@ -94,12 +94,12 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
         
         % Update axes title
         cax.Title.String = fhTitle(t(it));
-        
-        % Update drawing
-        drawnow('limitrate');
       
         % Run update function
         opts.UpdateFcn(cax, t(it), rargs{:,it});
+        
+        % Update drawing
+        drawnow('limitrate');
         
         % Advance counter
         iframe = iframe + 1;
