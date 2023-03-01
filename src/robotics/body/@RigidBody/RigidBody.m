@@ -165,17 +165,6 @@ classdef RigidBody < smms.internal.Base ...
   
   
   
-    
-      
-      
-      
-      
-    end
-    
-  end
-  
-  
-  
   %% CONCRETE MIXIN METHODS
   methods ( Access = protected )
     
