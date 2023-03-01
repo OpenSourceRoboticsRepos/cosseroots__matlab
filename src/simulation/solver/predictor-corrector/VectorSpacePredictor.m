@@ -52,26 +52,6 @@ classdef VectorSpacePredictor < Predictor
       
     end
     
-    
-    function [uc, udotc, uddotc] = correctImpl(obj, up, udotp, uddotp, inc)
-      %% CORRECTIMPL
-      
-      
-      
-      % Extract parametrization of Newmark-Beta scheme from options structure
-      b = obj.Beta;
-      g = obj.Gamma;
-      h = obj.StepSize;
-      
-      bh = b * h;
-      
-      % Corrected solutions: positions, velocities, and accelerations
-      uc     = up     + inc;
-      udotc  = udotp  + inc * g / ( bh );
-      uddotc = uddotp + inc     / ( bh * h) ;
-      
-    end
-    
   end
   
 end
