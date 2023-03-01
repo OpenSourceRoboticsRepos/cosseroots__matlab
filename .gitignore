@@ -1,5 +1,8 @@
 resources/*
 local/*
+!local/.gitkeep
+data/*
+!data/.gitkeep
 
 *.jl.*.cov
 *.jl.cov
