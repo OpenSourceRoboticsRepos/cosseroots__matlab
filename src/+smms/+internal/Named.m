@@ -12,6 +12,22 @@ classdef Named < handle
   
   
   
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = Named()
+      %% NAMED
+      
+      
+      
+      obj@handle();
+      
+    end
+    
+  end
+  
+  
+  
   %% SETTERS
   methods
     
