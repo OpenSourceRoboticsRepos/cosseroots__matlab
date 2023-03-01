@@ -6,7 +6,7 @@ classdef ( Abstract ) VisualContainer < handle
   %% PUBLIC PROPERTIES
   properties
     
-    Visual (1, :)
+    Visual (1, :) = cell(1, 0)
     
   end
   
@@ -20,8 +20,14 @@ classdef ( Abstract ) VisualContainer < handle
       
       
       
-      if ~iscell(v)
-        v = {v};
+      % Default value if `V` is empty
+      if isempty(v)
+        v = cell(1, 0);
+      
+      % If `V` is not a cell, convert it to one
+      elseif ~iscell(v)
+        v = cell(v);
+        
       end
       
       obj.Visual = v;
