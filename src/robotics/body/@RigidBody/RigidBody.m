@@ -10,7 +10,7 @@ classdef RigidBody < smms.internal.Base ...
   properties
     
     % Joint attached to this body
-    Joint (1, 1)
+    Joint (1, :) = []
     
   end
   
@@ -23,7 +23,7 @@ classdef RigidBody < smms.internal.Base ...
     ExternalForces (1, :) cell = cell(1, 0)
     
     % Parent body of the body
-    Parent (1, 1)
+    Parent (1, :) = []
     
   end
   
