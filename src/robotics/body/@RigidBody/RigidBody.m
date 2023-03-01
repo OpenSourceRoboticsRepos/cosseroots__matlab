@@ -19,9 +19,6 @@ classdef RigidBody < smms.internal.Base ...
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
-    % Collection of external forces
-    ExternalForces (1, :) cell = cell(1, 0)
-    
     % Parent body of the body
     Parent (1, :) = []
     
@@ -168,91 +165,10 @@ classdef RigidBody < smms.internal.Base ...
   
   
   
-  %% DYNAMICS METHODS
-  methods ( Sealed ) 
     
-    function F = externalForces(obj, T)
-      %% EXTERNALFORCES
       
       
       
-      % Initialize forces
-      F = zeros(6, 1);
-      
-      % Get transformation of forces global -> body
-      X = transpose(Ad(T));
-      
-      % Loop over each external force
-      for ifext = 1:numel(obj.ExternalForces)
-        % Get external force objet
-        fext = obj.ExternalForces{ifext};
-        
-        % Get value of force
-        Fext = fext.Value;
-        
-        % Transform force into a local force
-        if ~fext.IsLocal
-          Fext = X * Fext;
-        end
-        
-        F = F + Fext;
-        
-      end
-      
-    end
-    
-    
-    function addExternalForceGlobal(obj, force)
-      %% ADDEXTERNALFORCEGLOBAL
-      
-      
-      
-      addExternalForce(obj, force, false);
-      
-    end
-    
-    
-    function addExternalForceLocal(obj, force)
-      %% ADDEXTERNALFORCELOCAL
-      
-      
-      
-      addExternalForce(obj, force, true);
-      
-    end
-    
-    
-    function addExternalForce(obj, force, islocal)
-      %% ADDEXTERNALFORCE
-      
-      
-      
-      % ADDEXTERNALFORCE(OBJ, FORCE)
-      if nargin < 3 || isempty(islocal)
-        islocal = false;
-      end
-      
-      % Add new external force to the cell array of forces
-      obj.ExternalForces = cat( ...
-          2 ...
-        , obj.ExternalForces ...
-        , { ...
-            struct( ...
-                'Value', padarray(force, 6 - size(force, 1), 0, 'pre') ...
-              , 'IsLocal', islocal ...
-            ) ...
-        } ...
-      );
-      
-    end
-    
-    
-    function clearExternalForces(obj)
-      %% CLEAREXTERNALFORCES
-      
-      
-      
-      obj.ExternalForces = cell(1, 0);
       
     end
     
@@ -325,14 +241,6 @@ classdef RigidBody < smms.internal.Base ...
     
     [tau, vtau] = tangentInverseDynamics(obj, g, eta, etadot, fext, vzeta, veta, vetadot, vfext)
     %% TANGENTINVERSEDYNAMICS
-    
-    
-    Fext = externalForce(obj, fext, g)
-    %% EXTERNALFORCE
-    
-    
-    vFext = tangentExternalForce(obj, fext, g, vzeta)
-    %% TANGENTEXTERNALFORCE
     
   end
   
