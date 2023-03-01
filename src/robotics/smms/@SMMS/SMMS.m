@@ -93,7 +93,7 @@ classdef SMMS < smms.internal.Base ...
       
       obj.Ground = Ground();
       
-      setProperties(obj, nargin, varargin{:}, 'Name');
+      setProperties(obj, nargin, varargin{:});
       
     end
     

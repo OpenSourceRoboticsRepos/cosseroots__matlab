@@ -20,7 +20,7 @@ classdef PrismaticJoint < FixedAxisJoint
       obj.PositionNumber = 1;
       obj.VelocityNumber = 1;
       
-      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
+      setProperties(obj, nargin, varargin{:});
       
     end
     
@@ -36,7 +36,7 @@ classdef PrismaticJoint < FixedAxisJoint
       
       
       
-      obj = PrismaticJoint(varargin{1}, [ 1.0 ; 0.0 ; 0.0 ], varargin{2:end});
+      obj = PrismaticJoint(varargin{:}, 'JointAxis', [ 1.0 ; 0.0 ; 0.0 ]);
       
     end
     
@@ -46,7 +46,7 @@ classdef PrismaticJoint < FixedAxisJoint
       
       
       
-      obj = PrismaticJoint(varargin{1}, [ 0.0 ; 2.0 ; 0.0 ], varargin{2:end});
+      obj = PrismaticJoint(varargin{:}, 'JointAxis', [ 0.0 ; 1.0 ; 0.0 ]);
       
     end
     
@@ -56,7 +56,7 @@ classdef PrismaticJoint < FixedAxisJoint
       
       
       
-      obj = PrismaticJoint(varargin{1}, [ 0.0 ; 0.0 ; 1.0 ], varargin{2:end});
+      obj = PrismaticJoint(varargin{:}, 'JointAxis', [ 0.0 ; 0.0 ; 1.0 ]);
       
     end
     

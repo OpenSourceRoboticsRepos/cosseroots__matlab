@@ -67,7 +67,7 @@ classdef RigidBody < smms.internal.Base ...
       obj@smms.internal.Named();
       obj@smms.internal.VisualContainer();
       
-      setProperties(obj, nargin, varargin{:}, 'Name');
+      setProperties(obj, nargin, varargin{:});
       
     end
     

@@ -19,7 +19,7 @@ classdef FixedJoint < RigidJoint
       obj.PositionNumber = 0;
       obj.VelocityNumber = 0;
       
-      setProperties(obj, nargin, varargin{:}, 'Name');
+      setProperties(obj, nargin, varargin{:});
       
     end
     

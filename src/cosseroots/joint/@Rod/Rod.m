@@ -107,7 +107,7 @@ classdef Rod < ElasticJoint
       obj.BasisFunction        = LegendrePolynomial(2);
       obj.SpatialInertiaMatrix = eye(6, 6);
       
-      setProperties(obj, nargin, varargin{:}, 'Name');
+      setProperties(obj, nargin, varargin{:});
       
     end
     

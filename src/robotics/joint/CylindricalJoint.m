@@ -24,7 +24,7 @@ classdef CylindricalJoint < FixedAxisJoint
       obj.PositionNumber = 2;
       obj.VelocityNumber = 2;
       
-      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
+      setProperties(obj, nargin, varargin{:});
       
     end
     
@@ -40,7 +40,7 @@ classdef CylindricalJoint < FixedAxisJoint
       
       
       
-      obj = CylindricalJoint(varargin{1}, [ 1.0 ; 0.0 ; 0.0 ], varargin{2:end});
+      obj = CylindricalJoint(varargin{:}, 'JointAxis', [ 1.0 ; 0.0 ; 0.0 ]);
       
     end
     
@@ -50,7 +50,7 @@ classdef CylindricalJoint < FixedAxisJoint
       
       
       
-      obj = CylindricalJoint(varargin{1}, [ 0.0 ; 2.0 ; 0.0 ], varargin{2:end});
+      obj = CylindricalJoint(varargin{:}, 'JointAxis', [ 0.0 ; 1.0 ; 0.0 ]);
       
     end
     
@@ -60,7 +60,7 @@ classdef CylindricalJoint < FixedAxisJoint
       
       
       
-      obj = CylindricalJoint(varargin{1}, [ 0.0 ; 0.0 ; 1.0 ], varargin{2:end});
+      obj = CylindricalJoint(varargin{:}, 'JointAxis', [ 0.0 ; 0.0 ; 1.0 ]);
       
     end
     

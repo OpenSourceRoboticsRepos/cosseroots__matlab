@@ -30,7 +30,7 @@ classdef HelicalJoint < FixedAxisJoint
       obj.VelocityNumber = 1;
       obj.Pitch          = 0.1;
       
-      setProperties(obj, nargin, varargin{:}, 'Name', 'JointAxis');
+      setProperties(obj, nargin, varargin{:});
       
     end
     
@@ -46,7 +46,7 @@ classdef HelicalJoint < FixedAxisJoint
       
       
       
-      obj = HelicalJoint(varargin{1}, [ 1.0 ; 0.0 ; 0.0 ], varargin{2:end});
+      obj = HelicalJoint(varargin{:}, 'JointAxis', [ 1.0 ; 0.0 ; 0.0 ]);
       
     end
     
@@ -56,7 +56,7 @@ classdef HelicalJoint < FixedAxisJoint
       
       
       
-      obj = HelicalJoint(varargin{1}, [ 0.0 ; 2.0 ; 0.0 ], varargin{2:end});
+      obj = HelicalJoint(varargin{:}, 'JointAxis', [ 0.0 ; 1.0 ; 0.0 ]);
       
     end
     
@@ -66,7 +66,7 @@ classdef HelicalJoint < FixedAxisJoint
       
       
       
-      obj = HelicalJoint(varargin{1}, [ 0.0 ; 0.0 ; 1.0 ], varargin{2:end});
+      obj = HelicalJoint(varargin{:}, 'JointAxis', [ 0.0 ; 0.0 ; 1.0 ]);
       
     end
     

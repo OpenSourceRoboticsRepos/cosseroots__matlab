@@ -18,7 +18,7 @@ classdef SphericalJoint < RigidJoint
       obj.PositionNumber = 4;
       obj.VelocityNumber = 3;
       
-      setProperties(obj, nargin, varargin{:}, 'Name');
+      setProperties(obj, nargin, varargin{:});
       
     end
     
