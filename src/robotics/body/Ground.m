@@ -34,7 +34,7 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
       obj@smms.internal.Base();
       obj@smms.internal.Named();
       
-      obj.Name = 'ground';
+      obj.Name = 'Ground';
       
       setProperties(obj, nargin, varargin{:});
       
