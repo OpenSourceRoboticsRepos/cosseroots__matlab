@@ -85,6 +85,10 @@ classdef ( Sealed ) SMMSFactory < handle
       %% NPENDULUM
       
       
+      % NPENDULUM()
+      if nargin < 1 || isempty(nb)
+        nb = 1;
+      end
       
       % Create system
       rbt = SMMS('Name', sprintf('Pendulum%d', nb));
