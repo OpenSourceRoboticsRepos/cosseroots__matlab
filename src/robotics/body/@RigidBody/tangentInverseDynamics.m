@@ -87,25 +87,25 @@ end
 %% Algorithm
 
 % Transformation from world to body coordinates.
-Tab = tpar2tform(T);
+Tb = tpar2tform(T);
 
 % Local variables
 M = obj.SpatialInertiaMatrix;
 
 % Adjoint of transformation from A frame to B frame
-AdTab = Ad(Tab);
+Xb = Ad(Tb);
 
 % Project variation of external forces expressed in base coordinates to body
 % coordinates
-vFext = pagemult(permute(AdTab, [2, 1, 3]), vfext) + ... % Varation of external force
+vFext = pagemult(permute(Xb, [2, 1, 3]), vfext) + ... % Varation of external force
         ... % Variation of transformation of external force into body frame
-        ... % ad(vzeta)^T * Ad(Tab)^T * fext => ad(vzeta)^0T * v => -adt(v)^T * vzeta
+        ... % ad(vzeta)^T * Ad(Tb)^T * fext => ad(vzeta)^T * v => -adt(v)^T * vzeta
         + pagemult( ...
             permute( ...
                 adt( ...
                     permute( ...
                         pagemult( ...
-                            permute(Ad(Tab), [2, 1, 3]) ...
+                            permute(Xb, [2, 1, 3]) ...
                           , permute(fext, [1, 3, 2]) ...
                         ) ...
                       , [1, 3, 2] ...
@@ -117,7 +117,7 @@ vFext = pagemult(permute(AdTab, [2, 1, 3]), vfext) + ... % Varation of external 
           );
 
 % Project external forces from base coordinates to body coordinates
-Fext = permute(pagemult(permute(Ad(g), [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
+Fext = permute(pagemult(permute(Xb, [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
 
 % Needed actuation
 tau = M * etadot + ...

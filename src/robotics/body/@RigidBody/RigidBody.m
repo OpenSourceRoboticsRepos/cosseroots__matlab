@@ -219,6 +219,7 @@ classdef RigidBody < smms.internal.Base ...
       %% STYLEIMPL
       
       
+      
       % Loop over all visual shapes
       for is = 1:numel(obj.Visual)
         % Style visual shape
