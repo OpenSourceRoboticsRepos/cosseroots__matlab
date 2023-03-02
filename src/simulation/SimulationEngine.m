@@ -47,6 +47,9 @@ classdef SimulationEngine < matlab.System ...
     % Current time step
     Counter
     
+    % Flag whether forward-in-time solver requests to stop simulation or not
+    SolverStop (1, 1) logical = false
+    
     % Size of data chunks to append to Q, QDOT, QDDOT when data limit is reached
     ChunkSize (1, 1) double
     
@@ -327,6 +330,9 @@ classdef SimulationEngine < matlab.System ...
       obj.Counter = 1;
       cnt = obj.Counter;
       
+      % Set Solver flag
+      obj.SolverStop = false;
+      
       % Get initial values
       u0     = obj.Q0;
       u0dot  = obj.Q0dot;
@@ -401,7 +407,11 @@ classdef SimulationEngine < matlab.System ...
       Qad  = step(obj.Actuation, t, q, qdot);
       
       % Step the engine with the configured time step size
-      [obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn)] = step(obj.Solver, q, qdot, qddot, fext, Qad);
+      [ ...
+          obj.SolverStop ...
+        , obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn) ...
+      ] = step(obj.Solver, q, qdot, qddot, fext, Qad);
+      
       obj.Time_(cntn) = t;
       obj.ExternalForces_(:,:,cnt) = fext;
       obj.ActuationForces_(:,cnt) = Qad;
@@ -475,7 +485,7 @@ classdef SimulationEngine < matlab.System ...
       %% ISDONEIMPL
       
       
-      f = obj.MaxTimeStep < obj.Counter;
+      f = obj.MaxTimeStep < obj.Counter || obj.SolverStop == true;
       
     end
     

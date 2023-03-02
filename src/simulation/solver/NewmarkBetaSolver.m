@@ -145,15 +145,12 @@ classdef NewmarkBetaSolver < ImplicitSolver
     end
     
     
-    function [un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, Fext, Qad)
+    function [flag, un, udotn, uddotn] = stepImpl(obj, u, udot, uddot, Fext, Qad)
       %% TIMESTEMPIMPL
       
       
       % Variables of Newton-Raphson solver
       iteration = uint32(0);
-      
-      % Flag why solver has stopped moving
-      flag = [];
       
       % Increment of Newmark-Beta step
       inc_k = 0 .* uddot;
@@ -173,7 +170,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
         inc_k = -lsqminnorm(jac, fval);
         
         % Check if a root has been found
-        [converged, flag] = isConverged(obj, iteration, fval, inc_k, jac);
+        [converged, exitflag] = isConverged(obj, iteration, fval, inc_k, jac);
         
         % If the system has converged, we break out of this loop
         if converged
@@ -193,10 +190,8 @@ classdef NewmarkBetaSolver < ImplicitSolver
       % Stop timer
       elt = toc(tstart);
       
-      % Throw an error if the Newton-Raphson did not converge
-      if flag == 3
-        throw(MException('COSSEROOTS:NewmarkBetaSolver:FailedToConverge', 'Failed to converge with residual %.5f.', norm(fval)));
-      end
+      % Set return flag for solver whether to continue or not
+      flag = exitflag <= 0;
       
       % And return the newly calculated value
       un     = un_k;
@@ -205,7 +200,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
       % Store statistics
       obj.Statistics_.iteration = iteration;
-      obj.Statistics_.flag = flag;
+      obj.Statistics_.flag = exitflag;
       obj.Statistics_.residual = fval;
       obj.Statistics_.time = elt;
       
@@ -225,7 +220,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       % Residual too small
       if norm(res, Inf) <= obj.FunctionTolerance
         tf = true;
-        flag = 1;
+        flag = 3;
         
       % Step size too small
       elseif norm(stp, Inf) <= obj.StepTolerance
@@ -235,7 +230,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
       % Number of iterations exceeded
       elseif kiter >= obj.MaxIterations
         tf = true;
-        flag = 3;
+        flag = 0;
         
       end
       
