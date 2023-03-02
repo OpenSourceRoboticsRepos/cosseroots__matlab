@@ -90,7 +90,7 @@ classdef PIDControl < matlab.System ...
       release(obj);
       
       if ~isclose(ti, 0)
-        ki = obj.Kp / ti;
+        ki = obj.Kp ./ ti;
         
       else
         ki = 0;
@@ -126,7 +126,7 @@ classdef PIDControl < matlab.System ...
       
       
       if ~isclose(obj.Ki, 0)
-        ti = obj.Kp / obj.Ki;
+        ti = obj.Kp ./ obj.Ki;
         
       else
         ti = 0;
@@ -143,7 +143,7 @@ classdef PIDControl < matlab.System ...
       
       
       
-      v = obj.Kd / obj.Kp;
+      v = obj.Kd ./ obj.Kp;
       
     end
     
@@ -218,9 +218,9 @@ classdef PIDControl < matlab.System ...
       end
       
       % Calculate PID output
-      v = ( Kp_ + Ki_ * Ts_ / 2 + Kd_ / Ts_ )        .* eb(:,1) + ...
-          + ( -Kp_ + Ki_ * Ts_ / 2 - 2 * Kd_ / Ts_ ) .* eb(:,2) + ...
-          + Kd_ / Ts_                                .* eb(:,3) + ...
+      v = ( Kp_ + Ki_ * Ts_ ./ 2 + Kd_ ./ Ts_ )        .* eb(:,1) + ...
+          + ( -Kp_ + Ki_ * Ts_ ./ 2 - 2 * Kd_ ./ Ts_ ) .* eb(:,2) + ...
+          + Kd_ ./ Ts_                                 .* eb(:,3) + ...
           + obj.OutputHistory(:,cnt);
       
       % And store current output as previous output
