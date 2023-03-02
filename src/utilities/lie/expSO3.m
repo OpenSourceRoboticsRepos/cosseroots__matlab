@@ -1,4 +1,4 @@
-function R = expSO3(v)%#codegen
+function R = expSO3(w)%#codegen
 %% EXPSO3 Exponential map of vector in SO3
 %
 % R = EXPSO3(V) calculates the exponential  map of vector V in SO3.
@@ -27,7 +27,7 @@ function R = expSO3(v)%#codegen
 
 %% Parse arguments
 
-% EXPSO3(V)
+% EXPSO3(W)
 narginchk(1, 1);
 
 % EXPSO3(___)
@@ -39,22 +39,22 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Count vectors
-nv = size(v, 2);
+nw = size(w, 2);
 
 % Obtain their ceil brackets
-[a, b] = abbracket(v);
+[a, b] = abbracket(w);
 
 % Shift A and B into the right shape for multiplication
 a = repmat(permute(a, [1, 3, 2]), 3, 3, 1);
 b = repmat(permute(b, [1, 3, 2]), 3, 3, 1);
 
 % Obtain skew symmetric matrices
-vskew = vec2skew(v);
+wskew = vec2skew(w);
 
 % And all matrices
-R = repmat(eye(3, 3), 1, 1, nv) + ...
-    + a .* vskew + ...
-    + ( b ./ 2 ) .* pagemult(vskew, vskew);
+R = repmat(eye(3, 3), 1, 1, nw) + ...
+    + a .* wskew + ...
+    + ( b ./ 2 ) .* pagemult(wskew, wskew);
 
 
 end

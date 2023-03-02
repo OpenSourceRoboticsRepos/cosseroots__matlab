@@ -1,9 +1,9 @@
-function v = logSO3(R, stol)%#codegen
+function w = logSO3(R, stol)%#codegen
 %% LOGSO3
 %
-% V = LOGSO3(R)
+% W = LOGSO3(R)
 %
-% V = LOGSO3(R, STOL)
+% W = LOGSO3(R, STOL)
 %
 % Inputs:
 %
@@ -58,10 +58,10 @@ tr = permute(R(1,1,:) + R(2,2,:) + R(3,3,:), [1, 3, 2]);
 theta = acos( ( tr - 1 ) ./ 2 );
 
 % Rotation vector associated with rotation matrix
-v = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(R - permute(R, [2, 1, 3]));
+w = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(R - permute(R, [2, 1, 3]));
 
 % Set singular rotation vectors to 0
-v(:,isclose(theta, 0, stol)) = 0;
+w(:,isclose(theta, 0, stol)) = 0;
 
 
 end
