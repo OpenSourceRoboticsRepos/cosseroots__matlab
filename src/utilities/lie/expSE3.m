@@ -65,7 +65,7 @@ nv = size(V, 2);
 % Build matrices
 T = zeros(4, 4, nv);
 T(1:3,1:3,:) = expSO3(v);
-T(1:3,4,:)   = pagemult(permute(tSO3(v, stol), [2, 1, 3]), permute(d, [1, 3, 2]));
+T(1:3,4,:)   = pagemult(VSO3(v, stol), permute(d, [1, 3, 2]));
 T(4,4,:)     = ones(1, 1, nv);
 
 

@@ -64,7 +64,7 @@ t = logSO3(R, stol);
 % Build output
 y = zeros(6, nv);
 y(1:3,:) = t;
-y(4:6,:) = permute(pagemult(permute(tSO3(t), [2, 1, 3]), permute(p, [1, 3, 2])), [1, 3, 2]);
+y(4:6,:) = pagemult(VinvSO3(t) , permute(p, [1, 3, 2]));
 
 
 end

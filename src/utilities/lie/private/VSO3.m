@@ -1,9 +1,9 @@
-function R = tSO3(v, stol)%#codegen
-%% TSO3
+function R = VSO3(v, stol)%#codegen
+%% VSO3
 %
-% R = TSO3(V)
+% R = VSO3(V)
 %
-% R = TSO3(V, STOL)
+% R = VSO3(V, STOL)
 %
 % Inputs:
 %
@@ -34,15 +34,15 @@ function R = tSO3(v, stol)%#codegen
 
 %% Parse arguments
 
-% TSO3(V)
-% TSO3(V, STOL)
+% VSO3(V)
+% VSO3(V, STOL)
 narginchk(1, 2);
 
-% TSO3(___)
-% A = TSO3(___)
+% VSO3(___)
+% A = VSO3(___)
 nargoutchk(0, 1);
 
-% TSO3(V)
+% VSO3(V)
 if nargin < 2 || isempty(stol)
   stol = 1e-6;
 end
@@ -61,7 +61,7 @@ vn = vecnorm(v, 2, 1);
 vn2 = vn .^ 2;
 
 % Coefficients on pages
-c1 = permute(-b / 2, [1, 3, 2]);
+c1 = permute(b / 2, [1, 3, 2]);
 c2 = permute(( 1 - a ) ./ vn2, [1, 3, 2]);
 
 % Find singular i.e., close-to-zero vector norms
