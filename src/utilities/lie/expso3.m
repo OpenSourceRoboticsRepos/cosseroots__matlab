@@ -1,7 +1,7 @@
-function R = expSO3(w)%#codegen
-%% EXPSO3 Exponential map of vector in SO3
+function R = expso3(w)%#codegen
+%% EXPSO3 Exponential map of vector in so(3)
 %
-% R = EXPSO3(V) calculates the exponential  map of vector V in SO3.
+% R = EXPSO3(V) calculates the exponential  map of vector V in so(3).
 %
 % Inputs:
 %

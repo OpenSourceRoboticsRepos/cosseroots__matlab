@@ -123,7 +123,7 @@ classdef SO3R3Predictor < Predictor
       [T_n, O_n, Odot_n] = step(obj.VSPredictor, T_p, O_p, Odot_p);
       
       % Corrected rotation matrix and its associated quaternion
-      R_n  = R_p * expSO3(T_n);
+      R_n  = R_p * expso3(T_n);
       Q_n  = rotm2quat(R_n);
       
       % Convert body-frame velocities, accelerations into world-frame quantities

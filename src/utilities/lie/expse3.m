@@ -1,21 +1,21 @@
-function T = expSE3(V, stol)%#codegen
-%% EXPSE3 exponential mapping of a vector on SE3
+function T = expse3(V, stol)%#codegen
+%% EXPSE3 exponential mapping of a vector on se(3)
 %
-% T = EXPSE3(V) calculates the exponential mapping of vector V in IR^6.
+% T = EXPSE3(V) calculates the exponential mapping of vector V in se(3)
 %
 % T = EXPSE3(V STOL) uses singularity tolerance STOL to determine values of
 % vector V being singular i.e., of close-to-zero norm.
 %
 % Inputs:
 %
-%   V                       6xN array of vectors in IR^6.
+%   V                       6xN array of vectors in se(3)
 %
 %   STOL                    Scalar value for singularity tolerance.
 %                           Default: 1e-6
 %
 % Outputs:
 %
-%   T                       4x4xN array of exponential mappings.
+%   T                       4x4xN array of exponential mappings in SE(3)
 %
 % See also:
 %   LOGSE3 LOGSO3 EXPSO3
@@ -64,7 +64,7 @@ nv = size(V, 2);
 
 % Build matrices
 T = zeros(4, 4, nv);
-T(1:3,1:3,:) = expSO3(v);
+T(1:3,1:3,:) = expso3(v);
 T(1:3,4,:)   = pagemult(VSO3(v, stol), permute(d, [1, 3, 2]));
 T(4,4,:)     = ones(1, 1, nv);
 
