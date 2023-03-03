@@ -80,7 +80,7 @@ A_skew = vec2skew(Vdot + permute(pagemult(O_skew, permute(V, [1, 3, 2])), [1, 3,
 % Get rotation vector
 Th  = nu([1,2,3],:);
 % And its associated rotation matrix
-TTh = tSO3(Th);
+TTh = jacexpso3(Th);
 
 % Jacobian of position mapping
 jg = zeros(6, 6, nn);

@@ -1,9 +1,9 @@
-function y = tSE3(v, d, stol)%#codegen
-%% TSE3
+function y = jacexpse3(v, d, stol)%#codegen
+%% JACEXPSE3
 %
-% M = TSE3(V, D)
+% M = JACEXPSE3(V, D)
 %
-% M = TSE3(V, D, STOL)
+% M = JACEXPSE3(V, D, STOL)
 %
 % Inputs:
 %
@@ -40,15 +40,15 @@ function y = tSE3(v, d, stol)%#codegen
 
 %% Parse arguments
 
-% TSE3(V, D)
-% TSE3(V, D, STOL)
+% JACEXPSE3(V, D)
+% JACEXPSE3(V, D, STOL)
 narginchk(2, 3);
 
-% TSE3(___)
-% A = TSE3(___)
+% JACEXPSE3(___)
+% A = JACEXPSE3(___)
 nargoutchk(0, 1);
 
-% TSE3(V, D)
+% JACEXPSE3(V, D)
 if nargin < 3 || isempty(stol)
   stol = 1e-6;
 end
@@ -91,7 +91,7 @@ c(:,:,indsing) = 0;
 % Then calculate all matrices
 tc = tb + c;
 
-tso3_v = tso3(v);
+tso3_v = jacexpso3(v);
 
 % Build output
 y = zeros(6, 6, nv);
