@@ -1,6 +1,11 @@
 classdef PIDControl < matlab.System ...
     & smms.system.mixin.ExecTime
-  %% PIDCONTROL
+  %% PIDCONTROL Time-discrete PID controller
+  %
+  % OBJ = PIDCONTROL() creates a P-controller object in a discrete-time
+  % environment.
+  %
+  % PIDCONTROL(Name, Value) allows setting different properties
   
   
   
@@ -18,6 +23,9 @@ classdef PIDControl < matlab.System ...
     
     % Sampling rate
     Ts (:, 1) double = 5 * 1e-3
+    
+    % Width of filter window
+    N = 5;
     
   end
   
@@ -42,6 +50,33 @@ classdef PIDControl < matlab.System ...
     % History of all outputs
     OutputHistory
     
+    A1
+    A2
+    A3
+    
+    A1d
+    A2d
+    A3d
+    
+    FD0
+    FD1
+    
+    D0
+    D1
+    
+    Tau
+    Alpha
+    
+  end
+  
+  
+  properties ( DiscreteState )
+    
+    % Array of error backtracking for PID components
+    ErrorBacktrack
+    % Array of output backtracking for PID components
+    OutputBacktrack
+    
   end
   
   
@@ -49,11 +84,8 @@ classdef PIDControl < matlab.System ...
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
     
-    % Array of error backtracking for PID components
-    ErrorBacktrack
-    
-    % Step counter
-    Counter
+    % Counter object
+    Index = Counter()
     
     % Dimension of input/output
     Dimension
@@ -68,10 +100,7 @@ classdef PIDControl < matlab.System ...
     function obj = PIDControl(varargin)
       %% PIDCONTROL
       
-      
-      % Sample time: 100 ms
-      obj.ExecutionTime = 100 * 1e-3;
-      
+            
       setProperties(obj, nargin, varargin{:});
       
     end
@@ -89,13 +118,8 @@ classdef PIDControl < matlab.System ...
       
       release(obj);
       
-      if ~isclose(ti, 0)
-        ki = obj.Kp ./ ti;
-        
-      else
-        ki = 0;
-        
-      end
+      ki = obj.Kp ./ ti;
+      ki(isclose(ti, 0)) = 0;
       
       obj.Ki = ki;
       
@@ -104,7 +128,6 @@ classdef PIDControl < matlab.System ...
     
     function set.Td(obj, td)
       %% SET.TD
-      
       
       
       release(obj);
@@ -125,13 +148,8 @@ classdef PIDControl < matlab.System ...
       
       
       
-      if ~isclose(obj.Ki, 0)
-        ti = obj.Kp ./ obj.Ki;
-        
-      else
-        ti = 0;
-        
-      end
+      ti = obj.Kp ./ obj.Ki;
+      ti(isclose(obj.Ki, 0)) = 0;
       
       v = ti;
       
@@ -151,21 +169,6 @@ classdef PIDControl < matlab.System ...
   
   
   
-  %% PUBLIC ACCESSOR METHODS
-  methods
-    
-    function v = outputHistory(obj)
-      %% OUTPUTHISTORY
-      
-      
-      v = obj.OutputHistory(:,1:obj.Counter);
-      
-    end
-    
-  end
-  
-  
-  
   %% CONCRETE IMPLEMENTATION METHODS
   methods ( Access = protected )
     
@@ -176,9 +179,24 @@ classdef PIDControl < matlab.System ...
       ne = numel(e);
       obj.Dimension = ne;
       
-      obj.Counter = 1;
-      obj.ErrorBacktrack = zeros(ne, 3);
-      obj.OutputHistory  = zeros(ne, 100);
+      obj.Index = Counter();
+      
+      kp = obj.Kp;
+      kd = obj.Kd;
+      ki = obj.Ki;
+      ts = obj.Ts;
+      
+      obj.A1 =  kp + ki .* ts;
+      obj.A2 = -kp;
+      
+      obj.A1d =         kd ./ ts;
+      obj.A2d = -2.0 .* kd ./ ts;
+      obj.A3d =         kd ./ ts;
+      
+      n         = obj.N;
+      obj.Tau   = kd ./ ( kp .* n );
+      obj.Alpha = ts ./ ( 2 .* obj.Tau );
+      obj.Alpha( isnan(obj.Alpha) | isinf(obj.Alpha) ) = 0;
       
     end
     
@@ -189,9 +207,15 @@ classdef PIDControl < matlab.System ...
       
       ne = obj.Dimension;
       
-      obj.Counter = 1;
+      reset(obj.Index);
+      
       obj.ErrorBacktrack = zeros(ne, 3);
+      obj.OutputBacktrack = zeros(ne, 1);
       obj.OutputHistory  = zeros(ne, 100);
+      obj.FD0 = zeros(ne, 1);
+      obj.FD1 = zeros(ne, 1);
+      obj.D0 = zeros(ne, 1);
+      obj.D1 = zeros(ne, 1);
       
     end
     
@@ -200,35 +224,36 @@ classdef PIDControl < matlab.System ...
       %% STEPIMPL
       
       
-      % Quicker access to object variables
-      Kp_ = obj.Kp;
-      Ki_ = obj.Ki;
-      Kd_ = obj.Kd;
-      Ts_ = obj.Ts;
+      alpha = obj.Alpha;
       
-      % Get backtracking of error to perform integral part
+      a1 = obj.A1;
+      a2 = obj.A2;
+      
+      a1d = obj.A1d;
+      a2d = obj.A2d;
+      a3d = obj.A3d;
+      
+      % Build array of current and previous two backtracked errors
       eb = [ e , obj.ErrorBacktrack(:,[1,2]) ];
       
-      % Counter
-      cnt = obj.Counter;
+      obj.D1 = obj.D0;
+      obj.D0 = a1d .* eb(:,1) + a2d .* eb(:,2) + a3d .* eb(:,3);
+      obj.FD1 = obj.FD0;
+      obj.FD0 = ( alpha ./ ( alpha + 1 ) ) .* ( obj.D0 + obj.D1 ) - ( ( alpha - 1 ) ./ ( alpha + 1 ) ) .* obj.FD1;
       
-      % Ensure internal storage is of the right size
-      if size(obj.OutputHistory, 2) <= cnt
-        obj.OutputHistory = [ obj.OutputHistory , zeros(obj.Dimension, 100) ];
-      end
+      % Full command
+      v = obj.OutputBacktrack + ...
+          ... % Part of current error e(tk)
+          + a1 .* eb(:,1) + ...
+          ... % Part of previous error e(tk - 1)
+          + a2 .* eb(:,2) + ...
+          ... % Part of derivative of error
+          + obj.FD0;
       
-      % Calculate PID output
-      v = ( Kp_ + Ki_ * Ts_ ./ 2 + Kd_ ./ Ts_ )        .* eb(:,1) + ...
-          + ( -Kp_ + Ki_ * Ts_ ./ 2 - 2 * Kd_ ./ Ts_ ) .* eb(:,2) + ...
-          + Kd_ ./ Ts_                                 .* eb(:,3) + ...
-          + obj.OutputHistory(:,cnt);
-      
-      % And store current output as previous output
-      obj.OutputHistory(:,cnt+1) = v;
+      % Store output history
+      obj.OutputBacktrack = v;
+      % Store error backtracking
       obj.ErrorBacktrack = eb;
-      
-      % Increase step counter
-      obj.Counter = cnt + 1;
       
     end
     
