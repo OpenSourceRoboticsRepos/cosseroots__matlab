@@ -102,8 +102,8 @@ U = hslice(v, 1, 4:6);
 
 % And create skew-symmetrix matrix of a 6xN vectors
 s = zeros(4, 4, nv);
-s(1:3,1:3,:) = vec2skew(W);
-s(1:3,4,:) = permute(U, [1, 3, 2]);
+s(1:3,1:3,:) = vec2skew_3d(W);
+s(1:3,4,:)   = permute(U, [1, 3, 2]);
 
 
 end
