@@ -1,54 +1,70 @@
-classdef SignalTracker < matlab.System
+classdef SignalTracker < matlab.System ...
+  & smms.internal.InternalAccess
   %% SIGNALTRACKER
   
   
   
-  %% CONSTANT PROPERTIES
+  %% DEPENDENT PUBLIC PROPERTIES
   properties ( Nontunable )
     
-    Name      (1,:) char = 'UNNAMED'
-    
-    ChunkSize (1,1) double {mustBePositive,mustBeFinite} = 100
+    % Chunk size used to pre-allocate memory when the internal storage limit is
+    % reached.
+    % Default value of -1 calculates the chunk size automatically based on the
+    % number of signals and each signals length
+    ChunkSize   (1,1) double = -1
     
   end
   
   
   
   %% DEPENDENT PUBLIC PROPERTIES
-  properties ( Dependent , SetAccess = protected )
+  properties ( Dependent , Nontunable )
     
-    Signal
-    
-  end
-  
-  
-  
-  %% CONSTANT INTERNAL PROPERTIES
-  properties ( Nontunable , Access = protected )
-    
-    Index
+    % Name of the signal(s) being traced
+    Name
     
   end
   
   
   
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  %% READ-ONLY PUBLIC PROPERTIES
+  properties ( Dependent , SetAccess = {?matlab.System, ?smms.internal.InternalAccess} )
     
-    % Array that stores the actual data
+    % Data for each signal
     Data
     
-    % Size of the incoming data
-    Size
+  end
+  
+  
+  
+  %% INTERNAL NONTUNABLE PROPERTIES
+  properties ( Nontunable , Access = {?smms.internal.InternalAccess} )
     
-    % Number of elements of the incoming data
-    Numel
+    % Internal name storage
+    Name_
     
-    % Data type of signal data
-    DataType
+    % Internal data storage
+    Data_
     
-    % Maximum number of samples we can currecntly hold
-    MaxSamples
+    % Size of each incoming signal. Used for reshaping the output when
+    % `OBJ.DATA` is being requested
+    Size        (1,:) cell
+    
+    % Number of elements of each signal
+    Numel       (:,1) double
+    
+    % Data type of each signal.
+    DataType    (1,:) cell
+    
+    % Current size of how many sampels can fit
+    MaxSamples  (1,1) double
+    
+    % Number of signals
+    NumSignal   (1,1) double
+    
+    % Index counter object to retrieve the right column inside `OBJ.DATA_` when
+    % `STEP` is being called
+    CurrentIndex
     
   end
   
@@ -72,13 +88,54 @@ classdef SignalTracker < matlab.System
   %% GETTERS
   methods
     
-    function v = get.Signal(obj)
-      %% GET.SIGNAL
+    function v = get.Data(obj)
+      %% GET.DATA
       
       
-      ind = output(obj.Index);
-      sz = num2cell(obj.Size(obj.Size > 1));
-      v = reshape(obj.Data(:,1:ind), sz{:}, ind);
+      % If object not set up, return nothing
+      if isempty(obj.CurrentIndex)
+        v = [];
+        return
+      end
+      
+      % Number of signals
+      nsig = obj.NumSignal;
+      
+      % Create output
+      v = cell(1, nsig);
+      
+      % Get index of current i.e., last sample
+      ind = output(obj.CurrentIndex);
+      
+      % Loop over each signal
+      for isig = 1:nsig
+        % Get final size to reshape to
+%         sz = [ obj.Size{isig}(obj.Size{isig} > 1) , ind ];
+        sz = obj.Size{isig};
+        % Reshape such that the last dimension will be the time dimension
+        v{isig} = reshape(obj.Data_{isig}(:,1:ind), [ sz(sz > 1) , ind ]);
+        
+      end
+      
+      % If one signal, just return its data
+      if nsig == 1
+        v = v{1};
+      end
+      
+    end
+    
+    
+    function v = get.Name(obj)
+      %% GET.NAME
+      
+      
+      % Get cell array of names
+      v = obj.Name_;
+      
+      % If one signal, return its name only
+      if obj.NumSignal == 1
+        v = v{1};
+      end
       
     end
     
@@ -86,21 +143,61 @@ classdef SignalTracker < matlab.System
   
   
   
-  %% CONCRETE SYSTEM METHODS
+  %% SETTERS
+  methods
+    
+    function set.Name(obj, v)
+      %% SET.Name
+      
+      
+      % If a single name is given, we will make it a cell array for consistency
+      if ~iscell(v)
+        v = { v };
+      end
+      
+      % Store
+      obj.Name_ = v;
+      
+    end
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
   methods ( Access = protected )
     
-    function setupImpl(obj, d)
+    function setupImpl(obj, varargin)
       %% SETUPIMPL
       
       
-      % Type of data for better allocation
-      obj.DataType = class(d);
-      % Size and number of elements in data for reconstruction of original data
-      obj.Size  = size(d);
-      obj.Numel = prod(obj.Size);
+      sigs = varargin;
+      nsigs = numel(sigs);
+      obj.NumSignal = nsigs;
+      
+      obj.DataType = cell(1, nsigs);
+      obj.Numel    = zeros(nsigs, 1);
+      obj.Size     = cell(1, nsigs);
+      obj.Data_    = cell(1, nsigs);
+      
+      for isig = 1:nsigs
+        % Get signal
+        sig = sigs{isig};
+        % Type of data for better allocation
+        obj.DataType{isig} = class(sig);
+        % Size and number of elements in data for reconstruction of original data
+        obj.Size{isig}  = size(sig);
+        obj.Numel(isig) = numel(sig);
+        
+      end
+      
+      % Set chunk size if it is not user-provided
+      if obj.ChunkSize == -1
+        obj.ChunkSize = max(500, obj.NumSignal * sum(obj.Numel));
+      end
       
       % Counter to keep track of the index we are looking at
-      obj.Index = Counter();
+      obj.CurrentIndex = Counter();
       
     end
     
@@ -109,43 +206,55 @@ classdef SignalTracker < matlab.System
       %% RESETIMPL
       
       
-      % Pre-populate an array of appropriate size
-      obj.Data     = zeros([ obj.Numel , obj.ChunkSize ], obj.DataType);
-      
-      % Number of how much data we can currently store
-      obj.MaxSamples = size(obj.Data, 2);
+      for isig = 1:obj.NumSignal
+        % Pre-populate an array of appropriate size
+        obj.Data_{isig}     = zeros([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig});
+
+%         % Number of how much data we can currently store
+%         obj.MaxSamples{isig} = size(obj.Data{isig}, 2);
+      end
+      obj.MaxSamples = size(obj.Data_{isig}, 2);
       
       % Reset index counter as well
-      reset(obj.Index);
+      reset(obj.CurrentIndex);
       
     end
     
     
-    function stepImpl(obj, d)
+    function stepImpl(obj, varargin)
       %% STEPIMPL
       
       
       % Step the index counter
-      step(obj.Index);
+      step(obj.CurrentIndex);
       % Get index counter to know which entry we are adding data to
-      ind = output(obj.Index);
+      ind = output(obj.CurrentIndex);
       % Grow our data field in case it's needed
-      grow(obj);
+      resizeImpl(obj);
+      
+      % Get all signals
+      sig = varargin;
+      
       % Store data
-      obj.Data(:,ind) = d(:);
+      for isig = 1:obj.NumSignal
+        obj.Data_{isig}(:,ind) = reshape(sig{isig}, [], 1);
+      end
       
     end
     
     
-    function grow(obj)
-      %% GROW
+    function resizeImpl(obj)
+      %% RESIZEIMPL
       
       
       % If the index of the current column we are looking at is outside the data
       % range
-      if output(obj.Index) >= obj.MaxSamples
-        obj.Data = [ obj.Data , zeros([ obj.Numel , obj.ChunkSize ], obj.DataType) ];
-        obj.MaxSamples = size(obj.Data, 2);
+      if output(obj.CurrentIndex) > obj.MaxSamples
+        for isig = 1:obj.NumSignal
+          obj.Data_{isig} = [ obj.Data_{isig} , zeros([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig}) ];
+        end
+        
+        obj.MaxSamples = size(obj.Data_{1}, 2);
         
       end
       
