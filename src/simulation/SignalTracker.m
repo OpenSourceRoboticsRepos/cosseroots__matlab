@@ -1,5 +1,5 @@
-classdef LoggedSignal < matlab.System
-  %% LOGGEDSIGNAL
+classdef SignalTracker < matlab.System
+  %% SIGNALTRACKER
   
   
   
@@ -57,8 +57,8 @@ classdef LoggedSignal < matlab.System
   %% CONSTRUCTOR METHODS
   methods
     
-    function obj = LoggedSignal(varargin)
-      %% LOGGEDSIGNAL
+    function obj = SignalTracker(varargin)
+      %% SIGNALTRACKER
       
       
       setProperties(obj, nargin, varargin{:});
