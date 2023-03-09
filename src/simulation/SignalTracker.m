@@ -193,7 +193,7 @@ classdef SignalTracker < matlab.System ...
       
       % Set chunk size if it is not user-provided
       if obj.ChunkSize == -1
-        obj.ChunkSize = max(500, obj.NumSignal * sum(obj.Numel));
+        obj.ChunkSize = max(500, floor( 2^16 / ( obj.NumSignal * sum(obj.Numel) ) ) );
       end
       
       % Counter to keep track of the index we are looking at
