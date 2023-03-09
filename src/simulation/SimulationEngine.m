@@ -45,7 +45,7 @@ classdef SimulationEngine < matlab.System ...
     MaxTimeStep
     
     % Current time step
-    Counter
+    CurrentIndex
     
     % Flag whether forward-in-time solver requests to stop simulation or not
     SolverStop (1, 1) logical = false
@@ -207,7 +207,7 @@ classdef SimulationEngine < matlab.System ...
       nargoutchk(2, 6);
       
       % Get counter of current value
-      mend = obj.Counter;
+      mend = output(obj.CurrentIndex);
       
       % [T, Q] = RESULT(___)
       % [T, Q, ___] = RESULT(___)
@@ -244,7 +244,7 @@ classdef SimulationEngine < matlab.System ...
       %% STATISTICS
       
       
-      s = cat(2, obj.Statistics_{1:obj.Counter});
+      s = cat(2, obj.Statistics_{1:output(obj.CurrentIndex)});
       
     end
     
@@ -253,7 +253,7 @@ classdef SimulationEngine < matlab.System ...
       %% CURRENTTIME
       
       
-      t = ( obj.Counter - 1 ) * obj.StepSize;
+      t = ( output(obj.CurrentIndex) - 1 ) * obj.StepSize;
       
     end
     
@@ -262,7 +262,7 @@ classdef SimulationEngine < matlab.System ...
       %% STEPTIMES
       
       
-      t = obj.Timers_(:,1:min(obj.Counter, obj.MaxTimeStep));
+      t = obj.Timers_(:,1:min(output(obj.CurrentIndex), obj.MaxTimeStep));
       
     end
     
@@ -302,6 +302,8 @@ classdef SimulationEngine < matlab.System ...
         obj.Q0ddot = 0 .* obj.Q0dot;
       end
       
+      obj.CurrentIndex = Counter('Start', 1, 'MaxValue', obj.MaxTimeStep + 1);
+      
       % Also set up composite objects
       setup(obj.Progress);
       setup(obj.Tree);
@@ -327,8 +329,8 @@ classdef SimulationEngine < matlab.System ...
       chunk = obj.ChunkSize;
       
       % Set time stepping information
-      obj.Counter = 1;
-      cnt = obj.Counter;
+      reset(obj.CurrentIndex);
+      cnt = output(obj.CurrentIndex);
       
       % Set Solver flag
       obj.SolverStop = false;
@@ -383,7 +385,7 @@ classdef SimulationEngine < matlab.System ...
       
       
       % Current time index and current time
-      cnt  = obj.Counter;
+      cnt = output(obj.CurrentIndex);
       cntn = cnt + 1;
       
       % Get current system state
@@ -427,7 +429,7 @@ classdef SimulationEngine < matlab.System ...
       step(obj.Progress);
       
       % Finally, advance step counter after doing a time step
-      obj.Counter = cnt + 1;
+      step(obj.CurrentIndex);
       
     end
     
@@ -452,11 +454,16 @@ classdef SimulationEngine < matlab.System ...
       end
       
       % Get counter of current value
-      cnt = obj.Counter;
+      cnt = output(obj.CurrentIndex);
       
-      % [T, Q, ___] = OUTPUT(___)
+      % [T, Q] = OUTPUT(___)
+      % OUTPUT();
       t = obj.Time_(:,cnt);
-      q = obj.Q_(:,cnt);
+      
+      % [T, Q] = OUTPUT(___)
+      if nargout > 1
+        q = obj.Q_(:,cnt);
+      end
       
       % [T, Q, QDOT, ___] = OUTPUT(___)
       if nargout > 2
@@ -485,7 +492,7 @@ classdef SimulationEngine < matlab.System ...
       %% ISDONEIMPL
       
       
-      f = obj.MaxTimeStep < obj.Counter || obj.SolverStop == true;
+      f = isDone(obj.CurrentIndex) || obj.SolverStop == true;
       
     end
     
