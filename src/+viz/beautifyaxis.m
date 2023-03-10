@@ -36,7 +36,7 @@ nargoutchk(0, 0);
 
 % Extract axes handle, if exists
 [ax, args] = axescheck(name, varargin{:});
-name = upper(args{1});
+name = args{1};
 args(1) = [];
 
 
@@ -44,7 +44,7 @@ args(1) = [];
 %% Algorithm
 
 % Get axis handle
-ax_ = get(ax, [ name , 'Axis' ]);
+ax_ = get(ax, [ upper(name), 'Axis' ]);
 
 % General
 ax_.FontSize = 12;
