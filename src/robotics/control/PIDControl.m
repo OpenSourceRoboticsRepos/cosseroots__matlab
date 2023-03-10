@@ -50,6 +50,13 @@ classdef PIDControl < matlab.System ...
     % History of all outputs
     OutputHistory
     
+  end
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
     A1
     A2
     A3
@@ -70,6 +77,8 @@ classdef PIDControl < matlab.System ...
   end
   
   
+  
+  %% DISCRETE STATE PROPERTIES
   properties ( DiscreteState )
     
     % Array of error backtracking for PID components
