@@ -100,8 +100,8 @@ classdef Rod < ElasticJoint
       obj@ElasticJoint();
       
       obj.AllowedStrain        = [ 1 , 1 , 1 , 0 , 0 , 0 ];
-      obj.DampingMatrix        = zeros(6, 6);
       obj.HookeanMatrix        = eye(6, 6);
+      obj.DampingMatrix        = 5 * 1e-3 * obj.HookeanMatrix;
       obj.Length               = 1.0;
       obj.ReferenceStrain      = [ 0.0 , 0.0 , 0.0 , 1.0 , 0.0 , 0.0 ];
       obj.BasisFunction        = LegendrePolynomial(2);
