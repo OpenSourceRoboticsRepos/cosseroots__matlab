@@ -276,17 +276,14 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
-    function [t, q, qdot, qddot, fext] = simulate(obj, rbt, q0, qdot0, qddot0)
+    function [t, q, qdot, qddot, fext] = simulate(obj, q0, qdot0, qddot0)
       %% SIMULATE
       
       
-      obj.Tree   = rbt;
+      % Initialize engine
       obj.Q0     = q0;
       obj.Q0dot  = qdot0;
       obj.Q0ddot = qddot0;
-      
-      % Initialize engine
-      obj.Tree   = rbt;
       
       % Simulate
       while ~isDone(obj)
