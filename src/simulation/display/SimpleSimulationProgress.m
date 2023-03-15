@@ -53,6 +53,15 @@ classdef SimpleSimulationProgress < SimulationProgress
     end
     
     
+    function releaseImpl(obj)
+      %% RELEASEIMPL
+      
+      
+      fprintf('\n');
+      
+    end
+    
+    
     function stepImpl(obj)
       %% STEPIMPL
       
