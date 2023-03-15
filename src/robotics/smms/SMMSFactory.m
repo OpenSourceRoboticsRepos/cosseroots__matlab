@@ -152,28 +152,99 @@ classdef ( Sealed ) SMMSFactory < handle
     end
     
     
-    function rbt = Manipulator()
+    function rbt = Manipulator(varargin)
       %% MANIPULATOR
       
       
-      rbt = SMMS('Name', 'Manipulator');
+      persistent ip
       
-      % TCP body
-      w = 0.10;
-      d = 0.10;
-      h = 0.10;
-      m = 1.00;
+      if isempty(ip)
+        ip = inputParser();
+        
+        ip.KeepUnmatched    = true;
+        ip.CaseSensitive    = false;
+        ip.FunctionName     = funcname();
+        ip.PartialMatching  = true;
+        ip.StructExpand     = true;
+        
+        addParameter(ip, 'Body', []);
+        addParameter(ip, 'Joint', []);
+        
+      end
       
-      body1 = RigidBody( ...
-          'Name', 'TCP' ...
-        , 'Visual', { RigidBodyVisual.cuboid(w, d, h, 'Name', 'Shell') } ...
-        , 'Mass', m ...
-        , 'InertiaTensor', 1 / 12 .* diag([ d*d + h*h , w*w + h*h , w*w + d*d ]) ...
-        , 'Joint', Rod( ...
-            'Name', 'Rod' ...
-        ) ...
+      % Parse arguments
+      parse(ip, varargin{:});
+      
+      % Get body and joint arguments
+      bdy = ip.Results.Body;
+      jnt = ip.Results.Joint;
+      
+      % Convert unmatched arguments to a cell array to pass to SMMS constructor
+      rargs = transpose(cat(2, fieldnames(ip.Unmatched), struct2cell(ip.Unmatched)));
+      
+      % Create robot
+      rbt = SMMS( ...
+          'Name', 'Manipulator' ...
+        , rargs{:} ...
       );
-      addBody(rbt, body1, rbt.Ground.Name);
+      
+      % Make a joint if none was given
+      if ~isa(jnt, 'Rod')
+        % Default arguments of rod
+        jargs = {'Name', 'Rod'};
+        
+        % Additional rod constructor arguments passed as cell
+        if iscell(jnt)
+          jargs = [ jargs , jnt ];
+        
+        % Additional rod constructor arguments passed as structure
+        elseif isstruct(jnt)
+          jargs = [ jargs , transpose(cat(2, fieldnames(jnt), struct2cell(jnt))) ];
+          
+        end
+        
+        % Create joint object
+        jnt = PVCRod(jargs{:});
+        
+      end
+      
+      % Make a body if none was given
+      if ~isa(bdy, 'RigidBody')
+        % Geometry of body
+        w = 0.10;
+        d = 0.10;
+        h = 0.10;
+        m = 0.10;
+        J = 1 / 12 * m .* diag([ d*d + h*h , w*w + h*h , w*w + d*d ]);
+        
+        % Default body arguments
+        bargs = { ...
+            'Name', 'TCP' ...
+          , 'Visual'              , { ...
+              RigidBodyVisual.cuboid(w, d, h, 'Name', 'Shell') ...
+            } ...
+          , 'SpatialInertiaMatrix', spatialInertiaMatrix(m, J, zeros(3, 1)) ...
+        };
+        
+        % Cell array of options passed
+        if iscell(bdy)
+          bargs = [ bargs , bdy ];
+        
+        % Options passed as structure
+        elseif isstruct(bdy)
+          bargs = [ bargs , transpose(cat(2, fieldnames(bdy), struct2cell(bdy))) ];
+        
+        end
+        % Ensure that the joint is added to the body
+        bargs = [ bargs , { 'Joint' , jnt } ];
+        
+        % Create body
+        bdy = RigidBody(bargs{:});
+        
+      end
+      
+      % Add body to robot
+      addBody(rbt, bdy, rbt.Ground.Name);
       
     end
     
