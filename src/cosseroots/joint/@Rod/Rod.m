@@ -41,7 +41,7 @@ classdef Rod < ElasticJoint
   
   
   %% CALCULTAED READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternlAccess} )
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     % Mapping matrix of all strains to allowed strains
     B (6, :) double
