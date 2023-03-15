@@ -164,6 +164,9 @@ classdef SMMS < smms.internal.Base ...
       obj.VelocityNumber = obj.VelocityNumber + body.Joint.VelocityNumber;
       obj.NumBody = obj.NumBody + 1;
       
+      % Release body object so some properties may be changed later on again
+      release(body);
+      
     end
     
     
