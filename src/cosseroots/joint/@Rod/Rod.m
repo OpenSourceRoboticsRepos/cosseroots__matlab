@@ -55,9 +55,6 @@ classdef Rod < ElasticJoint
     % ExE matrix of generalized stiffness terms
     GeneralizedStiffnessMatrix (:, :) double
     
-    % Number of free strains, inferred from OBJ.ALLOWEDSTRAIN
-    StrainNumber (1, 1) double
-    
     % SxS damping matrix
     ReducedDampingMatrix (:, :) double
     
@@ -75,6 +72,9 @@ classdef Rod < ElasticJoint
     % xi_ref)
     % @TODO Make this a callback of path coordinate (X)
     ReferenceStrainConstrained (:, 1) double
+    
+    % Number of free strains, inferred from OBJ.ALLOWEDSTRAIN
+    StrainNumber (1, 1) double
     
   end
   
