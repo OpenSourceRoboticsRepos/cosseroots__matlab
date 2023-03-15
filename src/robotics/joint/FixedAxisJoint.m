@@ -4,7 +4,7 @@ classdef ( Abstract , Hidden ) FixedAxisJoint < RigidJoint
   
   
   %% INTERNAL PROPERTIES
-  properties
+  properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     JointAxis (3, 1) double
     
