@@ -17,9 +17,6 @@ classdef Rod < ElasticJoint
   %% CONSTRUCTABLE PUBLIC READ-ONLY PROPERTIES
   properties
     
-    % Vector of allowed strains, inferred from OBJ.STRAINMODEL
-    AllowedStrain (1, 6) double
-    
     % 6x6 global damping matrix
     DampingMatrix (6, 6) double
     
@@ -33,15 +30,18 @@ classdef Rod < ElasticJoint
     % 6x1 vector of full reference strains
     ReferenceStrain (6, 1) double
     
-    % Shape function object used to evaluate $\Phi$
-    BasisFunction (1, 1)
-    
   end
   
   
   
   %% CALCULTAED READ-ONLY PROPERTIES
   properties ( SetAccess = {?smms.internal.InternalAccess} )
+    
+    % Vector of allowed strains, inferred from OBJ.STRAINMODEL
+    AllowedStrain (1, 6) double
+    
+    % Shape function object used to evaluate $\Phi$
+    BasisFunction (1, 1)
     
     % Mapping matrix of all strains to allowed strains
     B (6, :) double
