@@ -180,6 +180,30 @@ classdef RigidBody < smms.internal.Base ...
     end
     
     
+    function resetImpl(obj)
+      %% RESETIMPL
+      
+      
+      
+      if ~isempty(obj.Joint)
+        reset(obj.Joint);
+      end
+      
+    end
+    
+    
+    function releaseImpl(obj)
+      %% RELEASEIMPL
+      
+      
+      
+      if ~isempty(obj.Joint)
+        release(obj.Joint);
+      end
+      
+    end
+    
+    
     function h = drawImpl(obj, ax, varargin)
       %% DRAWIMPL
       
