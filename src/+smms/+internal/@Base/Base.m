@@ -78,9 +78,11 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       
       % Call release function
       if isLocked(obj)
-        releaseImpl(obj);
-        
+        % Unlock object
         unlock(obj);
+        
+        % Then release it
+        releaseImpl(obj);
         
       end
       
