@@ -155,8 +155,8 @@ classdef SignalTracker < matlab.System ...
         v = { v };
       end
       
-      % Store
-      obj.Name_ = v;
+      % Store signal names as valid MATLAB variable names
+      obj.Name_ = cellfun(@(v_) matlab.lang.makeValidName(v_), v, 'UniformOutput', false);
       
     end
     
