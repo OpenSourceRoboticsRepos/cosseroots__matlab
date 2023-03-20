@@ -50,17 +50,17 @@ classdef SignalTracker < matlab.System ...
     % `OBJ.DATA` is being requested
     Size        (1,:) cell
     
-    % Number of elements of each signal
-    Numel       (:,1) double
-    
-    % Data type of each signal.
+    % Data type of each signal
     DataType    (1,:) cell
-    
-    % Current size of how many sampels can fit
-    MaxSamples  (1,1) double
     
     % Number of signals
     NumSignal   (1,1) double
+    
+    % Number of elements of each signal
+    Numel       (:,1) double
+    
+    % Current size of how many sampels can fit
+    MaxSamples  (1,1) double
     
     % Index counter object to retrieve the right column inside `OBJ.DATA_` when
     % `STEP` is being called
@@ -171,8 +171,8 @@ classdef SignalTracker < matlab.System ...
       %% SETUPIMPL
       
       
-      sigs = varargin;
-      nsigs = numel(sigs);
+      sigs          = varargin;
+      nsigs         = numel(sigs);
       obj.NumSignal = nsigs;
       
       obj.DataType = cell(1, nsigs);
@@ -257,6 +257,48 @@ classdef SignalTracker < matlab.System ...
         obj.MaxSamples = size(obj.Data_{1}, 2);
         
       end
+      
+    end
+    
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      % Call parent
+      s = saveObjectImpl@matlab.System(obj);
+      
+      % If object was used, we need to store additional data
+      if isLocked(obj)
+        s.CurrentIndex  = obj.CurrentIndex;
+        s.DataType      = obj.DataType;
+        s.Data_         = obj.Data_;
+        s.Name_         = obj.Name_;
+        s.NumSignal     = obj.NumSignal;
+        s.Size          = obj.Size;
+        
+      end
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      % Restore data if object was in use
+      if wasInUse
+        obj.CurrentIndex = s.CurrentIndex;
+        obj.DataType     = s.DataType;
+        obj.Data_        = s.Data_;
+        obj.Name_        = s.Name_;
+        obj.NumSignal    = s.NumSignal;
+        obj.Size         = s.Size;
+        
+      end
+      
+      % Call parent load implementation for the rest of the data
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
       
     end
     
