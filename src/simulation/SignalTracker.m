@@ -120,6 +120,8 @@ classdef SignalTracker < matlab.System ...
       % If one signal, just return its data
       if nsig == 1
         v = v{1};
+      else
+        v = cell2struct(v, obj.Name_, 2);
       end
       
     end
