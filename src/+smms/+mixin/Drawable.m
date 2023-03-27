@@ -72,7 +72,7 @@ classdef ( Abstract ) Drawable < handle
       [cax, args] = axescheck(varargin{:});
       
       % Prepare an axes object if none given
-      if isempty(cax) || ishghandle(cax, 'axes')
+      if isempty(cax) || ~ishghandle(cax, 'axes')
         cax = newplot(cax);
         pax = cax;
       else
