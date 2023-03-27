@@ -1,6 +1,15 @@
-classdef ( Abstract ) Base < smms.internal.InternalAccess ...
-    & smms.mixin.Flaggable
+classdef ( Abstract ) Base < smms.internal.InternalAccess
   %% BASE
+  
+  
+  
+  %% INTERNAL PROPERTIES
+  properties ( Access = protected )
+    
+    % Flag whether the class object is locked or not i.e., in use or not
+    BaseObjIsLocked = false;
+    
+  end
   
   
   
@@ -12,7 +21,6 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       
       
       obj@smms.internal.InternalAccess();
-      obj@smms.mixin.Flaggable('IsSetup', 'IsLocked');
       
     end
     
@@ -27,7 +35,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% DELETE
       
       
-      % Deleting an algorithm object is equal to releaseing it
+      % Deleting any base object is equal to releaseing it
       release(obj);
       
     end
@@ -43,19 +51,12 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% SETUP
       
       
-      % If the algorithm object is in NOT in use (object was just created or was
-      % released)
-      if ~isLocked(obj)
-        % Call one-time setup procedures
-        setupImpl(obj, varargin{:});
-        
-        % Lock object to prevent further changes
-        lock(obj);
-        
-        % Finally, reset object
-        reset(obj);
-        
+      if isLocked(obj)
+        warning('Warning: Reported by %s: The object has reinitialized because the setup method was called on an initialized object. This will affect performance.', class(obj));
+        release(obj);
       end
+      
+      setupImpl(obj);
       
     end
     
@@ -64,9 +65,9 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% RESET
       
       
-      % Reset object only if it has been used
-      if isLocked(obj)
+      if ~isLocked(obj)
         resetImpl(obj);
+        lock(obj);
       end
       
     end
@@ -93,7 +94,8 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% ISLOCKED
       
       
-      f = isFlagged(obj, 'IsLocked');
+      
+      f = obj.BaseObjIsLocked;
       
     end
     
@@ -122,7 +124,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% LOCK
       
       
-      flag(obj, 'IsLocked');
+      obj.BaseObjIsLocked = true;
       
     end
     
@@ -131,7 +133,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess ...
       %% UNLOCK
       
       
-      unflag(obj, 'IsLocked');
+      obj.BaseObjIsLocked = false;
       
     end
       

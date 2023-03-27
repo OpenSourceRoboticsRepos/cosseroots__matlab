@@ -175,7 +175,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       q = zeros(obj.PositionNumber, 1);
       
@@ -192,7 +192,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       q = zeros(obj.PositionNumber, 1);
       
@@ -209,7 +209,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       q = zeros(obj.PositionNumber, 1);
       
@@ -405,7 +405,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % Initialize array
       q = zeros(obj.PositionNumber, 1);
@@ -442,7 +442,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       bid = findBodyByName(obj, bodyname);
       
@@ -487,7 +487,7 @@ classdef SMMS < smms.internal.Base ...
       % [T, ETA, ETADOT] = FORWARD(___)
       nargoutchk(1, 3);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       [q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
       
@@ -500,6 +500,9 @@ classdef SMMS < smms.internal.Base ...
     function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
       %% TANGENTFORWARDRNEA
       
+      
+      
+      prepareObjectForUse(obj);
       
       [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
       [vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, varargin{4:6});
@@ -521,7 +524,7 @@ classdef SMMS < smms.internal.Base ...
       % TAU = GRAVITYTORQUE(OBJ, Q)
       nargoutchk(0, 1);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % Validate input arguments and create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
@@ -618,7 +621,7 @@ classdef SMMS < smms.internal.Base ...
       % TAU = INVERSEDYNAMICS(___)
       nargoutchk(0, 1);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % Validate input arguments and possibly create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
@@ -642,7 +645,7 @@ classdef SMMS < smms.internal.Base ...
       % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___)
       nargoutchk(2, 2);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % Validate input arguments and possibly create defaults
       [ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin{1:4});
@@ -683,6 +686,22 @@ classdef SMMS < smms.internal.Base ...
   
   %% INTERNAL METHODS
   methods ( Sealed, Access = protected )
+    
+    
+    function prepareObjectForUse(obj)
+      %% PREPAREOBJECTFORUSE
+      
+      
+      
+      if ~isLocked(obj)
+        release(obj);
+        setup(obj);
+        reset(obj);
+        
+      end
+      
+    end
+    
     
     function setupImpl(obj)
       %% SETUPIMPL
