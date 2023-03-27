@@ -502,6 +502,9 @@ classdef SMMS < smms.internal.Base ...
       
       
       
+      narginchk(1, 6);
+      nargoutchk(0, 6);
+      
       prepareObjectForUse(obj);
       
       [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
