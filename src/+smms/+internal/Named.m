@@ -1,4 +1,4 @@
-classdef Named < handle
+classdef ( Abstract ) Named < smms.internal.InternalAccess
   %% NAMED
   
   
@@ -20,7 +20,7 @@ classdef Named < handle
       
       
       
-      obj@handle();
+      obj@smms.internal.InternalAccess();
       
     end
     
