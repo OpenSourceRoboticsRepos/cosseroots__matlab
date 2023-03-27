@@ -218,7 +218,7 @@ classdef RigidBody < smms.internal.Base ...
       % Loop over all visual shapes
       for is = 1:numel(obj.Visual)
         % Draw visual shape
-        hh = draw(obj.Visual{is});
+        hh = draw(obj.Visual{is}, ax);
         
         % Assign visual shape to the body's transform group
         set(hh, 'Parent', h);
