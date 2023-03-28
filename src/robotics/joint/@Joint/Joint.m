@@ -521,13 +521,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       q = qf;
       
       % Find where limits are not infinity
-      ainf = ~isinf(abs(a));
-      binf = ~isinf(abs(b));
-      cinf = ainf & binf;
+      qninf = ~( isinf(abs(a)) | isinf(abs(b)) );
       
       % Scale only coordinates where its limits are not infinity
-      qc = limit(q(cinf), -1.0, +1.0);
-      q(cinf) = (1 - qc) .* a(ainf) + qc .* b(binf);
+      qc = limit(q(qninf), -1.0, +1.0);
+      q(qninf) = (1 - qc) .* a(qninf) + qc .* b(qninf);
       
     end
     
