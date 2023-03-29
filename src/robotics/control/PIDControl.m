@@ -93,9 +93,6 @@ classdef PIDControl < matlab.System ...
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
     
-    % Counter object
-    Index = Counter()
-    
     % Dimension of input/output
     Dimension
     
@@ -188,8 +185,6 @@ classdef PIDControl < matlab.System ...
       ne = numel(e);
       obj.Dimension = ne;
       
-      obj.Index = Counter();
-      
       kp = obj.Kp;
       kd = obj.Kd;
       ki = obj.Ki;
@@ -215,8 +210,6 @@ classdef PIDControl < matlab.System ...
       
       
       ne = obj.Dimension;
-      
-      reset(obj.Index);
       
       obj.ErrorBacktrack = zeros(ne, 3);
       obj.OutputBacktrack = zeros(ne, 1);
