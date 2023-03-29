@@ -65,8 +65,6 @@ classdef SimulationEngine < matlab.System ...
     Q_
     Qdot_
     Qddot_
-    ExternalForces_
-    ActuationForces_
     
   end
   
@@ -193,7 +191,7 @@ classdef SimulationEngine < matlab.System ...
   %% ENGINE METHODS
   methods ( Sealed )
     
-    function [t, q, qdot, qddot, fext, qad] = result(obj)
+    function [t, q, qdot, qddot] = result(obj)
       %% RESULT
       
       
@@ -202,9 +200,7 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q] = RESULT(___)
       % [T, Q, QDOT] = RESULT(___)
       % [T, Q, QDOT, QDDOT] = RESULT(___)
-      % [T, Q, QDOT, QDDOT, FEXT] = RESULT(___)
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = RESULT(___)
-      nargoutchk(2, 6);
+      nargoutchk(2, 4);
       
       % Get counter of current value
       mend = output(obj.CurrentIndex);
@@ -224,17 +220,6 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q, QDOT, QDDOT, ___] = RESULT(___)
       if nargout > 3
         qddot = obj.Qddot_(:,1:mend);
-      end
-      
-      % [T, Q, QDOT, QDDOT, FEXT] = RESULT(___)
-      % [T, Q, QDOT, QDDOT, FEXT, ___] = RESULT(___)
-      if nargout > 4
-        fext = obj.ExternalForces_(:,:,1:mend);
-      end
-      
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = RESULT(___)
-      if nargout > 5
-        qad = obj.ActuationForces_(:,1:mend);
       end
       
     end
@@ -276,7 +261,7 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
-    function [t, q, qdot, qddot, fext] = simulate(obj, q0, qdot0, qddot0)
+    function [t, q, qdot, qddot] = simulate(obj, q0, qdot0, qddot0)
       %% SIMULATE
       
       
@@ -289,9 +274,9 @@ classdef SimulationEngine < matlab.System ...
       while ~isDone(obj)
         step(obj);
       end
-
+      
       % Get results from simulation engine
-      [t, q, qdot, qddot, fext] = result(obj);
+      [t, q, qdot, qddot] = result(obj);
       
     end
     
@@ -349,16 +334,12 @@ classdef SimulationEngine < matlab.System ...
       u0dot  = obj.Q0dot;
       u0ddot = obj.Q0ddot;
       t0 = obj.TimeSpan(1);
-      fext0 = step(obj.Environment, t0, u0, u0dot);
-      qad0  = step(obj.Actuation, t0, u0, u0dot);
       
       % Initialize state arrays to the a reasonable data size
       obj.Time_  = NaN(1, chunk);
       obj.Q_     = zeros(numel(u0)    , chunk, 'like', u0);
       obj.Qdot_  = zeros(numel(u0dot) , chunk, 'like', u0dot);
       obj.Qddot_ = zeros(numel(u0ddot), chunk, 'like', u0ddot);
-      obj.ExternalForces_  = zeros([size(fext0), chunk], 'like', fext0);
-      obj.ActuationForces_ = zeros([numel(qad0), chunk], 'like', qad0);
       
       % Initialize statistics array
       obj.Timers_     = NaN(1, chunk);
@@ -369,8 +350,6 @@ classdef SimulationEngine < matlab.System ...
       obj.Q_(:,cnt)     = u0;
       obj.Qdot_(:,cnt)  = u0dot;
       obj.Qddot_(:,cnt) = u0ddot;
-      obj.ExternalForces_(:,:,cnt) = fext0;
-      obj.ActuationForces_(:,cnt) = qad0;
       
     end
     
@@ -424,8 +403,6 @@ classdef SimulationEngine < matlab.System ...
       ] = step(obj.Solver, q, qdot, qddot, fext, Qad);
       
       obj.Time_(cntn) = t;
-      obj.ExternalForces_(:,:,cnt) = fext;
-      obj.ActuationForces_(:,cnt) = Qad;
       
       % Stop timer
       elt = toc(tstart);
@@ -443,7 +420,7 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
-    function [t, q, qdot, qddot, fext, qad] = outputImpl(obj)
+    function [t, q, qdot, qddot] = outputImpl(obj)
       %% OUTPUTIMPL
       
       
@@ -453,9 +430,7 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q] = OUTPUT(___)
       % [T, Q, QDOT] = OUTPUT(___)
       % [T, Q, QDOT, QDDOT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT] = OUTPUT(___)
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
-      nargoutchk(0, 6);
+      nargoutchk(0, 4);
       
       % OUTPUT(___)
       if nargout == 0
@@ -482,16 +457,6 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q, QDOT, QDDOT, ___] = OUTPUT(___)
       if nargout > 3
         qddot = obj.Qddot_(:,cnt);
-      end
-      
-      % [T, Q, QDOT, QDDOT, FEXT, ___] = OUTPUT(___)
-      if nargout > 4
-        fext = obj.ExternalForces_(:,:,cnt);
-      end
-      
-      % [T, Q, QDOT, QDDOT, FEXT, QAD] = OUTPUT(___)
-      if nargout > 5
-        qad = obj.ActuationForces_(:,cnt);
       end
       
     end
@@ -521,10 +486,6 @@ classdef SimulationEngine < matlab.System ...
       obj.Q_     = cat(2, obj.Q_    , zeros(np, nc));
       obj.Qdot_  = cat(2, obj.Qdot_ , zeros(nv, nc));
       obj.Qddot_ = cat(2, obj.Qddot_, zeros(nv, nc));
-      
-      % External and internal forces
-      obj.ExternalForces_  = cat(3, obj.ExternalForces_ , zeros(6, nb, nc));
-      obj.ActuationForces_ = cat(2, obj.ActuationForces_, zeros(nv, nc)   );
       
       % Statistics
       obj.Timers_     = cat(2, obj.Timers_    , NaN(1, nc) );
