@@ -64,7 +64,7 @@ classdef SignalTracker < matlab.System ...
     
     % Index counter object to retrieve the right column inside `OBJ.DATA_` when
     % `STEP` is being called
-    CurrentIndex
+    CallCounter
     
   end
   
@@ -92,20 +92,21 @@ classdef SignalTracker < matlab.System ...
       %% GET.DATA
       
       
-      % If object not set up, return nothing
-      if isempty(obj.CurrentIndex)
-        v = [];
-        return
-      end
       
       % Number of signals
       nsig = obj.NumSignal;
+      
+      % If object not set up, return nothing
+      if isempty(obj.CallCounter) || nsig == 0
+        v = [];
+        return
+      end
       
       % Create output
       v = cell(1, nsig);
       
       % Get index of current i.e., last sample
-      ind = max(output(obj.CurrentIndex) - 1, 1);
+      ind = max(output(obj.CallCounter), 1);
       
       % Loop over each signal
       for isig = 1:nsig
@@ -203,7 +204,7 @@ classdef SignalTracker < matlab.System ...
       end
       
       % Counter to keep track of the index we are looking at
-      obj.CurrentIndex = Counter('Start', 1);
+      obj.CallCounter = Counter('Start', 0);
       
     end
     
@@ -219,7 +220,7 @@ classdef SignalTracker < matlab.System ...
       obj.MaxSamples = size(obj.Data_{isig}, 2);
       
       % Reset index counter as well
-      reset(obj.CurrentIndex);
+      reset(obj.CallCounter);
       
     end
     
@@ -229,7 +230,8 @@ classdef SignalTracker < matlab.System ...
       
       
       % Step the index counter
-      ind = step(obj.CurrentIndex);
+      step(obj.CallCounter);
+      ind = output(obj.CallCounter);
       % Grow our data field in case it's needed
       resizeImpl(obj);
       
@@ -250,7 +252,7 @@ classdef SignalTracker < matlab.System ...
       
       % If the index of the current column we are looking at is outside the data
       % range
-      if output(obj.CurrentIndex) > obj.MaxSamples
+      if output(obj.CallCounter) > obj.MaxSamples
         for isig = 1:obj.NumSignal
           obj.Data_{isig} = [ obj.Data_{isig} , NaN([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig}) ];
         end
@@ -271,12 +273,12 @@ classdef SignalTracker < matlab.System ...
       
       % If object was used, we need to store additional data
       if isLocked(obj)
-        s.CurrentIndex  = obj.CurrentIndex;
-        s.DataType      = obj.DataType;
-        s.Data_         = obj.Data_;
-        s.Name_         = obj.Name_;
-        s.NumSignal     = obj.NumSignal;
-        s.Size          = obj.Size;
+        s.CallCounter = obj.CallCounter;
+        s.DataType    = obj.DataType;
+        s.Data_       = obj.Data_;
+        s.Name_       = obj.Name_;
+        s.NumSignal   = obj.NumSignal;
+        s.Size        = obj.Size;
         
       end
       
@@ -289,12 +291,12 @@ classdef SignalTracker < matlab.System ...
       
       % Restore data if object was in use
       if wasInUse
-        obj.CurrentIndex = s.CurrentIndex;
-        obj.DataType     = s.DataType;
-        obj.Data_        = s.Data_;
-        obj.Name_        = s.Name_;
-        obj.NumSignal    = s.NumSignal;
-        obj.Size         = s.Size;
+        obj.CallCounter = s.CallCounter;
+        obj.DataType    = s.DataType;
+        obj.Data_       = s.Data_;
+        obj.Name_       = s.Name_;
+        obj.NumSignal   = s.NumSignal;
+        obj.Size        = s.Size;
         
       end
       
