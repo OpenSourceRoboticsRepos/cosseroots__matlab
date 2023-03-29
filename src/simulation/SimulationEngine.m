@@ -38,6 +38,15 @@ classdef SimulationEngine < matlab.System ...
   
   
   
+  %% INTERNAL NONTUNABLE PROPERTIES
+  properties ( Access = protected , Nontunable )
+    
+    Signals
+    
+  end
+  
+  
+  
   %% SMMS INTERNAL PROPERTIES
   properties ( Access = {?smms.internal.InternalAccess} )
     
@@ -60,20 +69,21 @@ classdef SimulationEngine < matlab.System ...
     % solver object
     Statistics_
     
-    % Results from integration
-    Time_
-    Q_
-    Qdot_
-    Qddot_
-    
   end
   
   
+  
+  %% PUBLIC DISCRETE STATES
   properties ( DiscreteState )
+    
     Time
+    
     Q
+    
     Qdot
+    
     Qddot
+    
   end
   
   
@@ -210,24 +220,21 @@ classdef SimulationEngine < matlab.System ...
       % [T, Q, QDOT, QDDOT] = RESULT(___)
       nargoutchk(2, 4);
       
-      % Get counter of current value
-      mend = output(obj.CurrentIndex);
-      
       % [T, Q] = RESULT(___)
       % [T, Q, ___] = RESULT(___)
-      t = obj.Time_(:,1:mend);
-      q = obj.Q_(:,1:mend);
+      t = obj.Signals.Data.t(1:end-1);
+      q = obj.Signals.Data.q(:,1:end-1);
       
       % [T, Q, QDOT] = RESULT(___)
       % [T, Q, QDOT, ___] = RESULT(___)
       if nargout > 2
-        qdot = obj.Qdot_(:,1:mend);
+        qdot = obj.Signals.Data.qdot(:,1:end-1);
       end
       
       % [T, Q, QDOT, QDDOT] = RESULT(___)
       % [T, Q, QDOT, QDDOT, ___] = RESULT(___)
       if nargout > 3
-        qddot = obj.Qddot_(:,1:mend);
+        qddot = obj.Signals.Data.qddot(:,1:end-1);
       end
       
     end
@@ -289,7 +296,6 @@ classdef SimulationEngine < matlab.System ...
       %% SETUPIMPL
       
       
-      
       % Calculate total number of states
       obj.MaxTimeStep = max(1, ceil(diff(obj.TimeSpan) ./ obj.StepSize));
       obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.Tree.VelocityNumber));
@@ -306,7 +312,9 @@ classdef SimulationEngine < matlab.System ...
         obj.Q0ddot = 0 .* obj.Q0dot;
       end
       
-      obj.CurrentIndex = Counter('Start', 1, 'MaxValue', obj.MaxTimeStep + 1);
+      obj.Signals = SignalTracker('Name', { 't' , 'q' , 'qdot' , 'qddot' });
+      
+      obj.CurrentIndex = Counter('Start', 0, 'MaxValue', obj.MaxTimeStep);
       
     end
     
@@ -317,13 +325,13 @@ classdef SimulationEngine < matlab.System ...
       
       % First, reset all composite objects
       reset(obj.Progress);
+      reset(obj.Signals);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
       
       % Set time stepping information
       reset(obj.CurrentIndex);
-      cnt = output(obj.CurrentIndex);
       
       % Set Solver flag
       obj.SolverStop = false;
@@ -340,21 +348,12 @@ classdef SimulationEngine < matlab.System ...
       obj.Qdot  = u0dot;
       obj.Qddot = u0ddot;
       
-      % Initialize state arrays to the a reasonable data size
-      obj.Time_  = NaN(1, chunk);
-      obj.Q_     = zeros(numel(u0)    , chunk, 'like', u0);
-      obj.Qdot_  = zeros(numel(u0dot) , chunk, 'like', u0dot);
-      obj.Qddot_ = zeros(numel(u0ddot), chunk, 'like', u0ddot);
-      
       % Initialize statistics array
       obj.ExecutionTimes_ = NaN(1, chunk);
       obj.Statistics_     = cell(1, chunk);
       
-      % And set initial values
-      obj.Time_(cnt)    = obj.Time;
-      obj.Q_(:,cnt)     = obj.Q;
-      obj.Qdot_(:,cnt)  = obj.Qdot;
-      obj.Qddot_(:,cnt) = obj.Qddot;
+      % Store the initial state in the signals object
+      step(obj.Signals, obj.Time, obj.Q, obj.Qdot, obj.Qddot);
       
     end
     
@@ -369,6 +368,7 @@ classdef SimulationEngine < matlab.System ...
       release(obj.Actuation);
       release(obj.Environment);
       release(obj.Progress);
+      release(obj.Signals);
       
     end
     
@@ -377,12 +377,17 @@ classdef SimulationEngine < matlab.System ...
       %% UPDATEIMPL
       
       
+      % Don't continue if simulation is done
+      if isDone(obj)
+        return
+      end
+      
       % Step the progress block
       step(obj.Progress)
       
       % Current time index and current time
-      cnt = step(obj.CurrentIndex);
-      cntn = cnt +1;
+      step(obj.CurrentIndex);
+      ind = output(obj.CurrentIndex);
       
       % Get current system state
       q     = obj.Q;
@@ -391,9 +396,6 @@ classdef SimulationEngine < matlab.System ...
       
       % Current time
       t = obj.Time;
-      
-      % Increase buffer if needed
-      padStorage(obj);
       
       % Start timer
       tstart = tic();
@@ -408,16 +410,14 @@ classdef SimulationEngine < matlab.System ...
         , obj.Q, obj.Qdot, obj.Qddot ...
       ] = step(obj.Solver, q, qdot, qddot, fext, Qad);
       
-      obj.Time = t + obj.StepSize;
-      
       % Stop timer
       elt = toc(tstart);
       
+      % Advance time
+      obj.Time = t + obj.StepSize;
+      
       % Track signal of state
-      obj.Time_(cntn)    = obj.Time;
-      obj.Q_(:,cntn)     = obj.Q;
-      obj.Qdot_(:,cntn)  = obj.Qdot;
-      obj.Qddot_(:,cntn) = obj.Qddot;
+      step(obj.Signals, obj.Time, obj.Q, obj.Qdot, obj.Qddot);
       
       % Store additional time-step related data
       obj.ExecutionTimes_(ind) = elt;
@@ -469,36 +469,7 @@ classdef SimulationEngine < matlab.System ...
       %% ISDONEIMPL
       
       
-      f = isDone(obj.CurrentIndex) || obj.SolverStop == true;
-      
-    end
-    
-    
-    function padStorage(obj)
-      %% PADSTORAGE
-      
-      
-      % Check if the current time index still fits inside the array of stored
-      % data
-      cnt = output(obj.CurrentIndex);
-      if cnt <= size(obj.Time_, 2)
-        return
-      end
-      
-      % Number of ...
-      np = obj.Tree.PositionNumber;
-      nv = obj.Tree.VelocityNumber;
-      nc = obj.ChunkSize;
-      
-      % Increase time and state
-      obj.Time_  = cat(2, obj.Time_ , NaN(1, nc)   );
-      obj.Q_     = cat(2, obj.Q_    , NaN(np, nc));
-      obj.Qdot_  = cat(2, obj.Qdot_ , NaN(nv, nc));
-      obj.Qddot_ = cat(2, obj.Qddot_, NaN(nv, nc));
-      
-      % Statistics
-      obj.Timers_     = cat(2, obj.Timers_    , NaN(1, nc) );
-      obj.Statistics_ = cat(2, obj.Statistics_, cell(1, nc));
+      f = obj.Time > obj.TimeSpan(2) || obj.SolverStop == true;
       
     end
     
