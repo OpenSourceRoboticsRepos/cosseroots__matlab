@@ -52,7 +52,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
       
       
       if isLocked(obj)
-        warning('Warning: Reported by %s: The object has reinitialized because the setup method was called on an initialized object. This will affect performance.', class(obj));
+        warning('Reported by %s: The object has reinitialized because the setup method was called on an initialized object. This will affect performance.', class(obj));
         release(obj);
       end
       
