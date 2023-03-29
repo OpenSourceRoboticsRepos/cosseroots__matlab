@@ -286,8 +286,12 @@ classdef Rod < ElasticJoint
       obj.VelocityNumber = obj.PositionNumber;
       
       % Home position and position limits
-      obj.HomePosition = zeros(obj.PositionNumber, 1);
-      obj.PositionLimits = [ -Inf(obj.PositionNumber, 1) , +Inf(obj.PositionNumber, 1) ];
+      if size(obj.HomePosition, 1) == 0
+        obj.HomePosition = zeros(obj.PositionNumber, 1);
+      end
+      if size(obj.PositionLimits, 1) == 0
+        obj.PositionLimits = [ -Inf(obj.PositionNumber, 1) , +Inf(obj.PositionNumber, 1) ];
+      end
       
       % Matrices of allowed/reduced beam dynamics
       obj.ReducedDampingMatrix        = reduceMatrix(obj, obj.DampingMatrix);
