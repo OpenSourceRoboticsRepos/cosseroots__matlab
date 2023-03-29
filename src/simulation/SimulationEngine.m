@@ -242,15 +242,6 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
-    function t = currentTime(obj)
-      %% CURRENTTIME
-      
-      
-      t = ( output(obj.CurrentIndex) - 1 ) * obj.StepSize;
-      
-    end
-    
-    
     function t = stepTimes(obj)
       %% STEPTIMES
       
