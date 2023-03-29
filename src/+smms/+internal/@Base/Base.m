@@ -66,9 +66,8 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
       %% RESET
       
       
-      if ~isLocked(obj)
+      if isLocked(obj)
         resetImpl(obj);
-        lock(obj);
       end
       
     end
