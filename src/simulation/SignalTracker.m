@@ -110,10 +110,14 @@ classdef SignalTracker < matlab.System ...
       % Loop over each signal
       for isig = 1:nsig
         % Get final size to reshape to
-%         sz = [ obj.Size{isig}(obj.Size{isig} > 1) , ind ];
         sz = obj.Size{isig};
-        % Reshape such that the last dimension will be the time dimension
-        v{isig} = reshape(obj.Data_{isig}(:,1:ind), [ sz(sz > 1) , ind ]);
+        % Reshape such that the last singleton dimension will be the time dimension
+        v{isig} = reshape(obj.Data_{isig}(:,1:ind), [ sz , ind ]);
+        % If the signal's size is either scalar or a column vector...
+        if numel(sz) == 2 && sz(2) == 1
+          % We will permute the second and third dimensions
+          v{isig} = permute(v{isig}, [ 1 , 3 , 2 ]);
+        end
         
       end
       
