@@ -749,6 +749,20 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function releaseImpl(obj)
+      %% RELEASEIMPL
+      
+      
+      
+      % Loop over each body-joint combination
+      for ij = 1:obj.NumBody
+        % Relase each body and its associated joint
+        release(obj.Body{ij});
+        
+      end
+    end
+    
+    
     [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
     %% VALIDATEDYNAMICSINPUTS
     % 
