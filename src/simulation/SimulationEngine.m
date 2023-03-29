@@ -244,6 +244,11 @@ classdef SimulationEngine < matlab.System ...
       %% STATISTICS
       
       
+      if ~isLocked(obj)
+        setup(obj);
+        reset(obj);
+      end
+      
       s = cat(2, obj.Statistics_{1:output(obj.CurrentIndex)});
       
     end
@@ -252,6 +257,11 @@ classdef SimulationEngine < matlab.System ...
     function t = stepTimes(obj)
       %% STEPTIMES
       
+      
+      if ~isLocked(obj)
+        setup(obj);
+        reset(obj);
+      end
       
       t = obj.ExecutionTimes_(:,1:min(output(obj.CurrentIndex), obj.MaxTimeStep));
       
