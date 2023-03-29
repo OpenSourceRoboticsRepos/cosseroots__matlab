@@ -487,9 +487,9 @@ classdef SimulationEngine < matlab.System ...
       
       % Increase time and state
       obj.Time_  = cat(2, obj.Time_ , NaN(1, nc)   );
-      obj.Q_     = cat(2, obj.Q_    , zeros(np, nc));
-      obj.Qdot_  = cat(2, obj.Qdot_ , zeros(nv, nc));
-      obj.Qddot_ = cat(2, obj.Qddot_, zeros(nv, nc));
+      obj.Q_     = cat(2, obj.Q_    , NaN(np, nc));
+      obj.Qdot_  = cat(2, obj.Qdot_ , NaN(nv, nc));
+      obj.Qddot_ = cat(2, obj.Qddot_, NaN(nv, nc));
       
       % Statistics
       obj.Timers_     = cat(2, obj.Timers_    , NaN(1, nc) );

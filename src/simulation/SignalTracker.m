@@ -210,7 +210,7 @@ classdef SignalTracker < matlab.System ...
       
       for isig = 1:obj.NumSignal
         % Pre-populate an array of appropriate size
-        obj.Data_{isig}     = zeros([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig});
+        obj.Data_{isig}     = NaN([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig});
 
 %         % Number of how much data we can currently store
 %         obj.MaxSamples{isig} = size(obj.Data{isig}, 2);
@@ -253,7 +253,7 @@ classdef SignalTracker < matlab.System ...
       % range
       if output(obj.CurrentIndex) > obj.MaxSamples
         for isig = 1:obj.NumSignal
-          obj.Data_{isig} = [ obj.Data_{isig} , zeros([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig}) ];
+          obj.Data_{isig} = [ obj.Data_{isig} , NaN([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig}) ];
         end
         
         obj.MaxSamples = size(obj.Data_{1}, 2);
