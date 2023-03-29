@@ -54,7 +54,7 @@ classdef SimulationEngine < matlab.System ...
     ChunkSize (1, 1) double
     
     % Array of times per time integration step
-    Timers_
+    ExecutionTimes_
     
     % Cell array of statistics per time step as provided by the underlying
     % solver object
@@ -246,7 +246,7 @@ classdef SimulationEngine < matlab.System ...
       %% STEPTIMES
       
       
-      t = obj.Timers_(:,1:min(output(obj.CurrentIndex), obj.MaxTimeStep));
+      t = obj.ExecutionTimes_(:,1:min(output(obj.CurrentIndex), obj.MaxTimeStep));
       
     end
     
@@ -347,8 +347,8 @@ classdef SimulationEngine < matlab.System ...
       obj.Qddot_ = zeros(numel(u0ddot), chunk, 'like', u0ddot);
       
       % Initialize statistics array
-      obj.Timers_     = NaN(1, chunk);
-      obj.Statistics_ = cell(1, chunk);
+      obj.ExecutionTimes_ = NaN(1, chunk);
+      obj.Statistics_     = cell(1, chunk);
       
       % And set initial values
       obj.Time_(cnt)    = obj.Time;
@@ -420,8 +420,8 @@ classdef SimulationEngine < matlab.System ...
       obj.Qddot_(:,cntn) = obj.Qddot;
       
       % Store additional time-step related data
-      obj.Timers_(cnt)     = elt;
-      obj.Statistics_{cnt} = statistics(obj.Solver);
+      obj.ExecutionTimes_(ind) = elt;
+      obj.Statistics_{ind}     = statistics(obj.Solver);
       
     end
     
