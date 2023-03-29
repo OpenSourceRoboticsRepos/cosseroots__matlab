@@ -690,22 +690,6 @@ classdef SMMS < smms.internal.Base ...
   %% INTERNAL METHODS
   methods ( Sealed, Access = protected )
     
-    
-    function prepareObjectForUse(obj)
-      %% PREPAREOBJECTFORUSE
-      
-      
-      
-      if ~isLocked(obj)
-        release(obj);
-        setup(obj);
-        reset(obj);
-        
-      end
-      
-    end
-    
-    
     function setupImpl(obj)
       %% SETUPIMPL
       

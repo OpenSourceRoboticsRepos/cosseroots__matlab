@@ -120,6 +120,19 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
     % values only.
     
     
+    function prepareObjectForUse(obj)
+      %% PREPAREOBJECTFORUSE
+      
+      
+      if ~isLocked(obj)
+        setup(obj);
+        reset(obj);
+        
+      end
+      
+    end
+    
+    
     function lock(obj)
       %% LOCK
       
