@@ -105,7 +105,7 @@ classdef SignalTracker < matlab.System ...
       v = cell(1, nsig);
       
       % Get index of current i.e., last sample
-      ind = output(obj.CurrentIndex);
+      ind = max(output(obj.CurrentIndex) - 1, 1);
       
       % Loop over each signal
       for isig = 1:nsig
@@ -211,9 +211,6 @@ classdef SignalTracker < matlab.System ...
       for isig = 1:obj.NumSignal
         % Pre-populate an array of appropriate size
         obj.Data_{isig}     = NaN([ obj.Numel(isig) , obj.ChunkSize ], obj.DataType{isig});
-
-%         % Number of how much data we can currently store
-%         obj.MaxSamples{isig} = size(obj.Data{isig}, 2);
       end
       obj.MaxSamples = size(obj.Data_{isig}, 2);
       
@@ -228,9 +225,7 @@ classdef SignalTracker < matlab.System ...
       
       
       % Step the index counter
-      step(obj.CurrentIndex);
-      % Get index counter to know which entry we are adding data to
-      ind = output(obj.CurrentIndex);
+      ind = step(obj.CurrentIndex);
       % Grow our data field in case it's needed
       resizeImpl(obj);
       
