@@ -385,9 +385,7 @@ classdef SimulationEngine < matlab.System ...
       t = obj.Time_(cnt) + obj.StepSize;
       
       % Increase buffer if needed
-      if size(obj.Q_, 2) <= cnt
-        padStorage(obj);
-      end
+      padStorage(obj);
       
       % Start timer
       tstart = tic();
@@ -475,8 +473,14 @@ classdef SimulationEngine < matlab.System ...
       %% PADSTORAGE
       
       
+      % Check if the current time index still fits inside the array of stored
+      % data
+      cnt = output(obj.CurrentIndex);
+      if cnt <= size(obj.Time_, 2)
+        return
+      end
+      
       % Number of ...
-      nb = obj.Tree.NumBody;
       np = obj.Tree.PositionNumber;
       nv = obj.Tree.VelocityNumber;
       nc = obj.ChunkSize;
