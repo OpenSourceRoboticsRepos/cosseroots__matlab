@@ -324,13 +324,6 @@ classdef SimulationEngine < matlab.System ...
       
       obj.CurrentIndex = Counter('Start', 1, 'MaxValue', obj.MaxTimeStep + 1);
       
-      % Also set up composite objects
-      setup(obj.Progress);
-      setup(obj.Tree);
-      setup(obj.Solver);
-      setup(obj.Environment);
-      setup(obj.Actuation);
-      
     end
     
     
@@ -340,10 +333,6 @@ classdef SimulationEngine < matlab.System ...
       
       % First, reset all composite objects
       reset(obj.Progress);
-      reset(obj.Tree);
-      reset(obj.Solver);
-      reset(obj.Environment);
-      reset(obj.Actuation);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
