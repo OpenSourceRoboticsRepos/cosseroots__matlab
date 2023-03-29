@@ -109,9 +109,6 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      % Ensure body is set up
-      prepareObjectForUse(obj);
-      
       % Parent given as object handle, so extract its name
       if isa(parent, 'RigidBody')
         pname = parent.Name;
@@ -155,17 +152,8 @@ classdef SMMS < smms.internal.Base ...
       obj.Predecessor(bid) = pid;
       obj.Successor(bid)   = bid;
       
-      % Create new maps
-      obj.PositionMap(bid,:) = obj.PositionNumber + [ 1 , body.Joint.PositionNumber ];
-      obj.VelocityMap(bid,:) = obj.VelocityNumber + [ 1 , body.Joint.VelocityNumber ];
-      
-      % And update counters
-      obj.PositionNumber = obj.PositionNumber + body.Joint.PositionNumber;
-      obj.VelocityNumber = obj.VelocityNumber + body.Joint.VelocityNumber;
+      % Update counter
       obj.NumBody = obj.NumBody + 1;
-      
-      % Release body object so some properties may be changed later on again
-      release(body);
       
     end
     
@@ -696,15 +684,32 @@ classdef SMMS < smms.internal.Base ...
       %% SETUPIMPL
       
       
+      % Number of all bodies/joints
+      nb = obj.NumBody;
       
       % Create "parent" and "children" arrays
-      p = zeros(1, obj.NumBody);
-      c = cell(1, obj.NumBody);
+      p = zeros(1, nb);
+      c = cell(1, nb);
+      
+      % Initialize maps
+      obj.PositionMap = NaN(nb, 2);
+      obj.VelocityMap = NaN(nb, 2);
+      % Initialize position and velocity numbers
+      obj.PositionNumber = 0;
+      obj.VelocityNumber = 0;
       
       % Loop over each joint
-      for ij = 1:obj.NumBody
+      for ij = 1:nb
         % Set up each body and joint
         setup(obj.Body{ij});
+      
+        % Set Map
+        obj.PositionMap(ij,:) = obj.PositionNumber + [ 1 , obj.Joint{ij}.PositionNumber ];
+        obj.VelocityMap(ij,:) = obj.VelocityNumber + [ 1 , obj.Joint{ij}.VelocityNumber ];
+        
+        % And update counters
+        obj.PositionNumber = obj.PositionMap(ij,2);
+        obj.VelocityNumber = obj.VelocityMap(ij,2);
         
         % Set its parent index
         p(ij) = obj.Predecessor(ij);
