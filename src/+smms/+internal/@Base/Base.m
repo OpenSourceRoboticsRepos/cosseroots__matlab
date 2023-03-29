@@ -57,6 +57,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
       end
       
       setupImpl(obj);
+      lock(obj);
       
     end
     
