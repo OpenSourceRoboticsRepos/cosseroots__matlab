@@ -194,7 +194,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       T = tformImpl(obj, q);
       
@@ -219,7 +219,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       narginchk(1, 2);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       xq = validateInputForwardRNEA(obj, varargin{:});
       
@@ -251,7 +251,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       narginchk(1, 4);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       [x1, xq, F1] = validateInputBackwardRNEA(obj, varargin{:});
       
@@ -283,7 +283,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       narginchk(1, 3);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       [xq, vxq] = validateInputForwardRNEA(obj, varargin{:});
       
@@ -321,7 +321,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       narginchk(1, 7);
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       [x1, xq, F1, vx1, vq1, vF1] = validateInputBackwardRNEA(obj, varargin{:});
       
@@ -344,7 +344,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % CONFIGURATIONHOME(OBJ)
       if nargin < 2 || isempty(n)
@@ -361,7 +361,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % CONFIGURATIONZEROS(OBJ)
       if nargin < 2 || isempty(n)
@@ -378,7 +378,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % CONFIGURATIONRAND(OBJ)
       if nargin < 2 || isempty(n)
@@ -396,7 +396,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      setup(obj);
+      prepareObjectForUse(obj);
       
       % CONFIGURATIONRANDN(OBJ)
       if nargin < 2 || isempty(n)

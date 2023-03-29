@@ -39,7 +39,7 @@ narginchk(3, 4);
 
 %% Algorithm
 
-setup(obj);
+prepareObjectForUse(obj);
 
 [xq, vxq] = validateInputForwardRNEA(obj, varargin{:});
 

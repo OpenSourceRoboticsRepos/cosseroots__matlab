@@ -110,7 +110,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       % Ensure body is set up
-      setup(body);
+      prepareObjectForUse(obj);
       
       % Parent given as object handle, so extract its name
       if isa(parent, 'RigidBody')
@@ -231,6 +231,8 @@ classdef SMMS < smms.internal.Base ...
       %% DRAWIMPL
       
       
+      
+      prepareObjectForUse(obj);
       
       % Group for the whole model
       h = hggroup(ax, 'Tag', 'SMMS');
