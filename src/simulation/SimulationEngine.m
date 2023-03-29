@@ -69,6 +69,14 @@ classdef SimulationEngine < matlab.System ...
   end
   
   
+  properties ( DiscreteState )
+    Time
+    Q
+    Qdot
+    Qddot
+  end
+  
+  
   
   %% CONSTRUCTOR METHODS
   methods
@@ -335,6 +343,12 @@ classdef SimulationEngine < matlab.System ...
       u0ddot = obj.Q0ddot;
       t0 = obj.TimeSpan(1);
       
+      % Set state of simulation engine
+      obj.Time  = t0;
+      obj.Q     = u0;
+      obj.Qdot  = u0dot;
+      obj.Qddot = u0ddot;
+      
       % Initialize state arrays to the a reasonable data size
       obj.Time_  = NaN(1, chunk);
       obj.Q_     = zeros(numel(u0)    , chunk, 'like', u0);
@@ -346,10 +360,10 @@ classdef SimulationEngine < matlab.System ...
       obj.Statistics_ = cell(1, chunk);
       
       % And set initial values
-      obj.Time_(cnt)    = t0;
-      obj.Q_(:,cnt)     = u0;
-      obj.Qdot_(:,cnt)  = u0dot;
-      obj.Qddot_(:,cnt) = u0ddot;
+      obj.Time_(cnt)    = obj.Time;
+      obj.Q_(:,cnt)     = obj.Q;
+      obj.Qdot_(:,cnt)  = obj.Qdot;
+      obj.Qddot_(:,cnt) = obj.Qddot;
       
     end
     
@@ -369,20 +383,23 @@ classdef SimulationEngine < matlab.System ...
     
     
     function updateImpl(obj)
-      %% STEPIMPL
+      %% UPDATEIMPL
       
+      
+      % Step the progress block
+      step(obj.Progress)
       
       % Current time index and current time
-      cnt = output(obj.CurrentIndex);
-      cntn = cnt + 1;
+      cnt = step(obj.CurrentIndex);
+      cntn = cnt +1;
       
       % Get current system state
-      q     = obj.Q_(:,cnt);
-      qdot  = obj.Qdot_(:,cnt);
-      qddot = obj.Qddot_(:,cnt);
+      q     = obj.Q;
+      qdot  = obj.Qdot;
+      qddot = obj.Qddot;
       
       % Current time
-      t = obj.Time_(cnt) + obj.StepSize;
+      t = obj.Time;
       
       % Increase buffer if needed
       padStorage(obj);
@@ -397,23 +414,23 @@ classdef SimulationEngine < matlab.System ...
       % Step the engine with the configured time step size
       [ ...
           obj.SolverStop ...
-        , obj.Q_(:,cntn), obj.Qdot_(:,cntn), obj.Qddot_(:,cntn) ...
+        , obj.Q, obj.Qdot, obj.Qddot ...
       ] = step(obj.Solver, q, qdot, qddot, fext, Qad);
       
-      obj.Time_(cntn) = t;
+      obj.Time = t + obj.StepSize;
       
       % Stop timer
       elt = toc(tstart);
       
+      % Track signal of state
+      obj.Time_(cntn)    = obj.Time;
+      obj.Q_(:,cntn)     = obj.Q;
+      obj.Qdot_(:,cntn)  = obj.Qdot;
+      obj.Qddot_(:,cntn) = obj.Qddot;
+      
       % Store additional time-step related data
       obj.Timers_(cnt)     = elt;
       obj.Statistics_{cnt} = statistics(obj.Solver);
-      
-      % Step the progress block
-      step(obj.Progress);
-      
-      % Finally, advance step counter after doing a time step
-      step(obj.CurrentIndex);
       
     end
     
@@ -435,26 +452,23 @@ classdef SimulationEngine < matlab.System ...
         return
       end
       
-      % Get counter of current value
-      cnt = output(obj.CurrentIndex);
-      
       % [T, Q] = OUTPUT(___)
       % OUTPUT();
-      t = obj.Time_(:,cnt);
+      t = obj.Time;
       
       % [T, Q] = OUTPUT(___)
       if nargout > 1
-        q = obj.Q_(:,cnt);
+        q = obj.Q;
       end
       
       % [T, Q, QDOT, ___] = OUTPUT(___)
       if nargout > 2
-        qdot = obj.Qdot_(:,cnt);
+        qdot = obj.Qdot;
       end
       
       % [T, Q, QDOT, QDDOT, ___] = OUTPUT(___)
       if nargout > 3
-        qddot = obj.Qddot_(:,cnt);
+        qddot = obj.Qddot;
       end
       
     end
