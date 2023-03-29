@@ -181,7 +181,7 @@ classdef SMMS < smms.internal.Base ...
       
       for ib = 1:obj.NumBody
         a = obj.PositionMap(ib,:);
-        q(a(1):a(2)) = configurationHome(obj.Body{ib}.Joint);
+        q(a(1):a(2)) = configurationHome(obj.Joint{ib});
       end
       
     end
@@ -198,7 +198,7 @@ classdef SMMS < smms.internal.Base ...
       
       for ib = 1:obj.NumBody
         a = obj.PositionMap(ib,:);
-        q(a(1):a(2)) = configurationRand(obj.Body{ib}.Joint);
+        q(a(1):a(2)) = configurationRand(obj.Joint{ib});
       end
       
     end
@@ -215,7 +215,7 @@ classdef SMMS < smms.internal.Base ...
       
       for ib = 1:obj.NumBody
         a = obj.PositionMap(ib,:);
-        q(a(1):a(2)) = configurationRandn(obj.Body{ib}.Joint);
+        q(a(1):a(2)) = configurationRandn(obj.Joint{ib});
       end
       
     end
@@ -265,7 +265,7 @@ classdef SMMS < smms.internal.Base ...
         
         % Get body and joint object
         bdy = obj.Body{ib};
-        jnt = bdy.Joint;
+        jnt = obj.Joint{ib};
         
         % Draw joint of body at its parent's position
         hj_ = draw(jnt, ax, q(pm(ib,1):pm(ib,2)));
@@ -327,7 +327,7 @@ classdef SMMS < smms.internal.Base ...
         end
         
         bdy = obj.Body{ib};
-        jnt = bdy.Joint;
+        jnt = obj.Joint{ib};
         
         % Draw joint of body at its parent's position
         redraw(jnt, findobj(hj, 'Tag', jnt.Name), q(pm(ib,1):pm(ib,2)));
@@ -374,8 +374,8 @@ classdef SMMS < smms.internal.Base ...
       % Loop over each body
       for ib = 1:obj.NumBody
         % Only process if body has DoF
-        if obj.Body{ib}.Joint.PositionNumber > 0
-          obj.Body{ib}.Joint.HomePosition = v(pb(1):pb(2));
+        if obj.Joint{ib}.PositionNumber > 0
+          obj.Joint{ib}.HomePosition = v(pb(1):pb(2));
           
         end
         
@@ -413,7 +413,7 @@ classdef SMMS < smms.internal.Base ...
       % Loop over each body
       for ib = 1:obj.NumBody
         a = obj.PositionMap(ib,:);
-        q(a(1):a(2)) = obj.Body{ib}.Joint.HomePosition;
+        q(a(1):a(2)) = obj.Joint{ib}.HomePosition;
         
       end
       
@@ -719,7 +719,6 @@ classdef SMMS < smms.internal.Base ...
       for ij = 1:obj.NumBody
         % Set up each body and joint
         setup(obj.Body{ij});
-        setup(obj.Joint{ij});
         
         % Set its parent index
         p(ij) = obj.Predecessor(ij);
@@ -742,9 +741,8 @@ classdef SMMS < smms.internal.Base ...
       
       % Loop over each joint
       for ij = 1:obj.NumBody
-        % Reset each body and each joint
+        % Reset each body and its associated joint
         reset(obj.Body{ij});
-        reset(obj.Joint{ij});
         
       end
       
