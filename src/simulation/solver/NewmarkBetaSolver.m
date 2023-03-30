@@ -167,7 +167,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
         [fval, jac] = timestepResidual(obj, un_k, udotn_k, uddotn_k, Fext, Qad, inc_k);
         
         % Calculate step size from residual value and Jacobian
-        inc_k = -lsqminnorm(jac, fval);
+        inc_k = -decomposition(jac) \ fval;
         
         % Check if a root has been found
         [converged, exitflag] = isConverged(obj, iteration, fval, inc_k, jac);
