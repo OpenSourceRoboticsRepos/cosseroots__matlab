@@ -398,6 +398,8 @@ classdef SimulationEngine < matlab.System ...
       % Current time index and current time
       step(obj.CurrentIndex);
       ind = output(obj.CurrentIndex);
+      % Get step size
+      h = obj.StepSize;
       
       % Get current system state
       q     = obj.Q;
@@ -423,8 +425,8 @@ classdef SimulationEngine < matlab.System ...
       % Stop timer
       elt = toc(tstart);
       
-      % Advance time
-      obj.Time = t + obj.StepSize;
+      % Advance time, but round current time to nearest multiple of step size
+      obj.Time = h * round( ( t + obj.StepSize ) / h );
       
       % Track signal of state
       step(obj.Signals, obj.Time, obj.Q, obj.Qdot, obj.Qddot);
