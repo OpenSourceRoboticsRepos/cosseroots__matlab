@@ -492,7 +492,7 @@ classdef SMMS < smms.internal.Base ...
       
       
       
-      narginchk(1, 6);
+      narginchk(1, 7);
       nargoutchk(0, 6);
       
       prepareObjectForUse(obj);
