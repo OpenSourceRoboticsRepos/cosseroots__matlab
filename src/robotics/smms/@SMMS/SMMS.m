@@ -565,11 +565,14 @@ classdef SMMS < smms.internal.Base ...
         % Calculate forward tangent RNEA
         [T_, ~, ~, vT_, ~, ~] = tangentForwardRNEA(rbt, qe, [], [], vq, [], []);
         
-        % Transformation from desired to current end effector position
-        Terr = tformmul(tform2inv(T_(:,:,end)), Ttcp);
-        % Error between desired and actual pose
-        res = logSE3(Terr);
-        % Jacobian of the twists
+        % Change in transformation from desired to current end effector position
+        dConf = tformmul(tform2inv(T_(:,:,end)), Ttcp);
+        % Increment between desired and actual pose
+        res = skew2vec(dConf);
+        
+        % Jacobian of the twists (note the minus sign because the error above is
+        % T_{i}^{-1} * T_{d} so it is somewhat similar to "desired - actual"
+        % thus the Jacobian of this function is "-jac(actual)"
         jac = -vT_(:,:,end);
         
       end
