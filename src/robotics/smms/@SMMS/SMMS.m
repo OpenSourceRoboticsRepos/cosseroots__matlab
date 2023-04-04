@@ -944,6 +944,51 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function M = massMatrix(obj, varargin)
+      %% MASSMATRIX
+      %
+      % MASSMATRIX(OBJ, Q)
+      %
+      % MASSMATRIX(OBJ, Q, QDOT)
+      %
+      % MASSMATRIX(OBJ, Q, QDOT, FEXT)
+      
+      
+      
+      % MASSMATRIX(OBJ, Q)
+      % MASSMATRIX(OBJ, Q, QDOT)
+      % MASSMATRIX(OBJ, Q, QDOT, FEXT)
+      narginchk(2, 5);
+      
+      % MASSMATRIX(___)
+      % M = MASSMATRIX(___)
+      nargoutchk(0, 1);
+      
+      % Validate input arguments and create defaults
+      [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
+      
+      % Initialize Jacobian matrices
+      nv     = obj.VelocityNumber;
+      vq     = zeros(nv, nv);
+      vqdot  = zeros(nv, nv);
+      vqddot = eye(nv, nv);
+      
+      vfext = zeros(6, nv, obj.NumBody);
+      
+      % Calculate mass matrix based on the TIDM algorithm using appropriate
+      % arguments as defined above. This formulation is faster than iterating
+      % over all columns of M using only the IDM algorithm
+      [~, M] = SMMSAlgorithms.tangentInverseDynamics( ...
+          obj ...
+        , q, qdot, qddot ...
+        , fext ...
+        , vq, vqdot, vqddot ...
+        , vfext ...
+      );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
