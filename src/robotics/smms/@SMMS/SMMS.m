@@ -756,6 +756,56 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function Fv = velocityForces(obj, q, qdot, Fext)
+      %% VELOCITYFORCES
+      %
+      % VELOCITYFORCES(OBJ, Q)
+      %
+      % VELOCITYFORCES(OBJ, Q, QDOT)
+      %
+      % VELOCITYFORCES(OBJ, Q, QDOT, FEXT)
+      
+      
+      
+      % VELOCITYFORCES(OBJ, Q)
+      % VELOCITYFORCES(OBJ, Q, QDOT)
+      % VELOCITYFORCES(OBJ, Q, QDOT, FEXT)
+      narginchk(2, 4);
+      
+      % VELOCITYFORCES(___)
+      % FV = VELOCITYFORCES(___)
+      nargoutchk(0, 1);
+      
+      prepareObjectForUse(obj);
+      
+      % VELOCITYFORCES(OBJ, Q)
+      if nargin < 3 || isempty(qdot)
+        qdot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      % VELOCITYFORCES(OBJ, Q, QDOT)
+      if nargin < 4 || isempty(Fext)
+        Fext = zeros(6, obj.NumBody);
+      end
+      
+      % Vector of zero joint velocities and zero joint accelerations
+      qz = zeros(obj.VelocityNumber, 1);
+      
+      % Eqn. (34) of Boyer.2021
+      Fv = SMMSAlgorithms.inverseDynamics( ...
+              obj ...
+            , q, qdot, qz ...
+            , Fext ...
+          ) + ...
+          - SMMSAlgorithms.inverseDynamics( ...
+              obj ...
+            , q, qz, qz ...
+            , Fext ...
+          );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
