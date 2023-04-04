@@ -395,6 +395,7 @@ classdef SMMS < smms.internal.Base ...
       
       % Loop over each body
       for ib = 1:obj.NumBody
+        pb = obj.PositionMap(ib,:);
         % Only process if body has DoF
         if obj.Joint{ib}.PositionNumber > 0
           obj.Joint{ib}.HomePosition = v(pb(1):pb(2));
