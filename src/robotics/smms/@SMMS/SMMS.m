@@ -113,6 +113,17 @@ classdef SMMS < smms.internal.Base ...
       
       
       
+      % ADDBODY(OBJ, BODY)
+      % ADDBODY(OBJ, BODY, PARENT)
+      narginchk(2, 3);
+      
+      % ADDBODY(___)
+      nargoutchk(0, 0);
+      
+      % ADDBODY(OBJ, BODY)
+      if nargin < 3 || isempty(parent)
+        parent = obj.Ground;
+      end
       
       % Parent given as object handle, so extract its name
       if isa(parent, 'RigidBody')
@@ -445,6 +456,7 @@ classdef SMMS < smms.internal.Base ...
     
     function f = get.FloatingBase(obj)
       %% GET.FLOATINGBASE
+      
       
       
       % If there are more than one joint and the first joint is a free-joint,
