@@ -848,6 +848,54 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function K = stiffnessMatrix(obj, varargin)
+      %% STIFFNESSMATRIX
+      %
+      % STIFFNESSMATRIX(OBJ, Q)
+      %
+      % STIFFNESSMATRIX(OBJ, Q, QDOT)
+      %
+      % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT)
+      %
+      % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
+      
+      
+      
+      % STIFFNESSMATRIX(OBJ, Q)
+      % STIFFNESSMATRIX(OBJ, Q, QDOT)
+      % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT)
+      % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
+      narginchk(2, 5);
+      
+      % STIFFNESSMATRIX(___)
+      % K = STIFFNESSMATRIX(___)
+      nargoutchk(0, 1);
+      
+      % Validate input arguments and create defaults
+      [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
+      
+      % Initialize Jacobian matrices
+      nv     = obj.VelocityNumber;
+      vq     = eye(nv, nv);
+      vqdot  = zeros(nv, nv);
+      vqddot = zeros(nv, nv);
+      
+      % Jacobian of external forces
+      vfext = zeros(6, nv, obj.NumBody);
+      
+      % Calculate stiffness matrix based on the TIDM algorithm using appropriate
+      % arguments as defined above
+      [~, K] = SMMSAlgorithms.tangentInverseDynamics( ...
+          obj ...
+        , q, qdot, qddot ...
+        , fext ...
+        , vq, vqdot, vqddot ...
+        , vfext ...
+      );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
