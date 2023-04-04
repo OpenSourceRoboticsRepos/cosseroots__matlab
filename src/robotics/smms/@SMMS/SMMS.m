@@ -106,6 +106,11 @@ classdef SMMS < smms.internal.Base ...
     
     function addBody(obj, body, parent)
       %% ADDBODY
+      %
+      % ADDBODY(OBJ, BODY)
+      %
+      % ADDBODY(OBJ, BODY, PARENT)
+      
       
       
       
@@ -160,8 +165,17 @@ classdef SMMS < smms.internal.Base ...
     
     function q = configurationHome(obj)
       %% CONFIGURATIONHOME
+      %
+      % CONFIGURATIONHOME(OBJ)
       
       
+      
+      % CONFIGURATIONHOME(OBJ)
+      narginchk(1, 1);
+      
+      % CONFIGURATIONHOME(___)
+      % Q = CONFIGURATIONHOME(___)
+      nargoutchk(0, 1);
       
       prepareObjectForUse(obj);
       
@@ -177,8 +191,17 @@ classdef SMMS < smms.internal.Base ...
     
     function q = configurationRand(obj)
       %% CONFIGURATIONRAND
+      %
+      % CONFIGURATIONRAND(OBJ)
       
       
+      
+      % CONFIGURATIONRAND(OBJ)
+      narginchk(1, 1);
+      
+      % CONFIGURATIONRAND(___)
+      % Q = CONFIGURATIONRAND(___)
+      nargoutchk(0, 1);
       
       prepareObjectForUse(obj);
       
@@ -194,8 +217,17 @@ classdef SMMS < smms.internal.Base ...
     
     function q = configurationRandn(obj)
       %% CONFIGURATIONRANDN
+      %
+      % CONFIGURATIONRANDN(OBJ)
       
       
+      
+      % CONFIGURATIONRANDN(OBJ)
+      narginchk(1, 1);
+      
+      % CONFIGURATIONRANDN(___)
+      % Q = CONFIGURATIONRANDN(___)
+      nargoutchk(0, 1);
       
       prepareObjectForUse(obj);
       
@@ -429,8 +461,20 @@ classdef SMMS < smms.internal.Base ...
     
     function fext = externalForce(obj, bodyname, wrench, q)
       %% EXTERNALFORCE
+      %
+      % EXTERNALFORCE(OBJ, BODYNAME, WRENCH)
+      %
+      % EXTERNALFORCE(OBJ, BODYNAME, WRENCH, Q)
       
       
+      
+      % EXTERNALFORCE(OBJ, BODYNAME, WRENCH)
+      % EXTERNALFORCE(OBJ, BODYNAME, WRENCH, Q)
+      narginchk(3, 4);
+      
+      % EXTERNALFORCE(___)
+      % FEXT = EXTERNALFORCE(___)
+      nargoutchk(0, 1);
       
       prepareObjectForUse(obj);
       
@@ -464,17 +508,29 @@ classdef SMMS < smms.internal.Base ...
     
     function [T, eta, etadot] = forwardRNEA(obj, varargin)
       %% FORWARDRNEA
+      %
+      % FORWARDRNEA(OBJ, Q)
+      %
+      % FORWARDRNEA(OBJ, Q, QDOT)
+      %
+      % FORWARDRNEA(OBJ, Q, QDOT, QDDOT)
+      %
+      % T = FORWARDRNEA(___)
+      %
+      % [T, ETA] = FORWARDRNEA(___)
+      %
+      % [T, ETA, ETADOT] = FORWARDRNEA(___)
       
       
       
-      % FORWARD(OBJ, Q)
-      % FORWARD(OBJ, Q, QDOT)
-      % FORWARD(OBJ, Q, QDOT, QDDOT)
+      % FORWARDRNEA(OBJ, Q)
+      % FORWARDRNEA(OBJ, Q, QDOT)
+      % FORWARDRNEA(OBJ, Q, QDOT, QDDOT)
       narginchk(2, 4);
       
-      % T = FORWARD(___)
-      % [T, ETA] = FORWARD(___)
-      % [T, ETA, ETADOT] = FORWARD(___)
+      % T = FORWARDRNEA(___)
+      % [T, ETA] = FORWARDRNEA(___)
+      % [T, ETA, ETADOT] = FORWARDRNEA(___)
       nargoutchk(1, 3);
       
       prepareObjectForUse(obj);
@@ -489,13 +545,55 @@ classdef SMMS < smms.internal.Base ...
     
     function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
       %% TANGENTFORWARDRNEA
+      %
+      % TANGENTFORWARDRNEA(OBJ)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT)
+      %
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT)
+      %
+      % T = TANGENTFORWARDRNEA(___)
+      %
+      % [T, ETA] = TANGENTFORWARDRNEA(___)
+      %
+      % [T, ETA, ETADOT] = TANGENTFORWARDRNEA(___)
+      %
+      % [T, ETA, ETADOT, VZETA] = TANGENTFORWARDRNEA(___)
+      %
+      % [T, ETA, ETADOT, VZETA, VETA] = TANGENTFORWARDRNEA(___)
+      %
+      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(___)
       
       
       
+      % TANGENTFORWARDRNEA(OBJ)
+      % TANGENTFORWARDRNEA(OBJ, Q)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT)
+      % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT)
       narginchk(1, 7);
-      nargoutchk(0, 6);
       
       prepareObjectForUse(obj);
+      % T = TANGENTFORWARDRNEA(___)
+      % [T, ETA] = TANGENTFORWARDRNEA(___)
+      % [T, ETA, ETADOT] = TANGENTFORWARDRNEA(___)
+      % [T, ETA, ETADOT, VZETA] = TANGENTFORWARDRNEA(___)
+      % [T, ETA, ETADOT, VZETA, VETA] = TANGENTFORWARDRNEA(___)
+      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(___)
+      nargoutchk(0, 6);
       
       [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
       [vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, varargin{4:6});
@@ -507,6 +605,8 @@ classdef SMMS < smms.internal.Base ...
     
     function tau = gravityTorque(obj, varargin)
       %% GRAVITYTORQUE
+      %
+      % GRAVITYTORQUE(OBJ, Q)
       
       
       
@@ -604,6 +704,14 @@ classdef SMMS < smms.internal.Base ...
     
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
+      %
+      % INVERSEDYNAMICS(OBJ, Q)
+      %
+      % INVERSEDYNAMICS(OBJ, Q, QDOT)
+      %
+      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+      %
+      % INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
       
       
       
@@ -630,6 +738,12 @@ classdef SMMS < smms.internal.Base ...
     
     function [tau, vtau] = tangentInverseDynamics(obj, varargin)
       %% TANGENTINVERSEDYNAMICS
+      %
+      % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ)
+      %
+      % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT)
+      %
+      % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT)
       
       
       
@@ -685,6 +799,7 @@ classdef SMMS < smms.internal.Base ...
     
     function setupImpl(obj)
       %% SETUPIMPL
+      
       
       
       % Number of all bodies/joints
@@ -754,6 +869,7 @@ classdef SMMS < smms.internal.Base ...
         release(obj.Body{ij});
         
       end
+      
     end
     
     
