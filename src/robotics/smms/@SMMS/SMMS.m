@@ -546,8 +546,6 @@ classdef SMMS < smms.internal.Base ...
       % [T, ETA, ETADOT] = FORWARDRNEA(___)
       nargoutchk(1, 3);
       
-      prepareObjectForUse(obj);
-      
       [q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
       
       % Step through the Forward Kinematics block
@@ -599,7 +597,6 @@ classdef SMMS < smms.internal.Base ...
       % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, FEXT, VQ, VQDOT, VQDDOT)
       narginchk(1, 7);
       
-      prepareObjectForUse(obj);
       % T = TANGENTFORWARDRNEA(___)
       % [T, ETA] = TANGENTFORWARDRNEA(___)
       % [T, ETA, ETADOT] = TANGENTFORWARDRNEA(___)
@@ -634,8 +631,6 @@ classdef SMMS < smms.internal.Base ...
       % GRAVITYTORQUE(OBJ, Q)
       % TAU = GRAVITYTORQUE(OBJ, Q)
       nargoutchk(0, 1);
-      
-      prepareObjectForUse(obj);
       
       % Validate input arguments and create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
@@ -747,8 +742,6 @@ classdef SMMS < smms.internal.Base ...
       % TAU = INVERSEDYNAMICS(___)
       nargoutchk(0, 1);
       
-      prepareObjectForUse(obj);
-      
       % Validate input arguments and possibly create defaults
       [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
       
@@ -780,8 +773,6 @@ classdef SMMS < smms.internal.Base ...
       
       % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___)
       nargoutchk(2, 2);
-      
-      prepareObjectForUse(obj);
       
       % Validate input arguments and possibly create defaults
       [ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin{1:4});

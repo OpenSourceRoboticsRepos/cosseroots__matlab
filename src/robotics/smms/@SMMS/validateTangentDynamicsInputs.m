@@ -49,6 +49,8 @@ narginchk(1, 5);
 % [VQ, VQDOT, VQDDOT_VTAU, VFEXT] = VALIDATETANGENTDYNAMICSINPUTS(___)
 nargoutchk(3, 4);
 
+prepareObjectForUse(obj);
+
 
 
 %% Algorithm

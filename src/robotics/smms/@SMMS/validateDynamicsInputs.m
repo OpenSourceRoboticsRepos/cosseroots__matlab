@@ -48,6 +48,8 @@ narginchk(2, 5);
 % [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(___)
 nargoutchk(3, 4);
 
+prepareObjectForUse(obj);
+
 
 
 %% Algorithm
