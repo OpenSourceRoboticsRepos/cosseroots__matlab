@@ -896,6 +896,54 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function D = dampingMatrix(obj, varargin)
+      %% DAMPINGMATRIX
+      %
+      % DAMPINGMATRIX(OBJ, Q)
+      %
+      % DAMPINGMATRIX(OBJ, Q, QDOT)
+      %
+      % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT)
+      %
+      % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
+      
+      
+      
+      % DAMPINGMATRIX(OBJ, Q)
+      % DAMPINGMATRIX(OBJ, Q, QDOT)
+      % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT)
+      % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
+      narginchk(2, 5);
+      
+      % DAMPINGMATRIX(___)
+      % D = DAMPINGMATRIX(___)
+      nargoutchk(0, 1);
+      
+      % Validate input arguments and create defaults
+      [q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
+      
+      % Initialize Jacobian matrices
+      nv     = obj.VelocityNumber;
+      vq     = zeros(nv, nv);
+      vqdot  = eye(nv, nv);
+      vqddot = zeros(nv, nv);
+      
+      % Jacobian of external forces
+      vfext = zeros(6, nv, obj.NumBody);
+      
+      % Calculate damping matrix based on the TIDM algorithm using appropriate
+      % arguments as defined above
+      [~, D] = SMMSAlgorithms.tangentInverseDynamics( ...
+          obj ...
+        , q, qdot, qddot ...
+        , fext ...
+        , vq, vqdot, vqddot ...
+        , vfext ...
+      );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
