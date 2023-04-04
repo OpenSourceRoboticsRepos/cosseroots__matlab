@@ -719,6 +719,43 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function Fc = configurationForces(obj, q, Fext)
+      %% CONFIGURATIONFORCES
+      %
+      % CONFIGURATIONFORCES(OBJ, Q)
+      %
+      % CONFIGURATIONFORCES(OBJ, Q, FEXT)
+      
+      
+      
+      % CONFIGURATIONFORCES(OBJ, Q)
+      % CONFIGURATIONFORCES(OBJ, Q, FEXT)
+      narginchk(2, 3);
+      
+      % CONFIGURATIONFORCES(___)
+      % FC = CONFIGURATIONFORCES(___)
+      nargoutchk(0, 1);
+      
+      prepareObjectForUse(obj);
+      
+      % CONFIGURATIONFORCES(OBJ, Q)
+      if nargin < 3 || isempty(Fext)
+        Fext = zeros(6, obj.NumBody);
+      end
+      
+      % Vector of zero joint velocities and zero joint accelerations
+      qz = zeros(obj.VelocityNumber, 1);
+      
+      % Eqn. (33) of Boyer.2021
+      Fc = SMMSAlgorithms.inverseDynamics( ...
+          obj ...
+        , q, qz, qz ...
+        , Fext ...
+      );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
