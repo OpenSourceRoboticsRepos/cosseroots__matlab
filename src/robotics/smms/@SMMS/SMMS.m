@@ -806,6 +806,48 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function C = biasForce(obj, q, qdot, Fext)
+      %% BIASFORCE
+      %
+      % BIASFORCE(OBJ, Q)
+      %
+      % BIASFORCE(OBJ, Q, QDOT)
+      %
+      % BIASFORCE(OBJ, Q, QDOT, FEXT)
+      
+      
+      
+      % BIASFORCE(OBJ, Q)
+      % BIASFORCE(OBJ, Q, QDOT)
+      % BIASFORCE(OBJ, Q, QDOT, FEXT)
+      narginchk(2, 4);
+      
+      % BIASFORCE(___)
+      % C = BIASFORCE(___)
+      nargoutchk(0, 1);
+      
+      prepareObjectForUse(obj);
+      
+      % BIASFORCE(OBJ, Q)
+      if nargin < 3 || isempty(qdot)
+        qdot = zeros(obj.VelocityNumber, 1);
+      end
+      
+      % BIASFORCE(OBJ, Q, QDOT)
+      if nargin < 4 || isempty(Fext)
+        Fext = zeros(6, obj.NumBody);
+      end
+      
+      % Eqn (6.2) of Featherstone.2008
+      C = SMMSAlgorithms.inverseDynamics( ...
+          obj ...
+        , q, qdot, 0 * qdot ...
+        , Fext ...
+      );
+      
+    end
+    
+    
     function tau = inverseDynamics(obj, varargin)
       %% INVERSEDYNAMICS
       %
