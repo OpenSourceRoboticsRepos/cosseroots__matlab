@@ -382,6 +382,20 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function decorateImpl(~, ax)
+      %% DECORATEIMPL
+      
+      
+      
+      viz.beautify(ax);
+      pbaspect([ 1 , 1 , 1 ]);
+      daspect([ 1 , 1 , 1 ]);
+      view(ax, [ 40 , 10 ]);
+      rotate3d('on');
+      
+    end
+    
+    
     function n = drawNarginImpl(obj)
       %% DRAWNARGINIMPL
       
