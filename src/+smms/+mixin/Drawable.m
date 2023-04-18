@@ -85,6 +85,7 @@ classdef ( Abstract ) Drawable < handle
       
       % Add to current axes
       if ~ishold(cax)
+        coDecorate = onCleanup(@() decorate(obj, cax));
         coHold = onCleanup(@() hold(cax, 'off'));
       end
       hold(cax, 'on');
@@ -127,6 +128,16 @@ classdef ( Abstract ) Drawable < handle
       
       % Redraw the graphics object
       redrawImpl(obj, h, varargin{:});
+      
+    end
+    
+    
+    function decorate(obj, ax, varargin)
+      %% DECORATE
+      
+      
+      
+      decorateImpl(obj, ax);
       
     end
     
@@ -346,6 +357,14 @@ classdef ( Abstract ) Drawable < handle
       
       
       s = {};
+      
+    end
+    
+    
+    function decorateImpl(~, ~)
+      %% DECORATEIMPL
+      
+      
       
     end
     
