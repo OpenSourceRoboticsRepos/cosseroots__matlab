@@ -486,6 +486,48 @@ classdef SMMS < smms.internal.Base ...
   %% SEALED METHODS
   methods ( Sealed )
     
+    function T = transformBetween(obj, conf, bodyName1, bodyName2)
+      %% TRANSFORMBETWEEN
+      
+      
+      % TRANSFORMBETWEEN(OBJ, CONF, BODYNAME)
+      if nargin < 4 || isempty(bodyName2)
+        bodyName2 = 'ground';
+      end
+      
+      % Calculate the forward kinematics to obtain poses for each body
+      Ttree = forwardRNEA(obj, conf);
+      
+      % Find index of first body
+      bid1 = findBodyByName(obj, bodyName1);
+      % Ground
+      if bid1 == 0
+        T1 = tformzeros();
+        
+      % A named body
+      else
+        T1 = Ttree(:,:,bid1);
+        
+      end
+      
+      % Find index of second body
+      bid2 = findBodyByName(obj, bodyName2);
+      % Ground
+      if bid2 == 0
+        T2 = tformzeros();
+        
+      % A named body
+      else
+        T2 = Ttree(:,:,bid2);
+        
+      end
+      
+      T = transformBetween(T2, T1);
+      
+      
+    end
+    
+    
     function fext = externalForce(obj, bodyname, wrench, q)
       %% EXTERNALFORCE
       %
