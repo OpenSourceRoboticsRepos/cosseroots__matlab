@@ -85,12 +85,12 @@ for ib = 1:nb
   
   % Go through joint: i+ -> i-
   [ TJ(:,:,ib) , VJ(:,ib) , VdotJ(:,ib) ] = forwardRNEA( ...
-      robot.Body{ib}.Joint ...
+      robot.Joint{ib} ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  TJ(:,:,ib) = tformmul(robot.Body{ib}.Joint.JointToParentTransform, TJ(:,:,ib));
+  TJ(:,:,ib) = tformmul(robot.Joint{ib}.JointToParentTransform, TJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   T(:,:,ib) = tformmul(Tp, TJ(:,:,ib));
