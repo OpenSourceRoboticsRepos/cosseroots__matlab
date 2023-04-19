@@ -1271,7 +1271,7 @@ classdef SMMS < smms.internal.Base ...
       bid = -1;
       
       % Check if ground is requested
-      if strcmp(obj.Ground.Name, bname)
+      if strcmpi(obj.Ground.Name, bname)
         bid = 0;
         return
       end
