@@ -1,4 +1,4 @@
-function Fb = transformForce(Fa, Ta, Tb)%#between
+function Fb = transformForce(Fa, Ta, Tb)%#codegen
 %% TRANSFORMFORCE Transform forces from one frame to another
 %
 % FB = TRANSFORMFORCE(FA, TA, TB) transforms spatial force FA expressed in TA
