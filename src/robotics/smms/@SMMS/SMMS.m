@@ -1,4 +1,4 @@
-classdef SMMS < smms.internal.Base ...
+classdef ( Abstract ) SMMS < smms.internal.Base ...
     & smms.internal.Named ...
     & smms.mixin.Animatable
   %% SMMS
@@ -20,15 +20,6 @@ classdef SMMS < smms.internal.Base ...
     
     % Vector of all joints' home positions
     HomePosition (:, 1) double
-    
-  end
-  
-  
-  
-  %% READ-ONLY PUBLIC DEPENDENT PROPERTIES
-  properties ( Dependent , SetAccess = protected )
-    
-    FloatingBase (1, 1) logical
     
   end
   
@@ -206,18 +197,6 @@ classdef SMMS < smms.internal.Base ...
         q(a(1):a(2)) = obj.Joint{ib}.HomePosition;
         
       end
-      
-    end
-    
-    
-    function f = get.FloatingBase(obj)
-      %% GET.FLOATINGBASE
-      
-      
-      
-      % If there are more than one joint and the first joint is a free-joint,
-      % then the SMMS is a floating-base system
-      f = numel(obj.Joint) > 0 && isa(obj.Joint{1}, 'FreeJoint');
       
     end
     
