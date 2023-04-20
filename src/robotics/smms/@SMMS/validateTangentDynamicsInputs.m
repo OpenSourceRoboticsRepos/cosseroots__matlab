@@ -29,10 +29,6 @@ function [out1, out2, out3, out4] = validateTangentDynamicsInputs(obj, varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-12
-% Changelog:
-%   2022-10-12
-%       * Initial release
 
 
 

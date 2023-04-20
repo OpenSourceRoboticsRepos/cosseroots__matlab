@@ -1,0 +1,51 @@
+function tau = inverseDynamics(obj, varargin)
+%% INVERSEDYNAMICS
+%
+% INVERSEDYNAMICS(OBJ, Q)
+%
+% INVERSEDYNAMICS(OBJ, Q, QDOT)
+%
+% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+%
+% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
+
+
+
+%% File information
+% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+
+
+
+%% Parse arguments
+
+% INVERSEDYNAMICS(OBJ, Q)
+% INVERSEDYNAMICS(OBJ, Q, QDOT)
+% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
+narginchk(2, 5);
+
+% INVERSEDYNAMICS(___)
+% TAU = INVERSEDYNAMICS(___)
+nargoutchk(0, 1);
+
+% Validate input arguments and possibly create defaults
+[q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
+
+
+
+%% Algorithm
+
+% Call the respective dynamics algorithm
+tau = SMMSAlgorithms.inverseDynamics( ...
+    obj ...
+  , q, qdot, qddot ...
+  , fext ...
+);
+
+
+end
+
+%------------- END OF CODE --------------
+% Please send suggestions for improvement of this file to the original author as
+% can be found in the header. Your contribution towards improving this function
+% will be acknowledged in the "Changelog" section of the header.
