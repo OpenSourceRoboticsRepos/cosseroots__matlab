@@ -1,13 +1,15 @@
 function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 %% FORWARDRNEA
 %
+% [TJ, VJ, VJDOT] = FORWARDRNEA(ROBOT, Q, QDOT, QDDOT)
+%
 % In this algorithm, the values calculated are that of the joints' right-side
 % frame. To obtain the i-th body's state, simply transform the values from
 % F_{ji} to F_{bi} by
 %
 % T_{bi}      = T_{ji} * T_{jb}
-% eta_{bi}    = Ad(T_{jb}) eta_{ji}
-% etadot_{bi} = Ad(T_{jb}) etadot_{ji}
+% eta_{bi}    = Ad(T_{jb}) * eta_{ji}
+% etadot_{bi} = Ad(T_{jb}) * etadot_{ji}
 %
 % Inputs:
 %
@@ -21,12 +23,12 @@ function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 % 
 % Outputs:
 %
-%   TB                      4x4xB array of homogeneous transformation matrices
-%                           of each body.
+%   TJ                      4x4xB array of homogeneous transformation matrices
+%                           of each joint.
 %
-%   VB                      6xB array of twists of each body.
+%   VJ                      6xB array of twists of each joint.
 %
-%   AB                      6xB array of twist velocities of each body.
+%   VJDOT                   6xB array of twist velocities of each joint.
 
 
 

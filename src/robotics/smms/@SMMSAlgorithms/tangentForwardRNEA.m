@@ -22,30 +22,26 @@ function [T, V, Vdot, dZ, dV, dVdot] = tangentForwardRNEA(robot, q, qdot, qddot,
 % 
 % Outputs:
 %
-%   TB                      4x4xB array of homogeneous transformation matrices
-%                           of each body.
+%   TJ                      4x4xB array of homogeneous transformation matrices
+%                           of each joint.
 %
-%   VB                      6xB array of twists of each body.
+%   VJ                      6xB array of twists of each joinr.
 %
-%   AB                      6xB array of twist velocities of each body.
+%   VJDOT                   6xB array of twist velocities of each joint.
 %
-%   VTV                     6xVxB array of variation of homogeneous
-%                           transformation matrices of each body.
+%   VZJ                     6xVxB array of variation of homogeneous
+%                           transformation matrices of each joint.
 %
-%   VVB                     6xVxB array of variation of twists of each body.
+%   VVJ                     6xVxB array of variation of twists of each joint.
 %
-%   VAB                     6xVxB array of variation of twist velocities of each
-%                           body.
+%   VVJDOT                  6xVxB array of variation of twist velocities of each
+%                           joint.
 
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-01-30
-% Changelog:
-%   2023-01-30
-%       * Initial release
 
 
 

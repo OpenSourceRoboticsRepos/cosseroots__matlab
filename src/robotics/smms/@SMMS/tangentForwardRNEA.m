@@ -1,4 +1,4 @@
-function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+function [Tj, etaj, etajdot, vzetaj, vetaj, vetajdot] = tangentForwardRNEA(obj, varargin)
 %% TANGENTFORWARDRNEA
 %
 % TANGENTFORWARDRNEA(OBJ)
@@ -15,17 +15,17 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, vararg
 %
 % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
 %
-% T = TANGENTFORWARDRNEA(___)
+% TJ = TANGENTFORWARDRNEA(___)
 %
-% [T, ETA] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ] = TANGENTFORWARDRNEA(___)
 %
-% [T, ETA, ETADOT] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT] = TANGENTFORWARDRNEA(___)
 %
-% [T, ETA, ETADOT, VZETA] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ] = TANGENTFORWARDRNEA(___)
 %
-% [T, ETA, ETADOT, VZETA, VETA] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ, VETAJ] = TANGENTFORWARDRNEA(___)
 %
-% [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ, VETAJ, VETAJDOT] = TANGENTFORWARDRNEA(___)
 
 
 
@@ -45,12 +45,12 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, vararg
 % TANGENTFORWARDRNEA(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
 narginchk(1, 7);
 
-% T = TANGENTFORWARDRNEA(___)
-% [T, ETA] = TANGENTFORWARDRNEA(___)
-% [T, ETA, ETADOT] = TANGENTFORWARDRNEA(___)
-% [T, ETA, ETADOT, VZETA] = TANGENTFORWARDRNEA(___)
-% [T, ETA, ETADOT, VZETA, VETA] = TANGENTFORWARDRNEA(___)
-% [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(___)
+% TJ = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ, VETAJ] = TANGENTFORWARDRNEA(___)
+% [TJ, ETAJ, ETAJDOT, VZETAJ, VETAJ, VETAJDOT] = TANGENTFORWARDRNEA(___)
 nargoutchk(0, 6);
 
 % Validate input arguments and create defaults
