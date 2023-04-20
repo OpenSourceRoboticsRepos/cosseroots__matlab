@@ -223,6 +223,10 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% RECONSTRUCTKINEMATICS Reconstruct each body's kinematics
     
     
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematics(obj, varargin);
+      %% TANGENTRECONSTRUCTKINEMATICS
+    
+    
     tau = gravityTorque(obj, varargin)
       %% GRAVITYTORQUE
     
