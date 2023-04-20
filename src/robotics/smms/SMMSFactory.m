@@ -10,7 +10,7 @@ classdef ( Sealed ) SMMSFactory < handle
       %% SCISSOR
       
       
-      rbt = SMMS('Name', 'Scissor');
+      rbt = LocomotorSMMS('Name', 'Scissor');
       
       % Dimensions of scissor's arms
       w = 1.000;
@@ -51,7 +51,7 @@ classdef ( Sealed ) SMMSFactory < handle
       %% VEE
       
       
-      rbt = SMMS('Name', 'Vee');
+      rbt = LocomotorSMMS('Name', 'Vee');
       
       % Dimensions of vee's arms
       w = 1.0;
@@ -102,7 +102,7 @@ classdef ( Sealed ) SMMSFactory < handle
       end
       
       % Create system
-      rbt = SMMS( ...
+      rbt = ManipulatorSMMS( ...
           'Name', sprintf('Pendulum%d', nb) ...
       );
       pname = rbt.Ground.Name;
@@ -183,7 +183,7 @@ classdef ( Sealed ) SMMSFactory < handle
       rargs = transpose(cat(2, fieldnames(ip.Unmatched), struct2cell(ip.Unmatched)));
       
       % Create robot
-      rbt = SMMS( ...
+      rbt = ManipulatorSMMS( ...
           'Name', 'Manipulator' ...
         , rargs{:} ...
       );
