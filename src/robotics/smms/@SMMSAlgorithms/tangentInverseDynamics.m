@@ -1,4 +1,4 @@
-function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, vqdot, vqddot, ~)%#codegen
+function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext)%#codegen
 %% TANGENTINVERSEDYNAMICS
 %
 % Inputs:
@@ -220,7 +220,8 @@ for ib = 1:1:nb
                   permute(pagemult(permute(ad(dV(:,:,ib)), [2, 1, 3]), IB * V(:,ib) ), [1, 3, 2]) + ...
                   + permute(ad(V(:,ib)), [2, 1, 3]) * IB * dV(:,:,ib) ...
                 ) + ...
-                - permute(pagemult(permute(dXtree(:,:,:,ib), [2, 1, 3]), fext(:,ib)), [1, 3, 2]);
+                - permute(pagemult(permute(dXtree(:,:,:,ib), [2, 1, 3]), fext(:,ib)), [1, 3, 2]) + ...
+                - pagemult(permute(Xtree(:,:,:,ib), [2, 1, 3]), vfext(:,:,ib));
   
 end
 
