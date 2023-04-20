@@ -610,6 +610,19 @@ classdef SMMS < smms.internal.Base ...
     end
     
     
+    function T = forwardKinematics(obj, varargin)
+      %% FORWARDKINEMATICS
+      
+      narginchk(1, 2);
+      
+      q = validateDynamicsInputs(obj, varargin{:});
+      
+      T_ = forwardRNEA(obj, q);
+      T = T_(:,:,end);
+      
+    end
+    
+    
     function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
       %% TANGENTFORWARDRNEA
       %
