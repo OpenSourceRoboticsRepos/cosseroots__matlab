@@ -24,7 +24,6 @@ viz.beautify(ax);
 pbaspect(ax, [ 1 , 1 , 1 ]);
 daspect(ax, [ 1 , 1 , 1 ]);
 view(ax, [ 40 , 10 ]);
-rotate3d(ax, 'on');
 
 
 end
