@@ -50,10 +50,11 @@ nb = robot.NumBody;
 T0 = robot.Ground.T;
 X0 = Ad(tform2inv(T0));
 V0 = zeros(6, 1);
-Vdot0 = X0 * [ ...
+V0dot = X0 * [ ...
      zeros(3, 1)   ; ...
     -robot.Gravity ; ...
   ];
+V0dot = X0 * [ zeros(3, 1) ; robot.Gravity ];
 
 % Spatial transform across joint i, in frame i
 TJ = tformzeros(nb);
@@ -89,18 +90,21 @@ for ib = 1:nb
   else
     Tp    = T0;
     Vp    = V0;
-    Vdotp = Vdot0;
+    Vdotp = V0dot;
     
   end
   
+  % Get joint object for quicker access
+  jnt = robot.Joint{ib};
+  
   % Go through joint: i+ -> i-
   [ TJ(:,:,ib) , VJ(:,ib) , VdotJ(:,ib) ] = forwardRNEA( ...
-      robot.Joint{ib} ...
+      jnt ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  TJ(:,:,ib) = tformmul(robot.Joint{ib}.JointToParentTransform, TJ(:,:,ib));
+  TJ(:,:,ib) = tformmul(jnt.JointToParentTransform, TJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   T(:,:,ib) = tformmul(Tp, TJ(:,:,ib));

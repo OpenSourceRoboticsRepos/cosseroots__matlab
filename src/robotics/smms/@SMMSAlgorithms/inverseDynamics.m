@@ -48,32 +48,32 @@ nb = robot.NumBody;
 T0 = robot.Ground.T;
 X0 = Ad(tform2inv(T0));
 V0 = zeros(6, 1);
-Vdot0 = X0 * [ ...
+V0dot = X0 * [ ...
      zeros(3, 1)   ; ...
     -robot.Gravity ; ...
   ];
 
 % Spatial transform across joint i, in frame i
 TJ = tformzeros(nb);
-% Spatial transform from body parent(i) to body i
+% Spatial transform from parent(i) to joint i
 XJ = Ad(TJ);
 % Spatial twists across joint i, in frame i
 VJ = zeros(6, nb);
 % Spatial twist velocities across joint i, in frame i
-VdotJ = zeros(6, nb);
+VJdot = zeros(6, nb);
 
-% Spatial transform from body i to base
+% Spatial transform from joint i to base
 Xtree = Ad(tformzeros(nb));
-% Spatial transform of body i
+% Spatial transform of joint i
 T = tformzeros(nb);
-% Spatial twists of body i
+% Spatial twists of joint i
 V = zeros(6, nb);
-% Spatial twist velocities of body i
+% Spatial twist velocities of joint i
 Vdot = zeros(6, nb);
 
-% Spatial forces: body i -> joint i
+% Spatial forces exerted by body i on joint i
 F1 = zeros(6, nb);
-% Spatial forces joint i -> parent(i)
+% Spatial forces exerted by joint i on parent(i)
 F0 = zeros(6, nb);
 
 % Initialize outputs
@@ -104,18 +104,21 @@ for ib = 1:1:nb
     Tp = T0;
     Xp = X0;
     Vp = V0;
-    Ap = Vdot0;
+    Ap = V0dot;
     
   end
   
+  % Joint object, for quicker access
+  jnt = robot.Joint{ib};
+  
   % Go through joint: i+ -> i-
-  [ TJ(:,:,ib) , VJ(:,ib) , VdotJ(:,ib) ] = forwardRNEA( ...
-      robot.Joint{ib} ...
+  [ TJ(:,:,ib) , VJ(:,ib) , VJdot(:,ib) ] = forwardRNEA( ...
+      jnt ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
   );
   
   % Go from joint to parent: i- -> parent(i)
-  TJ(:,:,ib) = tformmul(robot.Joint{ib}.JointToParentTransform, TJ(:,:,ib));
+  TJ(:,:,ib) = tformmul(jnt.JointToParentTransform, TJ(:,:,ib));
   
   % Transformation: i -> parent(i) -> ... -> 0
   T(:,:,ib) = tformmul(Tp, TJ(:,:,ib));
@@ -123,20 +126,20 @@ for ib = 1:1:nb
   % Adjoint transformation: parent(i) -> i
   XJ(:,:,ib) = Ad(tform2inv(TJ(:,:,ib)));
   
-  % Twists of body
+  % Twists of joint
   V(:,ib) = XJ(:,:,ib) * Vp + ...
             + VJ(:,ib);
   
-  % Twist velocities of body
+  % Twist velocities of joint
   Vdot(:,ib) = XJ(:,:,ib) * Ap + ...
                 + ad(V(:,ib)) * VJ(:,ib) ...
-                + VdotJ(:,ib);
+                + VJdot(:,ib);
   
   % Force transformation: 0 -> 1 -> ... -> parent(i) -> i
   Xtree(:,:,ib) = Xp * Ad(TJ(:,:,ib));
   
   % Spatial inertia of body as seen from the joint
-  X_IB = Ad(robot.Joint{ib}.JointToBodyTransform);
+  X_IB = Ad(jnt.JointToBodyTransform);
   IB   = transpose(X_IB) * robot.Body{ib}.SpatialInertiaMatrix * X_IB;
   
   % Inertial forces on joint
@@ -163,19 +166,21 @@ for ib = nb:-1:1
   
   % Get parent of body
   pid = robot.Parent(ib);
+  % Get joint
+  jnt = robot.Joint{ib};
   
   % Project forces through the joint and its internal actuation
   [ F0(:,ib) , tau(b(1):b(2)) ] = backwardRNEA( ...
-      robot.Joint{ib} ...
+      jnt ...
     , { T(:,:,ib)    , V(:,ib)         , Vdot(:,ib)         } ...
     , { q(a(1):a(2)) , qdot(b(1):b(2)) , qddot(b(1):b(2)) } ...
     , F1(:,ib) ...
   );
   
-  % Apply forces onto parent if body has a parent
+  % Apply forces onto parent if joint has a parent body
   if pid > 0
     % Transform forces of child joint's left side onto parent joint
-    X_pid     = permute(Ad(robot.Joint{ib}.ParentToJointTransform), [2, 1, 3]);
+    X_pid     = permute(Ad(jnt.ParentToJointTransform), [2, 1, 3]);
     F1(:,pid) =  F1(:,pid) + ...
                 + X_pid *  F0(:,ib);
     

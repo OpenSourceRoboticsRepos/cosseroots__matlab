@@ -10,9 +10,9 @@ classdef SMMSAlgorithms < smms.internal.InternalAccess
     
     [tau, vtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, vqdot, vqddot, vfext)
     
-    [Tb, Vb, Ab] = forwardRNEA(robot, q, qdot, qddot)
+    [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)
     
-    [Tb, Vb, Ab, vTb, vVb, vAb] = tangentForwardRNEA(robot, q, qdot, qddot, vq, vqdot, vqddot);
+    [T, V, A, vZ, vV, vVdot] = tangentForwardRNEA(robot, q, qdot, qddot, vq, vqdot, vqddot);
     
   end
   
