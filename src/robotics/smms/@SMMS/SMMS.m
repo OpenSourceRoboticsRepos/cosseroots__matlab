@@ -293,11 +293,11 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% RELEASEIMPL
     
     
-    [T, eta, etadot] = forwardRNEA(obj, varargin)
+    [Tj, eta, etajdot] = forwardRNEA(obj, varargin)
       %% FORWARDRNEA
     
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+    [Tj, etaj, etajdot, vzetaj, vetaj, vetajdot] = tangentForwardRNEA(obj, varargin)
       %% TANGENTFORWARDRNEA
     
     

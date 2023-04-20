@@ -1,4 +1,4 @@
-function [T, eta, etadot] = forwardRNEA(obj, varargin)
+function [Tj, etaj, etajdot] = forwardRNEA(obj, varargin)
 %% FORWARDRNEA
 %
 % FORWARDRNEA(OBJ, Q)
@@ -39,7 +39,7 @@ nargoutchk(1, 3);
 %% Algorithm
 
 % Step through the Forward Kinematics block
-[T, eta, etadot] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
+[Tj, etaj, etajdot] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
 
 
 end
