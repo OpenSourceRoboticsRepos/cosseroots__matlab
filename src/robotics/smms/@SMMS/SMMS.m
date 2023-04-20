@@ -215,20 +215,12 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% EXTERNALFORCE
     
     
-    [T, eta, etadot] = forwardRNEA(obj, varargin)
-      %% FORWARDRNEA
-    
-    
     T = forwardKinematics(obj, varargin)
       %% FORWARDKINEMATICS
     
     
     [T, eta, etadot] = reconstructKinematics(obj, varargin)
       %% RECONSTRUCTKINEMATICS Reconstruct each body's kinematics
-    
-    
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
-      %% TANGENTFORWARDRNEA
     
     
     tau = gravityTorque(obj, varargin)
@@ -295,6 +287,14 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
     
     releaseImpl(obj)
       %% RELEASEIMPL
+    
+    
+    [T, eta, etadot] = forwardRNEA(obj, varargin)
+      %% FORWARDRNEA
+    
+    
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+      %% TANGENTFORWARDRNEA
     
     
     [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
