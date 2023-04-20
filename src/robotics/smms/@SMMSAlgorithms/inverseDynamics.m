@@ -1,5 +1,14 @@
 function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
-%% STEPIMPL
+%% INVERSEDYNAMICS
+%
+% In this algorithm, all calculations are done in the joint-fixed coordinate
+% frames i.e., either in joint i-th right-side frame (which is attached to the
+% i-th body) or the joint i-th left-side frame (which is attached to the
+% (i-1)-th body), depending on what is needed.
+%
+% In fact, this relates to F1 (forces exerted on the joint) being expressed in
+% T_{i} and F0 (forces exerted by the joint on the parent body) being expressed in
+% T_{i-1}
 %
 % Inputs:
 %

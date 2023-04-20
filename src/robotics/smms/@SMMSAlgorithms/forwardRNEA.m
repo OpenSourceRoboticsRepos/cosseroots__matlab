@@ -1,6 +1,14 @@
 function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 %% FORWARDRNEA
 %
+% In this algorithm, the values calculated are that of the joints' right-side
+% frame. To obtain the i-th body's state, simply transform the values from
+% F_{ji} to F_{bi} by
+%
+% T_{bi}      = T_{ji} * T_{jb}
+% eta_{bi}    = Ad(T_{jb}) eta_{ji}
+% etadot_{bi} = Ad(T_{jb}) etadot_{ji}
+%
 % Inputs:
 %
 %   ROBOT                   SMMS robot object.
