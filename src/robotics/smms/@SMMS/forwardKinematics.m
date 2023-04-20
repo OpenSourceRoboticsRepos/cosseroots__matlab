@@ -22,7 +22,7 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
-q = validateDynamicsInputs(obj, varargin{:});
+[q, ~, ~] = validateDynamicsInputs(obj, varargin{:});
 
 T_ = forwardRNEA(obj, q);
 Tee = T_(:,:,end);
