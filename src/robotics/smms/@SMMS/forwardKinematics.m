@@ -1,5 +1,9 @@
 function Tee = forwardKinematics(obj, varargin)
 %% FORWARDKINEMATICS
+%
+% TEE = FORWARDKINEMATICS(OBJ)
+%
+% TEE = FORWARDKINEMATICS(OBJ, Q)
 
 
 
