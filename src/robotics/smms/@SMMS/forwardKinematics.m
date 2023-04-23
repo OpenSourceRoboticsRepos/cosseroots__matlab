@@ -18,13 +18,17 @@ narginchk(1, 2);
 % TEE = FORWARDKINEMATICS(___)
 nargoutchk(0, 1);
 
+% Parse arguments to get sane defaults
+[q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
+
 
 
 %% Algorithm
 
-[q, ~, ~] = validateDynamicsInputs(obj, varargin{:});
+% Do forward RNEA calculation
+[T_, ~, ~] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
 
-T_ = forwardRNEA(obj, q);
+% Get EE's pose
 Tee = T_(:,:,end);
 
 

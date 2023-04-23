@@ -30,7 +30,10 @@ nb = obj.NumBody;
 pm = obj.PositionMap;
 
 % Reconstruct displacement of each joint
-T = forwardRNEA(obj, q);
+[T, ~, ~] = SMMSAlgorithms.forwardRNEA( ...
+    obj ...
+  , q, zeros(obj.VelocityNumber, 1), zeros(obj.VelocityNumber, 1) ...
+);
 % Displacement of each body
 Tb = zeros(size(T));
 

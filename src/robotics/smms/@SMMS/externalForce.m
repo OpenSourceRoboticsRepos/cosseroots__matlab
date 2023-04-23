@@ -40,7 +40,10 @@ X = eye(6, 6);
 % If a configuration was given
 if nargin > 3 && ~isempty(q)
   % Reconstruct each body's coordinates
-  T = forwardRNEA(obj, q);
+  [T, ~, ~] = SMMSAlgorithms.forwardRNEA( ...
+      obj ...
+    , q, zeros(obj.VelocityNumber, 1), zeros(obj.VelocityNumber, 1) ...
+  );
 
   % Then calculate the adjoint transformation i -> 0 of the force
   X = Ad(tform2inv(T(:,:,bid)));

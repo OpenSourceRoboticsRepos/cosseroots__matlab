@@ -41,6 +41,16 @@ function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 
 
 
+%% Parse arguments
+
+% FORWARDRNEA(OBJ, Q, QDOT, QDDOT)
+narginchk(4, 4);
+
+% [T, ETA, ETADOT] = FORWARDRNEA(___)
+nargoutchk(3, 3);
+
+
+
 %% Algorithm
 
 % Number of...

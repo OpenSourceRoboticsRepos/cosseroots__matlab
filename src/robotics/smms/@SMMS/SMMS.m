@@ -293,14 +293,6 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% RELEASEIMPL
     
     
-    [Tj, eta, etajdot] = forwardRNEA(obj, varargin)
-      %% FORWARDRNEA
-    
-    
-    [Tj, etaj, etajdot, vzetaj, vetaj, vetajdot] = tangentForwardRNEA(obj, varargin)
-      %% TANGENTFORWARDRNEA
-    
-    
     [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)
       %% VALIDATEDYNAMICSINPUTS
     
