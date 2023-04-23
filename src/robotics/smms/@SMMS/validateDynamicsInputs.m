@@ -57,7 +57,7 @@ nv    = obj.VelocityNumber;
 nb    = obj.NumBody;
 
 % Initialize outputs
-out1 = obj.HomePosition;
+out1 = configurationHome(obj);
 out2 = zeros(nv, 1);
 out3 = zeros(nv, 1);
 out4 = zeros(6, nb);
