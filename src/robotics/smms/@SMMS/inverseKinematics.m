@@ -34,8 +34,9 @@ end
 
 % INVERSEKINEMATICS(OBJ, T, QEGUESS)
 if nargin < 4 || isempty(options)
-  options = {};
+  options = struct();
 end
+options = struct2nvpairs(options);
 
 
 
