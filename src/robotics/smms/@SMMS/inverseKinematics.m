@@ -43,9 +43,9 @@ options = struct2nvpairs(options);
 %% Algorithm
 
 % Residual target function of the inverse kinematics Jacobian
-function [res, jac] = funIkGoal(rbt, qe, vq, Ttcp)
+function [res, jac] = funIkGoal(rbt, q, qdot, qddot, vq, vqdot, vqddot, Ttcp)
   % Calculate forward tangent RNEA
-  [T_, ~, ~, vT_, ~, ~] = tangentForwardRNEA(rbt, qe, [], [], vq, [], []);
+  [T_, ~, ~, vT_, ~, ~] = SMMSAlgorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
 
   % Change in transformation from desired to current end effector position
   dConf = tformmul(tform2inv(T_(:,:,end)), Ttcp);
@@ -71,12 +71,22 @@ fopts = optimoptions( ...
   , 'StepTolerance'           , 1e-12 ...
   , options{:} ...
 );
-% Default variation: unit joint twists
-vq = eye(numel(qe0));
+
+% Number of...
+np = obj.PositionNumber;
+nv = obj.VelocityNumber;
+nd = np;
+
+% Additional variables
+qdot   = zeros(nv, 1);
+qddot  = zeros(nv, 1);
+vq     = eye(np, nd);
+vqdot  = zeros(nv, nd);
+vqddot = zeros(nv, nd);
 
 % Find the minimum
 qe = fsolve( ...
-    @(qe_) funIkGoal(obj, qe_, vq, T) ...
+    @(qe_) funIkGoal(obj, qe_, qdot, qddot, vq, vqdot, vqddot, T) ...
   , qe0 ...
   , fopts ...
 );
