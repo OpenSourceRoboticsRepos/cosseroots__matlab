@@ -525,7 +525,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       % Scale only coordinates where its limits are not infinity
       qc = limit(q(qninf), -1.0, +1.0);
-      q(qninf) = (1 - qc) .* a(qninf) + qc .* b(qninf);
+      q(qninf) = a(qninf) + ( b(qninf) - a(qninf) ) ./ 2 .* ( qc + 1 );
       
     end
     
@@ -576,7 +576,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      q = rand(obj.PositionNumber, n);
+      q = 2 * ( rand(obj.PositionNumber, n) - 0.5 );
       
     end
     
@@ -586,7 +586,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      q = randn(obj.PositionNumber, n);
+      q = 2 * ( randn(obj.PositionNumber, n) - 0.5 );
       
     end
     
