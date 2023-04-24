@@ -70,7 +70,7 @@ switch lower(mode)
 
   otherwise
     % Turn options structure into a cell array 
-    opts = reshape([ fieldnames(s).' ; struct2cell(s).' ], 1, []);
+    opts = struct2nvpairs(options);
     
     % Calculate generalized damping using the standard `INTEGRAL` form
     K = integral( ...
