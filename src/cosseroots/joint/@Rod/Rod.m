@@ -210,11 +210,11 @@ classdef Rod < ElasticJoint
       %% BACKWARDRNEAIMPL
     
     
-    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)
       %% TANGENTFORWARDRNEAIMPL
     
     
-    [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxzq, vF1)
+    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxzq, vF1)
       %% TANGENTBACKWARDRNEAIMPL
       
       

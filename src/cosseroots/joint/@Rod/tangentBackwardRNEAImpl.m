@@ -1,4 +1,4 @@
-function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
+function [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
 %% TANGENTBACKWARDRNEAIMPL Tangent of backward projection
 %
 % Inputs:
@@ -19,10 +19,14 @@ function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#c
 %
 % Outputs:
 %
-%   VF0                     6xMxN array of variation of joint transmitted forces
+%   F0                      6x1
+%
+%   QA                      VxM
+%
+%   VF0                     6xM array of variation of joint transmitted forces
 %                           onto the parent body expressed in the parent's body.
 % 
-%   VQA                     VxMxN array of variation of generalized joint
+%   VQA                     VxM array of variation of generalized joint
 %                           acutation forces.
 
 
@@ -104,32 +108,32 @@ p_ = struct();
 Q_0 = tform2quat(T1);
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
-k_(1:4,:) = quatnormalized(transpose(Q));
+[~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
+k_(1:4,:) = quatnormalized(transpose(Q_));
 
 
 % Positions
 r_0 = tform2trvec(T1);
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r]    = odespec({A, b}, sspan, r_0, specopts);
-k_(5:7,:) = transpose(r);
+[~, r_]   = odespec({A, b}, sspan, r_0, specopts);
+k_(5:7,:) = transpose(r_);
 
 
 % Twists
 eta_0 = eta1;
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
-k_(8:13,:) = transpose(eta);
+[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+k_(8:13,:) = transpose(eta_);
 
 
 % Twist Velocities
 etadot_0 = eta1dot;
 
-[A, b]      = odeEtadot(obj, snodes, k_, d_, p_);
-[~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
-k_(14:19,:) = transpose(etadot);
+[A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
+[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+k_(14:19,:)  = transpose(etadot_);
 
 
 
@@ -139,24 +143,24 @@ k_(14:19,:) = transpose(etadot);
 vzeta_0 = vzeta1;
 
 [A, b]       = odeTangentZeta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
-vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
+[~, vzeta_]  = odespec({A, b}, sspan, vzeta_0, specopts);
+vk_(1:6,:,:) = reshape(permute(vzeta_, [2, 1]), 6, [], nn);
 
 
 % Variation of Twists
 veta_0 = veta1;
 
 [A, b]        = odeTangentEta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, veta]     = odespec({A, b}, sspan, veta_0, specopts);
-vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
+[~, veta_]    = odespec({A, b}, sspan, veta_0, specopts);
+vk_(7:12,:,:) = reshape(permute(veta_, [2, 1]), 6, [], nn);
 
 
 % Variation of Twist Velocities
 vetadot_0 = veta1dot;
 
 [A, b]         = odeTangentEtadot(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vetadot]   = odespec({A, b}, sspan, vetadot_0, specopts);
-vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
+[~, vetadot_]  = odespec({A, b}, sspan, vetadot_0, specopts);
+vk_(13:18,:,:) = reshape(permute(vetadot_, [2, 1]), 6, [], nn);
 
 
 
@@ -165,43 +169,49 @@ vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 % Internal Stresses
 lambda_0 = -1 * F1(:,1);
 
-[A, b]      = odeLambda(obj, snodes, k_, d_, e_, p_);
-[~, lambda] = odespec({A, b}, sspan, lambda_0, specopts);
-e_(1:6,:)   = transpose(lambda);
+[A, b]       = odeLambda(obj, snodes, k_, d_, e_, p_);
+[~, lambda_] = odespec({A, b}, sspan, lambda_0, specopts);
+e_(1:6,:)    = transpose(lambda_);
+
+% Proximal forces
+F0 = -e_(1:6,end);
+
+
+% Generalized internal actuation
+qa_0 = zeros(nq, 1);
+
+[A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
+[~, qa_]    = odespec({A, b}, sspan, qa_0, specopts);
+e_(7:end,:) = transpose(qa_);
+
+% Internal actuation forces
+Qa = -e_(7:end,end) + ...
+                    + obj.GeneralizedDampingMatrix   * qdot + ...
+                    + obj.GeneralizedStiffnessMatrix * q ; ...
+
 
 % Variation of Internal Stresses
 vlambda_0 = -1 * vF1;
 
-[A, b]       = odeTangentLambda(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
-[~, vlambda] = odespec({A, b}, sspan, vlambda_0, specopts);
-ve_(1:6,:,:) = reshape(permute(vlambda, [2, 1]), 6, nv, nn);
+[A, b]        = odeTangentLambda(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
+[~, vlambda_] = odespec({A, b}, sspan, vlambda_0, specopts);
+ve_(1:6,:,:)  = reshape(permute(vlambda_, [2, 1]), 6, nv, nn);
 
 % Variation of proximal forces
 vF0 = -ve_(1:6,:,end);
 
 
-% Variation of Generalized Internal Actuation
-if nargout > 1
-  % Generalized internal actuation
-  qa_0 = zeros(nq, 1);
+% Variation of internal actuation
+vqa_0 = zeros(nq, nv);
 
-  [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
-  [~, qa]     = odespec({A, b}, sspan, qa_0, specopts);
-  e_(7:end,:) = transpose(qa);
-  
-  % Variation of internal actuation
-  vqa_0 = zeros(nq, nv);
-  
-  [A, b]         = odeTangentQa(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
-  [~, vqa]       = odespec({A, b}, sspan, vqa_0, specopts);
-  ve_(7:end,:,:) = reshape(permute(vqa, [2, 1]), nq, nv, nn);
-  
-  % Variation of proximal internal actuation
-  vQa = -ve_(7:end,:,end) + ...
-                          + obj.GeneralizedDampingMatrix   * vqdot + ...
-                          + obj.GeneralizedStiffnessMatrix * vq ; ...
-                          
-end
+[A, b]         = odeTangentQa(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
+[~, vqa_]      = odespec({A, b}, sspan, vqa_0, specopts);
+ve_(7:end,:,:) = reshape(permute(vqa_, [2, 1]), nq, nv, nn);
+
+% Variation of proximal internal actuation
+vQa = -ve_(7:end,:,end) + ...
+                        + obj.GeneralizedDampingMatrix   * vqdot + ...
+                        + obj.GeneralizedStiffnessMatrix * vq ; ...
 
 
 end

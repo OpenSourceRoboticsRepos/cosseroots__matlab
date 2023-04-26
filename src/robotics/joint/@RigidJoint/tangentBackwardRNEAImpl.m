@@ -1,4 +1,4 @@
-function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
+function [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
 %% TANGENTBACKWARDRNEAIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
@@ -38,23 +38,23 @@ function [vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#c
 
 %% Parse Arguments
 
-% Distal rigid body state
-T1      = x1{1};
-eta1    = x1{2};
-eta1dot = x1{3};
+% % Distal rigid body state
+% T1      = x1{1};
+% eta1    = x1{2};
+% eta1dot = x1{3};
 % Joint state
 q       = xq{1};
-qdot    = xq{2};
-qddot   = xq{3};
+% qdot    = xq{2};
+% qddot   = xq{3};
 
-% Distal rigid body variation
-vzeta1   = vx1{1};
-veta1    = vx1{2};
-veta1dot = vx1{3};
-% Joint state variation
-vq       = vxq{1};
-vqdot    = vxq{2};
-vqddot   = vxq{3};
+% % Distal rigid body variation
+% vzeta1   = vx1{1};
+% veta1    = vx1{2};
+% veta1dot = vx1{3};
+% % Joint state variation
+% vq       = vxq{1};
+% vqdot    = vxq{2};
+% vqddot   = vxq{3};
 
 
 
@@ -63,15 +63,17 @@ vqddot   = vxq{3};
 % Get model information of joint
 S     = obj.MotionSubspace;
 
-% Transformation of joint
-Tinv = tform2inv(tform(obj, q));
-
 % Variation of geometric transformation
 vzeta = S * vq;
 
-% Ajoint force transformation
- XJ = Ad(Tinv);
+% Adjoint/force transformation of joint: j+ -> j-
+ XJ = Ad(tform2inv(tform(obj, q)));
 vXJ = pagemult(ad(vzeta), XJ);
+
+% Force projected through
+F0 = permute(pagemult(permute(XJ, [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
+% Internal actuation force
+Qa = transpose(obj.MotionSubspace) * F1;
 
 % Variation of force transmitted by joint
 vF0 =   permute(pagemult(permute(vXJ, [2, 1, 3]), F1), [1, 3, 2]) + ...

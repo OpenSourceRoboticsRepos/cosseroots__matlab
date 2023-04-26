@@ -1,17 +1,19 @@
 function [tau, vtau] = tangentInverseDynamics(obj, T, eta, etadot, fext, vzeta, veta, vetadot, vfext)%#codegen
 %% TANGENTINVERSEDYNAMICS Calculate inverse dynamics of a rigid body
 %
-% VTAU = TANGENTINVERSEDYNAMICS(OBJ, G, ETA, ETADOT, FEXT, VZETA) calculates the
-% tangent of the inverse dynamics VTAU given positional variation VZETA.
+% [TAU, VTAU] = TANGENTINVERSEDYNAMICS(OBJ, G, ETA, ETADOT, FEXT, VZETA)
+% calculates the tangent of the inverse dynamics VTAU given positional variation
+% VZETA.
 %
-% VTAU = TANGENTINVERSEDYNAMICS(___, VZETA, VETA) includes variation of body
-% twists VETA in the calculation.
+% [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___, VZETA, VETA) includes variation of
+% body twists VETA in the calculation.
 %
-% VTAU = TANGENTINVERSEDYNAMICS(___, VZETA, VETA, VETADOT) includes variation of
-% body twist velocities VETADOT in the calculation.
+% [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___, VZETA, VETA, VETADOT) includes
+% variation of body twist velocities VETADOT in the calculation.
 %
-% TAU = TANGENTINVERSEDYNAMICS(___, VZETA, VETA, VETADOT, VFEXT) includes
-% variation of external forces VFEXT in base coordinates in the calculation.
+% [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___, VZETA, VETA, VETADOT, VFEXT)
+% includes variation of external forces VFEXT in base coordinates in the
+% calculation.
 %
 % Inputs:
 %
@@ -58,9 +60,9 @@ function [tau, vtau] = tangentInverseDynamics(obj, T, eta, etadot, fext, vzeta, 
 % TANGENTINVERSEDYNAMICS(OBJ, T, ETA, ETADOT, FEXT, VZETA, VETA, VETADOT, VFEXT)
 narginchk(6, 9);
 
-% TANGENTINVERSEDYNAMICS(___)
-% VTAU = TANGENTINVERSEDYNAMICS(___)
-nargoutchk(0, 1);
+% TAU = TANGENTINVERSEDYNAMICS(___)
+% [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___)
+nargoutchk(0, 2);
 
 % Number of samples
 ns = size(T, 2);

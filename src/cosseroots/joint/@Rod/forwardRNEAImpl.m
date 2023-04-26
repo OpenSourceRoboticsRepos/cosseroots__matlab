@@ -29,20 +29,12 @@ function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
 
 %% Parse Arguments
 
-% % Distal rigid body state
-% T1      = x1{1};
-% eta1    = x1{2};
-% eta1dot = x1{3};
 % Joint state
 q       = xq{1};
 qdot    = xq{2};
 qddot   = xq{3};
 
-% % Distal rigid body variation
-% vzeta1   = vx1{1};
-% veta1    = vx1{2};
-% veta1dot = vx1{3};
-% % Joint state variation
+% Joint state variation
 % vq       = vxq{1};
 % vqdot    = vxq{2};
 % vqddot   = vxq{3};
@@ -96,29 +88,23 @@ k_(5:7,:) = transpose(r);
 T = tpar2tform(k_(1:7,end));
 
 % Twists
-if nargout > 1
-  eta_0    = twistzeros();
-  
-  [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-  [~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
-  k_(8:13,:) = transpose(eta_);
-  
-  eta    = k_(8:13,end);
-  
-end
+eta_0    = twistzeros();
+
+[A, b]     = odeEta(obj, snodes, k_, d_, p_);
+[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+k_(8:13,:) = transpose(eta_);
+
+eta    = k_(8:13,end);
 
 
 % Twist Velocities
-if nargout > 2
-  etadot_0 = twistzeros();
-  
-  [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
-  [~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
-  k_(14:19,:)  = transpose(etadot_);
-  
-  etadot = k_(14:19,end);
-  
-end
+etadot_0 = twistzeros();
+
+[A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
+[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+k_(14:19,:)  = transpose(etadot_);
+
+etadot = k_(14:19,end);
 
 
 end

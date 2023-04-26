@@ -89,32 +89,32 @@ g = tform2tpar(T1);
 Q_0 = tpar2quat(g);
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
-k_(1:4,:) = quatnormalized(transpose(Q));
+[~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
+k_(1:4,:) = quatnormalized(transpose(Q_));
 
 
 % Positions
 r_0 = tpar2trvec(g);
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r]    = odespec({A, b}, sspan, r_0, specopts);
-k_(5:7,:) = transpose(r);
+[~, r_]   = odespec({A, b}, sspan, r_0, specopts);
+k_(5:7,:) = transpose(r_);
 
 
 % Twists
 eta_0    = eta1;
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta1]  = odespec({A, b}, sspan, eta_0, specopts);
-k_(8:13,:) = transpose(eta1);
+[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+k_(8:13,:) = transpose(eta_);
 
 
 % Twist Velocities
 etadot_0 = eta1dot;
 
 [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
-[~, eta1dot] = odespec({A, b}, sspan, etadot_0, specopts);
-k_(14:19,:)  = transpose(eta1dot);
+[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+k_(14:19,:)  = transpose(etadot_);
 
 
 
@@ -123,27 +123,25 @@ k_(14:19,:)  = transpose(eta1dot);
 % Internal stresses
 F0_0 = -F1(:,1);
 
-[A, b]      = odeLambda(obj, snodes, k_, d_, e_, p_);
-[~, lambda] = odespec({A, b}, sspan, F0_0, specopts);
-e_(1:6,:)   = transpose(lambda);
+[A, b]       = odeLambda(obj, snodes, k_, d_, e_, p_);
+[~, lambda_] = odespec({A, b}, sspan, F0_0, specopts);
+e_(1:6,:)    = transpose(lambda_);
 
 % Proximal forces
 F0 = -e_(1:6,end);
 
 
 % Generalized Internal Actuation
-if nargout > 1
-  Qa_0 = zeros(nq, 1);
-  
-  [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
-  [~, Qa_]    = odespec({A, b}, sspan, Qa_0, specopts);
-  e_(7:end,:) = transpose(Qa_);
-  
-  % Internal actuation forces
-  Qa = -e_(7:end,end) + ...
-                      + obj.GeneralizedDampingMatrix   * qdot + ...
-                      + obj.GeneralizedStiffnessMatrix * q ; ...
-end
+Qa_0 = zeros(nq, 1);
+
+[A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
+[~, Qa_]    = odespec({A, b}, sspan, Qa_0, specopts);
+e_(7:end,:) = transpose(Qa_);
+
+% Internal actuation forces
+Qa = -e_(7:end,end) + ...
+                    + obj.GeneralizedDampingMatrix   * qdot + ...
+                    + obj.GeneralizedStiffnessMatrix * q ; ...
 
 
 end

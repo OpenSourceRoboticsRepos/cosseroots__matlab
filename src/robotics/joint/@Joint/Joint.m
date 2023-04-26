@@ -266,10 +266,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
+    function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
       %% TANGENTFORWARDRNEA
       %
-      % [VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(JOINT, XQ, VXQ)
+      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(JOINT, XQ, VXQ)
       %
       % Inputs:
       % 
@@ -282,12 +282,13 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       narginchk(1, 3);
+      nargoutchk(0, 6);
       
       prepareObjectForUse(obj);
       
       [xq, vxq] = validateInputForwardRNEA(obj, varargin{:});
       
-      [vzeta, veta, vetadot] = tangentForwardRNEAImpl( ...
+      [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl( ...
           obj ...
         , xq ...
         , vxq ...
@@ -296,7 +297,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [vF0, vQa] = tangentBackwardRNEA(obj, varargin)
+    function [F0, Qa, vF0, vQa] = tangentBackwardRNEA(obj, varargin)
       %% TANGENTBACKWARD
       %
       % [VF0, VQA] = BACKWARDRNEA(JOINT, X1, XQ, F1, VX1, VQ, VF1)
@@ -326,7 +327,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       [x1, xq, F1, vx1, vq1, vF1] = validateInputBackwardRNEA(obj, varargin{:});
       
       % Project forces backwards through joint: F1 -> F0
-      [vF0, vQa] = tangentBackwardRNEAImpl( ...
+      [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl( ...
           obj ...
         , x1 ...
         , xq ...
@@ -603,9 +604,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1);
     
-    [vT, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
     
-    [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
     
   end
   

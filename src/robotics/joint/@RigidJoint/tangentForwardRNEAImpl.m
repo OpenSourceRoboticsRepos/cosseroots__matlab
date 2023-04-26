@@ -1,4 +1,4 @@
-function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
+function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
 %% TANGENTFORWARDRNEAIMPL Tangent of a rigid joint's forward projection
 %
 % Inputs:
@@ -33,19 +33,19 @@ function [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
 
 %% Parse Arguments
 
-% % Distal rigid body state
-% T1      = x1{1};
-% eta1    = x1{2};
-% eta1dot = x1{3};
+% % Proximal rigid body state
+% T0      = x1{1};
+% eta0    = x1{2};
+% eta0dot = x1{3};
 % Joint state
 % q       = xq{1};
 % qdot    = xq{2};
 % qddot   = xq{3};
 
-% % Distal rigid body variation
-% vzeta1   = vx1{1};
-% veta1    = vx1{2};
-% veta1dot = vx1{3};
+% % Proximal rigid body variation
+% vzeta0   = vx1{1};
+% veta0    = vx1{2};
+% veta0dot = vx1{3};
 % Joint state variation
 vq       = vxq{1};
 vqdot    = vxq{2};
@@ -58,6 +58,16 @@ vqddot   = vxq{3};
 % Get model information of joint
 S    = obj.MotionSubspace;
 Sdot = obj.VelocitySubspace;
+
+% Local transformation of joint from right side to left side
+T      = tform(obj, q);
+
+% Joint twist
+eta    = S * qdot;
+
+% Joint twist velocities
+etadot = Sdot * qdot + ...
+        + S   * qddot;
 
 % Variation of geometric transformation
 vzeta   = S * vq;

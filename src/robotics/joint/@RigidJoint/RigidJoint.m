@@ -121,11 +121,11 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
       %% BACKWARDRNEAIMPL
     
     
-    [vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
       %% TANGENTFORWARDRNEAIMPL
     
     
-    [vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
+    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
       %% TANGENTBACKWARDRNEAIMPL
       
   end
