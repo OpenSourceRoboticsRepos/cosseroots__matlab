@@ -45,17 +45,26 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
+% Store original size of Y for later reshaping
+szy = size(y, 2:max(2, ndims(y)));
+
+% Turn Y into a 6xN array
+y = reshape(y, 6, []);
+
 % Count number of variables
 n = size(y, 2);
 
 W = y(1:3,:);
 U = y(4:6,:);
 
-X = zeros(6, 6, n);
+x = zeros(6, 6, n);
 
-X(1:3,1:3,:) = vec2skew(W);
-X(4:6,1:3,:) = vec2skew(U);
-X(4:6,4:6,:) = X(1:3,1:3,:);
+x(1:3,1:3,:) = vec2skew(W);
+x(4:6,1:3,:) = vec2skew(U);
+x(4:6,4:6,:) = x(1:3,1:3,:);
+
+% Reshape into original dimensions
+X = reshape(x, [ 6 , 6 , szy ]);
 
 
 end
