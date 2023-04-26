@@ -51,8 +51,8 @@ q       = xq{1};
 % vzeta1   = vx1{1};
 % veta1    = vx1{2};
 % veta1dot = vx1{3};
-% % Joint state variation
-% vq       = vxq{1};
+% Joint state variation
+vq       = vxq{1};
 % vqdot    = vxq{2};
 % vqddot   = vxq{3};
 
@@ -68,7 +68,7 @@ vzeta = S * vq;
 
 % Adjoint/force transformation of joint: j+ -> j-
  XJ = Ad(tform2inv(tform(obj, q)));
-vXJ = pagemult(ad(vzeta), XJ);
+vXJ = pagemult(-ad(vzeta), XJ);
 
 % Force projected through
 F0 = permute(pagemult(permute(XJ, [2, 1, 3]), permute(F1, [1, 3, 2])), [1, 3, 2]);
