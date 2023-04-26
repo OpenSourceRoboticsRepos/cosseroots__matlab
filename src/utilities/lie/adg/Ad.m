@@ -9,17 +9,17 @@ function X = Ad(T)%#codegen
 %
 % Inputs:
 %
-%   T                       4x4xN homogeneous transformation matrices as
+%   T                       4x4xNx...xK homogeneous transformation matrices as
 %                             | R , P |
 %                             | 0 , 1 |
 %
-%   G                       7xN array of homogeneous transformation parameters
-%                           as
+%   G                       7xNx...xK array of homogeneous transformation
+%                           parameters as
 %                             [ Q ; P ]
 %
 % Outputs:
 %
-%   X                       6x6xN array of adjoint transformation matrices
+%   X                       6x6xNx...xK array of adjoint transformation matrices
 %                             | R           , 0 |
 %                             | skew(P) * R , R |
 
@@ -86,6 +86,12 @@ if size(T, 1) == 7
   T = tpar2tform(T);
 end
 
+% Store original size of T for later reshaping
+szT = size(T, 3:max(3, ndims(T)));
+
+% Move additional dimension into third dimension / pages
+T = reshape(T, 4, 4, []);
+
 % Count number of transformations
 n = size(T, 3);
 
@@ -93,12 +99,15 @@ n = size(T, 3);
 [R, p] = tform2cart(T);
 
 % Initialize adjoint matrix
-X = zeros(6, 6, n);
+x = zeros(6, 6, n);
 
 % Fill content
-X(1:3,1:3,:) = R;
-X(4:6,1:3,:) = pagemult(vec2skew(p), R);
-X(4:6,4:6,:) = R;
+x(1:3,1:3,:) = R;
+x(4:6,1:3,:) = pagemult(vec2skew(p), R);
+x(4:6,4:6,:) = R;
+
+% Reshape into original dimensions
+X = reshape(x, [ 6 , 6 , szT ]);
 
 
 end
