@@ -4,10 +4,35 @@ classdef Environment < matlab.System ...
   
   
   
+  %% PUBLIC PROPERTIES
+  properties ( Nontunable )
+    
+    ExternalForce
+    
+  end
+  
+  
+  
   %% NONTUNABLE INTERNAL PROPERTIES
   properties ( Nontunable, Access = {?smms.internal.InternalAccess} )
     
     StepSize (1, 1) double
+    
+  end
+  
+  
+  
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = Environment(varargin)
+      %% ENVIRONMENT
+      
+      
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
     
   end
   
@@ -23,6 +48,10 @@ classdef Environment < matlab.System ...
       p = parent(obj);
       obj.StepSize = p.StepSize;
       
+      if isempty(obj.ExternalForce)
+        obj.ExternalForce = zeros(6, obj.Parent.Tree.NumBody);
+      end
+      
     end
     
     
@@ -37,7 +66,7 @@ classdef Environment < matlab.System ...
       % STEPIMPL(OBJ, T, Q, QDOT)
       
       
-      Fext = zeros(6, obj.Parent.Tree.NumBody, numel(t));
+      Fext = repmat(obj.ExternalForce, 1, 1, numel(t));
       
     end
     
