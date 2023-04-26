@@ -40,6 +40,9 @@ nargoutchk(0, 1);
 
 %% Algorithm
 
+% Store original size of G for later reshaping
+szg = size(g, 2:max(2, ndims(g)));
+
 % Ensure T is a column vector
 g = reshape(g, 7, []);
 
@@ -51,10 +54,13 @@ R = tpar2rotm(g);
 p = tpar2trvec(g);
 
 % Build matrix
-T = zeros(4, 4, nn);
-T(4,4,:)             = ones(1, 1, nn);
-T([1,2,3],[1,2,3],:) = R;
-T([1,2,3],4,:)       = permute(p, [1, 3, 2]);
+T_ = zeros(4, 4, nn);
+T_(4,4,:)             = ones(1, 1, nn);
+T_([1,2,3],[1,2,3],:) = R;
+T_([1,2,3],4,:)       = permute(p, [1, 3, 2]);
+
+% Reshape into original dimensions
+T = reshape(T_, [ 4 , 4 , szg ]);
 
 
 end
