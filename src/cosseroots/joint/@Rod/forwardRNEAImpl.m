@@ -58,10 +58,10 @@ nn = specopts.Nodes;
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
 % Node points on forward and backward abscissae
-sout = obj.SpectralNodes;
+snodes = obj.SpectralNodes;
 
 % Evaluate strains
-[xi, xidot, xiddot] = strain(obj, sout, q, qdot, qddot);
+[xi, xidot, xiddot] = strain(obj, snodes, q, qdot, qddot);
 
 % Build state of strain coordinates
 d_ = cat(1, xi, xidot, xiddot);
@@ -80,7 +80,7 @@ p_ = struct();
 % Quaternions
 Q_0 = quatzeros();
 
-[A, b]    = odeQ(obj, sout, k_, d_, p_);
+[A, b]    = odeQ(obj, snodes, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q));
 
@@ -88,7 +88,7 @@ k_(1:4,:) = quatnormalized(transpose(Q));
 % Positions
 r_0 = trveczeros();
 
-[A, b]    = odeR(obj, sout, k_, d_, p_);
+[A, b]    = odeR(obj, snodes, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
@@ -99,7 +99,7 @@ T = tpar2tform(k_(1:7,end));
 if nargout > 1
   eta_0    = twistzeros();
   
-  [A, b]     = odeEta(obj, sout, k_, d_, p_);
+  [A, b]     = odeEta(obj, snodes, k_, d_, p_);
   [~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
   k_(8:13,:) = transpose(eta_);
   
@@ -112,7 +112,7 @@ end
 if nargout > 2
   etadot_0 = twistzeros();
   
-  [A, b]       = odeEtadot(obj, sout, k_, d_, p_);
+  [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
   [~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
   k_(14:19,:)  = transpose(etadot_);
   

@@ -69,11 +69,11 @@ nv = size(vq, 2);
 % Interval of integration
 sspan = [ 1.0 , 0.0 ];
 % Node points on forward and backward abscissae
-sout = flip(obj.SpectralNodes);
+snodes = flip(obj.SpectralNodes);
 
 % Evaluate strains and their variation
-[ xi,  xidot,  xiddot] = strain(obj, sout, q, qdot, qddot);
-[vxi, vxidot, vxiddot] = tangentStrain(obj, sout, vq, vqdot, vqddot);
+[ xi,  xidot,  xiddot] = strain(obj, snodes, q, qdot, qddot);
+[vxi, vxidot, vxiddot] = tangentStrain(obj, snodes, vq, vqdot, vqddot);
 
 % Build state of deformation coordinates
 % 18 x N
@@ -103,7 +103,7 @@ p_ = struct();
 % Quaternions
 Q_0 = tform2quat(T1);
 
-[A, b]    = odeQ(obj, sout, k_, d_, p_);
+[A, b]    = odeQ(obj, snodes, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q));
 
@@ -111,7 +111,7 @@ k_(1:4,:) = quatnormalized(transpose(Q));
 % Positions
 r_0 = tform2trvec(T1);
 
-[A, b]    = odeR(obj, sout, k_, d_, p_);
+[A, b]    = odeR(obj, snodes, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
@@ -119,7 +119,7 @@ k_(5:7,:) = transpose(r);
 % Twists
 eta_0 = eta1;
 
-[A, b]     = odeEta(obj, sout, k_, d_, p_);
+[A, b]     = odeEta(obj, snodes, k_, d_, p_);
 [~, eta]   = odespec({A, b}, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta);
 
@@ -127,7 +127,7 @@ k_(8:13,:) = transpose(eta);
 % Twist Velocities
 etadot_0 = eta1dot;
 
-[A, b]      = odeEtadot(obj, sout, k_, d_, p_);
+[A, b]      = odeEtadot(obj, snodes, k_, d_, p_);
 [~, etadot] = odespec({A, b}, sspan, etadot_0, specopts);
 k_(14:19,:) = transpose(etadot);
 
@@ -138,7 +138,7 @@ k_(14:19,:) = transpose(etadot);
 % Variation of Positions
 vzeta_0 = vzeta1;
 
-[A, b]       = odeTangentZeta(obj, sout, k_, d_, vk_, vd_, p_);
+[A, b]       = odeTangentZeta(obj, snodes, k_, d_, vk_, vd_, p_);
 [~, vzeta]   = odespec({A, b}, sspan, vzeta_0, specopts);
 vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 
@@ -146,7 +146,7 @@ vk_(1:6,:,:) = reshape(permute(vzeta, [2, 1]), 6, [], nn);
 % Variation of Twists
 veta_0 = veta1;
 
-[A, b]        = odeTangentEta(obj, sout, k_, d_, vk_, vd_, p_);
+[A, b]        = odeTangentEta(obj, snodes, k_, d_, vk_, vd_, p_);
 [~, veta]     = odespec({A, b}, sspan, veta_0, specopts);
 vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
 
@@ -154,7 +154,7 @@ vk_(7:12,:,:) = reshape(permute(veta, [2, 1]), 6, [], nn);
 % Variation of Twist Velocities
 vetadot_0 = veta1dot;
 
-[A, b]         = odeTangentEtadot(obj, sout, k_, d_, vk_, vd_, p_);
+[A, b]         = odeTangentEtadot(obj, snodes, k_, d_, vk_, vd_, p_);
 [~, vetadot]   = odespec({A, b}, sspan, vetadot_0, specopts);
 vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 
@@ -165,14 +165,14 @@ vk_(13:18,:,:) = reshape(permute(vetadot, [2, 1]), 6, [], nn);
 % Internal Stresses
 lambda_0 = -1 * F1(:,1);
 
-[A, b]      = odeLambda(obj, sout, k_, d_, e_, p_);
+[A, b]      = odeLambda(obj, snodes, k_, d_, e_, p_);
 [~, lambda] = odespec({A, b}, sspan, lambda_0, specopts);
 e_(1:6,:)   = transpose(lambda);
 
 % Variation of Internal Stresses
 vlambda_0 = -1 * vF1;
 
-[A, b]       = odeTangentLambda(obj, sout, k_, d_, e_, vk_, vd_, ve_, p_);
+[A, b]       = odeTangentLambda(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
 [~, vlambda] = odespec({A, b}, sspan, vlambda_0, specopts);
 ve_(1:6,:,:) = reshape(permute(vlambda, [2, 1]), 6, nv, nn);
 
@@ -185,14 +185,14 @@ if nargout > 1
   % Generalized internal actuation
   qa_0 = zeros(nq, 1);
 
-  [A, b]      = odeQa(obj, sout, k_, d_, e_, p_);
+  [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
   [~, qa]     = odespec({A, b}, sspan, qa_0, specopts);
   e_(7:end,:) = transpose(qa);
   
   % Variation of internal actuation
   vqa_0 = zeros(nq, nv);
   
-  [A, b]         = odeTangentQa(obj, sout, k_, d_, e_, vk_, vd_, ve_, p_);
+  [A, b]         = odeTangentQa(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
   [~, vqa]       = odespec({A, b}, sspan, vqa_0, specopts);
   ve_(7:end,:,:) = reshape(permute(vqa, [2, 1]), nq, nv, nn);
   
