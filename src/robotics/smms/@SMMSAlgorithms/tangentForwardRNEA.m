@@ -57,10 +57,6 @@ nv = size(vq, 2);
 T0 = robot.Ground.T;
 X0 = Ad(tform2inv(T0));
 V0 = zeros(6, 1);
-V0dot = X0 * [ ...
-     zeros(3, 1)   ; ...
-    -robot.Gravity ; ...
-  ];
 V0dot = X0 * [ zeros(3, 1) ; robot.Gravity ];
 
 % Base variation: always fixed
