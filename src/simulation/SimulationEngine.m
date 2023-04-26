@@ -281,10 +281,21 @@ classdef SimulationEngine < matlab.System ...
       %% SIMULATE
       
       
-      % Initialize engine
-      obj.Q0     = q0;
-      obj.Q0dot  = qdot0;
-      obj.Q0ddot = qddot0;
+      
+      % SIMULATE(OBJ, Q0, ___)
+      if nargin > 1 && ~isempty(q0)
+        obj.Q0 = q0;
+      end
+      
+      % SIMULATE(OBJ, Q0, QDOT0, ___)
+      if nargin > 2 && ~isempty(qdot0)
+        obj.Q0dot = qdot0;
+      end
+      
+      % SIMULATE(OBJ, Q0, QDOT0, QDDOT0)
+      if nargin > 3 && ~isempty(qddot0)
+        obj.Q0ddot = qddot0;
+      end
       
       % Simulate
       while ~isDone(obj)
