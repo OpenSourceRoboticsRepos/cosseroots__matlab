@@ -204,6 +204,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
+    [T, eta, etadot] = reconstructKinematics(obj, q, T0, qdot, eta0, qddot, eta0dot, varargin);
+      %% RECONSTRUCTKINEMATICS
+    
+    
     function [T, eta, etadot] = forwardRNEA(obj, varargin)
       %% FORWARDRNEA
       %
@@ -264,6 +268,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       );
       
     end
+    
+    
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematics(obj, q, T0, qdot, eta0, qddot, eta0dot, vq, vzeta0, vqdot, veta0, vqddot, veta0dot, varargin);
+      %% TANGENTRECONSTRUCTKINEMATICS
     
     
     function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
@@ -600,9 +608,13 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     T = tformImpl(obj, q);
     
+    [T, eta, etadot] = reconstructKinematicsImpl(obj, q, T0, qdot, eta0, qddot, eta0dot, varargin);
+    
     [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot);
     
     [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1);
+    
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, q, T0, qdot, eta0, qddot, eta0dot, vq, vzeta0, vqdot, veta0, vqddot, veta0dot, varargin);
     
     [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
     

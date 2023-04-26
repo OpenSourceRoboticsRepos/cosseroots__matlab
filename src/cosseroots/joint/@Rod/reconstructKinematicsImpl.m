@@ -1,12 +1,9 @@
-function [T, eta] = reconstructionImpl(obj, s, xq)%#codegen
-%% RECONSTRUCTIONIMPL
+function [T, eta, etadot] = reconstructKinematicsImpl(obj, xq, sout)%#codegen
+%% RECONSTRUCTKINEMATICSIMPL
 %
 % Inputs:
 % 
 %   JOINT                   Joint object.
-%
-%   S                       1xN array of coordinates at which to evaluate T and
-%                           ETA.
 %
 %   XQ                      XQ = { Q , QDOT , QDDOT }
 %
@@ -16,6 +13,8 @@ function [T, eta] = reconstructionImpl(obj, s, xq)%#codegen
 %                           transformation matrices.
 % 
 %   ETA                     6xN array of joint transmitted twists.
+% 
+%   ETADOT                  6xN array of joint transmitted twist velocities.
 
 
 
@@ -30,6 +29,11 @@ function [T, eta] = reconstructionImpl(obj, s, xq)%#codegen
 
 %% Parse Arguments
 
+% RECONSTRUCTKINEMATICSIMPL(OBJ, XQ)
+if nargin < 3 || isempty(sout)
+  sout = [];
+end
+
 % % Distal rigid body state
 % T1      = x1{1};
 % eta1    = x1{2};
@@ -37,7 +41,7 @@ function [T, eta] = reconstructionImpl(obj, s, xq)%#codegen
 % Joint state
 q       = xq{1};
 qdot    = xq{2};
-% qddot   = xq{3};
+qddot   = xq{3};
 
 % % Distal rigid body variation
 % vzeta1   = vx1{1};
@@ -59,13 +63,16 @@ nn = specopts.Nodes;
 % Interval of integration
 sspan = [ 0.0 , 1.0 ];
 % Node points on forward and backward abscissae
-sout = obj.SpectralNodes;
+snodes = obj.SpectralNodes;
+if isempty(sout)
+  sout = snodes;
+end
 
 % Evaluate strains
-[xi, xidot] = strain(obj, sout, q, qdot);
+[xi, xidot, xiddot] = strain(obj, snodes, q, qdot, qddot);
 
 % Build state of strain coordinates
-d_ = cat(1, xi, xidot);
+d_ = cat(1, xi, xidot, xiddot);
 
 % Result of integrations:
 % Kinematics
@@ -81,34 +88,38 @@ p_ = struct();
 % Quaternions
 Q_0 = quatzeros();
 
-[A, b]    = odeQ(obj, sout, k_, d_, p_);
+[A, b]    = odeQ(obj, snodes, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q));
-
 
 % Positions
 r_0 = trveczeros();
 
-[A, b]    = odeR(obj, sout, k_, d_, p_);
+[A, b]    = odeR(obj, snodes, k_, d_, p_);
 [~, r]    = odespec({A, b}, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
-% Interpolate transformation parameters on requested abscissae, then turn them
-% into a homogeneous transformation parameters
-T = tpar2tform(Rod.deval(sout, k_, s, 1:7));
+% Transformation through joint from parent to child
+T = tpar2tform(Rod.deval(snodes, k_, sout, 1:7));
 
 % Twists
-if nargout > 1
-  eta_0    = twistzeros();
-  
-  [A, b]     = odeEta(obj, sout, k_, d_, p_);
-  [~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
-  k_(8:13,:) = transpose(eta_);
-  
-  % Interpolate twists on requested abscissae
-  eta    = Rod.deval(sout, k_, s, 8:13);
-  
-end
+eta_0    = twistzeros();
+
+[A, b]     = odeEta(obj, snodes, k_, d_, p_);
+[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+k_(8:13,:) = transpose(eta_);
+
+eta    = Rod.deval(snodes, k_, sout, 8:13);
+
+
+% Twist Velocities
+etadot_0 = twistzeros();
+
+[A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
+[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+k_(14:19,:)  = transpose(etadot_);
+
+etadot = Rod.deval(snodes, k_, sout, 14:19);
 
 
 end

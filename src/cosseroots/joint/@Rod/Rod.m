@@ -169,14 +169,6 @@ classdef Rod < ElasticJoint
     Dee = generalizedDamping(obj, mode, options)
       %% GENERALIZEDDAMPING
     
-    
-    [T, eta] = reconstruction(obj, s, varargin)
-      %% RECONSTRUCTION
-    
-    
-    [vzeta, veta] = tangentRecontruction(obj, s, varargin)
-      %% TANGENTRECONTRUCTION
-    
   end
   
   
@@ -198,7 +190,7 @@ classdef Rod < ElasticJoint
       %% TFORMIMPL
     
     
-    [T, eta] = reconstructionImpl(obj, xq, s)
+    [T, eta, etadot] = reconstructKinematicsImpl(obj, xq, sout)
       %% RECONSTRUCTIONIMPL
     
     
@@ -208,6 +200,10 @@ classdef Rod < ElasticJoint
     
     [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)
       %% BACKWARDRNEAIMPL
+    
+    
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, xq, vxq, sout)
+      %% TANGENTRECONSTRUCTKINEMATICSIMPL
     
     
     [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)
@@ -349,7 +345,13 @@ classdef Rod < ElasticJoint
       s = linspace(0, 1, 17);
       
       % Reconstruct centerline
-      T = reconstruction(obj, s, {q});
+      T = reconstructKinematics( ...
+          obj ...
+        , q, [] ...
+        , [], [] ...
+        , [], [] ...
+        , s ...
+      );
       
       % Get faces and vertices of visual shape
       [f, v] = visualShapeImpl(obj, T);
@@ -377,7 +379,13 @@ classdef Rod < ElasticJoint
       s = linspace(0, 1, 17);
       
       % Reconstruct centerline
-      T = reconstruction(obj, s, {q});
+      T = reconstructKinematics( ...
+          obj ...
+        , q, [] ...
+        , [], [] ...
+        , [], [] ...
+        , s ...
+      );
       
       % Obtain the new vertices
       [~, v] = visualShapeImpl(obj, T);
