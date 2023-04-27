@@ -42,13 +42,15 @@ else
   
 end
 
+szv = size(v_, 2:max(2, ndims(v_)));
+
 % 6xN array to skew-symmetric matrix
 if size(v_, 1) == 6
-  s = vec2skew_6d(v_);
+  s = reshape(vec2skew_6d(reshape(v_, 6, [])), [ 4 , 4, szv ]);
 
 % 3xN vector to skew-symmetric matrix
 else
-  s = vec2skew_3d(v_);
+  s = reshape(vec2skew_3d(reshape(v_, 3, [])), [ 3 , 3 , szv ]);
   
 end
 

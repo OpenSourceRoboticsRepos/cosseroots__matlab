@@ -29,13 +29,15 @@ nargoutchk(0, 1);
 
 %% Process
 
+szv = size(s, 3:max(3,ndims(s)));
+
 % 4x4xN skew-symmetric matrix to vector
 if size(s, 1) == 4
-  v = skew2vec_6d(s);
+  v = reshape(skew2vec_6d(reshape(s, 4, 4, [])), [ 6 , szv ]);
 
 % 3x3xN skew-symmetric matrix to vector
 else
-  v = skew2vec_3d(s);
+  v = reshape(skew2vec_3d(reshape(s, 3, 3, [])), [ 3 , szv ]);
   
 end
 
