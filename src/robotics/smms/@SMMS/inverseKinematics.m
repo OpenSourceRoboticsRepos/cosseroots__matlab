@@ -43,19 +43,24 @@ options = struct2nvpairs(options);
 %% Algorithm
 
 % Residual target function of the inverse kinematics Jacobian
-function [res, jac] = funIkGoal(rbt, q, qdot, qddot, vq, vqdot, vqddot, Ttcp)
+function [res, jac] = funIkGoal(rbt, q, qdot, qddot, vq, vqdot, vqddot, Td)
   % Calculate forward tangent RNEA
-  [T_, ~, ~, vT_, ~, ~] = SMMSAlgorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
+  [Ttcp, ~, ~, vZtcp, ~, ~] = SMMSAlgorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
 
   % Change in transformation from desired to current end effector position
-  dConf = tformmul(tform2inv(T_(:,:,end)), Ttcp);
+  vTcs = tformmul(tform2inv(Ttcp), Td);
   % Increment between desired and actual pose
-  res = skew2vec(dConf);
+  res = skew2vec(vTcs - eye(4, 4));
 
   % Jacobian of the twists (note the minus sign because the error above is
   % T_{i}^{-1} * T_{d} so it is somewhat similar to "desired - actual"
   % thus the Jacobian of this function is "-jac(actual)"
-  jac = -vT_(:,:,end);
+  jac = -skew2vec( ...
+      pagemult( ...
+          vec2skew(vZtcp) ...
+        , vTcs ...
+      ) ...
+    );
 
 end
 
