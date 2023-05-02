@@ -47,16 +47,6 @@ classdef PIDControl < matlab.System ...
   
   
   
-  %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
-    
-    % History of all outputs
-    OutputHistory
-    
-  end
-  
-  
-  
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
     
