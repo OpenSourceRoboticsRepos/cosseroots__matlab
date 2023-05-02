@@ -64,22 +64,22 @@ classdef FreeJoint < RigidJoint
     end
     
     
-    function q = configurationRandImpl(~, n)
+    function q = configurationRandImpl(~, s, n, varargin)
       %% CONFIGURATIONRANDIMPL
       
       
       
-      q = tparrand(n);
+      q = tparrand(s, n, varargin{:});
       
     end
     
     
-    function q = configurationRandnImpl(~, n)
+    function q = configurationRandnImpl(~, s, n, varargin)
       %% CONFIGURATIONRANDNIMPL
       
       
       
-      q = tparrandn(n);
+      q = tparrandn(s, n, varargin{:});
       
     end
     

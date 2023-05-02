@@ -63,22 +63,22 @@ classdef SphericalJoint < RigidJoint
     end
     
     
-    function q = configurationRandImpl(~, n)
+    function q = configurationRandImpl(~, s, n, varargin)
       %% CONFIGURATIONRANDIMPL
       
       
       
-      q = quatrand(n);
+      q = quatrand(s, n, varargin{:});
       
     end
     
     
-    function q = configurationRandnImpl(~, n)
+    function q = configurationRandnImpl(~, s, n, varargin)
       %% CONFIGURATIONRANDNIMPL
       
       
       
-      q = quatrandn(n);
+      q = quatrandn(s, n, varargin{:});
       
     end
     

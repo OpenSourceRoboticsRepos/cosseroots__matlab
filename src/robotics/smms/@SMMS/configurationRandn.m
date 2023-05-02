@@ -1,7 +1,9 @@
-function q = configurationRandn(obj)
+function q = configurationRandn(obj, varargin)
 %% CONFIGURATIONRANDN
 %
 % CONFIGURATIONRANDN(OBJ)
+%
+% CONFIGURATIONRANDN(OBJ, S)
 
 
 
@@ -13,7 +15,8 @@ function q = configurationRandn(obj)
 %% Parse arguments
 
 % CONFIGURATIONRANDN(OBJ)
-narginchk(1, 1);
+% CONFIGURATIONRANDN(OBJ, S)
+narginchk(1, 2);
 
 % CONFIGURATIONRANDN(___)
 % Q = CONFIGURATIONRANDN(___)
@@ -29,7 +32,7 @@ q = zeros(obj.PositionNumber, 1);
 
 for ib = 1:obj.NumBody
   a = obj.PositionMap(ib,:);
-  q(a(1):a(2)) = configurationRandn(obj.Joint{ib});
+  q(a(1):a(2)) = configurationRandn(obj.Joint{ib}, varargin{:});
 end
 
 

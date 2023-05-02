@@ -103,11 +103,11 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% CONFIGURATIONHOME
     
     
-    q = configurationRand(obj)
+    q = configurationRand(obj, varargin)
       %% CONFIGURATIONRAND
     
     
-    q = configurationRandn(obj)
+    q = configurationRandn(obj, varargin)
       %% CONFIGURATIONRANDN
     
   end

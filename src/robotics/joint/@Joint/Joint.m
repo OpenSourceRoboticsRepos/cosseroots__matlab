@@ -382,7 +382,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function q = configurationRand(obj, n)
+    function q = configurationRand(obj, varargin)
       %% CONFIGURATIONRAND
       
       
@@ -390,17 +390,31 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       prepareObjectForUse(obj);
       
       % CONFIGURATIONRAND(OBJ)
-      if nargin < 2 || isempty(n)
-        n = 1;
+      % CONFIGURATIONRAND(OBJ, N)
+      % CONFIGURATIONRAND(OBJ, S)
+      % CONFIGURATIONRAND(OBJ, S, N)
+      narginchk(1, Inf);
+      
+      % Check if there is a random seed generator object in any of the arguments
+      [s, args, nargs] = objectcheck('RandStream', varargin{:});
+      if isempty(s)
+        s = RandStream.getGlobalStream();
+      end
+      
+      % Get number of states
+      n = 1;
+      if nargs > 0 && ~isempty(args{1});
+        n = args{1};
+        args(1) = [];
       end
       
       % Uniformly distributed random numbers within the range of position limits
-      q = scaleConfiguration(obj, configurationRandImpl(obj, n));
+      q = scaleConfiguration(obj, configurationRandImpl(obj, s, n, args{:}));
       
     end
     
     
-    function q = configurationRandn(obj, n)
+    function q = configurationRandn(obj, varargin)
       %% CONFIGURATIONRANDN
       
       
@@ -408,12 +422,30 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       prepareObjectForUse(obj);
       
       % CONFIGURATIONRANDN(OBJ)
-      if nargin < 2 || isempty(n)
-        n = 1;
+      % CONFIGURATIONRANDN(OBJ, N)
+      % CONFIGURATIONRANDN(OBJ, S)
+      % CONFIGURATIONRANDN(OBJ, S, N)
+      narginchk(1, Inf);
+      
+      % CONFIGURATIONRANDN(___)
+      % Q = CONFIGURATIONRANDN(___)
+      nargoutchk(0, 1);
+      
+      % Check if there is a random seed generator object in any of the arguments
+      [s, args, nargs] = objectcheck('RandStream', varargin{:});
+      if isempty(s)
+        s = RandStream.getGlobalStream();
+      end
+      
+      % Get number of states
+      n = 1;
+      if nargs > 0
+        n = args{1};
+        args(1) = [];
       end
       
       % Normally distributed random numbers in the position limits
-      q = scaleConfiguration(obj, configurationRandnImpl(obj, n));
+      q = scaleConfiguration(obj, configurationRandnImpl(obj, s, n, args{:}));
       
     end
     
@@ -580,22 +612,22 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function q = configurationRandImpl(obj, n)
+    function q = configurationRandImpl(obj, s, n, varargin)
       %% CONFIGURATIONRANDIMPL
       
       
       
-      q = 2 * ( rand(obj.PositionNumber, n) - 0.5 );
+      q = 2 * ( rand(s, obj.PositionNumber, n, varargin{:}) - 0.5 );
       
     end
     
     
-    function q = configurationRandnImpl(obj, n)
+    function q = configurationRandnImpl(obj, s, n, varargin)
       %% CONFIGURATIONRANDNIMPL
       
       
       
-      q = 2 * ( randn(obj.PositionNumber, n) - 0.5 );
+      q = 2 * ( randn(s, obj.PositionNumber, n, varargin{:}) - 0.5 );
       
     end
     
