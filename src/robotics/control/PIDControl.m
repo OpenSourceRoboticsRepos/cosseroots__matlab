@@ -27,6 +27,9 @@ classdef PIDControl < matlab.System ...
     % Width of filter window
     N = 5;
     
+    % Initial output of controller
+    InitialOutput (:,1) double
+    
   end
   
   
@@ -212,8 +215,11 @@ classdef PIDControl < matlab.System ...
       ne = obj.Dimension;
       
       obj.ErrorBacktrack = zeros(ne, 3);
-      obj.OutputBacktrack = zeros(ne, 1);
-      obj.OutputHistory  = zeros(ne, 100);
+      if ~isempty(obj.InitialOutput)
+        obj.OutputBacktrack = obj.InitialOutput;
+      else
+        obj.OutputBacktrack = zeros(ne, 1);
+      end
       obj.FD0 = zeros(ne, 1);
       obj.FD1 = zeros(ne, 1);
       obj.D0 = zeros(ne, 1);
