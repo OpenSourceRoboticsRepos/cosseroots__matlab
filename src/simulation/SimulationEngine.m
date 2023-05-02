@@ -317,6 +317,7 @@ classdef SimulationEngine < matlab.System ...
       %% SETUPIMPL
       
       
+      
       % Calculate total number of states
       obj.MaxTimeStep = max(1, ceil(diff(obj.TimeSpan) ./ obj.StepSize));
       obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.Tree.VelocityNumber));
@@ -337,6 +338,9 @@ classdef SimulationEngine < matlab.System ...
       
       obj.CurrentIndex = Counter('Start', 0, 'MaxValue', obj.MaxTimeStep);
       
+      % Set up the tree object
+      setup(obj.Tree);
+      
     end
     
     
@@ -347,6 +351,7 @@ classdef SimulationEngine < matlab.System ...
       % First, reset all composite objects
       reset(obj.Progress);
       reset(obj.Signals);
+      reset(obj.Tree);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
