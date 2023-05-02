@@ -1,4 +1,4 @@
-function R = rotmrandn(n)%#codegen
+function R = rotmrandn(varargin)%#codegen
 %% ROTMRANDN Normally distributed random rotation matrices.
 %
 % R = ROTMRANDN() creates 1 normally distributed random rotation matrices.
@@ -29,28 +29,43 @@ function R = rotmrandn(n)%#codegen
 
 % ROTMRANDN()
 % ROTMRANDN(N)
-narginchk(0, 1);
+% ROTMRANDN(S)
+% ROTMRANDN(S, N)
+narginchk(0, 2);
 
 % ROTMRANDN(___)
 % R = ROTMRANDN(___)
 nargoutchk(0, 1);
 
-% ROTMRANDN()
-if nargin < 1 || isempty(n)
-  n = 1;
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
+% TRVECRANDN()
+% TRVECRANDN(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TRVECRANDN(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-rr = randn(3, 3, n);
-R = zeros(3, 3, n);
+rr = randn(s, 3, 3, n, args{:});
+R = zeros(3, 3, n, args{:});
 
 % Loop over each random rotation matrix and normalize it
 for in = 1:n
   [R_, ~] = qr(rr(:,:,in));
-  R_(:,1) = R_(:,1) * ( 2 * ( rand() > 0.5 ) - 1);
+  R_(:,1) = R_(:,1) * ( 2 * ( rand(s) > 0.5 ) - 1);
   R_(:,2) = det(R_) * R_(:,2);
   
   R(:,:,in) = R_;

@@ -1,4 +1,4 @@
-function T = tformrand(n)%#codegen
+function T = tformrand(varargin)%#codegen
 %% TFORMRAND Uniformly distributed random homogeneous transformation matrices
 %
 % R = TFORMRAND() creates 1 uniformly distributed random rotation matrices.
@@ -29,22 +29,37 @@ function T = tformrand(n)%#codegen
 
 % TFORMRAND()
 % TFORMRAND(N)
-narginchk(0, 1);
+% TFORMRAND(S)
+% TFORMRAND(S, N)
+narginchk(0, 2);
 
 % TFORMRAND(___)
 % R = TFORMRAND(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TFORMRAND()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TFORMRAND(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TFORMRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-T = cart2tform(rotmrand(n), trvecrand(n));
+T = cart2tform(rotmrand(s, n, args{:}), trvecrand(s, n, args{:}));
 
 
 end

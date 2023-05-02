@@ -1,10 +1,10 @@
-function g = tparrand(n)%#codegen
+function g = tparrand(varargin)%#codegen
 %% TPARRAND Uniformly distributed random homogeneous transformation parameters
 %
-% G = TPARRANDN() creates 1 uniformly distributed random homogeneous
+% G = TPARRAND() creates 1 uniformly distributed random homogeneous
 % transformation parameter.
 %
-% G = TPARRANDN(N) creates N uniformly distributed random homogeneous
+% G = TPARRAND(N) creates N uniformly distributed random homogeneous
 % transformation parameters.
 %
 % Inputs:
@@ -43,22 +43,37 @@ function g = tparrand(n)%#codegen
 
 % TPARRAND()
 % TPARRAND(N)
-narginchk(0, 1);
+% TPARRAND(S)
+% TPARRAND(S, N)
+narginchk(0, 2);
 
 % TPARRAND(___)
 % G = TPARRAND(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TPARRAND()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TPARRAND(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TPARRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-g = tpar(quatrand(n), trvecrand(n));
+g = tpar(quatrand(s, n, args{:}), trvecrand(s, n, args{:}));
 
 
 end

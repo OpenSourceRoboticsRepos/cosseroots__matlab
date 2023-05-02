@@ -1,11 +1,9 @@
-function T = tformrandn(n)%#codegen
-%% TFORMRANDN Normally distributed random homogeneous transformation matrices
+function T = tformrandn(varargin)%#codegen
+%% TFORMRAND Normally distributed random homogeneous transformation matrices
 %
-% T = TFORMRANDN() creates 1 normally distributed random homogenous
-% transformation matrix.
+% R = TFORMRANDN() creates 1 normally distributed random rotation matrices.
 %
-% T = TFORMRANDN(N) creates N normally distributed random homogeneous
-% transformation matrices.
+% R = TFORMRANDN(N) creates N normally distributed random rotation matrices.
 %
 % Inputs:
 %
@@ -16,7 +14,6 @@ function T = tformrandn(n)%#codegen
 %
 %   T                       4x4xN array of random homogeneous transformation
 %                           matrices.
-
 
 
 %% File information
@@ -32,22 +29,37 @@ function T = tformrandn(n)%#codegen
 
 % TFORMRANDN()
 % TFORMRANDN(N)
-narginchk(0, 1);
+% TFORMRANDN(S)
+% TFORMRANDN(S, N)
+narginchk(0, 2);
 
 % TFORMRANDN(___)
 % R = TFORMRANDN(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TFORMRANDN()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TFORMRANDN(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TFORMRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-T = cart2tform(rotmrandn(n), trvecrandn(n));
+T = cart2tform(rotmrandn(s, n, args{:}), trvecrandn(s, n, args{:}));
 
 
 end

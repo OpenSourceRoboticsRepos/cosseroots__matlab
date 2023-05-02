@@ -1,4 +1,4 @@
-function p = trvecrand(n)%#codegen
+function p = trvecrand(varargin)%#codegen
 %% TRVECRAND Uniformly distributed random translation vectors
 %
 % P = TRVECRAND() creates 1 uniformly distributed random translation vector in
@@ -30,22 +30,37 @@ function p = trvecrand(n)%#codegen
 
 % TRVECRAND()
 % TRVECRAND(N)
-narginchk(0, 1);
+% TRVECRAND(S)
+% TRVECRAND(S, N)
+narginchk(0, 2);
 
 % TRVECRAND(___)
 % P = TRVECRAND(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TRVECRAND()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TRVECRAND(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TRVECRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-p = 2 * ( rand(3, n) - 0.5 );
+p = 2 * ( rand(s, 3, n, args{:}) - 0.5 );
 
 
 end

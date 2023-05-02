@@ -1,4 +1,4 @@
-function q = quatrandn(n)%#codegen
+function q = quatrandn(varargin)%#codegen
 %% QUATRANDN Create normally distributed random quaternions
 %
 % QUATRANDN() creates 1 normally distributed random quaternion.
@@ -30,14 +30,28 @@ function q = quatrandn(n)%#codegen
 
 % QUATRANDN()
 % QUATRANDN(N)
-narginchk(0, 1);
+% QUATRANDN(S, N)
+narginchk(0, 2);
 % QUATRANDN(...)
 % Q = QUATRANDN(...)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % QUATRANDN()
-if nargin < 1 || isempty(n)
-  n = 1;
+% QUATRANDN(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% QUATRANDN(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
@@ -46,7 +60,7 @@ end
 
 % We will first create random vectors in the range from [-1, 1] and then
 % normalize all these
-q = quatnormalized(2 * (randn(4, n) - 0.5));
+q = quatnormalized(2 * ( randn(s, 4, n, args{:}) - 0.5 ));
 
 
 end

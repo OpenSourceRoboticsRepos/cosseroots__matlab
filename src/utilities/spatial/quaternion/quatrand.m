@@ -1,4 +1,4 @@
-function q = quatrand(n)%#codegen
+function q = quatrand(varargin)%#codegen
 %% QUATRAND Create a set of random quaternions
 %
 % QUATRAD() creates one random quaternion.
@@ -39,14 +39,28 @@ function q = quatrand(n)%#codegen
 
 % QUATRAND()
 % QUATRAND(N)
-narginchk(0, 1);
+% QUATRAND(S, N)
+narginchk(0, 2);
 % QUATRAND(...)
 % Q = QUATRAND(...)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % QUATRAND()
-if nargin < 1 || isempty(n)
-  n = 1;
+% QUATRAND(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% QUATRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
@@ -55,7 +69,7 @@ end
 
 % We will first create random vectors in the range from [-1, 1] and then
 % normalize all these
-q = quatnormalized(2 * (rand(4, n) - 0.5));
+q = quatnormalized(2 * ( rand(s, 4, n, args{:}) - 0.5 ));
 
 
 end

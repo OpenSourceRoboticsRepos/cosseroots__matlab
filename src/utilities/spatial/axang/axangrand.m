@@ -1,4 +1,4 @@
-function axang = axangrand(n)%#codegen
+function axang = axangrand(varargin)%#codegen
 %% AXANGRAND Random axis-angles
 %
 % AXANG = AXANGRAND() creates one random axis-angle vector. A "random
@@ -35,16 +35,29 @@ narginchk(0, 1);
 % AXANG = AXANGRAND(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % AXANGRAND()
-if nargin < 1 || isempty(n)
-  n = 1;
+% AXANGRAND(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% AXANGRAND(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-axang = cat(1, mnormcol(rand(3, n) - 0.5), rand(1, n));
+axang = cat(1, mnormcol(rand(s, 3, n, args{:}) - 0.5), rand(s, 1, n, args{:}));
 
 
 end

@@ -1,4 +1,4 @@
-function g = tparrandn(n)%#codegen
+function g = tparrandn(varargin)%#codegen
 %% TPARRAND Normally distributed random homogeneous transformation parameters
 %
 % G = TPARRANDN() creates 1 normally distributed random homogeneous
@@ -32,22 +32,37 @@ function g = tparrandn(n)%#codegen
 
 % TPARRANDN()
 % TPARRANDN(N)
-narginchk(0, 1);
+% TPARRANDN(S)
+% TPARRANDN(S, N)
+narginchk(0, 2);
 
 % TPARRANDN(___)
 % G = TPARRANDN(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TPARRANDN()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TPARRANDN(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TPARRANDN(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-g = tpar(quatrandn(n), trvecrandn(n));
+g = tpar(quatrandn(s, n, args{:}), trvecrandn(s, n, args{:}));
 
 
 end

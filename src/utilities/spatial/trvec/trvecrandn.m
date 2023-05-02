@@ -1,4 +1,4 @@
-function p = trvecrandn(n)%#codegen
+function p = trvecrandn(varargin)%#codegen
 %% TRVECRANDN Normally distributed random translation vectors
 %
 % P = TRVECRANDN() creates 1 uniformly distributed random translation vector in
@@ -30,22 +30,37 @@ function p = trvecrandn(n)%#codegen
 
 % TRVECRANDN()
 % TRVECRANDN(N)
-narginchk(0, 1);
+% TRVECRANDN(S)
+% TRVECRANDN(S, N)
+narginchk(0, 2);
 
 % TRVECRANDN(___)
 % P = TRVECRANDN(___)
 nargoutchk(0, 1);
 
+% Retrieve a possibly passed `RANDSTREAM` object
+[s, args, nargs] = objectcheck('RandStream', varargin{:});
+
 % TRVECRANDN()
-if nargin < 1 || isempty(n)
-  n = 1;
+% TRVECRANDN(N)
+if isempty(s)
+  s = RandStream.getGlobalStream();
+end
+
+% Default arguments
+n = 1;
+
+% TRVECRANDN(N)
+if nargs > 0 && ~isempty(args{1})
+  n = args{1};
+  args(1) = [];
 end
 
 
 
 %% Algorithm
 
-p = 2 * ( randn(3, n) - 0.5 );
+p = 2 * ( randn(s, 3, n, args{:}) - 0.5 );
 
 
 end
