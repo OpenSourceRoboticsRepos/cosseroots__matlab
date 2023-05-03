@@ -67,6 +67,9 @@ classdef PIDControl < matlab.System ...
     Tau
     Alpha
     
+    % Dimension of input/output
+    Dimension
+    
   end
   
   
@@ -78,16 +81,6 @@ classdef PIDControl < matlab.System ...
     ErrorBacktrack
     % Array of output backtracking for PID components
     OutputBacktrack
-    
-  end
-  
-  
-  
-  %% INTERNAL PROPERTIES
-  properties ( Access = protected )
-    
-    % Dimension of input/output
-    Dimension
     
   end
   
@@ -253,6 +246,69 @@ classdef PIDControl < matlab.System ...
       % Store error backtracking
       obj.ErrorBacktrack = eb;
       
+    end
+    
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      if isLocked(obj)
+        s.Dimension = obj.Dimension;
+
+        s.A1 = obj.A1;
+        s.A2 = obj.A2;
+        s.A3 = obj.A3;
+
+        s.A1d = obj.A1d;
+        s.A2d = obj.A2d;
+        s.A3d = obj.A3d;
+
+        s.FD0 = obj.FD0;
+        s.FD1 = obj.FD1;
+
+        s.D0 = obj.D0;
+        s.D1 = obj.D1;
+
+        s.Tau = obj.Tau;
+        s.Alpha = obj.Alpha;
+        
+      end
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      if wasInUse
+        obj.Dimension = s.Dimension;
+
+        obj.A1 = s.A1;
+        obj.A2 = s.A2;
+        obj.A3 = s.A3;
+
+        obj.A1d = s.A1d;
+        obj.A2d = s.A2d;
+        obj.A3d = s.A3d;
+
+        obj.FD0 = s.FD0;
+        obj.FD1 = s.FD1;
+
+        obj.D0 = s.D0;
+        obj.D1 = s.D1;
+
+        obj.Tau = s.Tau;
+        obj.Alpha = s.Alpha;
+        
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
     end
     
   end

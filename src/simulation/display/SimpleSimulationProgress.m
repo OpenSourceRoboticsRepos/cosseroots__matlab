@@ -84,6 +84,34 @@ classdef SimpleSimulationProgress < SimulationProgress
       
     end
     
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      if isLocked(obj)
+        s.Counter   = obj.Counter;
+      end
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      if wasInUse
+        obj.Counter   = s.Counter;
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
+      
+    end
+    
   end
   
 end
