@@ -51,9 +51,7 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       [~, indT] = min(abs(t(:) - tanim));
       
       % Add to current axes
-      if ~ishold(cax)
-        coHold = onCleanup(@() hold(cax, 'off'));
-      end
+      oldhold = ishold(cax);
       hold(cax, 'on');
       
       % Draw the graphics object
@@ -84,6 +82,11 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       
       % Run start function
       opts.StartFcn(cax, t(it), rargs{:,it});
+      
+      % Remove hold of axes
+      if ~oldhold
+        hold(cax, 'off');
+      end
       
       % Loop for animation
       while ~isdone && isvalid(cax)
