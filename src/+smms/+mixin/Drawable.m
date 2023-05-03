@@ -39,7 +39,6 @@ classdef ( Abstract ) Drawable < handle
   %% PUBLIC DRAWING METHODS
   methods ( Sealed )
     
-    
     function n = nargin(obj)
       %% NARGIN
       
