@@ -17,7 +17,7 @@ classdef SimpleSimulationProgress < SimulationProgress
   %% INTERNAL NONTUNABLE PROPERTIES
   properties ( Nontunable, Access = protected )
     
-    LineWidth
+    DisplayWidth
     
   end
   
@@ -39,7 +39,7 @@ classdef SimpleSimulationProgress < SimulationProgress
       %% SETUPIMPL
       
       
-      obj.LineWidth = obj.NumBlocks * obj.NumDots;
+      obj.DisplayWidth = obj.NumBlocks * obj.NumDots;
       
     end
     
@@ -72,7 +72,7 @@ classdef SimpleSimulationProgress < SimulationProgress
       
       cnt = cnt + 1;
       
-      if mod(cnt, obj.LineWidth) == 0
+      if mod(cnt, obj.DisplayWidth) == 0
         fprintf('\n');
         
       elseif mod(cnt, obj.NumDots) == 0
