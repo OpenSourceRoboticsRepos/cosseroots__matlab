@@ -28,9 +28,9 @@ classdef RigidBodyVisual < smms.internal.Base ...
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = {?smms.internal.InternalAccess} )
+  properties ( Hidden , SetAccess = {?smms.internal.InternalAccess} )
     
-    DefaultStyling (1, 1) struct = struct()
+    DefaultStyling (1, :) cell = cell(1, 0);
     
   end
   
@@ -92,10 +92,10 @@ classdef RigidBodyVisual < smms.internal.Base ...
       % Create mesh for cuboid
       [f, v] = meshgen.cuboid([w,d,h]);
       
-      dfltstylng = struct( ...
+      dfltstylng = { ...
           'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-      );
+      };
       
       obj = RigidBodyVisual('DefaultStyling', dfltstylng, varargin{:}, 'Faces', f, 'Vertices', v);
       
@@ -141,10 +141,10 @@ classdef RigidBodyVisual < smms.internal.Base ...
       % Create mesh for cylinder
       [f, v] = meshgen.cylinder([r, h], n);
       
-      dfltstylng = struct( ...
+      dfltstylng = { ...
           'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-      );
+      };
       
       obj = RigidBodyVisual('DefaultStyling', dfltstylng, varargin{:}, 'Faces', f, 'Vertices', v);
       
@@ -184,10 +184,10 @@ classdef RigidBodyVisual < smms.internal.Base ...
       % Create mesh for ellipsoid
       [f, v] = meshgen.ellipsoid([rx, ry, rz]);
       
-      dfltstylng = struct( ...
+      dfltstylng = { ...
           'FaceColor', [ 0.666 , 0.666 , 0.666 ] ...
         , 'EdgeColor', [ 0.333 , 0.333 , 0.333 ] ...
-      );
+      };
       
       obj = RigidBodyVisual('DefaultStyling', dfltstylng, varargin{:}, 'Faces', f, 'Vertices', v);
       
@@ -206,22 +206,6 @@ classdef RigidBodyVisual < smms.internal.Base ...
       
       
       v = size(obj.Faces, 1);
-      
-    end
-    
-  end
-  
-  
-  
-  %% SETTERS
-  methods
-    
-    function set.DefaultStyling(obj, v)
-      %% SET.DEFAULTSTYLING
-      
-      
-      
-      obj.DefaultStyling = transpose(cat(2, fieldnames(v), struct2cell(v)));
       
     end
     
