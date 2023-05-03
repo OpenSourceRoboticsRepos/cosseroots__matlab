@@ -109,7 +109,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
   
   
   
-  %% CONCRETE INTERNAL METHODS
+  %% CONCRETE SYSTEM METHODS
   methods ( Access = protected )
     
     function setupImpl(obj, varargin)
@@ -206,6 +206,40 @@ classdef NewmarkBetaSolver < ImplicitSolver
       
     end
     
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      if isLocked(obj)
+        s.Statistics_ =obj.Statistics_;
+      end
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      if wasInUse
+        obj.Statistics_ = s.Statistics_;
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
+      
+    end
+    
+  end
+  
+  
+  
+  %% INTERNAL METHODS
+  methods ( Access = protected )
     
     function [tf, flag] = isConverged(obj, kiter, res, stp, ~)
       %% ISCONVERGED
