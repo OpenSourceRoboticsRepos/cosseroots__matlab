@@ -56,17 +56,20 @@ args  = varargin;
 nargs = numel(args);
 nb    = obj.NumBody;
 nv    = obj.VelocityNumber;
+nd    = nv;
 
 % Initialize outputs
-out1 = zeros(nv, nv);
-out2 = zeros(nv, nv);
-out3 = zeros(nv, nv);
-out4 = zeros(6, nv, nb);
+out1 = zeros(nv, nd);
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ)
 if nargs > 0 && ~isempty(varargin{1})
   out1 = double(varargin{1});
+  nd = size(out1, 2);
 end
+
+out2 = zeros(nv, nd);
+out3 = zeros(nv, nd);
+out4 = zeros(6, nd, nb);
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT)
 if nargs > 1 && ~isempty(varargin{2})
