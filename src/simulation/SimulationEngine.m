@@ -12,7 +12,7 @@ classdef SimulationEngine < matlab.System ...
     Solver
     
     % Kinematic tree used in the engine
-    Tree
+    SMMSTree
     
     % Actuation object
     Actuation (1, 1) Actuation = Actuation()
@@ -33,6 +33,15 @@ classdef SimulationEngine < matlab.System ...
     Q0
     Q0dot
     Q0ddot
+    
+  end
+  
+  
+  
+  %% BACKWARDS COMPATABILITY PROPERTIES
+  properties ( Dependent )
+    
+    Tree
     
   end
   
@@ -162,6 +171,17 @@ classdef SimulationEngine < matlab.System ...
     end
     
     
+    function set.SMMSTree(obj, v)
+      %% SET.SMMSTREE
+      
+      
+      validateattributes(v, {'SMMS'}, {'nonempty'}, 'set.SMMSTree', 'Tree');
+      
+      obj.SMMSTree = v;
+      
+    end
+    
+    
     function set.Solver(obj, v)
       %% SET.SOLVER
       
@@ -196,9 +216,8 @@ classdef SimulationEngine < matlab.System ...
       %% SET.TREE
       
       
-      validateattributes(v, {'SMMS'}, {'nonempty'}, 'set.Tree', 'Tree');
       
-      obj.Tree = v;
+      obj.SMMSTree = v;
       
     end
     
@@ -320,14 +339,14 @@ classdef SimulationEngine < matlab.System ...
       
       % Calculate total number of states
       obj.MaxTimeStep = max(1, ceil(diff(obj.TimeSpan) ./ obj.StepSize));
-      obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.Tree.VelocityNumber));
+      obj.ChunkSize   = min(obj.MaxTimeStep, floor(2^11 / obj.SMMSTree.VelocityNumber));
       
       if isempty(obj.Q0)
-        obj.Q0 = configurationHome(obj.Tree);
+        obj.Q0 = configurationHome(obj.SMMSTree);
       end
       
       if isempty(obj.Q0dot)
-        obj.Q0dot = zeros(obj.Tree.VelocityNumber, 1);
+        obj.Q0dot = zeros(obj.SMMSTree.VelocityNumber, 1);
       end
       
       if isempty(obj.Q0ddot)
@@ -339,7 +358,7 @@ classdef SimulationEngine < matlab.System ...
       obj.CurrentIndex = Counter('Start', 0, 'MaxValue', obj.MaxTimeStep);
       
       % Set up the tree object
-      setup(obj.Tree);
+      setup(obj.SMMSTree);
       
     end
     
@@ -351,7 +370,7 @@ classdef SimulationEngine < matlab.System ...
       % First, reset all composite objects
       reset(obj.Progress);
       reset(obj.Signals);
-      reset(obj.Tree);
+      reset(obj.SMMSTree);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
@@ -389,7 +408,7 @@ classdef SimulationEngine < matlab.System ...
       
       
       % Release composite objects
-      release(obj.Tree);
+      release(obj.SMMSTree);
       release(obj.Solver);
       release(obj.Actuation);
       release(obj.Environment);

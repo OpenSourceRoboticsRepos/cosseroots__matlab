@@ -38,7 +38,7 @@ classdef ConstantExternalForceEnvironment < Environment
       setupImpl@Environment(obj);
       
       if isempty(obj.ExternalForce)
-        obj.ExternalForce = zeros(6, obj.Parent.Tree.NumBody);
+        obj.ExternalForce = zeros(6, obj.Parent.SMMSTree.NumBody);
       end
       
     end

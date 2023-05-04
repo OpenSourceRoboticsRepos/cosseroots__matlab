@@ -28,7 +28,7 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
   %% PUBLIC READ-ONLY PROPERTIES
   properties ( SetAccess = protected )
     
-    % Number of bodies in tree
+    % Number of bodies in SMMS tree
     NumBody (1, 1) double
     
     % Ground object
@@ -38,7 +38,7 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
     Body  (1, :) cell
     Joint (1, :) cell
     
-    % Total position and velocity number of tree
+    % Total position and velocity number of SMMS tree
     PositionNumber (1, 1) double
     VelocityNumber (1, 1) double
     
@@ -92,7 +92,7 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
   
   
   
-  %% TREE MANIPULATION METHODS
+  %% SMMS TREE MANIPULATION METHODS
   methods ( Sealed )
     
     addBody(obj, body, parent)
