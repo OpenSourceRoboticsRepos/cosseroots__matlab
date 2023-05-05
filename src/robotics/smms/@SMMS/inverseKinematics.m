@@ -77,19 +77,14 @@ end
 
 % Number of...
 np = obj.PositionNumber;
-nv = obj.VelocityNumber;
-nd = np;
+nd = obj.VelocityNumber;
 
 % Additional variables
-qdot   = zeros(nv, 1);
-qddot  = zeros(nv, 1);
 vq     = eye(np, nd);
-vqdot  = zeros(nv, nd);
-vqddot = zeros(nv, nd);
 
 % Find residual using Newton-Raphson method
 [varargout{1:nargout}] = newtonraphson( ...
-    @(q_) funIkGoal(obj, Ttcp, q_, qdot, qddot, vq, vqdot, vqddot) ...
+    @(q_) funIkGoal(obj, Ttcp, q_, vq) ...
   , qg ...
   , nopts ...
 );
@@ -98,17 +93,17 @@ vqddot = zeros(nv, nd);
 end
 
 
-function [res, jac] = funIkGoal(rbt, Td, q, qdot, qddot, vq, vqdot, vqddot)
+function [res, jac] = funIkGoal(rbt, Td, q, vq)
 %% FUNIKGOAL
 %
-% RES = FUNIKGOAL(RBT, TD, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
+% RES = FUNIKGOAL(RBT, TD, Q, VQ)
 %
 % [RES, JAC] = FUNIKGOAL(___)
 
 
 
 % Calculate forward tangent RNEA
-[Ttcp, ~, ~, vZtcp, ~, ~] = smms.algorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
+[Ttcp, vZtcp] = tangentForwardKinematics(rbt, q, vq);
 
 % Change in transformation from desired to current end effector position
 vTcs = tformmul(tform2inv(Ttcp), Td);
