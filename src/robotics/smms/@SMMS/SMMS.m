@@ -231,7 +231,7 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% GRAVITYTORQUE
     
     
-    qe = inverseKinematics(obj, T, qe0, options)
+    varargout = inverseKinematics(obj, T, qe0, options)
       %% INVERSEKINEMATICS
     
     
