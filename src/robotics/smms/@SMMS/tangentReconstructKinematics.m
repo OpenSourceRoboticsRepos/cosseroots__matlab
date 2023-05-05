@@ -42,9 +42,14 @@ narginchk(1, 7);
 % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTRECONSTRUCTKINEMATICS(___)
 nargoutchk(0, 6);
 
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 8);
+ind = [1,2,3,5,6,7];
+args(ind(1:(nargin-1))) = varargin;
+
 % Validate inputs
-[ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
-[vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, varargin{4:end});
+[ q,  qdot,  qddot] = validateDynamicsInputs(obj, args{1:4});
+[vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, args{5:8});
 
 
 

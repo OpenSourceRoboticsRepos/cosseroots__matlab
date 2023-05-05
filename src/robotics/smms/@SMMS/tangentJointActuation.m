@@ -24,9 +24,14 @@ narginchk(1, 7);
 % [QAD, VQAD] = TANGENTJOINTACTUATION(___)
 nargoutchk(0, 2);
 
+% % Build cell array of default arguments merged with given arguments
+% args = cell(1, 8);
+% ind = [1,2,3,5,6,7];
+% args(ind(1:(nargin-1))) = varargin;
+% 
 % % Validate input arguments and possibly create defaults
-% [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{1:3});
-% [vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, varargin{4:end});
+% [ q,  qdot,  qddot] = validateDynamicsInputs(obj, args{1:4});
+% [vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, args{5:8});
 
 
 

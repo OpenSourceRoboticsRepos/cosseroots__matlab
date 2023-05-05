@@ -20,8 +20,13 @@ narginchk(1, 4);
 % QAD = JOINTACTUATION(___)
 nargoutchk(0, 1);
 
+% % Build cell array of default arguments merged with given arguments
+% args = cell(1, 4);
+% ind = [1,2,3]
+% args(ind(1:(nargin-1))) = varargin;
+% 
 % % Validate input arguments and possibly create defaults
-% [ q,  qdot,  qddot] = validateDynamicsInputs(obj, varargin{:});
+% [ q,  qdot,  qddot] = validateDynamicsInputs(obj, args{:});
 
 
 

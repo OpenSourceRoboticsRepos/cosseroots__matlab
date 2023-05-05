@@ -25,8 +25,13 @@ narginchk(2, 5);
 % M = MASSMATRIX(___)
 nargoutchk(0, 1);
 
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 4);
+ind = [1,2,4];
+args(ind(1:(nargin-1))) = varargin;
+
 % Validate input arguments and create defaults
-[q, qdot, qddot, fext] = validateDynamicsInputs(obj, varargin{:});
+[q, qdot, qddot, fext] = validateDynamicsInputs(obj, args{:});
 
 
 

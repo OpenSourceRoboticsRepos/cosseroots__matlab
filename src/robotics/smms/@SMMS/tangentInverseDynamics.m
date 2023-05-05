@@ -27,9 +27,14 @@ narginchk(1, 9);
 % [TAU, VTAU] = TANGENTINVERSEDYNAMICS(___)
 nargoutchk(2, 2);
 
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 8);
+ind = [1,2,3,4,5,6,7,8];
+args(ind(1:(nargin-1))) = varargin;
+
 % Validate input arguments and possibly create defaults
-[ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, varargin{1:4});
-[vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, varargin{5:end});
+[ q,  qdot,  qddot,  fext] = validateDynamicsInputs(obj, args{1:4});
+[vq, vqdot, vqddot, vfext] = validateTangentDynamicsInputs(obj, args{5:8});
 
 
 

@@ -30,8 +30,13 @@ narginchk(1, 4);
 % [T, ETA, ETADOT] = RECONSTRUCTKINEMATICS(___)
 nargoutchk(0, 3);
 
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 4);
+ind = [1,2,3];
+args(ind(1:(nargin-1))) = varargin;
+
 % Validate inputs
-[q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
+[q, qdot, qddot] = validateDynamicsInputs(obj, args{:});
 
 
 

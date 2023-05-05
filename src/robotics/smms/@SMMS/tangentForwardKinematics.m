@@ -22,14 +22,14 @@ narginchk(1, 3);
 % [TEE, VZEE] = TANGENTFORWARDKINEMATICS(___)
 nargoutchk(2, 2);
 
-% Number of variable arguments
-nargs = nargin - 1;
-args = cell(1, 6);
-args(1 + 3 * ( ( 1:nargs ) - 1 )) = varargin;
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 8);
+ind = [1,5];
+args(ind(1:(nargin-1))) = varargin;
 
 % Parse arguments to get sane defaults
-[ q,  qdot,  qddot] = validateDynamicsInputs(obj, args{1:3});
-[vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, args{4:6});
+[ q,  qdot,  qddot] = validateDynamicsInputs(obj, args{1:4});
+[vq, vqdot, vqddot] = validateTangentDynamicsInputs(obj, args{5:8});
 
 
 

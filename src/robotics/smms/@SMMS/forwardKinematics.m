@@ -22,8 +22,13 @@ narginchk(1, 2);
 % TEE = FORWARDKINEMATICS(___)
 nargoutchk(0, 1);
 
+% Build cell array of default arguments merged with given arguments
+args = cell(1, 4);
+ind = 1;
+args(ind(1:(nargin-1))) = varargin;
+
 % Parse arguments to get sane defaults
-[q, qdot, qddot] = validateDynamicsInputs(obj, varargin{:});
+[q, qdot, qddot] = validateDynamicsInputs(obj, args{:});
 
 
 
