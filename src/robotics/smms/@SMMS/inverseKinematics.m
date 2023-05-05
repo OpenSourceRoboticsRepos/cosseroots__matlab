@@ -45,7 +45,7 @@ options = struct2nvpairs(options);
 % Residual target function of the inverse kinematics Jacobian
 function [res, jac] = funIkGoal(rbt, q, qdot, qddot, vq, vqdot, vqddot, Td)
   % Calculate forward tangent RNEA
-  [Ttcp, ~, ~, vZtcp, ~, ~] = SMMSAlgorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
+  [Ttcp, ~, ~, vZtcp, ~, ~] = smms.algorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
 
   % Change in transformation from desired to current end effector position
   vTcs = tformmul(tform2inv(Ttcp), Td);

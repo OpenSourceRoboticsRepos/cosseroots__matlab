@@ -30,7 +30,7 @@ nargoutchk(0, 1);
 %% Algorithm
 
 % Do forward RNEA calculation
-[T_, ~, ~] = SMMSAlgorithms.forwardRNEA(obj, q, qdot, qddot);
+[T_, ~, ~] = smms.algorithms.forwardRNEA(obj, q, qdot, qddot);
 
 % Get EE's pose
 Tee = T_(:,:,end);
