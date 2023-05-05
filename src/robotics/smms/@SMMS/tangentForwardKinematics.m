@@ -4,6 +4,8 @@ function [Tee, vZee] = tangentForwardKinematics(obj, varargin)
 % [TEE, VZEE] = TANGENTFORWARDKINEMATICS(OBJ)
 %
 % [TEE, VZEE] = TANGENTFORWARDKINEMATICS(OBJ, Q)
+%
+% [TEE, VZEE] = TANGENTFORWARDKINEMATICS(OBJ, Q, VQ)
 
 
 

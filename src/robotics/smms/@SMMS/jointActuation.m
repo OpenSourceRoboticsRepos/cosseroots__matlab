@@ -1,5 +1,14 @@
 function qad = jointActuation(obj, varargin)
 %% JOINTACTUATION
+%
+% JOINTACTUATION(OBJ)
+%
+% JOINTACTUATION(OBJ, Q)
+%
+% JOINTACTUATION(OBJ, Q, QDOT)
+%
+% JOINTACTUATION(OBJ, Q, QDOT, QDDOT)
+
 
 
 
