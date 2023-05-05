@@ -1,11 +1,24 @@
-function qe = inverseKinematics(obj, T, qe0, options)
+function varargout = inverseKinematics(obj, Ttcp, qg, options)
 %% INVERSEKINEMATICS
 %
 % QINV = INVERSEKINEMATICS(ROBOT, TTCP)
 %
-% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QGUESS)
+% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QG)
 %
 % QINV = INVERSEKINEMATICS(___, OPTIONS)
+%
+% [QINV, FVAL] = INVERSEKINEMATICS(___)
+%
+% [QINV, FVAL, EXITFLAG] = INVERSEKINEMATICS(___)
+%
+% [QINV, FVAL, EXITFLAG, OUTPUT] = INVERSEKINEMATICS(___)
+%
+% [QINV, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = INVERSEKINEMATICS(___)
+%
+% [X, FNORM, FVAL, EXITFLAG, OUTPUT, JACOBIAN]
+%
+% See also
+%   FSOLVE
 
 
 
@@ -17,18 +30,22 @@ function qe = inverseKinematics(obj, T, qe0, options)
 %% Parse arguments
 
 % QINV = INVERSEKINEMATICS(ROBOT, TTCP)
-% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QGUESS)
-% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QGUESS, OPTIONS)
+% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QG)
+% QINV = INVERSEKINEMATICS(ROBOT, TTCP, QG, OPTIONS)
 narginchk(2, 4);
 
 % INVERSEKINEMATICS(___)
 % QINV = INVERSEKINEMATICS(___)
-nargoutchk(0, 1);
+% [QINV, FVAL] = INVERSEKINEMATICS(___)
+% [QINV, FVAL, EXITFLAG] = INVERSEKINEMATICS(___)
+% [QINV, FVAL, EXITFLAG, OUTPUT] = INVERSEKINEMATICS(___)
+% [QINV, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = INVERSEKINEMATICS(___)
+nargoutchk(0, 5);
 
 % INVERSEKINEMATICS(OBJ, T)
-if nargin < 3 || isempty(qe0)
+if nargin < 3 || isempty(qg)
   % Get initial guess for joint coordinates
-  qe0 = configurationHome(obj);
+  qg = configurationHome(obj);
 
 end
 
@@ -42,40 +59,21 @@ options = struct2nvpairs(options);
 
 %% Algorithm
 
-% Residual target function of the inverse kinematics Jacobian
-function [res, jac] = funIkGoal(rbt, q, qdot, qddot, vq, vqdot, vqddot, Td)
-  % Calculate forward tangent RNEA
-  [Ttcp, ~, ~, vZtcp, ~, ~] = smms.algorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
-
-  % Change in transformation from desired to current end effector position
-  vTcs = tformmul(tform2inv(Ttcp), Td);
-  % Increment between desired and actual pose
-  res = skew2vec(vTcs - eye(4, 4));
-
-  % Jacobian of the twists (note the minus sign because the error above is
-  % T_{i}^{-1} * T_{d} so it is somewhat similar to "desired - actual"
-  % thus the Jacobian of this function is "-jac(actual)"
-  jac = -skew2vec( ...
-      pagemult( ...
-          vec2skew(vZtcp) ...
-        , vTcs ...
-      ) ...
-    );
-
+persistent nopts_
+if isempty(nopts_)
+  nopts_ = struct( ...
+      'TolFun'  , 1e-12 ...
+    , 'TolX'    , 1e-12 ...
+    , 'MaxIter' , 50 ...
+    , 'Display' , 'off' ...
+  );
 end
 
-% Options for `FMINCON`
-fopts = optimoptions( ...
-    'fsolve' ...
-  , 'Algorithm'               , 'levenberg-marquardt' ...
-  , 'Display'                 , 'off' ...
-  , 'FunctionTolerance'       , 1e-12 ...
-  , 'MaxIterations'           , 50 ...
-  , 'OptimalityTolerance'     , 1e-12 ...
-  , 'SpecifyObjectiveGradient', true ...
-  , 'StepTolerance'           , 1e-12 ...
-  , options{:} ...
-);
+if ~isempty(options)
+  nopts = optimset(nopts_, options{:});
+else
+  nopts = nopts_;
+end
 
 % Number of...
 np = obj.PositionNumber;
@@ -89,13 +87,43 @@ vq     = eye(np, nd);
 vqdot  = zeros(nv, nd);
 vqddot = zeros(nv, nd);
 
-% Find the minimum
-qe = fsolve( ...
-    @(qe_) funIkGoal(obj, qe_, qdot, qddot, vq, vqdot, vqddot, T) ...
-  , qe0 ...
-  , fopts ...
+% Find residual using Newton-Raphson method
+[varargout{1:nargout}] = newtonraphson( ...
+    @(q_) funIkGoal(obj, Ttcp, q_, qdot, qddot, vq, vqdot, vqddot) ...
+  , qg ...
+  , nopts ...
 );
 
+
+end
+
+
+function [res, jac] = funIkGoal(rbt, Td, q, qdot, qddot, vq, vqdot, vqddot)
+%% FUNIKGOAL
+%
+% RES = FUNIKGOAL(RBT, TD, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
+%
+% [RES, JAC] = FUNIKGOAL(___)
+
+
+
+% Calculate forward tangent RNEA
+[Ttcp, ~, ~, vZtcp, ~, ~] = smms.algorithms.tangentForwardRNEA(rbt, q, qdot, qddot, vq, vqdot, vqddot);
+
+% Change in transformation from desired to current end effector position
+vTcs = tformmul(tform2inv(Ttcp), Td);
+% Increment between desired and actual pose
+res = skew2vec(vTcs - eye(4, 4));
+
+% Jacobian of the twists (note the minus sign because the error above is
+% T_{i}^{-1} * T_{d} so it is somewhat similar to "desired - actual"
+% thus the Jacobian of this function is "-jac(actual)"
+jac = -skew2vec( ...
+    pagemult( ...
+        vec2skew(vZtcp) ...
+      , vTcs ...
+    ) ...
+  );
 
 end
 
