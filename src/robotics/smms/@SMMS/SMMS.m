@@ -219,6 +219,10 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
       %% FORWARDKINEMATICS
     
     
+    [T, vZ] = tangentForwardKinematics(obj, varargin)
+      %% TANGENTFORWARDKINEMATICS
+    
+    
     [T, eta, etadot] = reconstructKinematics(obj, varargin)
       %% RECONSTRUCTKINEMATICS Reconstruct each body's kinematics
     
