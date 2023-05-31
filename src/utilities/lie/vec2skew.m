@@ -1,5 +1,5 @@
 function s = vec2skew(v)%#codegen
-%% VEC2SKEW
+%% VEC2SKEW Turn vector into its skew-symmetrix matrix form
 %
 % Inputs:
 %
