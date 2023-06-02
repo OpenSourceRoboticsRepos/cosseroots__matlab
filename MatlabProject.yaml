@@ -7,5 +7,5 @@ license: MIT
 readme: README.md
 authors: [Philipp Tempel <philipp.tempel@ls2n.fr>, COSSEROOTS Collaborators]
 autoload: []
-startup: []
-finish: []
+startup: startup.m
+finish: finish.m
