@@ -104,7 +104,10 @@ viz.beautifyaxis(ax, 'z');
 
 
 
-%% Grids
+%% Grids and Boxes
+
+% Axes box
+ax.Box = 'off';
 
 % Major grid
 ax.XGrid = 'off';
