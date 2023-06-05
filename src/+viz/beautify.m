@@ -115,8 +115,23 @@ ax.ZGrid = 'off';
 ax.XMinorGrid = 'off';
 ax.YMinorGrid = 'off';
 ax.ZMinorGrid = 'off';
-ax.MinorGridColor = [ 170 , 170 , 170 ] ./ 255;
-ax.MinorGridLineStyle = ':';
+
+
+
+%% 3D Visualization Stuff
+
+% Create a camera light
+hc = camlight(ax, 'right');
+% Attach an event listener to the axes to always move the camera light with
+% the camera
+addlistener(ax, 'View', 'PostSet', @(src, evt) camlight(hc, 'right'));
+addlistener(ax, 'CameraPosition', 'PostSet', @(src, evt) camlight(hc, 'right'));
+
+% Set `SHINY` material for PATCH and SURFACE objects
+hp = findobj(ax, 'type', 'patch');
+hs = findobj(ax, 'type', 'surface');
+material(hp, 'shiny');
+material(hs, 'shiny');
 
 
 end
