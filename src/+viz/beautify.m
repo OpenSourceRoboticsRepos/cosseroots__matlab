@@ -66,6 +66,7 @@ if ~ishold(ax)
   coRelease = onCleanup(@() hold(ax, 'off'));
 end
 hold(ax, 'on');
+hf = ancestor(ax, 'figure');
 
 
 
@@ -81,6 +82,9 @@ ax.DataAspectRatio    = [ 1 , 1 , 1 ];
 ax.Title.Interpreter = 'latex';
 ax.Title.FontSize = 16;
 
+% Color to white of both axes and figure
+ax.Color = [ 1 , 1 , 1 ];
+hf.Color = [ 1 , 1 , 1 ];
 
 
 %% XYZ-Axis styles
@@ -99,16 +103,14 @@ viz.beautifyaxis(ax, 'z');
 %% Grids
 
 % Major grid
-ax.XGrid = 'on';
-ax.YGrid = 'on';
-ax.ZGrid = 'on';
-ax.GridColor = [ 85 , 85 , 85 ] ./ 255;
-ax.GridLineStyle = '-';
+ax.XGrid = 'off';
+ax.YGrid = 'off';
+ax.ZGrid = 'off';
 
 % Minor grid style
-ax.XMinorGrid = 'on';
-ax.YMinorGrid = 'on';
-ax.ZMinorGrid = 'on';
+ax.XMinorGrid = 'off';
+ax.YMinorGrid = 'off';
+ax.ZMinorGrid = 'off';
 ax.MinorGridColor = [ 170 , 170 , 170 ] ./ 255;
 ax.MinorGridLineStyle = ':';
 

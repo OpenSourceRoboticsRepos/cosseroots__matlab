@@ -66,6 +66,9 @@ ax_.MinorTick            = 'on';
 ax_.MinorTickValues      = setdiff(floor(axl(1)):0.25:ceil(axl(2)), ax_.TickValues);
 ax_.MinorTickValuesMode  = 'auto';
 
+% Make axes white 
+ax_.Color = 'none';
+
 
 end
 
