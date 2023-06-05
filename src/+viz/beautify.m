@@ -86,6 +86,10 @@ ax.Title.FontSize = 16;
 ax.Color = [ 1 , 1 , 1 ];
 hf.Color = [ 1 , 1 , 1 ];
 
+% Disable clipping so everything is visible
+ax.Clipping = 'off';
+
+
 
 %% XYZ-Axis styles
 
