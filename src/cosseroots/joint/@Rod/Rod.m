@@ -341,36 +341,26 @@ classdef Rod < ElasticJoint
       %% DRAWDEFORMATIONIMPL
       
       
-      % Number of cross sections to plot
-      ns = 23;
       
-      % Geometric properties of swept cross section
-      d = 0.04;
-      r = d / 2;
-      
-      % Space of deformation
-      s = linspace(0, 1, ns);
-      
-      % Reconstruct centerline
-      T = reconstructKinematics( ...
-          obj ...
-        , q, [] ...
-        , [], [] ...
-        , [], [] ...
-        , s ...
-      );
+      % Array to hold all graphics objects
+      hp = gobjects(1, 4);
       
       % Get faces and vertices of visual shape
-      [f, v] = visualShapeImpl(obj, T);
+      [f, v, Tc, Txyz] = visualShapeImpl(obj, q);
       
-      hp = hggroup( ...
+      % Group for all parts of the plot
+      pc = tform2trvec(Tc);
+      hp(1) = plot3( ...
           ax ...
-        , 'Tag'     , obj.Name ...
-        , 'Parent'  , ax ...
+        , pc(1,:), pc(2,:), pc(3,:) ...
+        , 'LineStyle' , '-' ... 
+        , 'Color'     , color('black') ...
+        , 'LineWidth' , 2.5 ...
+        , 'Tag'       , 'Centerline' ...
       );
       
-      % Draw patch for centerline
-      patch( ...
+      % Draw patch for surface
+      hp(2) = patch( ...
           ax ...
         , 'Faces'             , f ...
         , 'Vertices'          , v ...
@@ -383,23 +373,21 @@ classdef Rod < ElasticJoint
         , 'BackFaceLighting'  , 'reverselit' ...
         , 'Tag'               , 'Surface' ...
         , obj.StylingCell{:} ...
-        , 'Parent'            , hp ...
       );
       
-      % Draw a line for the $X$ and $Y$ axes of the rod
-      Txy = trvec2tform(r * eye(3, 3));
+      % Draw a line on the surface of the rod indicating the $X$, $Y$ and $Z$
+      % axes
       c  = { 'x' , 'y' , 'z' };
       nc = numel(c);
       for ic = 1:nc
-        p_ = tform2trvec(tformmul(T, Txy(:,:,ic)));
-        plot3( ...
+        p_ = tform2trvec(Txyz(:,:,:,ic));
+        hp(2 + ic) = plot3( ...
             ax ...
           , p_(1,:), p_(2,:), p_(3,:) ...
           , 'Color'     , evec3(ic) ...
           , 'LineStyle' , '-' ...
           , 'LineWidth' , 2.5 ...
           , 'Tag'       , sprintf('Surface axis %s', c{ic}) ...
-          , 'Parent'    , hp ...
         );
         
       end
@@ -411,8 +399,59 @@ classdef Rod < ElasticJoint
       %% REDRAWDEFORMATIONIMPL
       
       
-      % Space of deformation
-      s = linspace(0, 1, 17);
+      
+      % Obtain the new vertices
+      [~, v, Tc, Txyz] = visualShapeImpl(obj, q);
+      
+      % Centerline
+      pc = tform2trvec(Tc);
+      set( ...
+          findobj(h, 'Tag', 'Centerline') ...
+        , 'XData', pc(1,:) ...
+        , 'YData', pc(2,:) ...
+        , 'ZData', pc(3,:) ...
+      );
+      
+      % And update the surface object with the new vertices positions
+      set( ...
+          findobj(h, 'Tag', 'Surface') ...
+        , 'Vertices', v ...
+      );
+      
+      % Draw a line on the surface of the rod indicating the $X$, $Y$ and $Z$
+      % axes
+      c  = { 'x' , 'y' , 'z' };
+      nc = numel(c);
+      hsl = findobj(h, '-regexp', 'Tag', 'Surface axis.*');
+      for ic = 1:nc
+        p_ = tform2trvec(Txyz(:,:,:,ic));
+        set( ...
+            findobj(hsl, 'Tag', sprintf('Surface axis %s', c{ic})) ...
+          , 'XData', p_(1,:) ...
+          , 'YData', p_(2,:) ...
+          , 'ZData', p_(3,:) ...
+        );
+        
+      end
+      
+    end
+    
+    
+    function [f, v, T, Txyz] = visualShapeImpl(obj, q)
+      %% VISUALSHAPEIMPL
+      
+      
+      
+      % Number of faces
+      nf = 7;
+      ns = 31;
+      
+      % Path of where to plot cross sections
+      s = linspace(0, 1, ns);
+      
+      % Geometric properties of swept cross section
+      d = 0.04;
+      r = d / 2;
       
       % Reconstruct centerline
       T = reconstructKinematics( ...
@@ -423,35 +462,20 @@ classdef Rod < ElasticJoint
         , s ...
       );
       
-      % Obtain the new vertices
-      [~, v] = visualShapeImpl(obj, T);
+      % Reconstruct shape
+      [R, p] = tform2cart(T);
       
-      % And update the surface object with the new vertices positions
-      set( ...
-          findobj(h, 'Tag', 'Surface') ...
-        , 'Vertices', v ...
-      );
-      
-    end
-    
-    
-    function [f, v] = visualShapeImpl(obj, T)
-      %% VISUALSHAPEIMPL
-      
-      
-      % Number of faces
-      nf = 7;
-      
-      % Geometric properties of swept cross section
-      d = 0.04;
-      r = d / 2;
+      Txyz = repmat(tformzeros(ns), 1, 1, 1, 3);
+      for ic = 1:3
+        Txyz(:,:,:,ic) = tformmul(T, trvec2tform(r * evec3(ic)));
+      end
       
       % Angle of circle to reconstruct shape
       theta = linspace(0, 2 * pi, nf + 1);
       theta = reshape(theta(1:end-1), [], 1);
       
       % Circular shape of rod in XY plane but in 3D
-      XYZ = cat( ...
+      xyz = cat( ...
           2 ...
         , r * cos(theta) ...
         , r * sin(theta) ...
@@ -459,16 +483,13 @@ classdef Rod < ElasticJoint
       );
       
       % Transform vertices to not lie in the XY plane but in the YZ plane
-      XYZ = circshift(XYZ, 1, 2);
-      
-      % Reconstruct shape
-      [R, p] = tform2cart(T);
-      ns = size(T, 3) - 1;
+      xyz = circshift(xyz, 1, 2);
       
       % And sweep the shape along the path
-      XYZ = sweep3(XYZ, p, R);
+      XYZ = sweep3(permute(xyz, [2, 1]), p, R);
       
       % Reconstruct vertices from the XYZ surface coordinates
+      ns = ns - 1;
       v = permute(reshape(XYZ, nf * (ns + 1), 1, 3), [1, 3, 2]);
       
       % Faces of the circle
