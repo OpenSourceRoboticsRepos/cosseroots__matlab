@@ -137,7 +137,7 @@ classdef Rod < ElasticJoint
       
       
       
-      validateattributes(v, {'PolynomialBasisFunction'}, {'nonempty'});
+      validateattributes(v, {'BasisFunction'}, {'nonempty'});
       
       obj.BasisFunction = v;
       
