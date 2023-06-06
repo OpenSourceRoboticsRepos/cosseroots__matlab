@@ -20,10 +20,6 @@ nargoutchk(0, 0);
 
 %% Algorithm
 
-viz.beautify(ax);
-pbaspect(ax, [ 1 , 1 , 1 ]);
-daspect(ax, [ 1 , 1 , 1 ]);
-view(ax, [ 40 , 10 ]);
 
 
 end
