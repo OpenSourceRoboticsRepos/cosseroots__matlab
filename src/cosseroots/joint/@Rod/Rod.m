@@ -466,8 +466,9 @@ classdef Rod < ElasticJoint
       [R, p] = tform2cart(T);
       
       Txyz = repmat(tformzeros(ns), 1, 1, 1, 3);
+      EE = r * eye(3, 3);
       for ic = 1:3
-        Txyz(:,:,:,ic) = tformmul(T, trvec2tform(r * evec3(ic)));
+        Txyz(:,:,:,ic) = tformmul(T, trvec2tform(EE(:,ic)));
       end
       
       % Angle of circle to reconstruct shape
