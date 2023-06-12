@@ -1,4 +1,4 @@
-function qn = quatnormalized(q)%#codegen
+function qn = quatnormalized(q, pressign)%#codegen
 %% QUATNORMALIZED Normalizes quaternion(s)
 %
 % QN = QUATNORMALIZED(Q) normalize quaternion to have vector norm equal to 1.
@@ -25,20 +25,31 @@ function qn = quatnormalized(q)%#codegen
 %% Parse arguments
 
 % QUATNORMALIZED(Q)
-narginchk(1, 1);
+% QUATNORMALIZED(Q, PRESERVESIGN)
+narginchk(1, 2);
+
+% QUATNORMALIZED(___)
+% QN = QUATNORMALIZED(___)
+nargoutchk(0, 1);
 
 % QUATNORMALIZED(Q)
-% QN = QUATNORMALIZED(Q)
-nargoutchk(0, 1);
+if nargin < 2 || isempty(pressign)
+  pressign = false;
+end
 
 
 
 %% Algorithm
 
+pressign = matlab.lang.OnOffSwitchState(pressign);
+
 % Normalize quaternions i.e., columns
 qn = mnormcol(q);
-% Per convention, always keep scalar quaternion elements positive
-qn(:,qn(1,:) < 0) = -qn(:,qn(1,:) < 0);
+% Per convention, always keep scalar quaternion elements positive (if not
+% requested otherwise by the user)
+if pressign == matlab.lang.OnOffSwitchState.off
+  qn(:,qn(1,:) < 0) = -qn(:,qn(1,:) < 0);
+end
 
 
 end
