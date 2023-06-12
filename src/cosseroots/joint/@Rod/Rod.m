@@ -446,10 +446,10 @@ classdef Rod < ElasticJoint
       
       % Number of faces
       nf = 7;
-      ns = 31;
       
       % Path of where to plot cross sections
-      s = linspace(0, 1, ns);
+      ns = obj.SpectralIntegrationOptions.Nodes;
+      s = obj.SpectralNodes;
       
       % Geometric properties of swept cross section
       d = 0.04;
