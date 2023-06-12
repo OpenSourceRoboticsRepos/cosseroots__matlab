@@ -223,6 +223,9 @@ classdef Rod < ElasticJoint
     
     function yint = deval(t, y, xq, idx)
       %% DEVAL
+      %
+      % Interpolation for spectral integration is based on Barycentric
+      % interpolation
       
       
       % DEVAL(T, Y, XQ)
@@ -230,16 +233,15 @@ classdef Rod < ElasticJoint
         idx = 1:size(y, 1);
       end
       
-      % Interpolation for spectral integration is based on Lagrange
-      % interpolation
-      tint = transpose(xq(:));
+      % Ensure query points are a row vector
+      tq = reshape(xq, [], 1);
       
       % Get data from spectral result array
       y_ = permute(y(idx,:), [2, 1]);
       ny = size(y_, 2);
       
       % Lagrange interpolation for result of spectral integration
-      yint = laginterp(t, y_, tint);
+      yint = laginterp(t, y_, tq);
       
       % Make sure that YINT is an NxT array
       if ny > 1
