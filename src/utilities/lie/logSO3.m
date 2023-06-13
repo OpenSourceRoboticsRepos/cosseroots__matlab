@@ -51,17 +51,32 @@ end
 
 %% Algorithm
 
+% Count rotation matrices
+nr = size(R, 3);
+
 % Trace over pages
 tr = permute(R(1,1,:) + R(2,2,:) + R(3,3,:), [1, 3, 2]);
+indPosOne = isclose(abs(tr - 3), 0, stol);
+indNegOne = isclose(abs(tr + 1), 0, stol);
 
 % Rotation angle associated with rotation matrix
-theta = acos( ( tr - 1 ) ./ 2 );
+theta = acos(limit(( tr - 1 ) ./ 2, -1, 1));
+indSing = isclose(theta, 0, stol);
 
 % Rotation vector associated with rotation matrix
 w = ( theta ./ ( 2 .* sin(theta) ) ) .* skew2vec(R - permute(R, [2, 1, 3]));
 
-% Set singular rotation vectors to 0
-w(:,isclose(theta, 0, stol)) = 0;
+% Identity rotation matrices for each rotation matrix
+I = repmat(eye(3, 3), 1, 1, nr);
+
+%%% Handle cases of degenerate rotation matrices
+% Identity rotation matrix
+w(:,indPosOne) = 0;
+% Case of +/- pi or +/i 3pi rotation
+[mx, k] = max(permute(cat(1, R(1,1,:), R(2,2,:), R(3,3,:)), [1, 3, 2]), [], 1);
+w(:,indNegOne) = pi * ( R(:,k(indNegOne),indNegOne) + I(:,k(indNegOne),indNegOne) ) ./ sqrt(2 .* ( 1 + mx(:,indNegOne) ) );
+% Very small rotations
+w(:,indSing) = 0;
 
 
 end
