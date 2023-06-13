@@ -15,6 +15,13 @@ function Vinv = VinvSO3(w, stol)%#codegen
 % Outputs:
 %
 %   VINV                    3x3xN array of projection matrices.
+%
+% References:
+%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
+%   https://ethaneade.com/lie.pdf
+%
+% See also:
+%   VSO3
 
 
 

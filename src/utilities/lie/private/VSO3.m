@@ -15,6 +15,13 @@ function R = VSO3(v, stol)%#codegen
 % Outputs:
 %
 %   R                       3x3xN array of rotation matrices.
+%
+% References:
+%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
+%   https://ethaneade.com/lie.pdf
+%
+% See also:
+%   VINVSO3
 
 
 

@@ -16,6 +16,13 @@ function y = logSE3(T, stol)%#codegen
 %
 %   M                       6xN array of logarithm on SE(3) associated with R
 %                           and P.
+%
+% References:
+%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
+%   https://ethaneade.com/lie.pdf
+%
+% See also:
+%   EXPSE3 EXPSO3 LOGSO3
 
 
 

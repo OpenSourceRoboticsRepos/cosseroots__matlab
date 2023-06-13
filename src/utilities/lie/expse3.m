@@ -17,8 +17,12 @@ function T = expse3(V, stol)%#codegen
 %
 %   T                       4x4xN array of exponential mappings in SE(3)
 %
+% References:
+%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
+%   https://ethaneade.com/lie.pdf
+%
 % See also:
-%   LOGSE3 LOGSO3 EXPSO3
+%   LOGSE3 EXPSO3 LOGSO3
 
 
 
