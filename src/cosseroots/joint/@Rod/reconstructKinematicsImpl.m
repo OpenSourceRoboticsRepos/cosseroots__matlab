@@ -102,6 +102,7 @@ k_(5:7,:) = transpose(r);
 % Transformation through joint from parent to child
 T = tpar2tform(Rod.deval(snodes, k_, sout, 1:7));
 
+
 % Twists
 eta_0    = twistzeros();
 
