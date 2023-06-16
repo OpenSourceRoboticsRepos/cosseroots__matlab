@@ -28,11 +28,9 @@ function [a, b, cb] = abbracket(u, v, stol)%#codegen
 %   B                       1xK array of beta values.
 % 
 %   CB                      3x3xK array of ceil-brackets of A and B.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

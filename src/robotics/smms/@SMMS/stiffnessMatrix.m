@@ -8,11 +8,9 @@ function K = stiffnessMatrix(obj, varargin)
 % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT)
 %
 % STIFFNESSMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

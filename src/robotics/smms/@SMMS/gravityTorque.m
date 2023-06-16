@@ -2,11 +2,9 @@ function tau = gravityTorque(obj, varargin)
 %% GRAVITYTORQUE
 %
 % GRAVITYTORQUE(OBJ, Q)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

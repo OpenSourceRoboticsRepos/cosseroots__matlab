@@ -22,11 +22,9 @@ function X = Ad(T)%#codegen
 %   X                       6x6xNx...xK array of adjoint transformation matrices
 %                             | R           , 0 |
 %                             | skew(P) * R , R |
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

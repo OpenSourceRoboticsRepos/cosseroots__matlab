@@ -8,11 +8,9 @@ function qn = quatnorm(q)%#codegen
 % Outputs:
 %
 %   QN                  1xN array of quaternion norms.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

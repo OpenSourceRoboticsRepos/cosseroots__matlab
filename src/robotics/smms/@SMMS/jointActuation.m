@@ -9,11 +9,9 @@ function qad = jointActuation(obj, varargin)
 %
 % JOINTACTUATION(OBJ, Q, QDOT, QDDOT)
 
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

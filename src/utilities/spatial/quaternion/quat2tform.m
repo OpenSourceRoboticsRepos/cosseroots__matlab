@@ -15,11 +15,9 @@ function T = quat2tform(q)%#codegen
 %
 % See also:
 %   TFORM2QUAT
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

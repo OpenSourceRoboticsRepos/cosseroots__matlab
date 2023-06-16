@@ -30,11 +30,9 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsIm
 %   VETA                    Description of argument VETA
 % 
 %   VETADOT                 Description of argument VETADOT
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

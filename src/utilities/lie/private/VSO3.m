@@ -22,11 +22,9 @@ function R = VSO3(v, stol)%#codegen
 %
 % See also:
 %   VINVSO3
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

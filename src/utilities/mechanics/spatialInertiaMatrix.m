@@ -24,11 +24,9 @@ function sim = spatialInertiaMatrix(mass, inertia, trref)%#codegen
 %
 %   SIM                     6x6 spatial inertia matrix with respect to point P
 %                           located at COM from center of mass.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

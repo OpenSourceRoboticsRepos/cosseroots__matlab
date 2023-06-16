@@ -45,11 +45,9 @@ function [A, b] = odeTangentZeta(obj, s, k, d, vk, vd, p)%#codegen
 %   B                       Description of argument B
 %
 %   DVZETADAS               Description of argument DVZETADS
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

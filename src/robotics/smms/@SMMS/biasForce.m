@@ -6,11 +6,9 @@ function C = biasForce(obj, q, qdot, Fext)
 % BIASFORCE(OBJ, Q, QDOT)
 %
 % BIASFORCE(OBJ, Q, QDOT, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

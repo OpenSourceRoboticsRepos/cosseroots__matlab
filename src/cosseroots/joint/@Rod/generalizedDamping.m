@@ -24,11 +24,9 @@ function Dee = generalizedDamping(obj, mode, options)%#codegen
 %
 % See als:
 %   ODE45 INTEGRAL ROD.GENERALIZEDSTIFFNESS
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

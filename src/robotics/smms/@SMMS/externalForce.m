@@ -4,11 +4,9 @@ function fext = externalForce(obj, bodyname, wrench, q)
 % EXTERNALFORCE(OBJ, BODYNAME, WRENCH)
 %
 % EXTERNALFORCE(OBJ, BODYNAME, WRENCH, Q)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

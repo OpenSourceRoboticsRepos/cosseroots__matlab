@@ -12,11 +12,9 @@ function [xq, vxq] = validateInputForwardRNEA(obj, varargin)%#codegen
 % Inputs:
 %
 %   OBJ                     Description of argument OBJ
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

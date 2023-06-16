@@ -8,11 +8,9 @@ function [T, eta, etadot] = reconstructKinematics(obj, varargin)
 % RECONSTRUCTKINEMATICS(OBJ, Q, QDOT)
 %
 % RECONSTRUCTKINEMATICS(OBJ, Q, QDOT, QDDOT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

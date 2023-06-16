@@ -6,6 +6,9 @@ classdef PIDControl < matlab.System ...
   % environment.
   %
   % PIDCONTROL(Name, Value) allows setting different properties
+  %
+  % Authors:
+  %   Philipp Tempel <philipp.tempel@ls2n.fr>
   
   
   

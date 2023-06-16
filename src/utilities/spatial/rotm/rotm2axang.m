@@ -16,11 +16,9 @@ function axang = rotm2axang(R)%#codegen
 %
 % See also
 %   AXANG2ROTM
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

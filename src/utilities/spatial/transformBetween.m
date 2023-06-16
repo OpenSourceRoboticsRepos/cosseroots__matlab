@@ -17,11 +17,9 @@ function Tab = transformBetween(Ta, Tb)%#codegen
 %
 %   TAB                     4x4xN array of relative transformations between TA
 %                           and TB as TAB = TA^{-1} * TB
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

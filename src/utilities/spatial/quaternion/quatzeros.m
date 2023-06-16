@@ -10,11 +10,9 @@ function q = quatzeros(n)%#codegen
 %
 %   Q                   4xN zero quaternion(s) where each column reads
 %                       Q(:,i) = [ 1.0 ; 0.0 ; 0.0 ; 0.0 ].
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

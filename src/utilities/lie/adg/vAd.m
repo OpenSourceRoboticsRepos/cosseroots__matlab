@@ -17,11 +17,9 @@ function vad = vAd(T, vT)%#codegen
 %
 %   VAD                     6x6xN array of variations of homogeneous
 %                           transformations.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

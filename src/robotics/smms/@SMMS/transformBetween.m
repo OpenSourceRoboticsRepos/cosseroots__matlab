@@ -1,10 +1,8 @@
 function T = transformBetween(obj, q, bodyName1, bodyName2)
 %% TRANSFORMBETWEEN
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

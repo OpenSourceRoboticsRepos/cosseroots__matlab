@@ -11,11 +11,9 @@ function Qm = quat2mat(q)%#codegen
 % Outputs:
 %
 %   QM                      4x4xN quaternion matrix.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

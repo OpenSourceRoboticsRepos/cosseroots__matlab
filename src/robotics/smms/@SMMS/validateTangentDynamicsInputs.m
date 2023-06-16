@@ -24,11 +24,9 @@ function [out1, out2, out3, out4] = validateTangentDynamicsInputs(obj, varargin)
 %   OUT3                    Description of argument OUT3
 % 
 %   OUT4                    Description of argument OUT4
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

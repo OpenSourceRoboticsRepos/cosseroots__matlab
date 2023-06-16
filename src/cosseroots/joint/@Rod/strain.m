@@ -21,11 +21,9 @@ function [xi, xidot, xiddot] = strain(obj, s, q, qdot, qddot)
 %   XIDOT                   6xN array of strain velocities.
 % 
 %   XIDDOT                  6xN array of strain accelerations.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

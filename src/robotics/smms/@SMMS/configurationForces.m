@@ -4,11 +4,9 @@ function Fc = configurationForces(obj, q, Fext)
 % CONFIGURATIONFORCES(OBJ, Q)
 %
 % CONFIGURATIONFORCES(OBJ, Q, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

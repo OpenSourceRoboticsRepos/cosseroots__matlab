@@ -15,11 +15,9 @@ function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
 %   ETA                     6xN array of joint transmitted twists.
 % 
 %   ETADOT                  6xN array of joint transmitted twist velocities.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

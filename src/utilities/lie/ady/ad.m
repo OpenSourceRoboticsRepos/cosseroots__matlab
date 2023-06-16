@@ -12,11 +12,9 @@ function X = ad(y)%#codegen
 %   X                       6x6xN matrix of adjoint operation:
 %                             | skew(W) ,      0  |
 %                             | skew(U) , skew(W) |
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

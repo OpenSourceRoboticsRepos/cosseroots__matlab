@@ -38,11 +38,9 @@ function dvkds = odeTangentReconstruction(obj, s, k, d, vk, vd, p)%#codegen
 %
 %   DKDS                    13x(1+K) array of 13x1 change of kinematic state and
 %                           13xK change of kinematic state variation.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

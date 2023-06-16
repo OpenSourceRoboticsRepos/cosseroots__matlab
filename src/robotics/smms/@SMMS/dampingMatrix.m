@@ -8,11 +8,9 @@ function D = dampingMatrix(obj, varargin)
 % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT)
 %
 % DAMPINGMATRIX(OBJ, Q, QDOT, QDDOT, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

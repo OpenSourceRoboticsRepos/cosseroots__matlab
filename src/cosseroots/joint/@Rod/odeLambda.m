@@ -37,11 +37,9 @@ function [A, b] = odeLambda(obj, s, k, d, e, p)%#codegen
 %   A                       6x6xN array of linear form of the ODE.
 %
 %   B                       6xN vector of linear form of the ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -29,11 +29,9 @@ function [jg, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, 
 % 
 %   VETADOT                 6x6xN array of Jacobians of acceleration
 %                           transformations from SO(3)xIR(3) to SE(3).
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

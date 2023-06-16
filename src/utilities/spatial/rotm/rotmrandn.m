@@ -13,11 +13,9 @@ function R = rotmrandn(varargin)%#codegen
 % Outputs:
 %
 %   R                       3x3xN array of random rotation matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

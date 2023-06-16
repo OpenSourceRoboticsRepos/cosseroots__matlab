@@ -10,11 +10,9 @@ function y = ad2y(X)%#codegen
 % Outputs:
 %
 %   Y                       6xN array of twist vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

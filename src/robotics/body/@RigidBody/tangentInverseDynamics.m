@@ -40,11 +40,9 @@ function [tau, vtau] = tangentInverseDynamics(obj, T, eta, etadot, fext, vzeta, 
 %
 %   VTAU                    6xVxN array of variation of generalized actuation
 %                           forces.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

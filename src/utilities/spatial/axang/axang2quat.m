@@ -17,11 +17,9 @@ function q = axang2quat(axang)%#codegen
 %
 % See also:
 %   QUAT2AXANG
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

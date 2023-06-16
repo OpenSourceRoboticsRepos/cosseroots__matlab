@@ -13,11 +13,9 @@ function p = trvecones(n)%#codegen
 % Outputs:
 %
 %   R                       3xN array of unit translation vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

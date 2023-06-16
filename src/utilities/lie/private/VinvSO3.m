@@ -22,6 +22,9 @@ function Vinv = VinvSO3(w, stol)%#codegen
 %
 % See also:
 %   VSO3
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -12,11 +12,9 @@ function T = eul2tform(eul, seq)%#codegen
 % Outputs:
 %
 %   R                       4x4xN array of homogeneous transformations.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

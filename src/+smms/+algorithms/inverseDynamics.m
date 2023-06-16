@@ -27,11 +27,9 @@ function tau = inverseDynamics(robot, q, qdot, qddot, fext)%#codegen
 %
 %   TAU                     Vx1 array of actuation forces needed to achieve the
 %                           given motion.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

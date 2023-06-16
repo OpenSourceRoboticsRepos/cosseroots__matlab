@@ -17,11 +17,9 @@ function d = delta(ind, dim)%#codegen
 % Outputs:
 %
 %   D                       Nx1 with 1's in the IND's rows.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

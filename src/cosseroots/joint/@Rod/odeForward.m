@@ -26,11 +26,9 @@ function dxds = odeForward(obj, s, k, d, p)%#codegen
 % Outputs:
 %
 %   DKDS                    19xN array of changes of state of forward ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

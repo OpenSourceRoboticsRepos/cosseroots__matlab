@@ -17,11 +17,9 @@ function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
 %                           parent body expressed in the parent's body.
 % 
 %   QA                      VxN array of generalized joint acutation forces.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

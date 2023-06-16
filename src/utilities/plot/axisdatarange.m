@@ -4,11 +4,9 @@ function [xl, yl, zl] = axisdatarange(hobj)
 % Inputs:
 %
 %   CAX                     Description of argument CAX
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

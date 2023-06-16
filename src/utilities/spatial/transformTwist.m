@@ -16,11 +16,9 @@ function Vb = transformTwist(Va, Ta, Tb)%#codegen
 % Outputs:
 %
 %   VB                      6xN array of twists VB expressed in TB.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

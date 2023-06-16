@@ -14,11 +14,9 @@ function jy = jaclogSO3(R, stol)
 %
 % See also:
 %   LOGSO3 JACLOGSE3
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

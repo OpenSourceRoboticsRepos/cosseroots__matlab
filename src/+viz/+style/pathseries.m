@@ -1,10 +1,8 @@
 function pathseries(varargin)
 %% PATHSERIES
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

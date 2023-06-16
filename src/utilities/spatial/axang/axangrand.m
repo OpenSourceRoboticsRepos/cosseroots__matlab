@@ -13,11 +13,9 @@ function axang = axangrand(varargin)%#codegen
 % Outputs:
 %
 %   AXANG                   4xN array of random axis-angles.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

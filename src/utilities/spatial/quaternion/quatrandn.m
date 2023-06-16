@@ -14,11 +14,9 @@ function q = quatrandn(varargin)%#codegen
 %   Q                   4xN array of N quaternions. Each quaternion represents
 %                       a 3D rotation in form q = [w, x, y, z], with the scalar
 %                       given as the first value w.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -51,10 +51,9 @@ function [T, eta, etadot] = reconstructKinematics(obj, q, T0, qdot, eta0, qddot,
 %
 % See also:
 %   RIGIDJOINT.RECONSTRUCTKINEMATICSIMPL ELASTICJOINT.RECONSTRUCTKINEMATICSIMPL
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

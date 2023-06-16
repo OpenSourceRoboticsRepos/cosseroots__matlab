@@ -44,11 +44,9 @@ function [A, b] = odeTangentEtadot(obj, s, k, d, vk, vd, p)%#codegen
 %   B                       Description of argument B
 %
 %   DVETADOTSDS             Description of argument DVETADOTDS
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

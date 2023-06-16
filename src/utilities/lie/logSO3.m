@@ -15,11 +15,9 @@ function w = logSO3(R, stol)%#codegen
 % Outputs:
 %
 %   V                       3xN array of rotation vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

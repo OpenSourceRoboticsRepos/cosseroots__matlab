@@ -18,11 +18,9 @@ function b = shapefuns(obj, s)%#codegen
 %                           of degrees of freedom associated with the rod's
 %                           generalized coordinates, and K is the number of
 %                           knots.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

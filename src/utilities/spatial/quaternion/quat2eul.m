@@ -12,11 +12,9 @@ function eul = quat2eul(q, seq)%#codegen
 % Outputs:
 %
 %   EUL                     3xN array of euler angles.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

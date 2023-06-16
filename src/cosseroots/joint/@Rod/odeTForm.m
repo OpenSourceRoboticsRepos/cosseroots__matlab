@@ -27,11 +27,9 @@ function dgds = odeTForm(obj, s, k, d, p)%#codegen
 %
 %   DGDS                    7xN array of changes of cross section configuration
 %                           over path coordinate.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -16,11 +16,9 @@ function [B, Bbar] = strainDecomposition(xia)
 %                           number of allowed strains.
 % 
 %   BBAR                    6x(6-A) constrained strain mapping matrix.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

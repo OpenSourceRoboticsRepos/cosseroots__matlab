@@ -50,11 +50,9 @@ function [A, b] = odeTangentLambda(obj, s, k, d, e, vk, vd, ve, p)%#codegen
 %   B                       Description of argument B
 %
 %   DVLAMBDADS              Description of argument DVLAMBDADS
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -29,11 +29,9 @@ function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 %   VJ                      6xB array of twists of each joint.
 %
 %   VJDOT                   6xB array of twist velocities of each joint.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

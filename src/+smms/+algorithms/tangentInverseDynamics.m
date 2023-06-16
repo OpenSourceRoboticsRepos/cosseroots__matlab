@@ -30,11 +30,9 @@ function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, v
 %
 %   TAU                     6x1 array of actuation forces needed to achieve the
 %                           given motion.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

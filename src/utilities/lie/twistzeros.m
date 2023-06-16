@@ -8,11 +8,9 @@ function w = twistzeros(n)%#codegen
 % Outputs:
 %
 %   W                       Description of argument W
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

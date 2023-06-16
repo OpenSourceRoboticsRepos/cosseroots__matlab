@@ -14,11 +14,9 @@ function p = trvecrand(varargin)%#codegen
 % Outputs:
 %
 %   R                       3xN array of random translation vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

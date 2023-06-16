@@ -19,11 +19,9 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq
 % 
 %   VETADOT                 6xVxN array of variation of joint transmitted twist
 %                           velocities.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

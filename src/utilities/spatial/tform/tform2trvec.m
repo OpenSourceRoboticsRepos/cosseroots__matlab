@@ -14,11 +14,9 @@ function trvec = tform2trvec(T)%#codegen
 %
 % See also:
 %   TRVEC2TFORM
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

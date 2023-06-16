@@ -16,11 +16,9 @@ function Fb = transformForce(Fa, Ta, Tb)%#codegen
 % Outputs:
 %
 %   FB                      6xN array of spatial forces FB expressed in TB.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

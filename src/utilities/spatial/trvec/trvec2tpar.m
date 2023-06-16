@@ -14,11 +14,9 @@ function g = trvec2tpar(trvec)%#codegen
 %
 % See also:
 %   TPAR2TRVEC
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

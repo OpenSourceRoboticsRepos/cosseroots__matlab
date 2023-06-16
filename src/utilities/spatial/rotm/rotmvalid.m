@@ -13,11 +13,9 @@ function flag = rotmvalid(R)%#codegen
 %
 %   FLAG                    1xN logical array of validity of R(:,:,i) being
 %                           valid rotation matrix.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

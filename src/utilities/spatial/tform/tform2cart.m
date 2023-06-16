@@ -13,11 +13,9 @@ function [R, p] = tform2cart(T)%#codegen
 %   R                       3x3xN array of rotation matrices.
 %
 %   P                       3xN array of translation vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

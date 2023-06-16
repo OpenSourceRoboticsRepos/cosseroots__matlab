@@ -18,11 +18,9 @@ function y = jacexpse3(v, d, stol)%#codegen
 %
 %   M                       6xN array of tangent on SE(3) associated with V and
 %                           D.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

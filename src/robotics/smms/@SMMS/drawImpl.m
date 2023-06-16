@@ -1,10 +1,8 @@
 function h = drawImpl(obj, ax, q, varargin)
 %% DRAWIMPL
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

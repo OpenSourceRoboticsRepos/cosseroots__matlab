@@ -4,11 +4,9 @@ function q = configurationRandn(obj, varargin)
 % CONFIGURATIONRANDN(OBJ)
 %
 % CONFIGURATIONRANDN(OBJ, S)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -8,11 +8,9 @@ function qi = quat2inv(q)%#codegen
 % Outputs:
 %
 %   QA                  Description of argument QA
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

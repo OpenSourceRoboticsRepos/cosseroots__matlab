@@ -10,11 +10,9 @@ function o = twist2ang(eta)%#codegen
 % Outputs:
 %
 %   O                       3xN array of angular velocities.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

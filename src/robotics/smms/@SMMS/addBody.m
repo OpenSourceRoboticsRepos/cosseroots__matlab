@@ -4,11 +4,9 @@ function addBody(obj, body, parent)
 % ADDBODY(OBJ, BODY)
 %
 % ADDBODY(OBJ, BODY, PARENT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

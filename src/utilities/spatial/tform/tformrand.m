@@ -13,11 +13,9 @@ function T = tformrand(varargin)%#codegen
 % Outputs:
 %
 %   T                       4x4xN array of random homogeneous transformation
-%                           matrices.
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%                           matrices.%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

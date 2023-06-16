@@ -26,11 +26,9 @@ function f = quatisclose(c, g, atol, rtol)%#codegen
 %
 %   F                   1xN array of flags which quaternions are close to each
 %                       other.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

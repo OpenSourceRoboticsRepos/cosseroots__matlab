@@ -46,11 +46,9 @@ function dvkds = odeTangentBackward(obj, s, k, d, e, vk, vd, ve, p)%#codegen
 %   DVKDS                    (25+E)x(1+K) array of (25+E)x1 change of kinematic
 %                           state and (25+E)xK change of kinematic state
 %                           variation.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

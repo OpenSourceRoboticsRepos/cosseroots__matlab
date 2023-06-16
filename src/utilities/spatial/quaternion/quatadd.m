@@ -12,11 +12,9 @@ function qap = quatadd(q, p)%#codegen
 % Outputs:
 %
 %   QP              4xN array of sum of quaternions.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

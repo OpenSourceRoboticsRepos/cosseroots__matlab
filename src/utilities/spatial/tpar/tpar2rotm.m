@@ -10,11 +10,9 @@ function R = tpar2rotm(g)%#codegen
 % Outputs:
 %
 %   ROT                     3x3xN array of rotation matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

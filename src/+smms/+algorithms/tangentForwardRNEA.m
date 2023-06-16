@@ -38,12 +38,9 @@ function [Tj, Vj, Vjdot, dZj, dVj, dVjdot] = tangentForwardRNEA(robot, q, qdot, 
 %
 %   VVJDOT                  6xVxB array of variation of twist velocities of each
 %                           joint.
-
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

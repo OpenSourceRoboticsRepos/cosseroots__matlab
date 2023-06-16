@@ -14,11 +14,9 @@ function R = rotmzeros(n)%#codegen
 % Outputs:
 %
 %   R                       3x3xN array of zero rotation matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

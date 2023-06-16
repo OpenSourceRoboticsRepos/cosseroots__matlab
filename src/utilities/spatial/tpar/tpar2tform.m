@@ -10,11 +10,9 @@ function T = tpar2tform(g)%#codegen
 % Outputs:
 %
 %   T                       4x4xN array of homogeneous transformation matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -14,11 +14,9 @@ function g = tpardiv(g1, g2)%#codegen
 % Outputs:
 %
 %   G                       7xN array of homogeneous transformations.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

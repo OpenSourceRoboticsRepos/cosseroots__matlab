@@ -15,11 +15,9 @@ function [T, eta, etadot] = reconstructKinematicsImpl(obj, xq)%#codegen
 %   ETA                     6x2 array of joint twists.
 % 
 %   ETADOT                  6x2 array of joint twist velocities.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

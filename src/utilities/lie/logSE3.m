@@ -23,11 +23,9 @@ function y = logSE3(T, stol)%#codegen
 %
 % See also:
 %   EXPSE3 EXPSO3 LOGSO3
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

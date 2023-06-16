@@ -12,11 +12,9 @@ function R = rotx(ang)%#codegen
 % Outputs:
 %
 %   R                   3x3xN matrix of rotation matrices per angle.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

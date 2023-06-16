@@ -10,12 +10,9 @@ function g = rotm2tpar(R)%#codegen
 % Outputs:
 %
 %   G                       7xN array of homogeneous transformations parameters.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

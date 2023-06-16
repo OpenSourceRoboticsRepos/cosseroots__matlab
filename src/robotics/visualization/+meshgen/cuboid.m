@@ -13,11 +13,9 @@ function [F, V] = cuboid(dims)
 %   F                       12x3 array of triangulated cubid faces.
 % 
 %   V                       8x3 array of triangulated cuboid vertices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

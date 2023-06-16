@@ -10,11 +10,9 @@ function v = wrapto2pi(v)%#codegen
 % Outputs:
 %
 %   V                       NxMx...xK array of wrapped values.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

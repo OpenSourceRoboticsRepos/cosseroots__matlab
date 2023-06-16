@@ -30,11 +30,9 @@ function dxds = odeBackward(obj, s, k, d, e, p)%#codegen
 % Outputs:
 %
 %   DKDS                    (25+Q)xN array of changes of state of backward ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

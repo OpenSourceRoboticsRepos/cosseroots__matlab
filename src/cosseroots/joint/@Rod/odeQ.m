@@ -31,11 +31,9 @@ function [A, b] = odeQ(obj, s, k, d, p)%#codegen
 %   A                       4x4xN array of linear form of the ODE.
 %
 %   B                       4xN vector of linear form of the ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

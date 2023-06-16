@@ -11,11 +11,9 @@ function R = expso3(w)%#codegen
 %
 %   R                       3x3xN array of rotation matrices associated with
 %                           rotation vector on SO(3).
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

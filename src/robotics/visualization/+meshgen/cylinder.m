@@ -15,11 +15,9 @@ function [F, V] = cylinder(dims, n)
 %   F                       Fx3 array of triangulated cylinder faces.
 % 
 %   V                       Vx3 array of triangulated cylinder vertices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -13,6 +13,9 @@ function v = skew2vec(s)%#codegen
 %
 %   V                   3xN array of skew-symmetric vectors or 6xN array of
 %                       skew-symmetric vectors.
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -20,11 +20,9 @@ function kv = makeKnotvector(degree, num_ctrlpts, unclamped)%#codegen
 % Outputs:
 %
 %   KV                  Resulting, equally spaced knot vector.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

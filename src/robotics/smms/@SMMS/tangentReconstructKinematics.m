@@ -14,11 +14,9 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematics(o
 % TANGENTRECONSTRUCTKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT)
 %
 % TANGENTRECONSTRUCTKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

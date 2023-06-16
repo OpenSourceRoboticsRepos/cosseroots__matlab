@@ -6,11 +6,9 @@ function [Tee, vZee] = tangentForwardKinematics(obj, varargin)
 % [TEE, VZEE] = TANGENTFORWARDKINEMATICS(OBJ, Q)
 %
 % [TEE, VZEE] = TANGENTFORWARDKINEMATICS(OBJ, Q, VQ)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

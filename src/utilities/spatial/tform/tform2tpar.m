@@ -10,11 +10,9 @@ function g = tform2tpar(T)%#codegen
 % Outputs:
 %
 %   G                       7xN array of homogeneous transformations parameters.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

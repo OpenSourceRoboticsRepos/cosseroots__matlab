@@ -2,6 +2,9 @@ function a = grevilleAbscissae(degree, kv)%#codegen
 %% GREVILLEABSCISSAE
 %
 % GREVILLEABSCISSAE(DEGREE, KNOTVECTOR)
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr
 
 
 

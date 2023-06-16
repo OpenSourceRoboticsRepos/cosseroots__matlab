@@ -11,11 +11,9 @@ function Qcm = quat2conjmat(q)%#codegen
 % Outputs:
 %
 %   QCM                     4x4xN quaternion conjugate matrix.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -15,11 +15,9 @@ function quat = rotm2quat(R)%#codegen
 %
 % See also:
 %   QUAT2ROTM
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

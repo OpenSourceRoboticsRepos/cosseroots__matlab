@@ -8,11 +8,9 @@ function s = vec2skew(v)%#codegen
 % Outputs:
 %
 %   S                       Description of argument S
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

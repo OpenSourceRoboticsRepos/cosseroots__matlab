@@ -13,11 +13,9 @@ function axang = axangzeros(n)%#codegen
 % Outputs:
 %
 %   AXANG                   4xN array of zero axis-angles.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

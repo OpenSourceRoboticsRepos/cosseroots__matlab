@@ -6,11 +6,9 @@ function Fv = velocityForces(obj, q, qdot, Fext)
 % VELOCITYFORCES(OBJ, Q, QDOT)
 %
 % VELOCITYFORCES(OBJ, Q, QDOT, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

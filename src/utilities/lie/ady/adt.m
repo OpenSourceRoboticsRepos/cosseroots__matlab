@@ -16,11 +16,9 @@ function m = adt(Y)%#codegen
 %   ADAT                    6x6xN matrix of adjoint matrix
 %                             | skew(W) , skew(U) |
 %                             | skew(U) ,      0  |
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

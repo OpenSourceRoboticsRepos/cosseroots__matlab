@@ -16,11 +16,9 @@ function g = tparzeros(n)%#codegen
 %
 %   G                       7xN array of "zero" homogeneous transformations
 %                           parameters.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

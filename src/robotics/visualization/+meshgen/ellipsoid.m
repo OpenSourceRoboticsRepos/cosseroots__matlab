@@ -16,11 +16,9 @@ function [F, V] = ellipsoid(dims, n)
 %   F                       Fx3 array of triangulated ellipsoid faces.
 % 
 %   V                       Vx3 array of triangulated ellipsoid vertices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

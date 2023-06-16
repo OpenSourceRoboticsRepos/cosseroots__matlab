@@ -37,11 +37,9 @@ function [A, b] = odeQa(obj, s, k, d, e, p)%#codegen
 %   A                       QsxN array of linear form of the ODE.
 %
 %   B                       QxN vector of linear form of the ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

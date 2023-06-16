@@ -50,11 +50,9 @@ function [A, b] = odeTangentQa(obj, s, k, d, e, vk, vd, ve, p)%#codegen
 %   B                       Description of argument B
 %
 %   DVQADS                  Description of argument DVQADS
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

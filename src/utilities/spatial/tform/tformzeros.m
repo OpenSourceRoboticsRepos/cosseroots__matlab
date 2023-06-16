@@ -15,11 +15,9 @@ function T = tformzeros(n)%#codegen
 %
 %   T                       4x4xN array of zero homogeneous transformation
 %                           matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

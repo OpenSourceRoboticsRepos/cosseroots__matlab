@@ -6,11 +6,9 @@ function M = massMatrix(obj, varargin)
 % MASSMATRIX(OBJ, Q, QDOT)
 %
 % MASSMATRIX(OBJ, Q, QDOT, FEXT)
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

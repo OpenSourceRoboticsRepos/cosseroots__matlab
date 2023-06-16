@@ -37,11 +37,9 @@ function [vxi, vxidot, vxiddot] = tangentStrain(obj, s, vq, vqdot, vqddot)
 % 
 %   VXIDDOT                 6xVxN array of variation of generalized strain
 %                           accelerations.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

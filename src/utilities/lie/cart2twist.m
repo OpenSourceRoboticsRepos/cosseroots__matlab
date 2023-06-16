@@ -13,11 +13,9 @@ function eta = cart2twist(o, v)%#codegen
 % Outputs:
 %
 %   ETA                     6xN array of spatial twists.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

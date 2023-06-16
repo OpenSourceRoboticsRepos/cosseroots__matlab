@@ -10,11 +10,9 @@ function q = quatones(n)%#codegen
 %
 %   Q                   4xN unit quaternion(s) where each column reads
 %                       Q(:,i) = [ 0.0 ; 1/sqrt(3) ; 1/sqrt(3) ; 1/sqrt(3) ].
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

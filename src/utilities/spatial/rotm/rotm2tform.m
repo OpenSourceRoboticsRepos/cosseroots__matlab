@@ -14,11 +14,9 @@ function T = rotm2tform(R)%#codegen
 %
 % See also:
 %   TFORM2ROTM
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

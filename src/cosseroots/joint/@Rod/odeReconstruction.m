@@ -27,11 +27,9 @@ function dxds = odeReconstruction(obj, s, k, d, p)%#codegen
 %
 %   DKDS                    13xN array of changes of state of reconstruction
 %                           ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

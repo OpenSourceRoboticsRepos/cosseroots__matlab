@@ -13,11 +13,9 @@ function w = twistones(n)%#codegen
 % Outputs:
 %
 %   W                       6xN array of unit twists.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

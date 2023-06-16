@@ -10,11 +10,9 @@ function tr = trvec(v)%#codegen
 % Outputs:
 %
 %   TR                      3xM array of translation vectors.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

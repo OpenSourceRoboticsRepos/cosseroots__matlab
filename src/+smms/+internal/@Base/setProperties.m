@@ -9,11 +9,9 @@ function setProperties(obj, nargs, varargin)
 % the value-only inputs, which you can follow with the name-value pair inputs to
 % the System object during object construction. Use this syntax if you want to
 % allow users to specify one or more inputs by their values only.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

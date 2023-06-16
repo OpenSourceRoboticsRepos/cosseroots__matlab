@@ -30,11 +30,9 @@ function [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardRNEA(obj, varargin)%
 % Inputs:
 %
 %   OBJ                     Description of argument OBJ
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

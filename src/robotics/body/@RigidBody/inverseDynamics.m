@@ -29,11 +29,9 @@ function tau = inverseDynamics(obj, g, eta, etadot, fext)%#codegen
 %
 %   TAU                     6xN array of generalized actuation forces to attain
 %                           G, ETA, ETADOT under FEXT.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

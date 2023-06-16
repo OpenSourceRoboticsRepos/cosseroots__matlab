@@ -5,11 +5,9 @@ function p = mtl_projpath()
 %
 %   P                   1xN cell array of paths needed to be added to MATLAB's
 %                       search path
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

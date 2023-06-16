@@ -13,11 +13,9 @@ function delta = angdiff(x, y)%#codegen
 % Outputs:
 %
 %   DELTA                   Nx(M-1)x...xK array of angle differences.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

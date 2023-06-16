@@ -21,11 +21,9 @@ function H = hookeanMatrix(A, J, E, G)%#codegen
 %
 %   H                       6x6 Hookean matrix with diagonal elements of
 %                           [ GJ , EJ , EJ , EA , GA , GA ]
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

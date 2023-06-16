@@ -33,11 +33,9 @@ function [A, b] = odeR(obj, s, k, d, p)%#codegen
 %   A                       3x3xN array of linear form of the ODE.
 %
 %   B                       3xN vector of linear form of the ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

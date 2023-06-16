@@ -37,11 +37,9 @@ function dvkds = odeTangentForward(obj, s, k, d, vk, vd, p)%#codegen
 %
 %   DVKDS                    19x(1+K) array of 19x1 change of kinematic state and
 %                           19xK change of kinematic state variation.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -49,11 +49,9 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematics(o
 %   XDOT                    Description of argument XDOT
 % 
 %   XDDOT                   Description of argument XDDOT
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

@@ -33,11 +33,9 @@ function [A, b] = odeEtadot(obj, s, k, d, p)%#codegen
 %   A                       6x6xN matrix A of linear form of the ODE.
 %
 %   B                       6xN vector of linear form of the ODE.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

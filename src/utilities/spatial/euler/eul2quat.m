@@ -12,11 +12,9 @@ function q = eul2quat(eul, seq)%#codegen
 % Outputs:
 %
 %   Q                       4xN array of quaternions.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

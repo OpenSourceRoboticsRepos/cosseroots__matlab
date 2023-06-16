@@ -10,11 +10,9 @@ function qn = quatnormalized(q, pressign)%#codegen
 % Outputs:
 %
 %   QN                  4xN array of normalized quaternions.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

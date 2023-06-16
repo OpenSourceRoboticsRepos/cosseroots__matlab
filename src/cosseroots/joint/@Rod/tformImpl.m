@@ -11,11 +11,9 @@ function T = tformImpl(obj, q)%#codegen
 %
 %   T                       4x4xN array of joint transmitted homogeneous
 %                           transformation matrices.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 

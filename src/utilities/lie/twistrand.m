@@ -13,11 +13,9 @@ function w = twistrand(n)%#codegen
 % Outputs:
 %
 %   W                       6xN array of uniformly distributed random twists.
-
-
-
-%% File information
-% Author: Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% Authors:
+%   Philipp Tempel <philipp.tempel@ls2n.fr>
 
 
 
