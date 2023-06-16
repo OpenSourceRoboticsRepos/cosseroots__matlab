@@ -55,15 +55,8 @@ end
 
 
 
+
 %% Algorithm
-
-% Count length of path coordinate
-ns = numel(s);
-
-% Initialize variablres
-z6_ns  = zeros(6, ns);
-xidot  = z6_ns;
-xiddot = z6_ns;
 
 % Evaluate basis function along path coordinates
 phi = shapefuns(obj, s);
