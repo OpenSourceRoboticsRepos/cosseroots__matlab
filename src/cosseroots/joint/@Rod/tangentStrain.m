@@ -14,25 +14,29 @@ function [vxi, vxidot, vxiddot] = tangentStrain(obj, s, vq, vqdot, vqddot)
 % Inputs:
 %
 %   ROD                     Rod object.
+%
+%   VQ                      ExV array of variation of generalized joint
+%                           positions.
+%
+%   VQDOT                   ExV array of variation of generalized joint
+%                           velocities.
+%
+%   VQDDOT                  ExV array of variation of generalized joint
+%                           accelerations.
 % 
 %   S                       1xN array of path coordinates in [ 0.0 , 1.0 ] on
 %                           which to evaluate the variation of strains
 %
-%   VQ                      Joint state variation structure with fields
-%                             q       ExV
-%                             qdot    ExV
-%                             qddot   ExV
-%
 % Outputs:
 %
-%   VXI                     6xV array of variation of generalized strains
+%   VXI                     6xVxN array of variation of generalized strain
 %                           positions.
 % 
-%   VXIDOT                  6xV array of variation of generalized strain
+%   VXIDOT                  6xVxN array of variation of generalized strain
 %                           velocities.
 % 
-%   VXIDDOT                 6xV array of variation of generalized strain
-%                           accelerations.ss
+%   VXIDDOT                 6xVxN array of variation of generalized strain
+%                           accelerations.
 
 
 

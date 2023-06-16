@@ -3,32 +3,29 @@ function [xi, xidot, xiddot] = strain(obj, s, q, qdot, qddot)
 %
 % Inputs:
 %
-%   OBJ                     Description of argument OBJ
+%   OBJ                     Rod object.
 % 
-%   S                       Description of argument S
+%   S                       1xN array of path coordiantes at which to evaluate
+%                           strains. Defaults to spectrla node abscissaes.
 % 
-%   Q                       Description of argument Q
+%   Q                       Ex1 array of generalized joint positions.
 % 
-%   QDOT                    Description of argument QDOT
+%   QDOT                    Ex1 array of generalized joint velocities.
 % 
-%   QDDOT                   Description of argument QDDOT
+%   QDDOT                   Ex1 array of generalized joint accelerations.
 %
 % Outputs:
 %
-%   XI                      Description of argument XI
+%   XI                      6xN array of strain positions.
 % 
-%   XIDOT                   Description of argument XIDOT
+%   XIDOT                   6xN array of strain velocities.
 % 
-%   XIDDOT                  Description of argument XIDDOT
+%   XIDDOT                  6xN array of strain accelerations.
 
 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-07
-% Changelog:
-%   2022-10-07
-%     * Initial release
 
 
 
