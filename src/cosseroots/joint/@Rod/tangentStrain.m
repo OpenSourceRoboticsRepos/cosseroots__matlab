@@ -42,10 +42,6 @@ function [vxi, vxidot, vxiddot] = tangentStrain(obj, s, vq, vqdot, vqddot)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-07
-% Changelog:
-%   2022-10-07
-%     * Initial release in V2
 
 
 
@@ -72,6 +68,7 @@ end
 if nargin < 5 || isempty(vqddot)
   vqddot = [];
 end
+
 
 
 

@@ -15,16 +15,6 @@ function v = twist2lin(eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-09-06
-% Changelog:
-%   2022-09-06
-%     * Remove persistent indices array in favor of faster inline colon
-%       operator
-%   2022-08-05
-%     * Use `HSLICE` in order to preserve array dimensionality
-%     * Comment code
-%   2022-04-25
-%     * Initial release
 
 
 

@@ -19,18 +19,6 @@ function qdp = quatdiv(q, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
-% Changelog:
-%   2022-02-08
-%     * Use new syntax of `quatvalid` also returning number of quaternions N
-%   2021-11-12
-%     * Fix code
-%   2020-11-25
-%     * Remove `MException` and incerase code generation compatability
-%   2020-11-24
-%     * Updates to support code generation
-%   2020-11-11
-%     * Initial release
 
 
 

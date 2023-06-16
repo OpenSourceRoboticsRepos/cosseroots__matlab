@@ -15,10 +15,6 @@ function eta = ang2twist(o)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
-% Changelog:
-%   2022-04-25
-%     * Initial release
 
 
 

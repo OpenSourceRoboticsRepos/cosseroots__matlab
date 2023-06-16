@@ -55,10 +55,6 @@ function [T, eta, etadot] = reconstructKinematics(obj, q, T0, qdot, eta0, qddot,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-04-26
-% Changelog:
-%   2023-04-26
-%       * Initial release
 
 
 

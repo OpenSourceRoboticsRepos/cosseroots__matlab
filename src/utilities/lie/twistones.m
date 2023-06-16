@@ -18,16 +18,6 @@ function w = twistones(n)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Make sure argument N is used as full integer
-%   2022-08-09
-%     * Update H1
-%     * Change definition of "unit twist" now following the math definition
-%       i.e., a unit twist is a twist of all ones
-%   2022-04-26
-%     * Initial release
 
 
 

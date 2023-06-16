@@ -27,43 +27,6 @@ function X = Ad(T)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Rename to `Ad` to match written formulas in math
-%   2022-07-28
-%     * Fix matrix display of AD in H1 documentation
-%   2022-04-28
-%     * Update H1 documentation providing better explanation of how the inputs
-%       and outputs (must) look like
-%   2022-03-18
-%     * Replace deprecated `TFORM2MAT` by `TFORM2TMAT`
-%   2022-03-11
-%     * Simplify code by converting homogeneous transformations into their
-%       homogeneous transformation matrices first, then extracting data from
-%       that
-%     * Replace all occurences of `HTP*` with `TFORM*` to stay consistent with
-%       MATLAB's robotics toolbox
-%   2022-03-01
-%     * Update H1 documentation
-%   2022-02-22
-%     * Add support to also allow passing a 4x4 homogeneous transformation
-%       matrix as `G` instead of only a 7x1 homogeneous transformation parameter
-%   2022-02-14
-%     * Replace `TFORM2CART` by `HTP2ROTM` and `HTP2TRANS`
-%   2022-01-26
-%     * Replace `BOYER2021.TFORM2CART` by `TFORM2CART`
-%   2021-12-15
-%     * Change to accepting the actual transformation matrix G instead of
-%       separate arguments (R, P)
-%   2021-12-13
-%     * Change order of arguments to match screw-theory order of notations
-%   2021-11-19
-%     * Update H1 documentation
-%     * Rename argument `R` (position) to `P`
-%     * Add support for vectorized operations
-%   2021-10-07
-%     * Initial release
 
 
 

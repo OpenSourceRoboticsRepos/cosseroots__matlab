@@ -28,16 +28,6 @@ function T = expse3(V, stol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-01-30
-% Changelog:
-%   2023-01-30
-%     * Change function declaration to be consistent with LOGSE3 i.e., accepting
-%     a single argument V that must be a vecotr in IR^6
-%   2022-03-01
-%     * Update H1 documentation
-%     * Fix call to wrong-cased function `TSO3`
-%   2022-02-16
-%     * Initial release
 
 
 

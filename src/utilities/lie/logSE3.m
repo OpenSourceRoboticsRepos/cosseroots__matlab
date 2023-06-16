@@ -28,15 +28,6 @@ function y = logSE3(T, stol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-01-30
-% Changelog:
-%   2023-01-30
-%     * Change function declaration to expect homogeneous transformation matrix
-%     T instead of R and P separately
-%   2022-04-07
-%     * Add codegen directive
-%   2022-02-16
-%     * Initial release
 
 
 

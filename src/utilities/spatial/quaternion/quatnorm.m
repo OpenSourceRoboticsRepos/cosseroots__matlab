@@ -13,19 +13,6 @@ function qn = quatnorm(q)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-16
-% Changelog:
-%   2022-02-16
-%     * Fix wrong call of `QUATVALID`
-%   2022-02-08
-%     * Code syntax updates
-%   2020-11-24
-%     * Updates to support code generation
-%   2020-11-19
-%     * Change to only calculate the quaternion norm and move normalization to
-%     `quatnormalized`
-%   2020-11-11
-%     * Initial release
 
 
 

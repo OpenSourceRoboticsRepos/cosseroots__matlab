@@ -18,10 +18,6 @@ function flag = rotmvalid(R)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-06-05
-% Changelog:
-%   2023-06-05
-%       * Initial release
 
 
 

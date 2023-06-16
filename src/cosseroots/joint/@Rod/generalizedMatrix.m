@@ -28,10 +28,6 @@ function K = generalizedMatrix(obj, m, mode, options)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-09
-% Changelog:
-%   2022-10-09
-%     * Initial release
 
 
 

@@ -19,24 +19,6 @@ function qmp = quatmul(q, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
-% Changelog:
-%   2022-02-08
-%     * Use new syntax of `quatvalid` also returning number of quaternions N
-%   2021-11-12
-%     * Fix code
-%     * Update H1 documentation
-%     * Remove `MException` and incerase code generation compatability
-%   2020-11-24
-%     * Updates to support code generation
-%   2020-11-11
-%     * Update documentation to support some sort of `publish` functionality
-%   2020-11-10
-%     * Add support for either `q` and `p` or both being matrices of appropriate
-%     dimensions
-%     * Make sure that scalar entry appears first
-%   2020-11-09
-%     * Initial release
 
 
 

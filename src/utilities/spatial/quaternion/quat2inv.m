@@ -13,12 +13,6 @@ function qi = quat2inv(q)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
-% Changelog:
-%   2022-02-08
-%     * Code syntax updates
-%   2021-11-10
-%     * Initial release
 
 
 

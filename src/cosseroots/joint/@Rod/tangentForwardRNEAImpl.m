@@ -30,10 +30,6 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-07
-% Changelog:
-%   2022-10-07
-%     * Initial release
 
 
 

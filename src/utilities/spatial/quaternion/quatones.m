@@ -15,15 +15,6 @@ function q = quatones(n)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
-% Changelog:
-%   2022-02-08
-%     * Inliune code fixes
-%   2021-12-06
-%     * Update H1 documentation
-%     * Add parameter N
-%   2020-11-12
-%     * Initial release
 
 
 

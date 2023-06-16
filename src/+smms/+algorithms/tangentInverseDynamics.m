@@ -35,10 +35,6 @@ function [tau, dtau] = tangentInverseDynamics(robot, q, qdot, qddot, fext, vq, v
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-12
-% Changelog:
-%   2022-10-12
-%       * Initial release
 
 
 

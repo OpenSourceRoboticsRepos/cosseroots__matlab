@@ -28,10 +28,6 @@ function [T, v, vdot] = SE32SO3xR3(T, eta, etadot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-22
-% Changelog:
-%   2022-04-22
-%       * Initial release
 
 
 

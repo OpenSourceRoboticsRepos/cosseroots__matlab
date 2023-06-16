@@ -18,10 +18,6 @@ function T = cart2tform(R, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Initial release
 
 
 

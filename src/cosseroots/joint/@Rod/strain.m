@@ -92,7 +92,6 @@ if nargout > 2 && ~isempty(qddot)
 end
 
 
-
 end
 
 %------------- END OF CODE --------------

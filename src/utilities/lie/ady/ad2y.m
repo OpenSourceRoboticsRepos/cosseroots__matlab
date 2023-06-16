@@ -15,10 +15,6 @@ function y = ad2y(X)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-13
-% Changelog:
-%   2022-10-13
-%       * Initial release
 
 
 

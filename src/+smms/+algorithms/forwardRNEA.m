@@ -34,10 +34,6 @@ function [T, V, Vdot] = forwardRNEA(robot, q, qdot, qddot)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-12
-% Changelog:
-%   2022-10-12
-%       * Initial release
 
 
 

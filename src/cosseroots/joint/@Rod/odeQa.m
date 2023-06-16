@@ -42,10 +42,6 @@ function [A, b] = odeQa(obj, s, k, d, e, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-07
-% Changelog:
-%   2022-10-07
-%     * Initial release in V2
 
 
 

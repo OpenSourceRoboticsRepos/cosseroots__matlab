@@ -18,10 +18,6 @@ function [o, v] = twist2cart(eta)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
-% Changelog:
-%   2022-04-25
-%     * Initial release
 
 
 

@@ -17,10 +17,6 @@ function eul = quat2eul(q, seq)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-11-28
-% Changelog:
-%   2022-11-28
-%       * Initial release
 
 
 

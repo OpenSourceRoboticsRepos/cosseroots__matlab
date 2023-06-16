@@ -31,13 +31,6 @@ function f = quatisclose(c, g, atol, rtol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-03
-% Changelog:
-%   2022-03-03
-%     * Change order of arguments from `GROUND, CANDIDATE` to `CANDIDATE,
-%       GROUND`
-%   2022-02-08
-%     * Initial release
 
 
 

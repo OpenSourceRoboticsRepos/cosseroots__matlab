@@ -16,12 +16,6 @@ function R = expso3(w)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-07
-% Changelog:
-%   2022-04-07
-%     * Add codegen directive
-%   2022-02-16
-%     * Initial release
 
 
 

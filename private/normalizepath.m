@@ -17,10 +17,6 @@ function p = normalizepath(varargin)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-31
-% Changelog:
-%   2022-01-31
-%     * Initial release
 
 
 

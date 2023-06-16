@@ -9,10 +9,6 @@ function [xl, yl, zl] = axisdatarange(hobj)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-11-09
-% Changelog:
-%   2022-11-09
-%       * Initial release
 
 
 

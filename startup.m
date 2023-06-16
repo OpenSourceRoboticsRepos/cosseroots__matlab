@@ -5,14 +5,6 @@ function startup()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-15
-% Changelog:
-%   2022-03-15
-%     * Add loading dependencies to startup script
-%   2022-01-31
-%     * Remove explicit loading of dependencies
-%   2021-09-20
-%     * Initial release
 
 
 

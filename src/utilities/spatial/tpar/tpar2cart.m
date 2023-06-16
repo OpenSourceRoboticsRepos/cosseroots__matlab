@@ -17,13 +17,6 @@ function [R, p] = tpar2cart(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Rename to `TPAR2CART` to not collide with the Robotics Toolbox'
-%       internal implementations of homogeneous transformation matrices
-%   2022-08-12
-%     * Initial release
 
 
 

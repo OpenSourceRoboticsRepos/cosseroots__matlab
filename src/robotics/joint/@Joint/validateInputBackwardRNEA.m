@@ -35,10 +35,6 @@ function [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardRNEA(obj, varargin)%
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-12
-% Changelog:
-%   2022-10-12
-%       * Initial release
 
 
 

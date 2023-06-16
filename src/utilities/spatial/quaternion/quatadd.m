@@ -17,18 +17,6 @@ function qap = quatadd(q, p)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-08
-% Changelog:
-%   2022-02-08
-%     * Use new syntax of `quatvalid` also returning number of quaternions N
-%   2020-11-25
-%     * Update H1 documentation
-%   2020-11-24
-%     * Updates to support code generation
-%   2020-11-11
-%     * Update documentation to support some sort of `publish` functionality
-%   2020-11-10
-%     * Initial release
 
 
 

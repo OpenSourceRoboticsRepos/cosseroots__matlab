@@ -20,15 +20,6 @@ function R = jacexpso3(v, stol)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-02-18
-% Changelog:
-%   2022-02-18
-%     * Fix capitalization of function name in source code
-%   2022-02-17
-%     * Perform singularity check with `ISCLOSE(___, 0)` rather than
-%     `ISSINGULAR` as the latter excludes 0 from being checked
-%   2022-02-16
-%     * Initial release
 
 
 

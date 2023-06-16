@@ -25,10 +25,6 @@ function kv = makeKnotvector(degree, num_ctrlpts, unclamped)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2020-11-03
-% Changelog:
-%   2020-11-03
-%       * Initial release
 
 
 

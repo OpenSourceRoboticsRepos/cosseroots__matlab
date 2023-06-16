@@ -17,18 +17,6 @@ function X = ad(y)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-28
-% Changelog:
-%   2022-04-28
-%     * Update H1 documentation providing better explanation of how the inputs
-%       and outputs (must) look like
-%   2022-03-01
-%     * Update H1 documentation
-%   2021-11-19
-%     * Update H1 documentation
-%     * Add support for vectorized operations
-%   2021-10-07
-%     * Initial release
 
 
 

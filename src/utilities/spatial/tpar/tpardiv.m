@@ -19,13 +19,6 @@ function g = tpardiv(g1, g2)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Rename to `TPARDIV` to not collide with the Robotics Toolbox'
-%       internal implementations of homogeneous transformation matrices
-%   2022-08-24
-%     * Initial release
 
 
 

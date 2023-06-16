@@ -18,18 +18,6 @@ function p = tpar2trvec(g)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Rename to `TPAR2TRVEC` to not collide with the Robotics Toolbox'
-%       internal implementations of homogeneous transformation matrices
-%   2022-09-06
-%     * Remove persistent indices array in favor of faster inline colon
-%       operator
-%   2022-08-05
-%     * Use `HSLICE` in order to preserve array dimensionality
-%   2022-03-11
-%     * Initial release
 
 
 

@@ -34,10 +34,6 @@ function tau = inverseDynamics(obj, g, eta, etadot, fext)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-12
-% Changelog:
-%   2022-10-12
-%       * Initial release
 
 
 

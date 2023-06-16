@@ -21,21 +21,6 @@ function g = tparrand(varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Make sure argument N is used as full integer
-%     * Rename to `TPARRAND` to not collide with the Robotics Toolbox'
-%     internal implementations of homogeneous transformation matrices
-%   2022-09-07
-%     * Fix error when creating N (more than one random) TFORM as there would
-%     not be N quaternions
-%   2022-09-04
-%     * Use `TFORM` to create the transformation object rather than directly
-%     concatenating it
-%     * Make sure that random position values are within the range [-1 , 1]
-%   2022-03-17
-%     * Initial release
 
 
 

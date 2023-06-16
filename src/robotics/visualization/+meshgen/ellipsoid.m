@@ -21,10 +21,6 @@ function [F, V] = ellipsoid(dims, n)
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-14
-% Changelog:
-%   2022-10-14
-%       * Initial release
 
 
 

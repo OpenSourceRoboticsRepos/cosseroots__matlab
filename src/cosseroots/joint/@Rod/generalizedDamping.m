@@ -29,10 +29,6 @@ function Dee = generalizedDamping(obj, mode, options)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-09
-% Changelog:
-%   2022-10-09
-%     * Initial release in V2
 
 
 

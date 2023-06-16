@@ -29,10 +29,6 @@ function [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq,
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-07
-% Changelog:
-%   2022-10-07
-%     * Initial release
 
 
 

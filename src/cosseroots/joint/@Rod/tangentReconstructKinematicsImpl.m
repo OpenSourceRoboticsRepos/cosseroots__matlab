@@ -35,10 +35,6 @@ function [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsIm
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2023-04-26
-% Changelog:
-%   2023-04-26
-%       * Initial release
 
 
 

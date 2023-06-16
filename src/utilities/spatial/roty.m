@@ -17,12 +17,6 @@ function R = roty(ang)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2020-12-19
-% Changelog:
-%   2020-12-19
-%     * Remove dependency on `rot` and make standalone function
-%   2020-11-15
-%     * Initial release
 
 
 

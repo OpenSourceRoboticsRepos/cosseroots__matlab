@@ -34,10 +34,6 @@ function [jg, jeta, jetadot] = jacobian_SO3xR32SE3(T, eta, etadot, nu, pos2vel, 
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-25
-% Changelog:
-%   2022-04-25
-%       * Initial release
 
 
 

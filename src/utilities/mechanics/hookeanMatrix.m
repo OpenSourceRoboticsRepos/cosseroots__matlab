@@ -26,10 +26,6 @@ function H = hookeanMatrix(A, J, E, G)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-11-07
-% Changelog:
-%   2022-11-07
-%       * Initial release
 
 
 

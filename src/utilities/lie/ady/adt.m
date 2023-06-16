@@ -21,10 +21,6 @@ function m = adt(Y)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-04-28
-% Changelog:
-%   2022-04-28
-%     * Initial release
 
 
 

@@ -19,19 +19,6 @@ function q = quatrand(varargin)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-03-10
-% Changelog:
-%   2022-03-10
-%     * Update H1 documentation clarifying format of output quaternions Q
-%   2022-02-13
-%     * Enforce quaternion scalar components positive.
-%   2022-02-08
-%     * Add `codegen` directive
-%     * Remove validation of argument `N`
-%   2020-11-19
-%     * Use `quatnormalized` instead of `quatnorm`
-%   2020-11-15
-%     * Initial release
 
 
 

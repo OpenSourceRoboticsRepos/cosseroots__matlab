@@ -21,14 +21,6 @@ function g = tparzeros(n)%#codegen
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-10-05
-% Changelog:
-%   2022-10-05
-%     * Make sure argument N is used as full integer
-%     * Rename to `TPARZEROS` to not collide with the Robotics Toolbox'
-%       internal implementations of homogeneous transformation matrices
-%   2022-03-11
-%     * Initial release
 
 
 

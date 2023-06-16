@@ -10,14 +10,6 @@ function p = mtl_projpath()
 
 %% File information
 % Author: Philipp Tempel <philipp.tempel@ls2n.fr>
-% Date: 2022-01-31
-% Changelog:
-%   2022-01-31
-%     * Fix post-processing of generated paths
-%   2021-12-14
-%     * Add directory `dev` to paths
-%   2021-09-20
-%     * Initial release
 
 
 
