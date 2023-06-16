@@ -84,6 +84,10 @@ classdef Rod < ElasticJoint
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     SpectralNodes (1,:) double
+
+    % Shape functions evaluated ad spectral nodes
+    ShapeFunctionVectorToMatrix
+    ShapeFunctionSpectral
     
   end
   
@@ -278,6 +282,7 @@ classdef Rod < ElasticJoint
       
       % Number of strains
       obj.StrainNumber = sum(obj.AllowedStrain);
+      ns = obj.StrainNumber;
       
       % Number of generalized coordinates
       obj.PositionNumber = obj.BasisFunction.DegreesOfFreedom * obj.StrainNumber;
@@ -299,6 +304,12 @@ classdef Rod < ElasticJoint
       % Reference strain of constrained strains and of free strains
       obj.ReferenceStrainConstrained = BBart_ * obj.ReferenceStrain;
       obj.ReferenceStrainAllowed     = Bt_    * obj.ReferenceStrain;
+
+      % Some magic trickery to quickly expand a 1xDxK array (the shape function
+      % evaluated over path S with a degree of D) into an NxMxK array.
+      obj.ShapeFunctionVectorToMatrix = kron(eye(ns, ns), ones(1, obj.PositionNumber / ns));
+      % Pre-evaluate shape function matrix along spectral nodes
+      obj.ShapeFunctionSpectral       = obj.ShapeFunctionVectorToMatrix .* repmat(permute(evaluate(obj.BasisFunction, obj.SpectralNodes, [0, 1]), [3, 1, 2]), ns, ns, 1);
       
       % Generalized stiffness and damping matrix for elastic coordinates
       obj.GeneralizedDampingMatrix   = generalizedMatrix(obj, obj.ReducedDampingMatrix, 'ode');

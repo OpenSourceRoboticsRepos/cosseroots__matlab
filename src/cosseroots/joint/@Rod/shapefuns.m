@@ -32,23 +32,36 @@ function b = shapefuns(obj, s)%#codegen
 
 %% Parse arguments
 
+% SHAPEFUNS(ROD)
 % SHAPEFUNS(ROD, S)
-narginchk(2, 2);
+narginchk(1, 2);
 
 % SHAPEFUNS(___)
 % B = SHAPEFUNS(___)
 nargoutchk(0, 1);
 
+% SHAPEFUNS(ROD)
+if nargin < 2 || isempty(s)
+  s = [];
+end
+
 
 
 %% Algorithm
 
-% Number of parametrized strains
-ns = obj.StrainNumber;
+% If no path abscissae given, we will use the matrix pre-evaluated at spectral
+% node values
+if isempty(s)
+  b = obj.ShapeFunctionSpectral;
 
-% Some magic trickery to quickly expand a 1xDxK array (the shape function
-% evaluated over path S with a degree of D) into an NxMxK array.
-b = kron(eye(ns, ns), ones(1, obj.PositionNumber / ns)) .* repmat(permute(evaluate(obj.BasisFunction, s, [0, 1]), [3, 1, 2]), ns, ns, 1);
+% Evaluate at user-defined values
+else
+  % Number of parametrized strains
+  ns = obj.StrainNumber;
+  
+  b = obj.ShapeFunctionVectorToMatrix .* repmat(permute(evaluate(obj.BasisFunction, s, [0, 1]), [3, 1, 2]), ns, ns, 1);
+
+end
 
 
 end
