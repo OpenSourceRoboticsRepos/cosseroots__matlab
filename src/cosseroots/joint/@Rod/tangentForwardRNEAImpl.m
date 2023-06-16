@@ -64,8 +64,8 @@ sspan = [ 0.0 , 1.0 ];
 snodes = obj.SpectralNodes;
 
 % Evaluate strains and their variation
-[ xi,  xidot,  xiddot] = strain(obj, snodes, q, qdot, qddot);
-[vxi, vxidot, vxiddot] = tangentStrain(obj, snodes, vq, vqdot, vqddot);
+[ xi,  xidot,  xiddot] = strain(       obj, [],  q,  qdot,  qddot);
+[vxi, vxidot, vxiddot] = tangentStrain(obj, [], vq, vqdot, vqddot);
 
 % Build state of deformation coordinates
 % 18 x N

@@ -69,7 +69,7 @@ if isempty(sout)
 end
 
 % Evaluate strains
-[xi, xidot, xiddot] = strain(obj, snodes, q, qdot, qddot);
+[xi, xidot, xiddot] = strain(obj, [], q, qdot, qddot);
 
 % Build state of strain coordinates
 d_ = cat(1, xi, xidot, xiddot);
