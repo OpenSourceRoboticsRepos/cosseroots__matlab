@@ -53,7 +53,6 @@ end
 
 
 
-
 %% Algorithm
 
 % Evaluate basis function along path coordinates
