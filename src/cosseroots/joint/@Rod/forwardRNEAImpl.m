@@ -47,7 +47,7 @@ sspan = [ 0.0 , 1.0 ];
 snodes = obj.SpectralNodes;
 
 % Evaluate strains
-[xi, xidot, xiddot] = strain(obj, [], q, qdot, qddot);
+[xi, xidot, xiddot] = strain(obj, snodes, q, qdot, qddot);
 
 % Build state of strain coordinates
 d_ = cat(1, xi, xidot, xiddot);
