@@ -34,16 +34,26 @@ args(ind(1:(nargin-1))) = varargin;
 % Validate input arguments and possibly create defaults
 [q, qdot, qddot, fext] = validateDynamicsInputs(obj, args{:});
 
+% Count time values
+nt = size(q, 2);
+
 
 
 %% Algorithm
 
-% Call the respective dynamics algorithm
-tau = smms.algorithms.inverseDynamics( ...
-    obj ...
-  , q, qdot, qddot ...
-  , fext ...
-);
+% Initialize output
+tau = zeros(obj.VelocityNumber, nt);
+
+% Loop over time
+for it = 1:nt
+  % Call the respective dynamics algorithm
+  tau(:,it) = smms.algorithms.inverseDynamics( ...
+      obj ...
+    , q(:,it), qdot(:,it), qddot(:,it) ...
+    , fext(:,:,it) ...
+  );
+  
+end
 
 
 end

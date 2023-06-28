@@ -28,15 +28,25 @@ args(ind(1:(nargin-1))) = varargin;
 % Parse arguments to get sane defaults
 [q, qdot, qddot] = validateDynamicsInputs(obj, args{:});
 
+% Count time values
+nt = size(q, 2);
+
 
 
 %% Algorithm
 
-% Do forward RNEA calculation
-[T_, ~, ~] = smms.algorithms.forwardRNEA(obj, q, qdot, qddot);
+% Initialize output
+Tee = tformzeros(nt);
 
-% Get EE's pose
-Tee = T_(:,:,end);
+% Loop over all time values
+for it = 1:nt
+  % Do forward RNEA calculation
+  [T_, ~, ~] = smms.algorithms.forwardRNEA(obj, q(:,it), qdot(:,it), qddot(:,it));
+
+  % Get EE's pose
+  Tee(:,:,it) = T_(:,:,end);
+
+end
 
 
 end
