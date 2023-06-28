@@ -1,13 +1,32 @@
 function tau = inverseDynamics(obj, varargin)
 %% INVERSEDYNAMICS
 %
-% INVERSEDYNAMICS(OBJ, Q)
+% TAU = INVERSEDYNAMICS(OBJ, Q)
 %
-% INVERSEDYNAMICS(OBJ, Q, QDOT)
+% TAU = INVERSEDYNAMICS(OBJ, Q, QDOT)
 %
-% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
+% TAU = INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT)
 %
-% INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
+% TAU = INVERSEDYNAMICS(OBJ, Q, QDOT, QDDOT, FEXT)
+%
+% Inputs:
+%
+%   OBJ                     SMMS object.
+%
+%   Q                       PxN array of joint configuration variables for N
+%                           time values.
+%
+%   QDOT                    VxN array of joint velocities.
+%
+%   QDDOT                   VxN array of joint accelerations.
+%
+%   FEXT                    6xBxN array of external forces acting on each body
+%                           expressed in ground coordinates.
+%
+% Outputs
+%
+%   TAU                     VxN array of joint torques satisfying the SMMS'
+%                           inverse dynamics.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>

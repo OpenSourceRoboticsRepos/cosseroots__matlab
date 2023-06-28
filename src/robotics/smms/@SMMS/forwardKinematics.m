@@ -5,6 +5,18 @@ function Tee = forwardKinematics(obj, varargin)
 %
 % TEE = FORWARDKINEMATICS(OBJ, Q)
 %
+% Inputs:
+%
+%   OBJ                     SMMS object.
+%
+%   Q                       PxN array of joint configuration variables for N
+%                           time values.
+%
+% Outputs:
+%
+%   TEE                     4x4xN homogeneous transformation matrices of the
+%                           manipulator's end-effector pose(s).
+%
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
 

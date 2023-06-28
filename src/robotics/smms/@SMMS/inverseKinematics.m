@@ -15,7 +15,35 @@ function varargout = inverseKinematics(obj, Ttcp, qg, options)
 %
 % [QINV, FVAL, EXITFLAG, OUTPUT, JACOBIAN] = INVERSEKINEMATICS(___)
 %
-% [X, FNORM, FVAL, EXITFLAG, OUTPUT, JACOBIAN]
+% Inputs:
+%
+%   OBJ                     SMMS object.
+%
+%   TTCP                    4x4 homogeneous transformation matrix of the desired
+%                           end effector / TCP pose.
+%
+%   QG                      Px1 array of guesstimate of joint configuration
+%                           variables used to initialize the Newton-Raphson loop
+%                           of inverse kinematics.
+%
+%   OPTIONS                 Structure of options compatible with FSOLVE.
+%
+% Outputs:
+%
+%   QINV                    Px1 array of generalized joint configuration values
+%                           that solve te inverse kinematics.
+%
+%   FVAL                    6x1 array of value of inverse kinematics residual at
+%                           the final value QINV.
+%
+%   EXITFLAG                Integer describing the exit condition. Possible
+%                           values can be found in FSOLVE's help.
+%
+%   OUTPUT                  Structure providing additional information on the
+%                           solver output.
+%
+%   JACOB                   6xP array of the Jacobian of the inverse kinematics
+%                           residual function at QINV.
 %
 % See also
 %   FSOLVE

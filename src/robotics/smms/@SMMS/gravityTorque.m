@@ -1,7 +1,19 @@
 function tau = gravityTorque(obj, varargin)
 %% GRAVITYTORQUE
 %
-% GRAVITYTORQUE(OBJ, Q)
+% TAUG = GRAVITYTORQUE(OBJ, Q)
+%
+% Inputs:
+%
+%   OBJ                     SMMS object.
+%
+%   Q                       PxN array of joint configuration variables for N
+%                           time values.
+%
+% Outputs:
+% 
+%   TAUG                    VxN array of joint actuation torques to compensate
+%                           gravitational forces acting on the system.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
