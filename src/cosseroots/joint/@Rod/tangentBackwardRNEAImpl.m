@@ -75,11 +75,11 @@ snodes = flip(obj.SpectralNodes);
 
 % Build state of deformation coordinates
 % 18 x N
-d_ = flip(cat(1, xi, xidot, xiddot), 2);
+d_ = cat(1, xi, xidot, xiddot);
 
 % Build state structure of deformation variation
 % 18 x V x N
-vd_ = flip(cat(1, vxi, vxidot, vxiddot), 3);
+vd_ = cat(1, vxi, vxidot, vxiddot);
 
 % Result of integrations:
 % Kinematics
