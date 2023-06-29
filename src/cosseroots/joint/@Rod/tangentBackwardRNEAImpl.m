@@ -103,7 +103,7 @@ Q_0 = tform2quat(T1);
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
 [~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
-k_(1:4,:) = quatnormalized(transpose(Q_));
+k_(1:4,:) = quatnormalized(transpose(Q_), true);
 
 
 % Positions

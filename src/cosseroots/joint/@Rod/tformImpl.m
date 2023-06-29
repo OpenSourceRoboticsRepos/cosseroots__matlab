@@ -61,7 +61,7 @@ Q_0 = quatzeros();
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
 [~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
-k_(1:4,:) = quatnormalized(transpose(Q));
+k_(1:4,:) = quatnormalized(transpose(Q), true);
 
 
 % Positions
