@@ -40,7 +40,7 @@ sspan = [ 0.0 , 1.0 ];
 snodes = obj.SpectralNodes;
 
 % Evaluate strains
-xi = strain(obj, sout, q);
+xi = strain(obj, snodes, q);
 
 % Build state of strain coordinates
 d_ = xi;
