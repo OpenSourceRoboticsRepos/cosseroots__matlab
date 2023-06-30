@@ -49,23 +49,23 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       end
       tanim = unique([t(1):tframe:t(end), t(end)]);
       [~, indT] = min(abs(t(:) - tanim));
+      nframes = numel(indT);
+
+      % Initialize animation variables
+      iframe = 1;
+      isdone = false;
+      it = indT(iframe);
       
       % Add to current axes
       oldhold = ishold(cax);
       hold(cax, 'on');
       
       % Draw the graphics object
-      hh = draw(obj, pax, rargs{:,1});
+      hh = draw(obj, pax, rargs{:,it});
       decorate(obj, cax);
       
       % Set parent of graphics object to be the axes object
       set(hh, 'Parent', pax);
-      
-      % Initialize loop variables
-      isdone = false;
-      iframe = 1;
-      it = indT(iframe);
-      nframes = numel(indT);
       
       % Initialize axes title
       thstr = [ '%.3fs / ' , sprintf('%.3fs', t(end)) ];
