@@ -403,7 +403,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       % Get number of states
       n = 1;
-      if nargs > 0 && ~isempty(args{1});
+      if nargs > 0 && ~isempty(args{1})
         n = args{1};
         args(1) = [];
       end
