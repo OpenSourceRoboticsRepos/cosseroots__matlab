@@ -3,7 +3,11 @@ function q = configurationRand(obj, varargin)
 %
 % CONFIGURATIONRAND(OBJ)
 %
+% CONFIGURATIONRAND(OBJ, N)
+%
 % CONFIGURATIONRAND(OBJ, S)
+%
+% CONFIGURATIONRAND(OBJ, N, S)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -14,7 +18,10 @@ function q = configurationRand(obj, varargin)
 
 % CONFIGURATIONRAND(OBJ)
 % CONFIGURATIONRAND(OBJ, S)
-narginchk(1, 2);
+% CONFIGURATIONRAND(OBJ, N)
+% CONFIGURATIONRAND(OBJ, S)
+% CONFIGURATIONRAND(OBJ, N, S)
+narginchk(1, 4);
 
 % CONFIGURATIONRAND(___)
 % Q = CONFIGURATIONRAND(___)
