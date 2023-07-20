@@ -179,6 +179,9 @@ classdef Rod < ElasticJoint
     [B, Bbar] = strainDecomposition(xia)
       %% STRAINDECOMPOSITION
     
+    [sn, lsn] = strainNames(xia)
+      %% STRAINNAMES
+    
   end
   
   
