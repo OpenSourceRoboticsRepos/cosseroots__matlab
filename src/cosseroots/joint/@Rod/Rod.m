@@ -38,7 +38,7 @@ classdef Rod < ElasticJoint
   properties ( SetAccess = {?smms.internal.InternalAccess} )
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
-    AllowedStrain (1, 6) double
+    AllowedStrain (1, 6) logical
     
     % Shape function object used to evaluate $\Phi$
     BasisFunction (1, 1)
