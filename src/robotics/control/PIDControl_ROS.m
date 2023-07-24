@@ -21,6 +21,11 @@ classdef PIDControl_ROS < matlab.System ...
     IntegralBacktrack
     ErrorBacktrack
   end
+  methods
+    function obj = PIDControl_ROS(varargin)
+      setProperties(obj, nargin, varargin{:});
+    end
+  end
   methods ( Access = protected )
     function setupImpl(obj, error, varargin)
       obj.Dimension = numel(error);
