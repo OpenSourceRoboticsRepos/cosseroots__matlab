@@ -76,6 +76,7 @@ classdef PIDControl_ROS < matlab.System ...
       obj.DTerm = zeros(ne, 1);
       obj.IntegralBacktrack = obj.InitialIntegrator ./ obj.Ki;
       obj.ErrorBacktrack    = obj.InitialDerivator ./ obj.Kd .* obj.Ts;
+      obj.ErrorBacktrack(isnan(obj.ErrorBacktrack)) = 0;
     end
 
     function num = getNumInputsImpl(obj)
