@@ -36,6 +36,7 @@ classdef Actuation < matlab.System ...
       %% SETUPIMPL
       
       
+      
       p = parent(obj);
       obj.StepSize = p.StepSize;
       
@@ -49,6 +50,7 @@ classdef Actuation < matlab.System ...
     
     function Qad = stepImpl(obj, t, q, qdot)
       %% STEPIMPL
+      
       
       
       % No actuation
