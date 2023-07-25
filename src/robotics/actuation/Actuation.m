@@ -32,7 +32,7 @@ classdef Actuation < matlab.System ...
   %% CONCRETE IMPLEMENTATION METHODS
   methods ( Access = protected )
     
-    function setupImpl(obj)
+    function setupImpl(obj, varargin)
       %% SETUPIMPL
       
       
