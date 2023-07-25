@@ -13,6 +13,22 @@ classdef Actuation < matlab.System ...
   
   
   
+  %% CONSTRUCTOR METHODS
+  methods
+    
+    function obj = Actuation(varargin)
+      %% ACTUATION
+      
+      
+      
+      setProperties(obj, nargin, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
   %% CONCRETE IMPLEMENTATION METHODS
   methods ( Access = protected )
     
