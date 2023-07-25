@@ -55,11 +55,6 @@ classdef Environment < matlab.System ...
     end
     
     
-    function resetImpl(~)
-      %% RESETIMPL
-    end
-    
-    
     function Fext = stepImpl(obj, t, ~, ~)
       %% STEPIMPL
       %
