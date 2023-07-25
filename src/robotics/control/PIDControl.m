@@ -31,7 +31,7 @@ classdef PIDControl < matlab.System ...
     N = 5;
     
     % Initial output of controller
-    InitialOutput (:,1) double
+    InitialIntegrator (:,1) double
     
   end
   
@@ -201,8 +201,8 @@ classdef PIDControl < matlab.System ...
       ne = obj.Dimension;
       
       obj.ErrorBacktrack = zeros(ne, 3);
-      if ~isempty(obj.InitialOutput)
-        obj.OutputBacktrack = obj.InitialOutput;
+      if ~isempty(obj.InitialIntegrator)
+        obj.OutputBacktrack = obj.InitialIntegrator;
       else
         obj.OutputBacktrack = zeros(ne, 1);
       end
