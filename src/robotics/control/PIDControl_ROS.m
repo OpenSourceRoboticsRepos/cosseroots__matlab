@@ -1,10 +1,10 @@
 classdef PIDControl_ROS < matlab.System ...
     & smms.system.mixin.ExecTime
   properties
-    Kp (1,1) double
-    Ki (1,1) double
-    Kd (1,1) double
-    Ts (1,1) double
+    Kp (:,1) double
+    Ki (:,1) double
+    Kd (:,1) double
+    Ts (:,1) double
     InitialIntegrator (:,1) double
     InitialDerivator (:,1) double
   end
