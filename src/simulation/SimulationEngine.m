@@ -358,7 +358,9 @@ classdef SimulationEngine < matlab.System ...
       obj.CurrentIndex = Counter('Start', 0, 'MaxValue', obj.MaxTimeStep);
       
       % Set up the tree object
-      setup(obj.SMMSTree);
+      if ~isempty(obj.SMMSTree)
+        setup(obj.SMMSTree);
+      end
       
     end
     
@@ -368,15 +370,20 @@ classdef SimulationEngine < matlab.System ...
       
       
       % First, reset all composite objects
-      reset(obj.Progress);
-      reset(obj.Signals);
-      reset(obj.SMMSTree);
+      if ~isempty(obj.Progress)
+        reset(obj.Progress);
+      end
+      if ~isempty(obj.Signals)
+        reset(obj.Signals);
+      end
+      if ~isempty(obj.SMMSTree)
+        reset(obj.SMMSTree);
+      end
+      % Set time stepping information
+      reset(obj.CurrentIndex);
       
       % Local variables for quicker use
       chunk = obj.ChunkSize;
-      
-      % Set time stepping information
-      reset(obj.CurrentIndex);
       
       % Set Solver flag
       obj.SolverStop = false;
@@ -408,12 +415,24 @@ classdef SimulationEngine < matlab.System ...
       
       
       % Release composite objects
-      release(obj.SMMSTree);
-      release(obj.Solver);
-      release(obj.Actuation);
-      release(obj.Environment);
-      release(obj.Progress);
-      release(obj.Signals);
+      if ~isempty(obj.SMMSTree)
+        release(obj.SMMSTree);
+      end
+      if ~isempty(obj.Solver)
+        release(obj.Solver);
+      end
+      if ~isempty(obj.Actuation)
+        release(obj.Actuation);
+      end
+      if ~isempty(obj.Environment)
+        release(obj.Environment);
+      end
+      if ~isempty(obj.Progress)
+        release(obj.Progress);
+      end
+      if ~isempty(obj.Signals)
+        release(obj.Signals);
+      end
       
     end
     
