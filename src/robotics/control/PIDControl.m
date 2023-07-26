@@ -1,319 +1,292 @@
 classdef PIDControl < matlab.System ...
     & smms.system.mixin.ExecTime
-  %% PIDCONTROL Time-discrete PID controller
-  %
-  % OBJ = PIDCONTROL() creates a P-controller object in a discrete-time
-  % environment.
-  %
-  % PIDCONTROL(Name, Value) allows setting different properties
-  %
-  % Authors:
-  %   Philipp Tempel <philipp.tempel@ls2n.fr>
-
-
-
+  %% PIDCONTROL
+  
+  
+  
   %% PUBLIC PROPERTIES
   properties ( Nontunable )
-
-    % Proportional gain
-    Kp (:, 1) double = 1.00
-
-    % Integral gain
-    Ki (:, 1) double = 0.00
-
-    % Derivative gain
-    Kd (:, 1) double = 0.00
-
-    % Sampling rate
-    Ts (:, 1) double = 5 * 1e-3
-
-    % Width of filter window
-    N = 5;
-
-    % Initial output of controller
+    
+    % Proportional gains
+    Kp (:,1) double = 1
+    
+    % Integral gains
+    Ki (:,1) double = 0
+    
+    % Derivative gains
+    Kd (:,1) double = 0
+    
+    % Sample time of differentiator
+    Ts (:,1) double = 10 * 1e-3
+    
+    % Initial value of integrator path
     InitialIntegrator (:,1) double
-
+    
+    % Initial value of derivator path
+    InitialDerivator (:,1) double
+    
+    % Flag whether velocity i.e., error derivative is an input or not
+    VelocityInput (1,1) logical = false
+    
   end
-
-
-
+  
+  
+  
   %% PUBLIC DEPENDENT PROPERTIES
-  properties ( Dependent )
-
-    % Integral time
-    Ti (:, 1) double
-
-    % Derivative time
-    Td (:, 1) double
-
+  properties ( Nontunable , Dependent )
+    
+    % Integrator time constant
+    Ti (:,1) double
+    
+    % Derivator time constant
+    Td (:,1) double
+    
   end
-
-
-
+  
+  
+  
   %% INTERNAL PROPERTIES
   properties ( Access = protected )
-
-    A1
-    A2
-    A3
-
-    A1d
-    A2d
-    A3d
-
-    FD0
-    FD1
-
-    D0
-    D1
-
-    Tau
-    Alpha
-
-    % Dimension of input/output
+    
+    % Dimension of the error signal
     Dimension
-
+    
   end
-
-
-
-  %% DISCRETE STATE PROPERTIES
+  
+  
+  
+  %% INTERNAL PROPERTIES
   properties ( DiscreteState )
-
-    % Array of error backtracking for PID components
+    
+    % Last value(s) of integral path
+    IntegralBacktrack
+    
+    % Last value(s) of error / input
     ErrorBacktrack
-    % Array of output backtracking for PID components
-    OutputBacktrack
-
+    
   end
-
-
-
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
-
+    
     function obj = PIDControl(varargin)
-    %% PIDCONTROL
-
-
-    setProperties(obj, nargin, varargin{:});
-
+      %% PIDCONTROL
+      
+      
+      
+      setProperties(obj, nargin, varargin{:});
+      
     end
-
+    
   end
-
-
-
+  
+  
   %% SETTERS
   methods
-
+    
     function set.Ti(obj, ti)
-    %% SET.TI
-
-
-    release(obj);
-
-    ki = obj.Kp ./ ti;
-    ki(isclose(ti, 0)) = 0;
-
-    obj.Ki = ki;
-
+      %% SET.TI
+      
+      
+      
+      ki = obj.Kp ./ ti;
+      ki(isclose(ki, 0) | isnan(ki)) = 0;
+      
+      obj.Ki = ki;
+      
     end
-
-
+    
+    
     function set.Td(obj, td)
-    %% SET.TD
-
-
-    release(obj);
-
-    obj.Kd = obj.Kp * td;
-
+      %% SET.TD
+      
+      
+      
+      obj.Kd = obj.Kp .* td;
+      
     end
-
+    
   end
-
-
-
+  
+  
+  
   %% GETTERS
   methods
-
+    
     function v = get.Ti(obj)
-    %% GET.TI
-
-
-
-    ti = obj.Kp ./ obj.Ki;
-    ti(isclose(obj.Ki, 0)) = 0;
-
-    v = ti;
-
+      %% GET.TI
+      
+      
+      
+      ti = obj.Kp ./ obj.Ki;
+      ti(isclose(ti, 0) | isnan(ti) | isinf(ti)) = 0;
+      
+      v = ti;
+      
     end
-
-
+    
+    
     function v = get.Td(obj)
-    %% GET.TD
-
-
-
-    v = obj.Kd ./ obj.Kp;
-
+      %% GET.TD
+      
+      
+      
+      v = obj.Kd ./ obj.Kp;
+      v(isclose(v, 0) | isnan(v) | isinf(v)) = 0;
+      
     end
-
+    
   end
-
-
-
-  %% CONCRETE IMPLEMENTATION METHODS
+  
+  
+  
+  %% CONCRETE MIXIN METHODS
   methods ( Access = protected )
-
-    function setupImpl(obj, e)
-    %% SETUPIMPL
-
-
-    ne = numel(e);
-    obj.Dimension = ne;
-
-    kp = obj.Kp;
-    kd = obj.Kd;
-    ki = obj.Ki;
-    ts = obj.Ts;
-
-    obj.A1 =  kp + ki .* ts;
-    obj.A2 = -kp;
-
-    obj.A1d =         kd ./ ts;
-    obj.A2d = -2.0 .* kd ./ ts;
-    obj.A3d =         kd ./ ts;
-
-    n         = obj.N;
-    obj.Tau   = kd ./ ( kp .* n );
-    obj.Alpha = ts ./ ( 2 .* obj.Tau );
-    obj.Alpha( isnan(obj.Alpha) | isinf(obj.Alpha) ) = 0;
-
+    
+    function setupImpl(obj, error, varargin)
+      %% SETUPIMPL
+      
+      
+      
+      % Get dimension of error to initialize internal properties
+      obj.Dimension = numel(error);
+      ne = obj.Dimension;
+      
+      % Default value of integrator path if not given
+      if isempty(obj.InitialIntegrator)
+        obj.InitialIntegrator = zeros(ne, 1);
+        
+      end
+      
+      % Ensure initial value of integrator has same dimension as error
+      if numel(obj.InitialIntegrator) < ne
+        obj.InitialIntegrator = repmat(obj.InitialIntegrator, [ne, 1]);
+        
+      end
+      
+      % Default value of derivative path if not given
+      if isempty(obj.InitialDerivator)
+        obj.InitialDerivator = zeros(ne, 1);
+        
+      end
+      
+      % Ensure initial value of integrator has same dimension as error
+      if numel(obj.InitialDerivator) < ne
+        obj.InitialDerivator = repmat(obj.InitialDerivator, [ne, 1]);
+        
+      end
+      
     end
-
-
+    
+    
+    function y = stepImpl(obj, error, varargin)
+      %% STEPIMPL
+      
+      
+      
+      % Sample time
+      ts = obj.Ts;
+      
+      % If not provided, obtain derivative of error numerically
+      if nargin < 3 || isempty(varargin{1})
+        error_dot = ( error - obj.ErrorBacktrack ) ./ ts;
+      
+      % Error derivative provided
+      else
+        error_dot = varargin{1};
+        
+      end
+      
+      % Proportional part
+      p_error_ = error;
+      % Integral part
+      i_error_ = ts .* p_error_ + obj.IntegralBacktrack;
+      % Derivative part
+      d_error_ = error_dot;
+      
+      % Store backtracking information
+      obj.IntegralBacktrack = i_error_;
+      obj.ErrorBacktrack    = p_error_;
+      
+      % Output
+      y = obj.Kp .* p_error_ + ...
+          + obj.Ki .* i_error_ + ...
+          + obj.Kd .* d_error_;
+      
+    end
+    
+    
     function resetImpl(obj)
-    %% RESETIMPL
-
-
-    ne = obj.Dimension;
-
-    obj.ErrorBacktrack = zeros(ne, 3);
-    if ~isempty(obj.InitialIntegrator)
-      obj.OutputBacktrack = obj.InitialIntegrator;
-    else
-      obj.OutputBacktrack = zeros(ne, 1);
+      %% RESETIMPL
+      
+      
+      
+      % Initialize backtracking information
+      obj.IntegralBacktrack = obj.InitialIntegrator ./ obj.Ki;
+      obj.ErrorBacktrack    = obj.InitialDerivator  ./ obj.Kd .* obj.Ts;
+      
+      % Ensure backtrack values aren't NaN in case either Ki or Kd are zero
+      obj.IntegralBacktrack(isnan(obj.IntegralBacktrack)) = 0;
+      obj.ErrorBacktrack(isnan(obj.ErrorBacktrack)) = 0;
+      
     end
-    obj.FD0 = zeros(ne, 1);
-    obj.FD1 = zeros(ne, 1);
-    obj.D0 = zeros(ne, 1);
-    obj.D1 = zeros(ne, 1);
-
+    
+    
+    function num = getNumInputsImpl(obj)
+      %% GETNUMINPUTSIMPL
+      
+      
+      
+      num = 1 + obj.VelocityInput;
+      
     end
-
-
-    function v = stepImpl(obj, e)
-    %% STEPIMPL
-
-
-    alpha = obj.Alpha;
-
-    a1 = obj.A1;
-    a2 = obj.A2;
-
-    a1d = obj.A1d;
-    a2d = obj.A2d;
-    a3d = obj.A3d;
-
-    % Build array of current and previous two backtracked errors
-    eb = [ e , obj.ErrorBacktrack(:,[1,2]) ];
-
-    obj.D1 = obj.D0;
-    obj.D0 = a1d .* eb(:,1) + a2d .* eb(:,2) + a3d .* eb(:,3);
-    obj.FD1 = obj.FD0;
-    obj.FD0 = ( alpha ./ ( alpha + 1 ) ) .* ( obj.D0 + obj.D1 ) - ( ( alpha - 1 ) ./ ( alpha + 1 ) ) .* obj.FD1;
-
-    % Full command
-    v = obj.OutputBacktrack + ...
-      ... % Part of current error e(tk)
-      + a1 .* eb(:,1) + ...
-      ... % Part of previous error e(tk - 1)
-      + a2 .* eb(:,2) + ...
-      ... % Part of derivative of error
-      + obj.FD0;
-
-    % Store output history
-    obj.OutputBacktrack = v;
-    % Store error backtracking
-    obj.ErrorBacktrack = eb;
-
+    
+    
+    function [y1, y2] = getOutputSizeImpl(obj)
+      %% GETOUTPUTSIZEIMPL
+      
+      
+      
+      y1 = propagatedInputSize(obj, 1);
+      y2 = propagatedInputSize(obj, 2);
+      
     end
-
-
-    function s = saveObjectImpl(obj)
-    %% SAVEOBJECTIMPL
-
-
-
-    s = saveObjectImpl@matlab.System(obj);
-
-    if isLocked(obj)
-      s.Dimension = obj.Dimension;
-
-      s.A1 = obj.A1;
-      s.A2 = obj.A2;
-      s.A3 = obj.A3;
-
-      s.A1d = obj.A1d;
-      s.A2d = obj.A2d;
-      s.A3d = obj.A3d;
-
-      s.FD0 = obj.FD0;
-      s.FD1 = obj.FD1;
-
-      s.D0 = obj.D0;
-      s.D1 = obj.D1;
-
-      s.Tau = obj.Tau;
-      s.Alpha = obj.Alpha;
-
+    
+    
+    function [y1, y2] = getOutputDataTypeImpl(obj)
+      %% GETOUTPUTDATATYPEIMPL
+      
+      
+      
+      y1 = propagatedInputDataType(obj, 1);
+      y2 = propagatedInputDataType(obj, 2);
+      
     end
-
+    
+    
+    function [y1, y2] = isOutputComplexImpl(obj)
+      %% ISOUTPUTCOMPLEXIMPL
+      
+      
+      
+      y1 = propagatedInputComplexity(obj, 1);
+      y2 = propagatedInputComplexity(obj, 2);
+      
     end
-
-
-    function loadObjectImpl(obj, s, wasInUse)
-    %% LOADOBJECTIMPL
-
-
-
-    if wasInUse
-      obj.Dimension = s.Dimension;
-
-      obj.A1 = s.A1;
-      obj.A2 = s.A2;
-      obj.A3 = s.A3;
-
-      obj.A1d = s.A1d;
-      obj.A2d = s.A2d;
-      obj.A3d = s.A3d;
-
-      obj.FD0 = s.FD0;
-      obj.FD1 = s.FD1;
-
-      obj.D0 = s.D0;
-      obj.D1 = s.D1;
-
-      obj.Tau = s.Tau;
-      obj.Alpha = s.Alpha;
-
+    
+    
+    function [y1, y2] = isOutputFixedSizeImpl(obj)
+      %% ISOUTPUTFIXEDSIZEIMPL
+      
+      
+      
+      y1 = propagatedInputFixedSize(obj, 1);
+      y2 = propagatedInputFixedSize(obj, 2);
+      
     end
-
-    loadObjectImpl@matlab.System(obj, s, wasInUse);
-    end
-
+    
   end
-
+  
 end
