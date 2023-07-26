@@ -287,6 +287,41 @@ classdef PIDControl < matlab.System ...
       
     end
     
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      if wasInUse
+        obj.Dimension = s.Dimension;
+        if isfield(s, 'InitialOutput')
+          obj.IntegralBacktrack = s.InitialOutput;
+        end
+        if isfield(s, 'IntegralBacktrack')
+          obj.IntegralBacktrack = s.IntegralBacktrack;
+        end
+        if isfield(s, 'ErrorBacktrack')
+          obj.ErrorBacktrack = s.ErrorBacktrack;
+        end
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
+      
+    end
+    
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      if isLocked(obj)
+        s.Dimension = obj.Dimension;
+      end
+      
+    end
+    
   end
   
 end
