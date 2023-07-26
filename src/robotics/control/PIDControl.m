@@ -293,7 +293,9 @@ classdef PIDControl < matlab.System ...
       
       
       if wasInUse
-        obj.Dimension = s.Dimension;
+        if isfield(s, 'Dimension')
+          obj.Dimension = s.Dimension;
+        end
         if isfield(s, 'InitialOutput')
           obj.IntegralBacktrack = s.InitialOutput;
         end
