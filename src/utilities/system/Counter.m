@@ -7,12 +7,15 @@ classdef Counter < matlab.System ...
   %% NONTUNABLE SYSTEM PROPERTIES
   properties ( Nontunable )
     
+    % Value by which to increment at each call
     Increment (1, 1) double = 1
     
     % Initial value 
     InitialValue (1, 1) double = 0;
     
-    MaxValue  (1, 1) double = Inf;
+    % Maximum value of counter. Once reaching it, the System object will be
+    % considered finished and ISDONE returns true
+    MaxValue (1, 1) double = Inf;
     
   end
   
