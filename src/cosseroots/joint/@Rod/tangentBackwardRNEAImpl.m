@@ -102,7 +102,7 @@ p_ = struct();
 Q_0 = tform2quat(T1);
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
+[~, Q_]   = odespec({ A , b }, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q_), true);
 
 
@@ -110,7 +110,7 @@ k_(1:4,:) = quatnormalized(transpose(Q_), true);
 r_0 = tform2trvec(T1);
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r_]   = odespec({A, b}, sspan, r_0, specopts);
+[~, r_]   = odespec({ A , b }, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r_);
 
 
@@ -118,7 +118,7 @@ k_(5:7,:) = transpose(r_);
 eta_0 = eta1;
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+[~, eta_]  = odespec({ A , b }, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta_);
 
 
@@ -126,7 +126,7 @@ k_(8:13,:) = transpose(eta_);
 etadot_0 = eta1dot;
 
 [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
-[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+[~, etadot_] = odespec({ A , b }, sspan, etadot_0, specopts);
 k_(14:19,:)  = transpose(etadot_);
 
 
@@ -137,7 +137,7 @@ k_(14:19,:)  = transpose(etadot_);
 vzeta_0 = vzeta1;
 
 [A, b]       = odeTangentZeta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vzeta_]  = odespec({A, b}, sspan, vzeta_0, specopts);
+[~, vzeta_]  = odespec({ A , b }, sspan, vzeta_0, specopts);
 vk_(1:6,:,:) = reshape(permute(vzeta_, [2, 1]), 6, [], nn);
 
 
@@ -145,7 +145,7 @@ vk_(1:6,:,:) = reshape(permute(vzeta_, [2, 1]), 6, [], nn);
 veta_0 = veta1;
 
 [A, b]        = odeTangentEta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, veta_]    = odespec({A, b}, sspan, veta_0, specopts);
+[~, veta_]    = odespec({ A , b }, sspan, veta_0, specopts);
 vk_(7:12,:,:) = reshape(permute(veta_, [2, 1]), 6, [], nn);
 
 
@@ -153,7 +153,7 @@ vk_(7:12,:,:) = reshape(permute(veta_, [2, 1]), 6, [], nn);
 vetadot_0 = veta1dot;
 
 [A, b]         = odeTangentEtadot(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vetadot_]  = odespec({A, b}, sspan, vetadot_0, specopts);
+[~, vetadot_]  = odespec({ A , b }, sspan, vetadot_0, specopts);
 vk_(13:18,:,:) = reshape(permute(vetadot_, [2, 1]), 6, [], nn);
 
 
@@ -164,7 +164,7 @@ vk_(13:18,:,:) = reshape(permute(vetadot_, [2, 1]), 6, [], nn);
 lambda_0 = -1 * F1(:,1);
 
 [A, b]       = odeLambda(obj, snodes, k_, d_, e_, p_);
-[~, lambda_] = odespec({A, b}, sspan, lambda_0, specopts);
+[~, lambda_] = odespec({ A , b }, sspan, lambda_0, specopts);
 e_(1:6,:)    = transpose(lambda_);
 
 % Proximal forces
@@ -175,7 +175,7 @@ F0 = -e_(1:6,end);
 qa_0 = zeros(nq, 1);
 
 [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
-[~, qa_]    = odespec({A, b}, sspan, qa_0, specopts);
+[~, qa_]    = odespec({ A , b }, sspan, qa_0, specopts);
 e_(7:end,:) = transpose(qa_);
 
 % Internal actuation forces
@@ -188,7 +188,7 @@ Qa = -e_(7:end,end) + ...
 vlambda_0 = -1 * vF1;
 
 [A, b]        = odeTangentLambda(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
-[~, vlambda_] = odespec({A, b}, sspan, vlambda_0, specopts);
+[~, vlambda_] = odespec({ A , b }, sspan, vlambda_0, specopts);
 ve_(1:6,:,:)  = reshape(permute(vlambda_, [2, 1]), 6, nv, nn);
 
 % Variation of proximal forces
@@ -199,7 +199,7 @@ vF0 = -ve_(1:6,:,end);
 vqa_0 = zeros(nq, nv);
 
 [A, b]         = odeTangentQa(obj, snodes, k_, d_, e_, vk_, vd_, ve_, p_);
-[~, vqa_]      = odespec({A, b}, sspan, vqa_0, specopts);
+[~, vqa_]      = odespec({ A , b }, sspan, vqa_0, specopts);
 ve_(7:end,:,:) = reshape(permute(vqa_, [2, 1]), nq, nv, nn);
 
 % Variation of proximal internal actuation

@@ -97,7 +97,7 @@ classdef CylindricalJoint < FixedAxisJoint
       
       obj.MotionSubspace   = kron(eye(2, 2), obj.JointAxis);
       obj.VelocitySubspace = zeros(6, 2);
-      obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      obj.ForceSubspace    = null(transpose(obj.MotionSubspace), 'r');
       
     end
     

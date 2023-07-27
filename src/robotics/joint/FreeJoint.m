@@ -49,7 +49,7 @@ classdef FreeJoint < RigidJoint
       
       obj.MotionSubspace   = eye(6, 6);
       obj.VelocitySubspace = zeros(6, 6);
-      obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      obj.ForceSubspace    = null(transpose(obj.MotionSubspace), 'r');
       
     end
     

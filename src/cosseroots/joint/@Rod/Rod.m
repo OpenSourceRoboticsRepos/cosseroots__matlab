@@ -35,7 +35,7 @@ classdef Rod < ElasticJoint
   
   
   %% CALCULTAED READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     % Vector of allowed strains, inferred from OBJ.STRAINMODEL
     AllowedStrain (1, 6) logical
@@ -81,9 +81,9 @@ classdef Rod < ElasticJoint
   
   
   %% INTERNAL PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
-    SpectralNodes (1,:) double
+    SpectralNodes (1, :) double
     
   end
   
@@ -137,7 +137,7 @@ classdef Rod < ElasticJoint
       
       
       
-      validateattributes(v, {'BasisFunction'}, {'nonempty'});
+      validateattributes(v, { 'BasisFunction' }, { 'nonempty' });
       
       obj.BasisFunction = v;
       

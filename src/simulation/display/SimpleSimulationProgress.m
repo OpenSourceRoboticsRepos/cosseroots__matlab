@@ -6,16 +6,16 @@ classdef SimpleSimulationProgress < SimulationProgress
   %% NONTUNABLE PUBLIC PROPERTIES
   properties ( Nontunable )
     
-    NumBlocks (1, 1) double {mustBePositive, mustBeFinite} = 5
+    NumBlocks (1, 1) double { mustBePositive , mustBeFinite } = 5
     
-    NumDots   (1, 1) double {mustBePositive, mustBeFinite} = 10
+    NumDots   (1, 1) double { mustBePositive , mustBeFinite } = 10
     
   end
   
   
   
   %% INTERNAL NONTUNABLE PROPERTIES
-  properties ( Nontunable, Access = protected )
+  properties ( Nontunable , Access = protected )
     
     DisplayWidth
     

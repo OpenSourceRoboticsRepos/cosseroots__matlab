@@ -17,7 +17,7 @@ classdef SineWaveSignalGenerator < SignalGenerator
   
   
   %% INTERNAL PROPERTIES
-  properties ( Nontunable, Access = protected )
+  properties ( Nontunable , Access = protected )
     
     AmplitudeInternal
     FrequencyInternal

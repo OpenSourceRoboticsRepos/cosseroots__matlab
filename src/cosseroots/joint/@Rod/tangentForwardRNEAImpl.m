@@ -86,14 +86,14 @@ p_ = struct();
 Q_0 = quatzeros();
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
+[~, Q_]   = odespec({ A , b }, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q_), true);
 
 % Positions
 r_0 = trveczeros();
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r_]   = odespec({A, b}, sspan, r_0, specopts);
+[~, r_]   = odespec({ A , b }, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r_);
 
 T = tpar2tform(k_(1:7,end));
@@ -102,7 +102,7 @@ T = tpar2tform(k_(1:7,end));
 eta_0 = zeros(6, 1);
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+[~, eta_]  = odespec({ A , b }, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta_);
 
 eta = k_(8:13,end);
@@ -111,7 +111,7 @@ eta = k_(8:13,end);
 etadot_0 = zeros(6, 1);
 
 [A, b]      = odeEtadot(obj, snodes, k_, d_, p_);
-[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+[~, etadot_] = odespec({ A , b }, sspan, etadot_0, specopts);
 k_(14:19,:) = transpose(etadot_);
 
 etadot = k_(14:19,end);
@@ -120,7 +120,7 @@ etadot = k_(14:19,end);
 vzeta_0 = twistzeros(nv);
 
 [A, b]       = odeTangentZeta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vzeta_]  = odespec({A, b}, sspan, vzeta_0, specopts);
+[~, vzeta_]  = odespec({ A , b }, sspan, vzeta_0, specopts);
 vk_(1:6,:,:) = reshape(permute(vzeta_, [2, 1]), 6, [], nn);
 
 vzeta = vk_(1:6,:,end);
@@ -129,7 +129,7 @@ vzeta = vk_(1:6,:,end);
 veta_0 = twistzeros(nv);
 
 [A, b]        = odeTangentEta(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, veta_]    = odespec({A, b}, sspan, veta_0, specopts);
+[~, veta_]    = odespec({ A , b }, sspan, veta_0, specopts);
 vk_(7:12,:,:) = reshape(permute(veta_, [2, 1]), 6, [], nn);
 
 veta = vk_(7:12,:,end);
@@ -138,7 +138,7 @@ veta = vk_(7:12,:,end);
 vetadot_0 = twistzeros(nv);
 
 [A, b]         = odeTangentEtadot(obj, snodes, k_, d_, vk_, vd_, p_);
-[~, vetadot_]   = odespec({A, b}, sspan, vetadot_0, specopts);
+[~, vetadot_]   = odespec({ A , b }, sspan, vetadot_0, specopts);
 vk_(13:18,:,:) = reshape(permute(vetadot_, [2, 1]), 6, [], nn);
 
 vetadot = vk_(13:18,:,end);

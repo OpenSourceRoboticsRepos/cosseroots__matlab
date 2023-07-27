@@ -103,7 +103,7 @@ classdef HelicalJoint < FixedAxisJoint
       
       obj.MotionSubspace   = cat(1, obj.JointAxis, obj.Pitch * obj.JointAxis);
       obj.VelocitySubspace = zeros(6, 1);
-      obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      obj.ForceSubspace    = null(transpose(obj.MotionSubspace), 'r');
       
     end
     

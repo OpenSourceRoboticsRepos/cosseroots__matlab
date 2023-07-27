@@ -14,7 +14,7 @@ classdef ( Abstract ) Drawable < handle
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = {?smms.internal.InternalAccess} )
+  properties ( Access = { ?smms.internal.InternalAccess } )
     
     % Represent styling as a cell array
     StylingCell (1, :) cell = cell(1, 0)

@@ -8,25 +8,25 @@ classdef PIDControl < matlab.System ...
   properties ( Nontunable )
     
     % Proportional gains
-    Kp (:,1) double = 1
+    Kp (:, 1) double = 1
     
     % Integral gains
-    Ki (:,1) double = 0
+    Ki (:, 1) double = 0
     
     % Derivative gains
-    Kd (:,1) double = 0
+    Kd (:, 1) double = 0
     
     % Sample time of differentiator
-    Ts (:,1) double = 10 * 1e-3
+    Ts (:, 1) double = 10 * 1e-3
     
     % Initial value of integrator path
-    InitialIntegrator (:,1) double
+    InitialIntegrator (:, 1) double
     
     % Initial value of derivator path
-    InitialDerivator (:,1) double
+    InitialDerivator (:, 1) double
     
     % Flag whether velocity i.e., error derivative is an input or not
-    VelocityInput (1,1) logical = false
+    VelocityInput (1, 1) logical = false
     
   end
   
@@ -36,10 +36,10 @@ classdef PIDControl < matlab.System ...
   properties ( Nontunable , Dependent )
     
     % Integrator time constant
-    Ti (:,1) double
+    Ti (:, 1) double
     
     % Derivator time constant
-    Td (:,1) double
+    Td (:, 1) double
     
   end
   

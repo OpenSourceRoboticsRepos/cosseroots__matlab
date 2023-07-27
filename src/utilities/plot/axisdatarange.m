@@ -31,7 +31,7 @@ end
 %% Algorithm
 
 % Get all plotted objects
- hp = findall(hobj, {'Type', 'line'}, '-or', {'Type', 'quiver'}, '-or', {'Type', 'patch'});
+ hp = findall(hobj, { 'Type' , 'line' }, '-or', { 'Type' , 'quiver' }, '-or', { 'Type' , 'patch' });
 nhp = numel(hp);
 
 pd_ = cell(1, nhp);

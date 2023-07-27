@@ -48,7 +48,7 @@ classdef SphericalJoint < RigidJoint
       
       obj.MotionSubspace   = cat(1, eye(3, 3), zeros(3, 3));
       obj.VelocitySubspace = zeros(6, 3);
-      obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      obj.ForceSubspace    = null(transpose(obj.MotionSubspace), 'r');
       
     end
     

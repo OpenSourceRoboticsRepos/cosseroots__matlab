@@ -6,7 +6,7 @@ classdef RigidBodyVisual < smms.internal.Base ...
   
   
   %% INTERNAL PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     Faces    (:, :) single = zeros(0, 3, 'single')
     
@@ -19,7 +19,7 @@ classdef RigidBodyVisual < smms.internal.Base ...
   
   
   %% DEPENDENT READ-ONLY PROPERTIES
-  properties ( Dependent, SetAccess = protected )
+  properties ( Dependent , SetAccess = protected )
     
     NFaces (1, 1) double
     
@@ -28,7 +28,7 @@ classdef RigidBodyVisual < smms.internal.Base ...
   
   
   %% INTERNAL PROPERTIES
-  properties ( Hidden , SetAccess = {?smms.internal.InternalAccess} )
+  properties ( Hidden , SetAccess = { ?smms.internal.InternalAccess } )
     
     DefaultStyling (1, :) cell = cell(1, 0);
     

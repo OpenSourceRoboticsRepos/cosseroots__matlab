@@ -20,7 +20,7 @@ classdef ( Abstract , Hidden ) ElasticJoint < Joint
   
   
   %% READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     % Spatial inertia matrix of joint
     SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(0, zeros(3, 3), zeros(3, 1))

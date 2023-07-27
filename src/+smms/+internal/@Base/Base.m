@@ -104,7 +104,7 @@ classdef ( Abstract ) Base < smms.internal.InternalAccess
   
   
   %% PROTECTED FINAL METHODS
-  methods ( Sealed , Access = {?smms.internal.InternalAccess} )
+  methods ( Sealed , Access = { ?smms.internal.InternalAccess } )
     
     setProperties(obj, nargs, varargin)
     %% SETPROPERTIES

@@ -67,7 +67,7 @@ p_ = struct();
 Q_0 = quatzeros();
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
+[~, Q]    = odespec({ A , b }, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q), true);
 
 
@@ -75,7 +75,7 @@ k_(1:4,:) = quatnormalized(transpose(Q), true);
 r_0 = trveczeros();
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r]    = odespec({A, b}, sspan, r_0, specopts);
+[~, r]    = odespec({ A , b }, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
 % Transformation through joint from parent to child
@@ -85,7 +85,7 @@ T = tpar2tform(k_(1:7,end));
 eta_0    = twistzeros();
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+[~, eta_]  = odespec({ A , b }, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta_);
 
 eta    = k_(8:13,end);
@@ -95,7 +95,7 @@ eta    = k_(8:13,end);
 etadot_0 = twistzeros();
 
 [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
-[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+[~, etadot_] = odespec({ A , b }, sspan, etadot_0, specopts);
 k_(14:19,:)  = transpose(etadot_);
 
 etadot = k_(14:19,end);

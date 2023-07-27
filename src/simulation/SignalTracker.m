@@ -11,7 +11,7 @@ classdef SignalTracker < matlab.System ...
     % reached.
     % Default value of -1 calculates the chunk size automatically based on the
     % number of signals and each signals length
-    ChunkSize   (1,1) double = -1
+    ChunkSize   (1, 1) double = -1
     
   end
   
@@ -28,7 +28,7 @@ classdef SignalTracker < matlab.System ...
   
   
   %% READ-ONLY PUBLIC PROPERTIES
-  properties ( Dependent , SetAccess = {?matlab.System, ?smms.internal.InternalAccess} )
+  properties ( Dependent , SetAccess = { ?matlab.System , ?smms.internal.InternalAccess } )
     
     % Data for each signal
     Data
@@ -38,7 +38,7 @@ classdef SignalTracker < matlab.System ...
   
   
   %% INTERNAL NONTUNABLE PROPERTIES
-  properties ( Nontunable , Access = {?smms.internal.InternalAccess} )
+  properties ( Nontunable , Access = { ?smms.internal.InternalAccess } )
     
     % Internal name storage
     Name_
@@ -48,19 +48,19 @@ classdef SignalTracker < matlab.System ...
     
     % Size of each incoming signal. Used for reshaping the output when
     % `OBJ.DATA` is being requested
-    Size        (1,:) cell
+    Size        (1, :) cell
     
     % Data type of each signal
-    DataType    (1,:) cell
+    DataType    (1, :) cell
     
     % Number of signals
-    NumSignal   (1,1) double
+    NumSignal   (1, 1) double
     
     % Number of elements of each signal
-    Numel       (:,1) double
+    Numel       (:, 1) double
     
     % Current size of how many sampels can fit
-    MaxSamples  (1,1) double
+    MaxSamples  (1, 1) double
     
     % Index counter object to retrieve the right column inside `OBJ.DATA_` when
     % `STEP` is being called

@@ -5,7 +5,7 @@ classdef Actuation < matlab.System ...
   
   
   %% NONTUNABLE INTERNAL PROPERTIES
-  properties ( Nontunable, Access = {?smms.internal.InternalAccess} )
+  properties ( Nontunable , Access = { ?smms.internal.InternalAccess } )
     
     StepSize (1, 1) double
     

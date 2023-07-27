@@ -11,20 +11,20 @@ classdef NewmarkBetaSolver < ImplicitSolver
     Corrector (1, 1) Corrector = SO3R3Corrector()
     
     % Newmark-Beta parameters
-    Beta          (1, 1) double {mustBePositive,mustBeFinite} = 1 / 4
-    Gamma         (1, 1) double {mustBePositive,mustBeFinite} = 1 / 2
-    MaxIterations (1, 1) double {mustBePositive,mustBeFinite} = 10
+    Beta          (1, 1) double { mustBePositive , mustBeFinite } = 1 / 4
+    Gamma         (1, 1) double { mustBePositive , mustBeFinite } = 1 / 2
+    MaxIterations (1, 1) double { mustBePositive , mustBeFinite } = 10
     
     % Tolerances for stopping
-    FunctionTolerance (1, 1) double {mustBePositive,mustBeFinite} = 1e-6
-    StepTolerance     (1, 1) double {mustBePositive,mustBeFinite} = 1e-6
+    FunctionTolerance (1, 1) double { mustBePositive , mustBeFinite } = 1e-6
+    StepTolerance     (1, 1) double { mustBePositive , mustBeFinite } = 1e-6
     
   end
   
   
   
   %% INTERNAL STATISTICS METHODS
-  properties ( GetAccess = {?smms.internal.InternalAccess}, SetAccess = protected )
+  properties ( GetAccess = { ?smms.internal.InternalAccess } , SetAccess = protected )
     
     % Statistics structure we capture
     Statistics_ struct = struct()

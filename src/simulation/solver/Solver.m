@@ -5,7 +5,7 @@ classdef ( Abstract, Hidden ) Solver < matlab.System ...
   
   
   %% INTERNAL PROPERTIES
-  properties ( Nontunable, Access = {?smms.internal.InternalAccess} )
+  properties ( Nontunable , Access = { ?smms.internal.InternalAccess } )
     
     % Step size
     StepSize

@@ -53,7 +53,7 @@ classdef FixedJoint < RigidJoint
       
       obj.MotionSubspace   = zeros(6, 0);
       obj.VelocitySubspace = zeros(6, 0);
-      obj.ForceSubspace    = null(obj.MotionSubspace.', 'r');
+      obj.ForceSubspace    = null(transpose(obj.MotionSubspace), 'r');
       
     end
     

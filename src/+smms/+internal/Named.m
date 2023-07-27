@@ -4,7 +4,7 @@ classdef ( Abstract ) Named < smms.internal.InternalAccess
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     Name (1, :) char = 'UNNAMED';
     

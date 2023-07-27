@@ -21,10 +21,10 @@ classdef SimulationEngine < matlab.System ...
     Environment (1, 1) Environment = Environment()
     
     % Time span of integration
-    TimeSpan (1, 2) double {mustBeFinite} = [ 0.0 , 1.0 ]
+    TimeSpan (1, 2) double { mustBeFinite } = [ 0.0 , 1.0 ]
     
     % Step size of integration
-    StepSize (1, 1) double {mustBePositive,mustBeFinite} = 50 * 1e-3
+    StepSize (1, 1) double { mustBePositive , mustBeFinite }  = 50 * 1e-3
     
     % Simulation progress object
     Progress (1, 1) SimulationProgress = SimpleSimulationProgress()
@@ -57,7 +57,7 @@ classdef SimulationEngine < matlab.System ...
   
   
   %% SMMS INTERNAL PROPERTIES
-  properties ( Access = {?smms.internal.InternalAccess} )
+  properties ( Access = { ?smms.internal.InternalAccess } )
     
     % Number of time steps to perform
     MaxTimeStep
@@ -175,7 +175,7 @@ classdef SimulationEngine < matlab.System ...
       %% SET.SMMSTREE
       
       
-      validateattributes(v, {'SMMS'}, {'nonempty'}, 'set.SMMSTree', 'Tree');
+      validateattributes(v, { 'SMMS' }, { 'nonempty' }, 'set.SMMSTree', 'Tree');
       
       obj.SMMSTree = v;
       
@@ -186,7 +186,7 @@ classdef SimulationEngine < matlab.System ...
       %% SET.SOLVER
       
       
-      validateattributes(v, {'Solver'}, {'nonempty'}, 'set.Solver', 'Solver');
+      validateattributes(v, { 'Solver' }, { 'nonempty' }, 'set.Solver', 'Solver');
       
       if isa(obj.Solver, 'smms.mixin.Parentable')
         parent(obj.Solver, []);
@@ -205,7 +205,7 @@ classdef SimulationEngine < matlab.System ...
       %% SET.TIMESPAN
       
       
-      validateattributes(v, {'numeric'}, {'increasing'}, 'set.TimeSpan', 'TimeSpan');
+      validateattributes(v, { 'numeric' }, { 'increasing' }, 'set.TimeSpan', 'TimeSpan');
       
       obj.TimeSpan = reshape(v, 1, []);
       

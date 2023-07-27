@@ -13,7 +13,7 @@ classdef QuatTestCase < matlab.unittest.TestCase
   
   
   %% INTERNAL PROPERTIES
-  properties ( Constant, Access = protected )
+  properties ( Constant , Access = protected )
     
     CachedFunctions = containers.Map('KeyType', 'char', 'ValueType', 'any');
     
@@ -22,7 +22,7 @@ classdef QuatTestCase < matlab.unittest.TestCase
   
   
   %% CONSTRUCTOR TESTS
-  methods ( Test , TestTags = {'constructor'} )
+  methods ( Test , TestTags = { 'constructor' } )
     
     function testZeros(obj, n)
       %% TESTZEROS
@@ -66,7 +66,7 @@ classdef QuatTestCase < matlab.unittest.TestCase
   
   
   %% CONVERSION TESTS
-  methods ( Test, TestTags = {'conversion'} )
+  methods ( Test, TestTags = { 'conversion' } )
     
     function test2axang(obj, n)
       %% TEST2AXANG

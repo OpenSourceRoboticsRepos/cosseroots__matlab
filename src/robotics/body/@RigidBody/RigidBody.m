@@ -10,24 +10,24 @@ classdef RigidBody < smms.internal.Base ...
   properties
     
     % Joint attached to this body
-    Joint (1, :) = []
+    Joint (:, 1) = []
     
   end
   
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     % Parent body of the body
-    Parent (1, :) = []
+    Parent (:, 1) = []
     
   end
   
   
   
   %% PUBLIC READ-ONLY PROPERTIES
-  properties ( SetAccess = {?smms.internal.InternalAccess} )
+  properties ( SetAccess = { ?smms.internal.InternalAccess } )
     
     SpatialInertiaMatrix (6, 6) double = spatialInertiaMatrix(1, eye(3, 3), zeros(3, 1))
     

@@ -8,7 +8,7 @@ classdef ( Sealed ) Ground < smms.internal.Base ...
   properties
     
     % Transformation from ground to inertial frame
-    T    (4, 4) double = tformzeros()
+    T (4, 4) double = tformzeros()
     
   end
   

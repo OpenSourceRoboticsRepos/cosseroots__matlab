@@ -21,10 +21,10 @@ classdef BSpline < BasisFunction
   properties ( SetAccess = protected )
     
     % Greville abscissae values
-    GrevilleAbscissae (1, :)
+    GrevilleAbscissae (1, :) double
     
     % Location of curve's control points
-    ControlPoints (:, :)
+    ControlPoints (:, :) double
     
   end
   

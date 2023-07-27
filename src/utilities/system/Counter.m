@@ -35,6 +35,7 @@ classdef Counter < matlab.System ...
       %% COUNTER
       
       
+      
       obj@matlab.System();
       obj@matlab.system.mixin.FiniteSource();
       
@@ -63,6 +64,7 @@ classdef Counter < matlab.System ...
       %% OUTPUTIMPL
       
       
+      
       v = obj.Value;
       
     end
@@ -70,6 +72,7 @@ classdef Counter < matlab.System ...
     
     function updateImpl(obj)
       %% UPDATEIMPL
+      
       
       
       % Stop updating if counter has reached its final value
@@ -84,6 +87,7 @@ classdef Counter < matlab.System ...
     
     function flag = isDoneImpl(obj)
       %% ISDONEIMPL
+      
       
       
       flag = obj.Value >= obj.MaxValue;

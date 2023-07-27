@@ -60,7 +60,7 @@ p_ = struct();
 Q_0 = quatzeros();
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q]    = odespec({A, b}, sspan, Q_0, specopts);
+[~, Q]    = odespec({ A , b }, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q), true);
 
 
@@ -68,7 +68,7 @@ k_(1:4,:) = quatnormalized(transpose(Q), true);
 r_0 = trveczeros();
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r]    = odespec({A, b}, sspan, r_0, specopts);
+[~, r]    = odespec({ A , b }, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r);
 
 % Transformation through joint from parent to child

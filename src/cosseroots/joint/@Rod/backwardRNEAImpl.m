@@ -83,7 +83,7 @@ g = tform2tpar(T1);
 Q_0 = tpar2quat(g);
 
 [A, b]    = odeQ(obj, snodes, k_, d_, p_);
-[~, Q_]   = odespec({A, b}, sspan, Q_0, specopts);
+[~, Q_]   = odespec({ A , b }, sspan, Q_0, specopts);
 k_(1:4,:) = quatnormalized(transpose(Q_), true);
 
 
@@ -91,7 +91,7 @@ k_(1:4,:) = quatnormalized(transpose(Q_), true);
 r_0 = tpar2trvec(g);
 
 [A, b]    = odeR(obj, snodes, k_, d_, p_);
-[~, r_]   = odespec({A, b}, sspan, r_0, specopts);
+[~, r_]   = odespec({ A , b }, sspan, r_0, specopts);
 k_(5:7,:) = transpose(r_);
 
 
@@ -99,7 +99,7 @@ k_(5:7,:) = transpose(r_);
 eta_0    = eta1;
 
 [A, b]     = odeEta(obj, snodes, k_, d_, p_);
-[~, eta_]  = odespec({A, b}, sspan, eta_0, specopts);
+[~, eta_]  = odespec({ A , b }, sspan, eta_0, specopts);
 k_(8:13,:) = transpose(eta_);
 
 
@@ -107,7 +107,7 @@ k_(8:13,:) = transpose(eta_);
 etadot_0 = eta1dot;
 
 [A, b]       = odeEtadot(obj, snodes, k_, d_, p_);
-[~, etadot_] = odespec({A, b}, sspan, etadot_0, specopts);
+[~, etadot_] = odespec({ A , b }, sspan, etadot_0, specopts);
 k_(14:19,:)  = transpose(etadot_);
 
 
@@ -118,7 +118,7 @@ k_(14:19,:)  = transpose(etadot_);
 F0_0 = -F1(:,1);
 
 [A, b]       = odeLambda(obj, snodes, k_, d_, e_, p_);
-[~, lambda_] = odespec({A, b}, sspan, F0_0, specopts);
+[~, lambda_] = odespec({ A , b }, sspan, F0_0, specopts);
 e_(1:6,:)    = transpose(lambda_);
 
 % Proximal forces
@@ -129,7 +129,7 @@ F0 = -e_(1:6,end);
 Qa_0 = zeros(nq, 1);
 
 [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
-[~, Qa_]    = odespec({A, b}, sspan, Qa_0, specopts);
+[~, Qa_]    = odespec({ A , b }, sspan, Qa_0, specopts);
 e_(7:end,:) = transpose(Qa_);
 
 % Internal actuation forces

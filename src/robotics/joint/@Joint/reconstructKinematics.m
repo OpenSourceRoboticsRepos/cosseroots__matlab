@@ -109,7 +109,7 @@ end
 %% Algorithm
 
 % Reconstuct joint's relative kinematics passing additional arguments down
-[TJ, etaJ, etaJdot] = reconstructKinematicsImpl(obj, {q , qdot , qddot}, varargin{:});
+[TJ, etaJ, etaJdot] = reconstructKinematicsImpl(obj, { q , qdot , qddot }, varargin{:});
 
 % Transform relative kinematics into inertial kinematics
 T = tformmul(T0, TJ);
