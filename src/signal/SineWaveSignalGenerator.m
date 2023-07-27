@@ -6,10 +6,13 @@ classdef SineWaveSignalGenerator < SignalGenerator
   %% PUBLIC PROPERTIES
   properties
     
+    % Amplitude of signal(s)
     Amplitude (:, 1) double = 1
     
+    % Frequency of signal(s)
     Frequency (:, 1) double = 1
     
+    % Phase offset of signal(s)
     Phase     (:, 1) double = 0
     
   end
@@ -34,6 +37,7 @@ classdef SineWaveSignalGenerator < SignalGenerator
       %% SINEWAVESIGNALGENERATOR
       
       
+      
       setProperties(obj, nargin, varargin{:});
       
     end
@@ -47,6 +51,7 @@ classdef SineWaveSignalGenerator < SignalGenerator
     
     function setupImpl(obj)
       %% SETUPIMPL
+      
       
       
       na = size(obj.Amplitude, 1);
@@ -64,6 +69,7 @@ classdef SineWaveSignalGenerator < SignalGenerator
     
     function y = stepImpl(obj, t)
       %% STEPIMPL
+      
       
       
       y = obj.AmplitudeInternal * sin(obj.FrequencyInternal .* t + obj.PhaseInternal);
