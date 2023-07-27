@@ -51,16 +51,10 @@ for iax = 1:nax
   ax_.Label.Interpreter = 'latex';
   ax_.Label.FontSize    = 12;
 
-  % Limits
-  axl        = [ floor(ax_.Limits(1) * 10) / 10 , ceil(ax_.Limits(2) * 10) / 10 ];
-  ax_.Limits = axl;
-
   % Ticks
   ax_.TickLabelInterpreter = 'latex';
-  ax_.TickValues           = floor(axl(1)):1.00:ceil(axl(2));
   ax_.TickValuesMode       = 'auto';
   ax_.MinorTick            = 'on';
-  ax_.MinorTickValues      = setdiff(floor(axl(1)):0.25:ceil(axl(2)), ax_.TickValues);
   ax_.MinorTickValuesMode  = 'auto';
   
 end

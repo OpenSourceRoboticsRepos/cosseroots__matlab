@@ -42,6 +42,11 @@ viz.style.axis(hax, 'x');
 viz.style.axis(hax, 'y');
 viz.style.axis(hax, 'z');
 
+% Axes padded
+hax.XLimitMethod = 'padded';
+hax.YLimitMethod = 'padded';
+hax.ZLimitMethod = 'padded';
+
 % Set all text interpreters to be the same
 textinterpreters(hax, 'latex');
 
