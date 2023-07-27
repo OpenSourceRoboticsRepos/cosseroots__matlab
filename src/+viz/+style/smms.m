@@ -32,7 +32,6 @@ if ~ishold(hax)
   coRelease = onCleanup(@() hold(hax, 'off'));
 end
 hold(hax, 'on');
-% Get parent figure
 hf = ancestor(hax, 'figure');
 
 
