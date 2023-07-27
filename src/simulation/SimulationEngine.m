@@ -539,6 +539,44 @@ classdef SimulationEngine < matlab.System ...
       
     end
     
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      s.CurrentIndex    = obj.CurrentIndex;
+      s.MaxTimeStep     = obj.MaxTimeStep;
+      s.CurrentIndex    = matlab.System.saveObject(obj.CurrentIndex);
+      s.SolverStop      = obj.SolverStop;
+      s.ChunkSize       = obj.ChunkSize;
+      s.ExecutionTimes_ = obj.ExecutionTimes_;
+      s.Statistics_     = obj.Statistics_;
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      if wasInUse
+        obj.CurrentIndex    = s.CurrentIndex;
+        obj.MaxTimeStep     = s.MaxTimeStep;
+        obj.CurrentIndex    = matlab.System.loadObject(s.CurrentIndex);
+        obj.SolverStop      = s.SolverStop;
+        obj.ChunkSize       = s.ChunkSize;
+        obj.ExecutionTimes_ = s.ExecutionTimes_;
+        obj.Statistics_     = s.Statistics_;
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
+      
+    end
+    
   end
   
 end
