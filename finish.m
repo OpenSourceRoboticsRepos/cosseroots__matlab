@@ -8,11 +8,6 @@ function finish()
 
 %% Shut down this project
 
-% Remove project's directories to MATLAB's search path
-p = mtl_projpath();
-rmpath(p{end:-1:1});
-
-% setup('finish');
 
 
 end
