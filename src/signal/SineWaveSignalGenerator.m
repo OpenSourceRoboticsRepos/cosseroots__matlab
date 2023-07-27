@@ -70,6 +70,35 @@ classdef SineWaveSignalGenerator < SignalGenerator
       
     end
     
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s.AmplitudeInternal = obj.AmplitudeInternal;
+      s.FrequencyInternal = obj.FrequencyInternal;
+      s.PhaseInternal     = obj.PhaseInternal;
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      if wasInUse
+        obj.AmplitudeInternal = s.AmplitudeInternal;
+        obj.FrequencyInternal = s.FrequencyInternal;
+        obj.PhaseInternal     = s.PhaseInternal;
+        
+      end
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
+      
+    end
+    
   end
   
 end

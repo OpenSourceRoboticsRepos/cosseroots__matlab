@@ -17,7 +17,7 @@ classdef SO3R3Corrector < Corrector
   
   
   %% INTERNAL PROPERTIES
-  properties ( Nontunable )
+  properties ( Nontunable , Access = protected )
     
     VSCorrector (1, 1) Corrector = VectorSpaceCorrector()
     
@@ -150,6 +150,30 @@ classdef SO3R3Corrector < Corrector
         , cart2twist(Odot_n, a_n) ...
       );
       uc = tform2tpar(uc_);
+      
+    end
+    
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      s.VSCorrector = obj.VSCorrector;
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      obj.VSCorrector = s.VSCorrector;
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
       
     end
     

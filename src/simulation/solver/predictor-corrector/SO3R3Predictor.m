@@ -17,7 +17,7 @@ classdef SO3R3Predictor < Predictor
   
   
   %% INTERNAL PROPERTIES
-  properties ( Access = protected )
+  properties ( Nontunable , Access = protected )
     
     VSPredictor (1, 1) Predictor = VectorSpacePredictor()
     
@@ -144,6 +144,30 @@ classdef SO3R3Predictor < Predictor
         , cart2twist(Odot_n, a_n) ...
       );
       up = tform2tpar(up_);
+      
+    end
+    
+    
+    function s = saveObjectImpl(obj)
+      %% SAVEOBJECTIMPL
+      
+      
+      
+      s = saveObjectImpl@matlab.System(obj);
+      
+      s.VSPredictor = obj.VSPredictor;
+      
+    end
+    
+    
+    function loadObjectImpl(obj, s, wasInUse)
+      %% LOADOBJECTIMPL
+      
+      
+      
+      obj.VSPredictor = s.VSPredictor;
+      
+      loadObjectImpl@matlab.System(obj, s, wasInUse);
       
     end
     
