@@ -204,7 +204,7 @@ classdef SignalTracker < matlab.System ...
       end
       
       % Counter to keep track of the index we are looking at
-      obj.CallCounter = Counter('Start', 0);
+      obj.CallCounter = Counter('InitialValue', 0);
       
     end
     

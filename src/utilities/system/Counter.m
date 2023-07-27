@@ -9,7 +9,8 @@ classdef Counter < matlab.System ...
     
     Increment (1, 1) double = 1
     
-    Start     (1, 1) double = 0;
+    % Initial value 
+    InitialValue (1, 1) double = 0;
     
     MaxValue  (1, 1) double = Inf;
     
@@ -52,7 +53,8 @@ classdef Counter < matlab.System ...
       %% RESETIMPL
       
       
-      obj.Value = obj.Start;
+      
+      obj.Value = obj.InitialValue;
       
     end
     

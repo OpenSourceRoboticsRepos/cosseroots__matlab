@@ -355,7 +355,7 @@ classdef SimulationEngine < matlab.System ...
       
       obj.Signals = SignalTracker('Name', { 't' , 'q' , 'qdot' , 'qddot' });
       
-      obj.CurrentIndex = Counter('Start', 0, 'MaxValue', obj.MaxTimeStep);
+      obj.CurrentIndex = Counter('InitialValue', 0, 'MaxValue', obj.MaxTimeStep);
       
       % Set up the tree object
       if ~isempty(obj.SMMSTree)
