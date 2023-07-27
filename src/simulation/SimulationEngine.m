@@ -48,7 +48,7 @@ classdef SimulationEngine < matlab.System ...
   
   
   %% INTERNAL NONTUNABLE PROPERTIES
-  properties ( Access = protected , Nontunable )
+  properties ( Nontunable )
     
     Signals
     
@@ -57,7 +57,7 @@ classdef SimulationEngine < matlab.System ...
   
   
   %% SMMS INTERNAL PROPERTIES
-  properties ( Access = { ?smms.internal.InternalAccess } )
+  properties ( Access = { ?matlab.System , ?smms.internal.InternalAccess } )
     
     % Number of time steps to perform
     MaxTimeStep
