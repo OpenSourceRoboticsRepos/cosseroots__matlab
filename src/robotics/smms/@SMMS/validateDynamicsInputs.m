@@ -56,46 +56,42 @@ nv    = obj.VelocityNumber;
 nb    = obj.NumBody;
 
 % Initialize outputs
-out1 = configurationHome(obj);
-out2 = zeros(nv, 1);
-out3 = zeros(nv, 1);
-out4 = zeros(6, nb);
+in1 = configurationHome(obj);
+in2 = zeros(nv, 1);
+in3 = zeros(nv, 1);
+in4 = zeros(6, nb);
 
 % VALIDATEDYNAMICSINPUTS(___, Q)
 if nargs > 0
-  out1 = double(varargin{1});
+  in1 = double(varargin{1});
 end
-nc = size(out1, 2);
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT)
 if nargs > 1 && ~isempty(varargin{2})
-  out2 = double(varargin{2});
+  in2 = double(varargin{2});
 end
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT)
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU)
 if nargs > 2 && ~isempty(varargin{3})
-  out3 = double(varargin{3});
+  in3 = double(varargin{3});
 end
 
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, QDDOT, FEXT)
 % VALIDATEDYNAMICSINPUTS(___, Q, QDOT, TAU, FEXT)
 if nargs > 3 && ~isempty(varargin{4})
-  out4 = double(varargin{4});
+  in4 = double(varargin{4});
 end
+
+% Count number of columns of all inputs and find the largest colum number
+szo = [ size(in1, 2) , size(in2, 2) , size(in3, 2) , size(in4, 3) ];
+nc = max(szo);
 
 % Ensure all arguments have the same size of their last dimension
-if size(out2, 2) < nc
-  out2 = repmat(out2, [1, nc]);
-end
-
-if size(out3, 2) < nc
-  out3 = repmat(out3, [1, nc]);
-end
-
-if size(out4, 3) < nc
-  out4 = repmat(out4, [1, 1, nc]);
-end
+out1 = padarray(in1, [ 0 , nc - szo(1) ], 'replicate', 'post');
+out2 = padarray(in2, [ 0 , nc - szo(2) ], 'replicate', 'post');
+out3 = padarray(in3, [ 0 , nc - szo(3) ], 'replicate', 'post');
+out4 = padarray(in4, [ 0 , nc - szo(4) ], 'replicate', 'post');
 
 
 end

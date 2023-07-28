@@ -52,37 +52,44 @@ prepareObjectForUse(obj);
 % Local variables
 args  = varargin;
 nargs = numel(args);
-nb    = obj.NumBody;
 nv    = obj.VelocityNumber;
-nd    = nv;
+nb    = obj.NumBody;
 
-% Initialize outputs
-out1 = zeros(nv, nd);
+% Initialize inputs
+in1 = zeros(nv, 1);
+in2 = zeros(nv, 1);
+in3 = zeros(nv, 1);
+in4 = zeros(6, 1, nb);
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ)
 if nargs > 0 && ~isempty(varargin{1})
-  out1 = double(varargin{1});
-  nd = size(out1, 2);
+  in1 = double(varargin{1});
 end
-
-out2 = zeros(nv, nd);
-out3 = zeros(nv, nd);
-out4 = zeros(6, nd, nb);
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT)
 if nargs > 1 && ~isempty(varargin{2})
-  out2 = double(varargin{2});
+  in2 = double(varargin{2});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_VTAU)
 if nargs > 2 && ~isempty(varargin{3})
-  out3 = double(varargin{3});
+  in3 = double(varargin{3});
 end
 
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_VTAU, VFEXT)
 if nargs > 3 && ~isempty(varargin{4})
-  out4 = double(varargin{4});
+  in4 = double(varargin{4});
 end
+
+% Count number of columns of all inputs and find the largest colum number
+szo = [ size(in1, 2) , size(in2, 2) , size(in3, 2) , size(in4, 2) ];
+nc = max(szo);
+
+% Ensure all arguments have the same size of their last dimension
+out1 = padarray(in1, [ 0 , nc - szo(1) , 0 ], 'replicate', 'post');
+out2 = padarray(in2, [ 0 , nc - szo(2) , 0 ], 'replicate', 'post');
+out3 = padarray(in3, [ 0 , nc - szo(3) , 0 ], 'replicate', 'post');
+out4 = padarray(in4, [ 0 , nc - szo(4) , 0 ], 'replicate', 'post');
 
 
 end
