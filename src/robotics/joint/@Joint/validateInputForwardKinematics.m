@@ -1,9 +1,17 @@
-function [xq, vxq] = validateInputForwardKinematics(obj, varargin)%#codegen
+function [xq, vxq] = validateInputForwardKinematics(obj, q, qdot, qddot, vq, vqdot, vqddot)%#codegen
 %% VALIDATEINPUTFORWARDKINEMATICS
 % 
-% VALIDATEINPUTFORWARDKINEMATICS(OBJ, XQ)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q)
 % 
-% VALIDATEINPUTFORWARDKINEMATICS(OBJ, XQ, VXQ)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT)
+% 
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT)
+% 
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ)
+% 
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT)
+% 
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
 % 
 % XQ = VALIDATEINPUTFORWARDKINEMATICS(OBJ, ___)
 % 
@@ -20,10 +28,13 @@ function [xq, vxq] = validateInputForwardKinematics(obj, varargin)%#codegen
 
 %% Parse arguments
 
-% VALIDATEINPUTFORWARDKINEMATICS(OBJ)
-% VALIDATEINPUTFORWARDKINEMATICS(OBJ, XQ)
-% VALIDATEINPUTFORWARDKINEMATICS(OBJ, XQ, VXQ)
-narginchk(1, 3);
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT)
+% VALIDATEINPUTFORWARDKINEMATICS(OBJ, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
+narginchk(1, 7);
 
 % XQ = VALIDATEINPUTFORWARDKINEMATICS(___)
 % [XQ, VXQ] = VALIDATEINPUTFORWARDKINEMATICS(___)
@@ -33,45 +44,62 @@ nargoutchk(1, 2);
 
 %% Algorithm
 
-% Local variables
-args  = varargin;
-nargs = numel(args);
-nout  = nargout;
-np    = obj.PositionNumber;
-nv    = obj.VelocityNumber;
+% Number of...
+np = obj.PositionNumber;
+nv = obj.VelocityNumber;
 
-% Initialize outputs
-xq = { ...
-    configurationHome(obj) ...
-  , zeros(nv, 1) ...
-  , zeros(nv, 1) ....
-};
-vxq = { ...
-    zeros(np, nv) ...
-  , zeros(nv, nv) ...
-  , zeros(nv, nv) ...
-};
-
-% VALIDATEINPUTFORWARDKINEMATICS(___, XQ)
-if nargs > 0 && nout > 0
-  in  = args{1};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      xq{ix} = double(in{ix});
-    end
-  end
+% Default positions
+if nargin < 2 || isempty(q)
+  q = configurationHome(obj);
 end
 
-% VALIDATEINPUTFORWARDKINEMATICS(___, XQ, VXQ)
-if nargs > 1 && nout > 1
-  in  = args{2};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      vxq{ix} = double(in{ix});
-    end
+% Default velocities
+if nargin < 3 || isempty(qdot)
+  qdot = zeros(nv, 1);
+end
+
+% Default accelerations
+if nargin < 4 || isempty(qddot)
+  qddot = zeros(nv, 1);
+end
+
+% Create output quantity
+xq = { q , qdot , qddot };
+
+
+
+%% Handle variations
+
+% [XQ, VXQ] = VALIDATEINPUTFORWARDKINEMATICS(___)
+if nargout > 1
+  % Default joint position variation
+  if nargin < 5 || isempty(vq)
+    vq = zeros(np, nv);
   end
+  
+  % Default joint velocity variation
+  if nargin < 6 || isempty(vqdot)
+    vqdot = zeros(nv, nv);
+  end
+  
+  % Default joint acceleration variation
+  if nargin < 7 || isempty(vqddot)
+    vqddot = zeros(nv, nv);
+  end
+  
+  % Get number of columns of each variation
+  sv = [ size(vq, 2) , size(vqdot, 2) , size(vqddot, 2) ];
+  % Find maximum to of the number of columns to pad other values
+  nd = max(sv);
+  
+  % Ensure all joint variation arrays have the same number of columns
+      vq = padarray(vq    , [ 0 , nd - sv(1) ], 'replicate', 'post');
+   vqdot = padarray(vqdot , [ 0 , nd - sv(2) ], 'replicate', 'post');
+  vqddot = padarray(vqddot, [ 0 , nd - sv(3) ], 'replicate', 'post');
+  
+  % Create output quantity
+  vxq = { vq , vqdot , vqddot };
+
 end
 
 

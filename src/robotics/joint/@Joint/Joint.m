@@ -217,7 +217,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       % 
       %   JOINT                   Joint object.
       %
-      %   XQ                      XQ = { Q , QDOT , QDDOT }
+      %   Q                       Joint positions.
+      %
+      %   QDOT                    Joint velocities.
+      %
+      %   QDDOT                   Joint accelerations.
       
       
       
@@ -239,21 +243,23 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     function [F0, Qa] = backwardDynamics(obj, varargin)
       %% BACKWARDDYNAMICS Calculate the joint's local force transport
       %
-      % [FP, QA] = BACKWARDDYNAMICS(JOINT, X1, XQ, F1)
+      % [FP, QA] = BACKWARDDYNAMICS(JOINT, T1, V1, V1DOT, Q, QDOT, QDDOT, F1)
       %
       % Inputs:
       % 
       %   JOINT                   Joint object.
       %
-      %   X1                      X1 = { T1 , ETA1 , ETA1DOT }
+      %   T1                      4x4 distal pose.
       %
-      %   XQ                      XQ = {  Q , QDOT , QDDOT   }
+      %   V1                      6x1 distal twist.
       %
-      %   F1                      F1
+      %   V1DOT                   6x1 distal twist velocity.
+      %
+      %   F1                      6x1 distal force.
       
       
       
-      narginchk(1, 4);
+      narginchk(1, 8);
       
       prepareObjectForUse(obj);
       
@@ -277,19 +283,27 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematics(obj, varargin)
       %% TANGENTFORWARDKINEMATICS
       %
-      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDKINEMATICS(JOINT, XQ, VXQ)
+      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDKINEMATICS(JOINT, Q, QDOT, QDDOT, VQ, VQDOT, VQDDOT)
       %
       % Inputs:
       % 
       %   JOINT                   Joint object.
       %
-      %   XQ                      XQ  = {  Q ,  QDOT ,  QDDOT }
+      %   Q                       Joint positions.
       %
-      %   VXQ                     VXQ = { VQ , VQDOT , VQDDOT }
+      %   QDOT                    Joint velocities.
+      %
+      %   QDDOT                   Joint accelerations.
+      %
+      %   VQ                      Variation of joint positions.
+      %
+      %   VQDOT                   Variation of joint velocities.
+      %
+      %   VQDDOT                  Variation of joint accelerations.
       
       
       
-      narginchk(1, 3);
+      narginchk(1, 7);
       nargoutchk(0, 6);
       
       prepareObjectForUse(obj);
@@ -308,27 +322,44 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     function [F0, Qa, vF0, vQa] = tangentBackwardDynamics(obj, varargin)
       %% TANGENTBACKWARD
       %
-      % [VF0, VQA] = BACKWARDDYNAMICS(JOINT, X1, XQ, F1, VX1, VQ, VF1)
+      % [VF0, VQA] = BACKWARDDYNAMICS(JOINT, T1, V1, V1DOT, Q, QDOT, QDDOT, F1,
+      % VT1, VV1, VV1DOT, VQ, VQDOT, VQDDOT, VF1)
       %
       % Inputs:
       % 
       %   JOINT                   Joint object.
       %
-      %   X1                      X1 = { T1 , ETA1 , ETA1DOT }
+      %   T1                      Distal pose.
       %
-      %   XQ                      XQ = {  Q , QDOT , QDDOT   }
+      %   V1                      Distal twist.
       %
-      %   F1                      F1
+      %   V1DOT                   Distal twist velocity.
       %
-      %   VX1                     VX1 = { VZETA1 , VETA1 , VETA1DOT }
+      %   Q                       Joint positions.
       %
-      %   VXQ                     VXQ = { VQ     , VQDOT , VQDDOT   }
+      %   QDOT                    Joint velocities.
       %
-      %   VF1                     VF1
+      %   QDDOT                   Joint accelerations.
+      %
+      %   F1                      Distal force.
+      %
+      %   T1                      Variation of distal pose.
+      %
+      %   V1                      Variation of distal twist.
+      %
+      %   V1DOT                   Variation of distal twist velocity.
+      %
+      %   VQ                      Variation of joint positions.
+      %
+      %   VQDOT                   Variation of joint velocities.
+      %
+      %   VQDDOT                  Variation of joint accelerations.
+      %
+      %   VF1                     Variation of distal force.
       
       
       
-      narginchk(1, 7);
+      narginchk(1, 15);
       
       prepareObjectForUse(obj);
       

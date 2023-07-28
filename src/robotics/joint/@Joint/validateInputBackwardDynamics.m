@@ -1,19 +1,49 @@
-function [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics(obj, varargin)%#codegen
+function [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics( ...
+    obj ...
+  , T1, V1, V1dot ...
+  , q, qdot, qddot ...
+  , F1 ...
+  , vT1, vV1, vV1dot ...
+  , vq, vqdot, vqddot ...
+  , vF1 ...
+)%#codegen
 %% VALIDATEINPUTBACKWARDDYNAMICS
 % 
 % VALIDATEINPUTBACKWARDDYNAMICS(OBJ)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1, VXQ)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT)
 % 
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1, VXQ, VF1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT, VQDDOT)
+% 
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT, VQDDOT, VF1)
 %
 % X1 = VALIDATEINPUTBACKWARDDYNAMICS(OBJ, ___)
 %
@@ -39,13 +69,27 @@ function [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics(obj, vararg
 %% Parse arguments
 
 % VALIDATEINPUTBACKWARDDYNAMICS(OBJ)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1, VXQ)
-% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, X1, XQ, F1, VX1, VXQ, VF1)
-narginchk(1, 7);
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT, VQDDOT)
+% VALIDATEINPUTBACKWARDDYNAMICS(OBJ, T1, V1, V1DOT, Q, QDOT, QDDOT, F1, VT1,
+% VV1, VV1DOT, VQ, VQDOT, VQDDOT, VF1)
+narginchk(1, 15);
 
 % X1 = VALIDATEINPUTBACKWARDDYNAMICS(OBJ, ___)
 % [X1, XQ] = VALIDATEINPUTBACKWARDDYNAMICS(OBJ, ___)
@@ -59,93 +103,105 @@ nargoutchk(1, 6);
 
 %% Algorithm
 
-% Local variables
-args  = varargin;
-nargs = numel(args);
-nout  = nargout;
-np    = obj.PositionNumber;
-nv    = obj.VelocityNumber;
+nv = obj.VelocityNumber;
 
-% Initialize outputs
-x1 = { ...
-    tformzeros() ...
-  , zeros(6, 1) ...
-  , zeros(6, 1) ...
-};
-xq = { ...
-    configurationHome(obj) ...
-  , zeros(nv, 1) ...
-  , zeros(nv, 1) ....
-};
-F1 = zeros(6, 1);
-vx1 = { ...
-    zeros(6, nv) ...
-  , zeros(6, nv) ...
-  , zeros(6, nv) ...
-};
-vxq = { ...
-    zeros(np, nv) ...
-  , zeros(nv, nv) ...
-  , zeros(nv, nv) ...
-};
-vF1 = zeros(6, nv);
-
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1)
-if nargs > 0 && nout > 0
-  in  = args{1};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      x1{ix} = double(in{ix});
-    end
-  end
+% Default distal pose
+if nargin < 2 || isempty(T1)
+  T1 = tformzeros();
 end
 
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1, XQ)
-if nargs > 1 && nout > 1
-  in  = args{2};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      xq{ix} = double(in{ix});
-    end
-  end
+% Default distal twist
+if nargin < 3 || isempty(V1)
+  V1 = twistzeros();
 end
 
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1, XQ, F1)
-if nargs > 2 && nout > 2
-  if ~isempty(args{3})
-    F1 = double(args{3});
-  end
+% Default distal twist velocity
+if nargin < 4 || isempty(V1dot)
+  V1dot = twistzeros();
 end
 
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1, XQ, F1, VX1)
-if nargs > 3 && nout > 3
-  in  = args{4};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      vx1{ix} = double(in{ix});
-    end
-  end
+% Default joint position
+if nargin < 5 || isempty(q)
+  q = configurationHome(obj);
 end
 
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1, XQ, VX1, VQ)
-if nargs > 4 && nout > 4
-  in  = args{5};
-  nin = numel(in);
-  for ix = 1:3
-    if ix <= nin && ~isempty(in{ix})
-      vxq{ix} = double(in{ix});
-    end
-  end
+% Default joint velocity
+if nargin < 6 || isempty(qdot)
+  qdot = zeros(nv, 1);
 end
 
-% VALIDATEINPUTBACKWARDDYNAMICS(___, X1, XQ, F1, VX1, VQ, VF1)
-if nargs > 5 && nout > 5
-  if ~isempty(args{6})
-    vF1 = double(args{6});
+% Default joint acceleration
+if nargin < 7 || isempty(qddot)
+  qddot = zeros(nv, 1);
+end
+
+% Default distal force
+if nargin < 8 || isempty(F1)
+  F1 = zeros(6, 1);
+end
+
+% Create output quantities
+x1 = { T1 , V1 , V1dot };
+xq = { q , qdot , qddot };
+
+
+
+%% Handle Variations
+
+if nargout > 3
+  % Default distal pose variation
+  if nargin < 9 || isempty(vT1)
+    vT1 = twistzeros();
   end
+  
+  % Default distal twist variation
+  if nargin < 10 || isempty(vV1)
+    vV1 = twistzeros();
+  end
+  
+  % Default distal twist velocity variation
+  if nargin < 11 || isempty(vV1dot)
+    vV1dot = twistzeros();
+  end
+  
+  % Default joint position variation
+  if nargin < 12 || isempty(vq)
+    vq = zeros(nv, 1);
+  end
+  
+  % Default joint velocity variation
+  if nargin < 13 || isempty(vqdot)
+    vqdot = zeros(nv, 1);
+  end
+  
+  % Default joint acceleration variation
+  if nargin < 14 || isempty(vqddot)
+    vqddot = zeros(nv, 1);
+  end
+  
+  % Default distal force variation
+  if nargin < 15 || isempty(vF1)
+    vF1 = zeros(nv, 1);
+  end
+  
+  % Get number of columns of each variation
+  sv = [ size(vT1, 2) , size(vV1, 2) , size(vV1dot, 2) , size(vq, 2) , size(vqdot, 2) , size(vqddot, 2) , size(vF1, 2) ];
+  % Find maximum to of the number of columns to pad other values
+  nd = max(sv);
+  
+  % Ensure all variation arrays have the same number of columns
+     vT1 = padarray(vT1   , [ 0 , nd - sv(1) ], 'replicate', 'post');
+     vV1 = padarray(vV1   , [ 0 , nd - sv(2) ], 'replicate', 'post');
+  vV1dot = padarray(vV1dot, [ 0 , nd - sv(2) ], 'replicate', 'post');
+      vq = padarray(vq    , [ 0 , nd - sv(4) ], 'replicate', 'post');
+   vqdot = padarray(vqdot , [ 0 , nd - sv(5) ], 'replicate', 'post');
+  vqddot = padarray(vqddot, [ 0 , nd - sv(6) ], 'replicate', 'post');
+     vF1 = padarray(vF1   , [ 0 , nd - sv(7) ], 'replicate', 'post');
+  
+  % Create output quantity
+  vx1 = { vT1 , vV1 , vV1dot };
+  vxq = { vq , vqdot , vqddot };
+  
 end
 
 
