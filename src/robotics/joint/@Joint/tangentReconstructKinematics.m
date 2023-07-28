@@ -165,12 +165,6 @@ end
 % Reconstuct joint's relative kinematics passing additional arguments down
 [TJ, etaJ, etaJdot, vzetaJ, vetaJ, vetaJdot] = tangentReconstructKinematicsImpl(obj, { q , qdot , qddot }, { vq , vqdot , vqddot }, varargin{:});
 
-% Number of ...
-% reconstructed elements
-ns = size(TJ, 3);
-% variations
-nd = size(vq, 2);
-
 % Transform relative kinematics into inertial kinematics
 T = tformmul(T0, TJ);
 
