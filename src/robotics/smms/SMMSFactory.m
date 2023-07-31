@@ -252,6 +252,70 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
       
     end
     
+    
+    function rob = NSegmentFlexibleManipulator(n)
+      %% NSEGMENTFLEXIBLEMANIPULATOR
+      
+      
+      
+      % NSEGMENTFLEXIBLEMANIPULATOR()
+      if nargin < 1 || isempty(n)
+        n = 1;
+      end
+      
+      % Create robot
+      rob = ManipulatorSMMS('Name', [ num2str(n) , '-Segment Flexible Manipulator']);
+      
+      % Mass of the slice between segments
+      m = 0.00;
+      % Width of segment connector
+      w = 0.00;
+      % Depth of segment connector
+      d = 0.08;
+      % Height of segment connector
+      h = 0.08;
+      
+      % Initialization of previous body
+      bp = rob.Ground;
+      
+      % Face color of respective joint
+      dc = distinguishableColors(n);
+      dc(1:3,1:3) = eye(3, 3);
+      
+      % Loop over all bodies to create
+      for ib = 1:n
+        % Name of body depending on whether its the last or not
+        if ib == n
+          bname = 'TCP';
+        else
+          bname = sprintf('Vertebra %0.f', ib);
+        end
+        
+        % Make body
+        bn = Cuboid.rectangular( ...
+            m ...
+          , w, d, h ...
+          , 'Name'  , bname ...
+          , 'Joint' , PVCRod( ...
+              'Name'            , sprintf('Segment %0.f', ib) ...
+            , 'Length'          , 0.5 ...
+            , 'BasisFunction'   , LegendrePolynomial(3) ...
+            , 'Styling'         , struct( ...
+                'FaceColor', dc(ib,:) ...
+              , 'EdgeColor', rgbdarker(dc(ib,:), 0.20) ...
+            ) ...
+          ) ...
+        );
+        
+        % Add to robot
+        addBody(rob, bn, bp.Name);
+        
+        % Update parent to point to this body
+        bp = bn;
+        
+      end
+    end
+    
   end
   
 end
