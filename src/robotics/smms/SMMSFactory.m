@@ -6,11 +6,12 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
   %% STATIC FACTORY METHODS
   methods ( Static )
     
-    function rbt = Scissor()
+    function rob = Scissor()
       %% SCISSOR
       
       
-      rbt = LocomotorSMMS('Name', 'Scissor');
+      
+      rob = LocomotorSMMS('Name', 'Scissor');
       
       % Dimensions of scissor's arms
       w = 1.000;
@@ -29,7 +30,7 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
       body1.Joint = FreeJoint( ...
           'Name', 'Joint1' ...
       );
-      addBody(rbt, body1, rbt.Ground.Name);
+      addBody(rob, body1, rob.Ground.Name);
       
       body2 = RigidBody( ...
           'Name'                , 'RightBlade' ...
@@ -42,16 +43,17 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
           'Name'                  , 'Joint2' ...
         , 'JointToParentTransform', trvec2tform([ 0 ; 0 ; h ]) ...
       );
-      addBody(rbt, body2, body1);
+      addBody(rob, body2, body1);
       
     end
     
     
-    function rbt = Vee()
+    function rob = Vee()
       %% VEE
       
       
-      rbt = LocomotorSMMS('Name', 'Vee');
+      
+      rob = LocomotorSMMS('Name', 'Vee');
       
       % Dimensions of vee's arms
       w = 1.0;
@@ -72,7 +74,7 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
           'Name'                , 'Joint1' ...
         , 'BodyToJointTransform', trvec2tform([ w / 2 , 0.0 , 0.0 ]) ...
       );
-      addBody(rbt, body1, rbt.Ground.Name);
+      addBody(rob, body1, rob.Ground.Name);
       
       m2 = 2 * m;
       body2 = RigidBody( ...
@@ -87,13 +89,14 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
         , 'BodyToJointTransform'  , trvec2tform([ w / 2 , 0.0 , 0.0 ]) ...
         , 'ParentToJointTransform', trvec2tform([ -w , 0.0 , 0.0 ]) ...
       );
-      addBody(rbt, body2, body1);
+      addBody(rob, body2, body1);
       
     end
     
     
-    function rbt = NPendulum(nb)
+    function rob = NPendulum(nb)
       %% NPENDULUM
+      
       
       
       % NPENDULUM()
@@ -102,10 +105,10 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
       end
       
       % Create system
-      rbt = ManipulatorSMMS( ...
+      rob = ManipulatorSMMS( ...
           'Name', sprintf('Pendulum%d', nb) ...
       );
-      pname = rbt.Ground.Name;
+      pname = rob.Ground.Name;
       
       % Dimensions of rigid body
       w = 1.0;
@@ -142,7 +145,7 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
         bdy.Joint.JointToBodyTransform     = trvec2tform([ -w / 2 , 0 , 0 ]);
         
         % Finally, add body to the system
-        addBody(rbt, bdy, pname);
+        addBody(rob, bdy, pname);
         
         % And store the body's name as the new parent body name
         pname = bdy.Name;
@@ -152,8 +155,9 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
     end
     
     
-    function rbt = Manipulator(varargin)
+    function rob = Manipulator(varargin)
       %% MANIPULATOR
+      
       
       
       persistent ip
@@ -183,7 +187,7 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
       rargs = transpose(cat(2, fieldnames(ip.Unmatched), struct2cell(ip.Unmatched)));
       
       % Create robot
-      rbt = ManipulatorSMMS( ...
+      rob = ManipulatorSMMS( ...
           'Name', 'Manipulator' ...
         , rargs{:} ...
       );
@@ -244,7 +248,7 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
       end
       
       % Add body to robot
-      addBody(rbt, bdy, rbt.Ground.Name);
+      addBody(rob, bdy, rob.Ground.Name);
       
     end
     
