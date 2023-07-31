@@ -197,24 +197,24 @@ classdef Rod < ElasticJoint
       %% RECONSTRUCTIONIMPL
     
     
-    [T, eta, etadot] = forwardRNEAImpl(obj, xq)
-      %% FORWARDRNEAIMPL
+    [T, eta, etadot] = forwardKinematicsImpl(obj, xq)
+      %% FORWARDKINEMATICSIMPL
     
     
-    [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)
-      %% BACKWARDRNEAIMPL
+    [F0, Qa] = backwardDynamicsImpl(obj, x1, xq, F1)
+      %% BACKWARDDYNAMICSIMPL
     
     
     [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, xq, vxq, sout)
       %% TANGENTRECONSTRUCTKINEMATICSIMPL
     
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)
-      %% TANGENTFORWARDRNEAIMPL
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematicsImpl(obj, xq, vxq)
+      %% TANGENTFORWARDKINEMATICSIMPL
     
     
-    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxzq, vF1)
-      %% TANGENTBACKWARDRNEAIMPL
+    [F0, Qa, vF0, vQa] = tangentBackwardDynamicsImpl(obj, x1, xq, F1, vx1, vxzq, vF1)
+      %% TANGENTBACKWARDDYNAMICSIMPL
       
       
   end

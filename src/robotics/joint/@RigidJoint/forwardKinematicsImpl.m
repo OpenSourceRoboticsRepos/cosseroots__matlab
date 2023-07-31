@@ -1,5 +1,5 @@
-function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
-%% FORWARDRNEAIMPL Forward projection of a rigid joint
+function [T, eta, etadot] = forwardKinematicsImpl(obj, xq)%#codegen
+%% FORWARDKINEMATICSIMPL Forward projection of a rigid joint
 %
 % Inputs:
 % 

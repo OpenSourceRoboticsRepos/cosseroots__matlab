@@ -113,28 +113,28 @@ classdef ( Abstract , Hidden ) RigidJoint < Joint
   %% FINAL KINEMATICS METHODS
   methods ( Sealed , Access = protected )
     
-    [T, eta, etadot] = reconstructKinematicsImpl(obj, xq, sout)
+    [T, eta, etadot] = reconstructKinematicsImpl(obj, xq, varargin)
       %% RECONSTRUCTIONIMPL
     
     
-    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot)
-      %% FORWARDRNEAIMPL
+    [T, eta, etadot] = forwardKinematicsImpl(obj, xq)
+      %% FORWARDKINEMATICSIMPL
     
     
-    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1)
-      %% BACKWARDRNEAIMPL
+    [F0, Qa] = backwardDynamicsImpl(obj, x1, xq, F1)
+      %% BACKWARDDYNAMICSIMPL
     
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, xq, vxq, sout)
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, xq, vxq, varargin)
       %% TANGENTRECONSTRUCTKINEMATICSIMPL
     
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot)
-      %% TANGENTFORWARDRNEAIMPL
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematicsImpl(obj, xq, vxq);
+      %% TANGENTFORWARDKINEMATICSIMPL
     
     
-    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1)
-      %% TANGENTBACKWARDRNEAIMPL
+    [F0, Qa, vF0, vQa] = tangentBackwardDynamicsImpl(obj, x1, xq, F1, vx1, vq, vF1)
+      %% TANGENTBACKWARDDYNAMICSIMPL
       
   end
   

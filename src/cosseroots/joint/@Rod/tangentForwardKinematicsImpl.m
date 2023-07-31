@@ -1,5 +1,5 @@
-function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, xq, vxq)%#codegen
-%% TANGENTFORWARDRNEAIMPL Tangent of forward projection
+function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematicsImpl(obj, xq, vxq)%#codegen
+%% TANGENTFORWARDKINEMATICSIMPL Tangent of forward projection
 %
 % Inputs:
 % 

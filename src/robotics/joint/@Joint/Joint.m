@@ -208,10 +208,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       %% RECONSTRUCTKINEMATICS
     
     
-    function [T, eta, etadot] = forwardRNEA(obj, varargin)
-      %% FORWARDRNEA
+    function [T, eta, etadot] = forwardKinematics(obj, varargin)
+      %% FORWARDKINEMATICS
       %
-      % FORWARDRNEA(JOINT, XQ)
+      % FORWARDKINEMATICS(JOINT, XQ)
       %
       % Inputs:
       % 
@@ -221,14 +221,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       
-      narginchk(1, 2);
+      narginchk(1, 4);
       
       prepareObjectForUse(obj);
       
-      xq = validateInputForwardRNEA(obj, varargin{:});
+      xq = validateInputForwardKinematics(obj, varargin{:});
       
       % Go through the joint
-      [T, eta, etadot] = forwardRNEAImpl(obj, xq);
+      [T, eta, etadot] = forwardKinematicsImpl(obj, xq);
       
       % Remove singular values
       T(issingular(T, 100 * eps(class(T)))) = 0;
@@ -236,10 +236,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [F0, Qa] = backwardRNEA(obj, varargin)
-      %% BACKWARDRNEA Calculate the joint's local force transport
+    function [F0, Qa] = backwardDynamics(obj, varargin)
+      %% BACKWARDDYNAMICS Calculate the joint's local force transport
       %
-      % [FP, QA] = BACKWARDRNEA(JOINT, X1, XQ, F1)
+      % [FP, QA] = BACKWARDDYNAMICS(JOINT, X1, XQ, F1)
       %
       % Inputs:
       % 
@@ -257,10 +257,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       prepareObjectForUse(obj);
       
-      [x1, xq, F1] = validateInputBackwardRNEA(obj, varargin{:});
+      [x1, xq, F1] = validateInputBackwardDynamics(obj, varargin{:});
       
       % Project forces through joint
-      [F0, Qa] = backwardRNEAImpl( ...
+      [F0, Qa] = backwardDynamicsImpl( ...
           obj ...
         , x1 ...
         , xq ...
@@ -274,10 +274,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       %% TANGENTRECONSTRUCTKINEMATICS
     
     
-    function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEA(obj, varargin)
-      %% TANGENTFORWARDRNEA
+    function [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematics(obj, varargin)
+      %% TANGENTFORWARDKINEMATICS
       %
-      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDRNEA(JOINT, XQ, VXQ)
+      % [T, ETA, ETADOT, VZETA, VETA, VETADOT] = TANGENTFORWARDKINEMATICS(JOINT, XQ, VXQ)
       %
       % Inputs:
       % 
@@ -294,9 +294,9 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       prepareObjectForUse(obj);
       
-      [xq, vxq] = validateInputForwardRNEA(obj, varargin{:});
+      [xq, vxq] = validateInputForwardKinematics(obj, varargin{:});
       
-      [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl( ...
+      [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematicsImpl( ...
           obj ...
         , xq ...
         , vxq ...
@@ -305,10 +305,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    function [F0, Qa, vF0, vQa] = tangentBackwardRNEA(obj, varargin)
+    function [F0, Qa, vF0, vQa] = tangentBackwardDynamics(obj, varargin)
       %% TANGENTBACKWARD
       %
-      % [VF0, VQA] = BACKWARDRNEA(JOINT, X1, XQ, F1, VX1, VQ, VF1)
+      % [VF0, VQA] = BACKWARDDYNAMICS(JOINT, X1, XQ, F1, VX1, VQ, VF1)
       %
       % Inputs:
       % 
@@ -332,10 +332,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       prepareObjectForUse(obj);
       
-      [x1, xq, F1, vx1, vq1, vF1] = validateInputBackwardRNEA(obj, varargin{:});
+      [x1, xq, F1, vx1, vq1, vF1] = validateInputBackwardDynamics(obj, varargin{:});
       
       % Project forces backwards through joint: F1 -> F0
-      [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl( ...
+      [F0, Qa, vF0, vQa] = tangentBackwardDynamicsImpl( ...
           obj ...
         , x1 ...
         , xq ...
@@ -593,10 +593,10 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     end
     
     
-    [xq, vxq] = validateInputForwardRNEA(obj, varargin)
+    [xq, vxq] = validateInputForwardKinematics(obj, varargin)
     
     
-    [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardRNEA(obj, varargin)
+    [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics(obj, varargin)
     
   end
   
@@ -643,17 +643,17 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     T = tformImpl(obj, q);
     
-    [T, eta, etadot] = reconstructKinematicsImpl(obj, q, T0, qdot, eta0, qddot, eta0dot, varargin);
+    [T, eta, etadot] = reconstructKinematicsImpl(obj, xq, varargin);
     
-    [T, eta, etadot] = forwardRNEAImpl(obj, q, qdot, qddot);
+    [T, eta, etadot] = forwardKinematicsImpl(obj, xq);
     
-    [F0, Qa] = backwardRNEAImpl(obj, T1, eta1, eta1dot, q, qdot, qddot, F1);
+    [F0, Qa] = backwardDynamicsImpl(obj, x1, xq, F1);
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, q, T0, qdot, eta0, qddot, eta0dot, vq, vzeta0, vqdot, veta0, vqddot, veta0dot, varargin);
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentReconstructKinematicsImpl(obj, xq, vxq, varargin);
     
-    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardRNEAImpl(obj, q, qdot, qddot, vq, vqdot, vqddot);
+    [T, eta, etadot, vzeta, veta, vetadot] = tangentForwardKinematicsImpl(obj, xq, vxq);
     
-    [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, q, qdot, qddot, F1, vq, vqdot, vqddot, vF1);
+    [F0, Qa, vF0, vQa] = tangentBackwardDynamicsImpl(obj, x1, xq, F1, vx1, vq, vF1);
     
   end
   

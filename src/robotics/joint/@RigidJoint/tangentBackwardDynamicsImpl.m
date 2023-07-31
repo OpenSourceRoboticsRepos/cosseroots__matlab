@@ -1,5 +1,5 @@
-function [F0, Qa, vF0, vQa] = tangentBackwardRNEAImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
-%% TANGENTBACKWARDRNEAIMPL Tangent of a rigid joint's backwards projection
+function [F0, Qa, vF0, vQa] = tangentBackwardDynamicsImpl(obj, x1, xq, F1, vx1, vxq, vF1)%#codegen
+%% TANGENTBACKWARDDYNAMICSIMPL Tangent of a rigid joint's backwards projection
 %
 % Inputs:
 % 

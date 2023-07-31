@@ -1,4 +1,4 @@
-function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
+function [F0, Qa] = backwardDynamicsImpl(obj, x1, xq, F1)%#codegen
 %% BACKWARDRNEAIMPL
 %
 % Inputs:

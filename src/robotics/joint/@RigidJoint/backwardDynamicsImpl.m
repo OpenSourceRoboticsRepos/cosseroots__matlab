@@ -1,5 +1,5 @@
-function [F0, Qa] = backwardRNEAImpl(obj, x1, xq, F1)%#codegen
-%% BACKWARDRNEAIMPL Backward projection of a rigid joint
+function [F0, Qa] = backwardDynamicsImpl(obj, x1, xq, F1)%#codegen
+%% BACKWARDDYNAMICSIMPL Backward projection of a rigid joint
 %
 % Inputs:
 % 

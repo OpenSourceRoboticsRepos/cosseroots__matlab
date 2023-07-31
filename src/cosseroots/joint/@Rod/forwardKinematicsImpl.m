@@ -1,5 +1,5 @@
-function [T, eta, etadot] = forwardRNEAImpl(obj, xq)%#codegen
-%% FORWARDRNEAIMPL
+function [T, eta, etadot] = forwardKinematicsImpl(obj, xq)%#codegen
+%% FORWARDKINEMATICSIMPL
 %
 % Inputs:
 % 
