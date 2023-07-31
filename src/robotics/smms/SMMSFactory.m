@@ -1,4 +1,4 @@
-classdef ( Sealed ) SMMSFactory < handle
+classdef ( Sealed ) SMMSFactory < smms.internal.Base
   %% SMMSFACTORY
   
   
