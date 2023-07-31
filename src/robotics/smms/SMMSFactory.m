@@ -155,8 +155,8 @@ classdef ( Sealed ) SMMSFactory < smms.internal.Base
     end
     
     
-    function rob = Manipulator(varargin)
-      %% MANIPULATOR
+    function rob = FlexibleManipulator(varargin)
+      %% FLEXIBLEMANIPULATOR
       
       
       
