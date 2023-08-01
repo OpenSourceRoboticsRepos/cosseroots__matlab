@@ -66,11 +66,13 @@ vn2 = permute(vn2, [1, 3, 2]);
 indsing = isclose(vn, 0, stol);
 
 % Common coefficient to all values
-tb = - ( b ./ 2 ) .* dskew;
+tb = ( b ./ 2 ) .* dskew;
 % Relative 
 c = ( ( 1 - a ) ./ vn2 ) .* cb + ...
-    + ( vd ./ vn2 ) .* ( ( b - a ) .* vskew + ...
-    + ( ( b ./ 2 ) - ( 3 * ( 1 - a ) ./ vn2 ) ) .* pagemult(vskew, vskew) );
+    + ( vd ./ vn2 ) .* ( ...
+      ( a - b ) .* vskew + ...
+      + ( ( b ./ 2 ) - ( 3 * ( 1 - a ) ./ vn2 ) ) .* pagemult(vskew, vskew) ...
+    );
 
 % Handle singular i.e., close-to-zero vectors
 c(:,:,indsing) = 0;

@@ -50,14 +50,14 @@ vn = vecnorm(v, 2, 1);
 vn2 = vn .^ 2;
 
 % Coefficients on pages
-c1 = permute(-b / 2, [1, 3, 2]);
+c1 = permute(b / 2, [1, 3, 2]);
 c2 = permute(( 1 - a ) ./ vn2, [1, 3, 2]);
 
 % Find singular i.e., close-to-zero vector norms
 indsing = isclose(vn, 0, stol);
 
 % Handle singular values
-c1(:,:,indsing) = -1 / 2;
+c1(:,:,indsing) = +1 / 2;
 c2(:,:,indsing) = +1 / 6;
 
 % Pre-calculate skew-symmetric matrix of vector
