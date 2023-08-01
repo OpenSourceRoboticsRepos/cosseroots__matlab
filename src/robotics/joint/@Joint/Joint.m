@@ -540,7 +540,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       
       
       % Simply update the transformation of the joint's right side
-      set(findobj(h, 'Tag', 'RightSide'), 'Matrix', tform(obj, q));
+      set(findobj(h, 'Tag', 'Right side'), 'Matrix', tform(obj, q));
       
       % And redraw the deformation drawing
       redrawDeformationImpl(obj, findobj(h, 'Tag', 'Deformation'), q, varargin{:});
