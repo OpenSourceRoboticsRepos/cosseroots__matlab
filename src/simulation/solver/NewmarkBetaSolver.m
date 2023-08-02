@@ -319,7 +319,7 @@ classdef NewmarkBetaSolver < ImplicitSolver
         etadot = qddot(1:6);
         
         % And calculate the Jacobian of the variation
-        [vq(1:6,1:6), vqdot(1:6,1:6), vqddot(1:6,1:6)] = jacobian_SO3xR32SE3(T, eta, etadot, incu(1:6), g / bh, 1 / bhh);
+        [vq(1:6,1:6), vqdot(1:6,1:6), vqddot(1:6,1:6)] = dSO3xR32SE3(T, eta, etadot, incu(1:6), g / bh, 1 / bhh);
         
       end
       
