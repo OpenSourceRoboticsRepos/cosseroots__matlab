@@ -1,4 +1,4 @@
-function w = logSO3(R, stol)
+function w = logSO3(R, stol)%#codegen
 %% LOGSO3Logarithmic mapping SO(3) -> so(3)
 %
 % W = LOGSO3(R) calculates the logarithmic map of R in SO(3) to W in so(3).

@@ -1,4 +1,4 @@
-function DR = dexpso3(w, stol)
+function DR = dexpso3(w, stol)%#codegen
 %% DEXPSO3 Calculate derivative of exponential mapping so(3) -> SO(3)
 %
 % DR = DEXPSO3(W) calculates the derivative of the exponential mapping of W in

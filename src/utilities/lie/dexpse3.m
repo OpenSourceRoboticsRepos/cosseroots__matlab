@@ -1,4 +1,4 @@
-function DT = dexpse3(wu, stol)
+function DT = dexpse3(wu, stol)%#codegen
 %% DEXPSE3 Calculate derivative of exponential mapping se(3) -> SE(3)
 %
 % DT = DEXPSE3(WU) calculates the derivative of the exponential mapping of WU in

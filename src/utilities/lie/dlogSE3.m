@@ -1,4 +1,4 @@
-function Dwu = dlogSE3(T, stol)
+function Dwu = dlogSE3(T, stol)%#codegen
 %% DLOGSE3 Derivative of logarithm mapping SE(3) -> se(3)
 %
 % DWU = DLOGSE3(T) calculates the derivative of the logarithm mapping of T in

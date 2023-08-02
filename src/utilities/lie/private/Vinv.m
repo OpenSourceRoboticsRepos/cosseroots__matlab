@@ -1,4 +1,4 @@
-function Vinvw = Vinv(w, stol)
+function Vinvw = Vinv(w, stol)%#codegen
 %% VINV Calculate inverse of V used in LOGSE3
 %
 % VINVW = VINV(W) calculates inverse VINVW of matrix V(W) of W in so(3) as used

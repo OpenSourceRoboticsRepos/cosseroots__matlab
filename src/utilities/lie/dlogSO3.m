@@ -1,4 +1,4 @@
-function Dw = dlogSO3(R, stol)
+function Dw = dlogSO3(R, stol)%#codegen
 %% DLOGSO3 Derivative of logarithm mapping SO(3) -> so(3)
 %
 % DW = DLOGSO3(R) calculates the derivative of the logarithm mapping of R in

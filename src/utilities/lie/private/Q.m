@@ -1,4 +1,4 @@
-function Qw = Q(w, stol)
+function Qw = Q(w, stol)%#codegen
 %% Q Calculate matrix W used in DEXPSE3
 %
 % QW = Q(W) calculates matrix QW of W in so(3) used in DEXPSE3.

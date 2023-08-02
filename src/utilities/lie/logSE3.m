@@ -1,4 +1,4 @@
-function wu = logSE3(T, stol)
+function wu = logSE3(T, stol)%#codegen
 %% LOGSE3 Logarithmic mapping SE(3) -> se(3)
 %
 % WU = LOGSE3(T) calculates the logarithmic mapping of T in SE(3) to WU in

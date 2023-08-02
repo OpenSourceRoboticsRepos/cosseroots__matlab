@@ -1,4 +1,4 @@
-function R = expso3(w, stol)
+function R = expso3(w, stol)%#codegen
 %% EXPSO3 Exponential mapping so(3) -> SO(3)
 %
 % R = EXPSO3(W) calculates the exponential mapping of W in so(3) to R in SO(3).

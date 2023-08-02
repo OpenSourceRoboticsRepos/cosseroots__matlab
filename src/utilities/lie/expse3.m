@@ -1,4 +1,4 @@
-function T = expse3(wu, stol)
+function T = expse3(wu, stol)%#codegen
 %% EXPSE3 Exponential mapping se(3) -> SE(3)
 %
 % T = EXPSE3(WU) calculates the exponential mapping of WU in se(3) to T in

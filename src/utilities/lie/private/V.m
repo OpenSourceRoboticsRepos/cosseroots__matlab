@@ -1,4 +1,4 @@
-function Vw = V(w, stol)
+function Vw = V(w, stol)%#codegen
 %% V Calculate matrix V used in EXPSE3
 %
 % VW = V(W) calculates the matrix VW of W in so(3) used in EXPSE3.

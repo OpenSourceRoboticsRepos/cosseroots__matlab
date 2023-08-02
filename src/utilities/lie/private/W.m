@@ -1,4 +1,4 @@
-function Ww = W(w, stol)
+function Ww = W(w, stol)%#codegen
 %% W Calculate matrix W used in DLOGSE3
 %
 % WW = W(W) calculates matrix WW of W in so(3) used in DLOGSE3.

@@ -1,4 +1,4 @@
-function [a, b, c] = lieabc(w, stol)
+function [a, b, c] = lieabc(w, stol)%#codegen
 %% LIEABC Calculate common coefficients of Lie algebra mappings
 %
 % [A, B, C] = LIEABC(W) calculates coefficients A, B, and C given the array W in
