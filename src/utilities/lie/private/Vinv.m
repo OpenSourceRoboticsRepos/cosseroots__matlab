@@ -1,18 +1,30 @@
 function Vinvw = Vinv(w, stol)
-%% VINV
+%% VINV Calculate inverse of V used in LOGSE3
 %
-% VINVW = VINV(W)
+% VINVW = VINV(W) calculates inverse VINVW of matrix V(W) of W in so(3) as used
+% in LOGSE3.
+%
+% VINV(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   W                       Description of argument W
+%   W                       3xN array of angular vectors in so(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   W                       Description of argument W
+%   VINVW                   6x6xN matrix V^{-1}(w).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   LOGSE3
 
 
 

@@ -1,16 +1,29 @@
 function Qw = Q(w, stol)
-%% Q
+%% Q Calculate matrix W used in DEXPSE3
+%
+% QW = Q(W) calculates matrix QW of W in so(3) used in DEXPSE3.
+%
+% Q(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   W                       Description of argument W
+%   W                       3xN array of angular vectors in so(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   QW                      Description of argument QW
+%   QW                      6x6xN matrix Q(w).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   DEXPSE3
 
 
 

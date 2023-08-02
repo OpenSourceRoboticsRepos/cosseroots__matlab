@@ -1,13 +1,20 @@
 function wu = logSE3(T, stol)
-%% LOGSE3
+%% LOGSE3 Logarithmic mapping SE(3) -> se(3)
 %
-% WU = LOGSE3(T)
+% WU = LOGSE3(T) calculates the logarithmic mapping of T in SE(3) to WU in
+% se(3).
+%
+% LOGSE3(T, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-% Outputs:
-%
 %   T                       4x4xN array of transformation matrices in SE(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of W with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
@@ -16,6 +23,9 @@ function wu = logSE3(T, stol)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   EXPSE3 LOGSO3
 
 
 

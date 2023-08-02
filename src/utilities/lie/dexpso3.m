@@ -1,16 +1,31 @@
 function DR = dexpso3(w, stol)
-%% DEXPSO3
+%% DEXPSO3 Calculate derivative of exponential mapping so(3) -> SO(3)
+%
+% DR = DEXPSO3(W) calculates the derivative of the exponential mapping of W in
+% so(3) to DR in SO(3).
+%
+% DEXPSO3(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   W                       Description of argument W
+%   W                       3xN array of angular components in so(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   DR                      Description of argument DR
+%   DR                      3x3xN array of derivatives of EXPSO(3) with respect
+%                           to generators of W in so(3).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   DLOGSO3 EXPSO3
 
 
 

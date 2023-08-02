@@ -1,12 +1,19 @@
 function R = expso3(w, stol)
-%% EXPSO3
+%% EXPSO3 Exponential mapping so(3) -> SO(3)
 %
-% R = EXPSO3(W)
+% R = EXPSO3(W) calculates the exponential mapping of W in so(3) to R in SO(3).
+%
+% EXPSO3(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   W                       3xN array of vectors in so(3) representing an
-%                           angular quantity.
+%   W                       3xN array of angular vectors in so(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
@@ -15,6 +22,9 @@ function R = expso3(w, stol)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   LOGSO3
 
 
 

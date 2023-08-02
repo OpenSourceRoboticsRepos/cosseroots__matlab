@@ -1,12 +1,21 @@
 function T = expse3(wu, stol)
-%% EXPSE3
+%% EXPSE3 Exponential mapping se(3) -> SE(3)
 %
-% T = EXPSE3(WU)
+% T = EXPSE3(WU) calculates the exponential mapping of WU in se(3) to T in
+% SE(3).
+%
+% EXPSE3(WU, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 <
+% STOL, a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
 %   WU                      6xN vector in se(3) composed of [ W ; U ] where W is
 %                           the angular component and U is the linear component.
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
@@ -14,6 +23,9 @@ function T = expse3(wu, stol)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   LOGSE3 LOGSO3
 
 
 

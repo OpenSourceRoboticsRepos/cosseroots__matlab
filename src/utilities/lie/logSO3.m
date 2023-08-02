@@ -1,16 +1,29 @@
 function w = logSO3(R, stol)
-%% LOGSO3
+%% LOGSO3Logarithmic mapping SO(3) -> so(3)
+%
+% W = LOGSO3(R) calculates the logarithmic map of R in SO(3) to W in so(3).
+%
+% LOGSO3(R, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   R                       Description of argument R
+%   R                       3x3xN array of rotation matrices in SO(3).
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   W                       Description of argument W
+%   W                       3xN array of angular vectors in so(3).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   EXPSO3
 
 
 

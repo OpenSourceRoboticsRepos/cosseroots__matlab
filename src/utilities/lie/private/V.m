@@ -1,18 +1,29 @@
 function Vw = V(w, stol)
-%% V
+%% V Calculate matrix V used in EXPSE3
 %
-% VW = V(W) calculates the 3x3 matrix V.
+% VW = V(W) calculates the matrix VW of W in so(3) used in EXPSE3.
+%
+% V(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
 %   W                       3xN array of angular vectors in so(3).
 %
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
+%
 % Outputs:
 %
-%   W                       3x3xN array of se(3) -> SE(3) rotation matrix V.
+%   VW                      6x6xN matrix V(w).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   EXPSE3
 
 
 

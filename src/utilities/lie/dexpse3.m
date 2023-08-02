@@ -1,17 +1,32 @@
 function DT = dexpse3(wu, stol)
-%% DEXPSE3
+%% DEXPSE3 Calculate derivative of exponential mapping se(3) -> SE(3)
+%
+% DT = DEXPSE3(WU) calculates the derivative of the exponential mapping of WU in
+% se(3) to DT in SE(3).
+%
+% DEXPSE3(WU, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   UW                      6xN vector in se(3) composed of [ U ; W ] where U is
-%                           the linear component and W the angular component.
+%   WU                      6xN vector in se(3) composed of [ W ; U ] where W is
+%                           the angular component and U is the linear component.
+%
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   DT                      Description of argument DT
+%   DT                      6x6xN Jacobian of EXPSE3(WU) with respect to
+%                           generators of WU in SE(3).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   DLOGSE3 EXPSE3
 
 
 

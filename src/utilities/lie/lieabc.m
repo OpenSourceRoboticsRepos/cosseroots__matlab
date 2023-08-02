@@ -1,23 +1,32 @@
 function [a, b, c] = lieabc(w, stol)
-%% LIEABC
+%% LIEABC Calculate common coefficients of Lie algebra mappings
 %
-% [A, B, C] = LIEABC(W)
+% [A, B, C] = LIEABC(W) calculates coefficients A, B, and C given the array W in
+% so(3) with the formulas:
+%   X = || W ||
+%   A =       SIN(X)   / X
+%   B = ( 1 - COS(X) ) / X^2
+%   C = ( 1 - A      ) / X^2
 %
-% LIEABC(W, STOL)
+% LIEABC(W, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
-%   W                       Description of argument W
+%   W                       3xN array of angular vectors in so(3).
 %
-%   STOL                    Description of argument STOL
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of W with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
 %
 % Outputs:
 %
-%   A                       Description of argument A
+%   A                       1xN array of SIN(X) / X.
 % 
-%   B                       Description of argument B
+%   B                       1xN array of (1 - COS(X)) / X^2.
 % 
-%   C                       Description of argument C
+%   C                       1xN array of (1 - A) / X^2.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>

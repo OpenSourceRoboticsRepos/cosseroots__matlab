@@ -1,18 +1,32 @@
 function Dw = dlogSO3(R, stol)
-%% DLOGSO3
+%% DLOGSO3 Derivative of logarithm mapping SO(3) -> so(3)
 %
-% DLOGSO3(R) = INV(DEXPSO3(LOGSO3(R)))
+% DW = DLOGSO3(R) calculates the derivative of the logarithm mapping of R in
+% SO(3) to DW in so(3). Due to the properties of the Lie algebra used, this
+% function internally calculates INV(DEXPSO3(LOGSO3(R))).
+%
+% DLOGSO3(R, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
 %   R                       Description of argument R
 %
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
+%
 % Outputs:
 %
-%   DW                      Description of argument DW
+%   DW                      3x3xN array of derivatives of LOGSO3(R) with respect
+%                           to the generators of R in SO(3)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   DEXPSO3 LOGSO3
 
 
 

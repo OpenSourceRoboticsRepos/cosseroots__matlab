@@ -1,19 +1,33 @@
 function Dwu = dlogSE3(T, stol)
-%% DLOGSE3
+%% DLOGSE3 Derivative of logarithm mapping SE(3) -> se(3)
 %
-% DWU = DLOGSE3(T)
+% DWU = DLOGSE3(T) calculates the derivative of the logarithm mapping of T in
+% SE(3) to DWU in se(3). Due to the properties of the Lie algebra used, this
+% function internally calculates INV(DEXPSE3(LOGSE3(T))).
+%
+% DLOGSE3(T, STOL) use singularity tolerance STOL when calculating angular
+% components indicating a zero rotation. For any column of W with ||W|^2 < STOL,
+% a Taylor series approximation of the relevant terms is used.
 %
 % Inputs:
 %
 %   T                       4x4xN array of homogeneous transformation matrices
 %                           in SE(3).
 %
+%   STOL                    Scalar value for singularity tolerance. All columns
+%                           of WU with || W ||^2 < STOL are assumed a vanishing
+%                           rotation.
+%
 % Outputs:
 %
-%   DWU                     6xN array of derivatives of LOGSE3(T).
+%   DWU                     6xN array of derivatives of LOGSE3(T) wrt the
+%                           generators of T in SE(3)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
+%
+% See also:
+%   DEXPSE3 LOGSE3 EXPSE3
 
 
 
