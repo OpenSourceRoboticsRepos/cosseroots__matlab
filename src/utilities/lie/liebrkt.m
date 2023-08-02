@@ -35,7 +35,6 @@ adb = ad(b);
 l = ad2y(pagemult(ada, adb) - pagemult(adb, ada));
 
 
-
 end
 
 %------------- END OF CODE --------------

@@ -1,28 +1,16 @@
-function T = expse3(V, stol)%#codegen
-%% EXPSE3 exponential mapping of a vector on se(3)
+function T = expse3(wu, stol)
+%% EXPSE3
 %
-% T = EXPSE3(V) calculates the exponential mapping of vector V in se(3)
-%
-% T = EXPSE3(V STOL) uses singularity tolerance STOL to determine values of
-% vector V being singular i.e., of close-to-zero norm.
+% T = EXPSE3(WU)
 %
 % Inputs:
 %
-%   V                       6xN array of vectors in se(3)
-%
-%   STOL                    Scalar value for singularity tolerance.
-%                           Default: 1e-6
+%   WU                      6xN vector in se(3) composed of [ W ; U ] where W is
+%                           the angular component and U is the linear component.
 %
 % Outputs:
 %
-%   T                       4x4xN array of exponential mappings in SE(3)
-%
-% References:
-%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
-%   https://ethaneade.com/lie.pdf
-%
-% See also:
-%   LOGSE3 EXPSO3 LOGSO3
+%   T                       4x4xN array of transformation matrices in SE(3).
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -31,34 +19,31 @@ function T = expse3(V, stol)%#codegen
 
 %% Parse arguments
 
-% EXPSE3(V)
-% EXPSE3(V, STOL)
+% EXPSE3(WU)
+% EXPSE3(WU, STOL)
 narginchk(1, 2);
 
-% EXPSE3(___)
-% V = EXPSE3(___)
+% T = EXPSE3(___)
 nargoutchk(0, 1);
 
-% EXPSE3(V)
-if nargin < 2
-  stol = [];
+% EXPSE3(W)
+if nargin < 2 || isempty(stol)
+  stol = 1e-8;
 end
 
 
 
 %% Algorithm
 
-% Count vectors
-nv = size(V, 2);
+nwu = size(wu, 2);
 
-% Split entries into angular and linear parts
-[v, d] = twist2cart(V);
+w = wu(1:3,:);
+u = wu(4:6,:);
 
-% Build matrices
-T = zeros(4, 4, nv);
-T(1:3,1:3,:) = expso3(v);
-T(1:3,4,:)   = pagemult(VSO3(v, stol), permute(d, [1, 3, 2]));
-T(4,4,:)     = ones(1, 1, nv);
+T = repmat(eye(4, 4), 1, 1, nwu);
+T(1:3,1:3,:) = expso3(w, stol);
+T(1:3,4,:)   = pagemult(V(w, stol), permute(u, [1, 3, 2]));
+T(4,4,:,:)   = ones(1, 1, nwu);
 
 
 end
@@ -66,4 +51,4 @@ end
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
-% will be acknowledged in the "Changelog" section of the header.
+% will be acknowledged.

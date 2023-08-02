@@ -1,28 +1,18 @@
-function y = logSE3(T, stol)%#codegen
+function wu = logSE3(T, stol)
 %% LOGSE3
 %
-% LOGSE3(T)
-%
-% LOGSE3(T, STOL)
+% WU = LOGSE3(T)
 %
 % Inputs:
 %
-%   T                       4x4xN array of homogeneous transformation matrices.
+% Outputs:
 %
-%   STOL                    Scalar value for singularity tolerance.
-%                           Default: 1e-6
+%   T                       4x4xN array of transformation matrices in SE(3).
 %
 % Outputs:
 %
-%   M                       6xN array of logarithm on SE(3) associated with R
-%                           and P.
-%
-% References:
-%   Eathen Eade 2017 - Lie Groups for 2D and 3D Transformations.
-%   https://ethaneade.com/lie.pdf
-%
-% See also:
-%   EXPSE3 EXPSO3 LOGSO3
+%   WU                      6xN vector in se(3) composed of [ W ; U ] where W is
+%                           the angular component and U is the linear component.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -36,31 +26,24 @@ function y = logSE3(T, stol)%#codegen
 narginchk(1, 2);
 
 % LOGSE3(___)
-% V = LOGSE3(___)
+% WU = LOGSE3(___)
 nargoutchk(0, 1);
 
 % LOGSE3(T)
 if nargin < 2 || isempty(stol)
-  stol = [];
+  stol = 1e-8;
 end
 
 
 
 %% Algorithm
 
-% Count number of vectors
-nv = size(T, 3);
+R = T(1:3,1:3,:);
+t = T(1:3,4,:);
 
-% Split transformation matrices into their rotation and translation parts
-[R, p] = tform2cart(T);
+w = logSO3(R, stol);
 
-% Pre-calculate logarithm of rotation matrix
-t = logSO3(R, stol);
-
-% Build output
-y = zeros(6, nv);
-y(1:3,:) = t;
-y(4:6,:) = pagemult(VinvSO3(t) , permute(p, [1, 3, 2]));
+wu = cat(1, w, permute(pagemult(Vinv(w, stol), t), [1, 3, 2]));
 
 
 end
@@ -68,4 +51,4 @@ end
 %------------- END OF CODE --------------
 % Please send suggestions for improvement of this file to the original author as
 % can be found in the header. Your contribution towards improving this function
-% will be acknowledged in the "Changelog" section of the header.
+% will be acknowledged.
