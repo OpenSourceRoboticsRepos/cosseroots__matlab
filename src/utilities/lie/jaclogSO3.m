@@ -31,7 +31,7 @@ narginchk(1, 2);
 nargoutchk(0, 1);
 
 % JACLOGSO3(T)
-if nargin < 2 || isempty(stol)
+if nargin < 2
   stol = [];
 end
 
@@ -39,21 +39,9 @@ end
 
 %% Algorithm
 
-% Count number of rotation matrices
-nr = size(R, 3);
+warning('COSSEROOTS:DeprecationWarning', 'Call to deprecated function `%s`. Use %s` instead.', funcname(), 'dlogSO3(R, stol)');
 
-% Calculate logSO3 of rotation matrix and its norms
-theta  = logSO3(R, stol);
-thetan = vecnorm(theta, 2, 1);
-
-% Pre-calculate some multiple times used entries
-e   = repmat(theta ./ repmat(thetan, 3, 1, 1), 1, 1, nr);
-ete = permute(e, [1, 3, 2]) .* permute(e, [3, 1, 2]);
-
-% Build Jacobian of logSO3 in vectorized form
-jy = ete + ...
-    + repmat(thetan ./ repmat(2, 1, nr) ./ tan(thetan ./ 2), 3, 1, nr) .* ( repmat(eye(3, 3), 1, 1, nr) - ete ) + ...
-    - vec2skew(theta) ./ repmat(2, 3, 3, nr);
+jy = dlogSO3(R, stol);
 
 
 end

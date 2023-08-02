@@ -34,7 +34,7 @@ narginchk(1, 2);
 nargoutchk(0, 1);
 
 % JACLOGSE3(T)
-if nargin < 1 || isempty(stol)
+if nargin < 1
   stol = [];
 end
 
@@ -42,16 +42,9 @@ end
 
 %% Algorithm
 
-% Count number of poses
-nt = size(T, 3);
+warning('COSSEROOTS:DeprecationWarning', 'Call to deprecated function `%s`. Use %s` instead.', funcname(), 'dlogSE3(T, stol)');
 
-% Extract rotation matrix
-R = tform2rotm(T);
-
-% And build Jacobian of logSE3(T)
-jy = zeros(6, 6, nt);
-jy(1:3,1:3,:) = pageinv(jaclogSO3(R));
-jy(4:6,4:6,:) = R;
+jy = dlogSE3(T, stol);
 
 
 end
