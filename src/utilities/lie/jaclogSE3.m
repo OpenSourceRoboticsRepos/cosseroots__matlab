@@ -34,7 +34,7 @@ narginchk(1, 2);
 nargoutchk(0, 1);
 
 % JACLOGSE3(T)
-if nargin < 1
+if nargin < 2
   stol = [];
 end
 

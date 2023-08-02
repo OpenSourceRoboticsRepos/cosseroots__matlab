@@ -32,7 +32,7 @@ narginchk(1, 2);
 nargoutchk(0, 1);
 
 % JACEXPSO3(W)
-if nargin < 2 || isempty(stol)
+if nargin < 2
   stol = [];
 end
 
