@@ -23,7 +23,7 @@ function p = trvecones(n)%#codegen
 
 % TRVECONES()
 % TRVECONES(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % TRVECONES(___)
 % R = TRVECONES(___)

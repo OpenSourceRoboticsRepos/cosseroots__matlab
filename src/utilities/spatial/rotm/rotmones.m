@@ -22,7 +22,7 @@ function R = rotmones(n)%#codegen
 
 % ROTMONES()
 % ROTMONES(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % ROTMONES(___)
 % R = ROTMONES(___)

@@ -23,7 +23,7 @@ function T = tformones(n)%#codegen
 
 % TFORMONES()
 % TFORMONES(N)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % TFORMONES(___)
 % R = TFORMONES(___)
