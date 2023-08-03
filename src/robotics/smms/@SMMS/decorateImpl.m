@@ -18,6 +18,7 @@ nargoutchk(0, 0);
 
 %% Algorithm
 
+viz.style.smms(ax);
 
 
 end
