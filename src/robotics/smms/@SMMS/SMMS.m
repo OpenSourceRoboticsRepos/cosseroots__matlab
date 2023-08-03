@@ -207,8 +207,12 @@ classdef ( Abstract ) SMMS < smms.internal.Base ...
   %% SEALED METHODS
   methods ( Sealed )
     
-    disableGravity(obj)
+    obj = disableGravity(obj)
       %% DISABLEGRAVITY
+    
+    
+    obj = enableGravity(obj, g)
+      %% ENABLEGRAVITY
     
     
     T = transformBetween(obj, conf, bodyName1, bodyName2)
