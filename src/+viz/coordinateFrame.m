@@ -45,6 +45,10 @@ nargoutchk(0, 1);
 % Split axes object from list of arguments
 [ax, args, nargs] = axescheck(varargin{:});
 
+% Default input arguments
+R = [];
+p = [];
+
 % COORDINATEFRAME(R, ...)
 if nargs > 0
   [R, args, nargs] = deal(args{1}, args(2:end), nargs - 1);
@@ -54,7 +58,7 @@ if isempty(R)
 end
 
 % COORDINATEFRAME(R, P, ...)
-if numel(args) > 1
+if nargs > 0
   [p, args, nargs] = deal(args{1}, args(2:end), nargs - 1);
 end
 if isempty(p)
