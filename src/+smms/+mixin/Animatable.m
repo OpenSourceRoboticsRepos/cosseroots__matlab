@@ -62,7 +62,9 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       
       % Draw the graphics object
       hh = draw(obj, pax, rargs{:,it});
-      decorate(obj, cax);
+      if ~oldhold
+        decorate(obj, cax);
+      end
       
       % Set parent of graphics object to be the axes object
       set(hh, 'Parent', pax);
