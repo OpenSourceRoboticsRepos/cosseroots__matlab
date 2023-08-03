@@ -1,11 +1,18 @@
-function disableGravity(obj)%#codegen
+function obj = disableGravity(obj)%#codegen
 %% DISABLEGRAVITY Set gravity equal zero on an SMMS
 %
-% DISABLEGRAVITY(OBJ) sets gravity vector to all zeros
+% DISABLEGRAVITY(OBJ) sets gravity vector to all zeros.
+%
+% OBJ = DISABLEGRAVITY(OBJ) returns the robot object OBJ to allow for method
+% chaining.
 %
 % Inputs:
 %
 %   OBJ                     SMMS object
+%
+% Outputs:
+%
+%   OBJ                     SMMS object for method chaining.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -18,6 +25,7 @@ function disableGravity(obj)%#codegen
 narginchk(1, 1);
 
 % DISABLEGRAVITY(___)
+% OBJ = DISABLEGRAVITY(___)
 nargoutchk(0, 1);
 
 
