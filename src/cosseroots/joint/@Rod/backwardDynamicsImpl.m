@@ -125,14 +125,14 @@ e_(1:6,:)    = transpose(lambda_);
 F0 = -e_(1:6,end);
 
 
-% Generalized Internal Actuation
+% Internal actuation
 Qa_0 = zeros(nq, 1);
 
 [A, b]      = odeQa(obj, snodes, k_, d_, e_, p_);
 [~, Qa_]    = odespec({ A , b }, sspan, Qa_0, specopts);
 e_(7:end,:) = transpose(Qa_);
 
-% Internal actuation forces
+% Proximal internal actuation
 Qa = -e_(7:end,end) + ...
                     + obj.GeneralizedDampingMatrix   * qdot + ...
                     + obj.GeneralizedStiffnessMatrix * q ; ...
