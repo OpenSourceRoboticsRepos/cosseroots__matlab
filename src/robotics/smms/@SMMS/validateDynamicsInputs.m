@@ -62,7 +62,7 @@ in3 = zeros(nv, 1);
 in4 = zeros(6, nb);
 
 % VALIDATEDYNAMICSINPUTS(___, Q)
-if nargs > 0
+if nargs > 0 && ~isempty(varargin{1})
   in1 = double(varargin{1});
 end
 
