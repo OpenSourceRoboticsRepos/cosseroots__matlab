@@ -547,7 +547,6 @@ classdef SimulationEngine < matlab.System ...
       
       s = saveObjectImpl@matlab.System(obj);
       
-      s.CurrentIndex    = obj.CurrentIndex;
       s.MaxTimeStep     = obj.MaxTimeStep;
       s.CurrentIndex    = matlab.System.saveObject(obj.CurrentIndex);
       s.SolverStop      = obj.SolverStop;
@@ -564,13 +563,24 @@ classdef SimulationEngine < matlab.System ...
       
       
       if wasInUse
-        obj.CurrentIndex    = s.CurrentIndex;
-        obj.MaxTimeStep     = s.MaxTimeStep;
-        obj.CurrentIndex    = matlab.System.loadObject(s.CurrentIndex);
-        obj.SolverStop      = s.SolverStop;
-        obj.ChunkSize       = s.ChunkSize;
-        obj.ExecutionTimes_ = s.ExecutionTimes_;
-        obj.Statistics_     = s.Statistics_;
+        if isfield(s, 'MaxTimeStep')
+          obj.MaxTimeStep     = s.MaxTimeStep;
+        end
+        if isfield(s, 'CurrentIndex')
+          obj.CurrentIndex    = matlab.System.loadObject(s.CurrentIndex);
+        end
+        if isfield(s, 'SolverStop')
+          obj.SolverStop      = s.SolverStop;
+        end
+        if isfield(s, 'ChunkSize')
+          obj.ChunkSize       = s.ChunkSize;
+        end
+        if isfield(s, 'ExecutionTimes_')
+          obj.ExecutionTimes_ = s.ExecutionTimes_;
+        end
+        if isfield(s, 'Statistics_')
+          obj.Statistics_     = s.Statistics_;
+        end
       end
       
       loadObjectImpl@matlab.System(obj, s, wasInUse);
