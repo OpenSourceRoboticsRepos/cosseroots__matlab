@@ -608,9 +608,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     
     [xq, vxq] = validateInputForwardKinematics(obj, varargin)
+    %%  VALIDATEINPUTFORWARDKINEMATICS
     
     
     [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics(obj, varargin)
+    %% VALIDATEINPUTBACKWARDDYNAMICS
     
   end
   
