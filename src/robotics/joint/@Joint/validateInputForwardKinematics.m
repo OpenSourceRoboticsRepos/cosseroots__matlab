@@ -63,8 +63,17 @@ if nargin < 4 || isempty(qddot)
   qddot = zeros(nv, 1);
 end
 
+% Get number of columns of each variation
+sv = [ size(q, 2) , size(qdot, 2) , size(qddot, 2) ];
+% Find maximum to of the number of columns to pad other values
+nd = max(sv);
+
 % Create output quantity
-xq = { q , qdot , qddot };
+xq = { ...
+  padarray(q    , [ 0 , nd - sv(1) ], 'replicate', 'post') ; ...
+  padarray(qdot , [ 0 , nd - sv(2) ], 'replicate', 'post') ; ...
+  padarray(qddot, [ 0 , nd - sv(3) ], 'replicate', 'post') ; ...
+};
 
 
 
@@ -92,13 +101,12 @@ if nargout > 1
   % Find maximum to of the number of columns to pad other values
   nd = max(sv);
   
-  % Ensure all joint variation arrays have the same number of columns
-      vq = padarray(vq    , [ 0 , nd - sv(1) ], 'replicate', 'post');
-   vqdot = padarray(vqdot , [ 0 , nd - sv(2) ], 'replicate', 'post');
-  vqddot = padarray(vqddot, [ 0 , nd - sv(3) ], 'replicate', 'post');
-  
   % Create output quantity
-  vxq = { vq , vqdot , vqddot };
+  vxq = { ...
+    padarray(vq    , [ 0 , nd - sv(1) ], 'replicate', 'post') ; ...
+    padarray(vqdot , [ 0 , nd - sv(2) ], 'replicate', 'post') ; ...
+    padarray(vqddot, [ 0 , nd - sv(3) ], 'replicate', 'post') ; ...
+  };
 
 end
 

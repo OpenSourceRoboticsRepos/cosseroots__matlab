@@ -140,9 +140,23 @@ if nargin < 8 || isempty(F1)
   F1 = zeros(6, 1);
 end
 
+% Get number of columns of each variation
+sv = [ size(T1, 3) , size(V1, 2) , size(V1dot, 2) , size(F1, 2), size(q, 2) , size(qdot, 2) , size(qddot, 2) ];
+% Find maximum to of the number of columns to pad other values
+nd = max(sv);
+
 % Create output quantities
-x1 = { T1 , V1 , V1dot };
-xq = { q , qdot , qddot };
+x1 = { ...
+  padarray(T1   , [ 0 , 0          , nd - sv(1) ], 'replicate', 'post') ; ...
+  padarray(V1   , [ 0 , nd - sv(2)              ], 'replicate', 'post') ; ...
+  padarray(V1dot, [ 0 , nd - sv(3)              ], 'replicate', 'post') ; ...
+};
+F1 = padarray(F1, [ 0 , nd - sv(4) ], 'replicate', 'post');
+xq = { ...
+  padarray(q    , [ 0 , nd - sv(5) ], 'replicate', 'post') ; ...
+  padarray(qdot , [ 0 , nd - sv(6) ], 'replicate', 'post') ; ...
+  padarray(qddot, [ 0 , nd - sv(7) ], 'replicate', 'post') ; ...
+};
 
 
 
@@ -185,22 +199,23 @@ if nargout > 3
   end
   
   % Get number of columns of each variation
-  sv = [ size(vT1, 2) , size(vV1, 2) , size(vV1dot, 2) , size(vq, 2) , size(vqdot, 2) , size(vqddot, 2) , size(vF1, 2) ];
+  sv = [ size(vT1, 2) , size(vV1, 2) , size(vV1dot, 2) , size(vF1, 2) , size(vq, 2) , size(vqdot, 2) , size(vqddot, 2)];
   % Find maximum to of the number of columns to pad other values
   nd = max(sv);
   
-  % Ensure all variation arrays have the same number of columns
-     vT1 = padarray(vT1   , [ 0 , nd - sv(1) ], 'replicate', 'post');
-     vV1 = padarray(vV1   , [ 0 , nd - sv(2) ], 'replicate', 'post');
-  vV1dot = padarray(vV1dot, [ 0 , nd - sv(2) ], 'replicate', 'post');
-      vq = padarray(vq    , [ 0 , nd - sv(4) ], 'replicate', 'post');
-   vqdot = padarray(vqdot , [ 0 , nd - sv(5) ], 'replicate', 'post');
-  vqddot = padarray(vqddot, [ 0 , nd - sv(6) ], 'replicate', 'post');
-     vF1 = padarray(vF1   , [ 0 , nd - sv(7) ], 'replicate', 'post');
-  
   % Create output quantity
-  vx1 = { vT1 , vV1 , vV1dot };
-  vxq = { vq , vqdot , vqddot };
+  vx1 = { ...
+    padarray(vT1    , [ 0 , nd - sv(1) ], 'replicate', 'post') ; ...
+    padarray(vV1    , [ 0 , nd - sv(2) ], 'replicate', 'post') ; ...
+    padarray(vV1dot , [ 0 , nd - sv(3) ], 'replicate', 'post') ; ...
+  };
+  vF1 = padarray(vF1, [ 0 , nd - sv(4) ], 'replicate', 'post');
+
+  vxq = { ...
+    padarray(vq     , [ 0 , nd - sv(5) ], 'replicate', 'post') ; ...
+    padarray(vqdot  , [ 0 , nd - sv(6) ], 'replicate', 'post') ; ...
+    padarray(vqddot , [ 0 , nd - sv(7) ], 'replicate', 'post') ; ...
+  };
   
 end
 
