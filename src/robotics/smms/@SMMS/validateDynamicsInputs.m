@@ -1,29 +1,38 @@
 function [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin)%#codegen
 %% VALIDATEDYNAMICSINPUTS
-% 
-% [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(OBJ)
-% 
-% VALIDATEDYNAMICSINPUTS(OBJ, Q)
-% 
-% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT)
-% 
-% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU)
-% 
-% VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU, FEXT)
+%
+% [Q, QDOT, QDDOT_TAU, FEXT] = VALIDATEDYNAMICSINPUTS(OBJ, Q, QDOT, QDDOT_TAU,
+% FEXT) validates the size of all inputs and matches them to each other. All
+% input arguments are optional and, if not given, will assume sane defaults of
+% the same number of columns as the widest input.
 %
 % Inputs:
 %
 %   OBJ                     SMMS object.
 %
+%   Q                       PxN array of generalized joint positions.
+%
+%   QDOT                    VxN array of generalized joint velocities.
+%
+%   QDDOT_TAU               VxN array of generalized joint accelerations or VxN
+%                           array of generalized joint acuations, depending on
+%                           use of the inputs.
+% 
+%   OUT4                    6xBxN array of external forces on each body.
+%
 % Outputs:
 %
-%   OUT1                    Description of argument OUT1
+%   OUT1                    PxN array of generalized joint positions. Defaults
+%                           to `CONFIGURATIONHOME(OBJ)`.
 % 
-%   OUT2                    Description of argument OUT2
+%   OUT2                    VxN array of generalized joint velocities. Defaults
+%                           to `ZEROS(V, 1)`
 % 
-%   OUT3                    Description of argument OUT3
+%   OUT3                    VxN array of generalized joint accelerations or VxN
+%                           array of generalized actuations, depending on use of
+%                           the inputs.
 % 
-%   OUT4                    Description of argument OUT4
+%   OUT4                    6xBxN array of external forces on each body.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>

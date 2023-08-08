@@ -1,29 +1,41 @@
 function [out1, out2, out3, out4] = validateTangentDynamicsInputs(obj, varargin)
 %% VALIDATETANGENTDYNAMICSINPUTS
 %
-% [VQ, VQDOT, VQDDOT_VTAU, VFEXT] = VALIDATETANGENTDYNAMICSINPUTS(OBJ)
-% 
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ)
-% 
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT)
-% 
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_TAU)
-% 
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_TAU, VFEXT)
+% [VQ, VQDOT, VQDDOT_VTAU, VFEXT] = VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ,
+% VQDOT, VQDDOT_VTAU, VFEXT) validates the size of all inputs and matches them
+% to each other. All input arguments are optional and, if not given, will assume
+% sane defaults of the same number of columns as the widest input.
 %
 % Inputs:
 %
 %   OBJ                     SMMS object.
 %
+%   VQ                      PxD array of variation of generalized position
+%                           coordinates.
+%
+%   VQDOT                   VxD array of variation of generalized velocities.
+%
+%   VQDDOT_VTAU             VxD array of variation of generalized accelerations
+%                           or VxD array of variation of generalized acuation,
+%                           depending on use of the inputs.
+% 
+%   OUT4                    6xD array of variation of external forces.
+%
 % Outputs:
 %
-%   OUT1                    Description of argument OUT1
+%   OUT1                    PxD array of variation of generalized position
+%                           coordinates. Column J presents variation with
+%                           respect to the J-th generalized position coordinate.
+%                           Defaults to `ZEROS(P, 1)`.
 % 
-%   OUT2                    Description of argument OUT2
+%   OUT2                    VxD array of variation of generalized velocities.
+%                           Defaults to `ZEROS(V, 1)`
 % 
-%   OUT3                    Description of argument OUT3
+%   OUT3                    VxD array of variation of generalized accelerations
+%                           or VxD array of variation of generalized actuation,
+%                           depending on use of the inputs.
 % 
-%   OUT4                    Description of argument OUT4
+%   OUT4                    6xD array of variation of external forces.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -35,8 +47,8 @@ function [out1, out2, out3, out4] = validateTangentDynamicsInputs(obj, varargin)
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ)
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ)
 % VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT)
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_TAU)
-% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_TAU, VFEXT)
+% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_VTAU)
+% VALIDATETANGENTDYNAMICSINPUTS(OBJ, VQ, VQDOT, VQDDOT_VTAU, VFEXT)
 narginchk(1, 5);
 
 % [VQ, VQDOT, VQDDOT_VTAU] = VALIDATETANGENTDYNAMICSINPUTS(___)
