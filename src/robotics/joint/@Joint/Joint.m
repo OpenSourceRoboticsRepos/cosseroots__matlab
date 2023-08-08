@@ -614,6 +614,14 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     [x1, xq, F1, vx1, vxq, vF1] = validateInputBackwardDynamics(obj, varargin)
     %% VALIDATEINPUTBACKWARDDYNAMICS
     
+    
+    [out1, out2, out3, out4] = validateDynamicsInputs(obj, varargin);
+    %% VALIDATEDYNAMICSINPUTS
+    
+    
+    [out1, out2, out3, out4] = validateTangentDynamicsInputs(obj, varargin);
+    %% VALIDATETANGENTDYNAMICSINPUTS
+    
   end
   
   
