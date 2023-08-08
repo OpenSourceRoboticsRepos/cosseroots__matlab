@@ -539,6 +539,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
       %% REDRAWIMPL
       
       
+      
       % Simply update the transformation of the joint's right side
       set(findobj(h, 'Tag', 'Right side'), 'Matrix', tform(obj, q));
       
@@ -550,6 +551,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     function hp = drawDeformation(obj, ax, q, varargin)
       %% DRAWDEFORMATION
+      
       
       
       hp = drawDeformationImpl(obj, ax, q, varargin{:});
@@ -587,6 +589,7 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     
     function hp = drawDeformationImpl(obj, ax, q, varargin)
       %% DRAWDEFORMATIONIMPL
+      
       
       
       hp = hggroup( ...
