@@ -48,7 +48,8 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
         tframe = tdelta;
       end
       tanim = unique([t(1):tframe:t(end), t(end)]);
-      [~, indT] = min(abs(t(:) - tanim));
+      [row, col] = find( 0 <= ( t(:) - tanim ));
+      indT = accumarray(col, row, [], @min);
       nframes = numel(indT);
 
       % Initialize animation variables
