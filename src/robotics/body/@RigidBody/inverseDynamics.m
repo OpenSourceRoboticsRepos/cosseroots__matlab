@@ -1,23 +1,23 @@
-function tau = inverseDynamics(obj, g, eta, etadot, fext)%#codegen
+function tau = inverseDynamics(obj, T, eta, etadot, fext)%#codegen
 %% INVERSEDYNAMICS Calculate inverse dynamics of a rigid body
 %
-% TAU = INVERSEDYNAMICS(OBJ, G) calculates the actuation forces TAU needed to
-% generate the rigid body's generalized positions G.
+% TAU = INVERSEDYNAMICS(OBJ, T) calculates the actuation forces TAU needed to
+% generate the rigid body's pose T.
 %
-% TAU = INVERSEDYNAMICS(OBJ, G, ETA) includes generalized twists ETA in the
+% TAU = INVERSEDYNAMICS(OBJ, T, ETA) includes generalized twists ETA in the
 % calculation.
 %
-% TAU = INVERSEDYNAMICS(OBJ, G, ETA, ETADOT) includes generalized body twist
+% TAU = INVERSEDYNAMICS(OBJ, T, ETA, ETADOT) includes generalized body twist
 % velocities ETADOT in the calculation.
 %
-% TAU = INVERSEDYNAMICS(OBJ, G, ETA, ETADOT, FEXT) considers external force FEXT
+% TAU = INVERSEDYNAMICS(OBJ, T, ETA, ETADOT, FEXT) considers external force FEXT
 % in base coordinates in the calculation.
 %
 % Inputs:
 %
 %   OBJ                     Rigid body object.
 % 
-%   G                       7xN array of body positions.
+%   T                       4x4xN array of body poses.
 % 
 %   ETA                     6xN array of body twists.
 % 
@@ -28,7 +28,7 @@ function tau = inverseDynamics(obj, g, eta, etadot, fext)%#codegen
 % Outputs:
 %
 %   TAU                     6xN array of generalized actuation forces to attain
-%                           G, ETA, ETADOT under FEXT.
+%                           T, ETA, ETADOT under FEXT.
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -37,10 +37,10 @@ function tau = inverseDynamics(obj, g, eta, etadot, fext)%#codegen
 
 %% Parse arguments
 
-% INVERSEDYNAMICS(OBJ, G)
-% INVERSEDYNAMICS(OBJ, G, ETA)
-% INVERSEDYNAMICS(OBJ, G, ETA, ETADOT)
-% INVERSEDYNAMICS(OBJ, G, ETA, ETADOT, FEXT)
+% INVERSEDYNAMICS(OBJ, T)
+% INVERSEDYNAMICS(OBJ, T, ETA)
+% INVERSEDYNAMICS(OBJ, T, ETA, ETADOT)
+% INVERSEDYNAMICS(OBJ, T, ETA, ETADOT, FEXT)
 narginchk(2, 5);
 
 % INVERSEDYNAMICS(___)
@@ -48,19 +48,19 @@ narginchk(2, 5);
 nargoutchk(0, 1);
 
 % Number of samples
-ns = size(g, 2);
+ns = size(T, 3);
 
-% INVERSEDYNAMICS(OBJ, G)
+% INVERSEDYNAMICS(OBJ, T)
 if nargin < 3 || isempty(eta)
   eta = twistzeros(ns);
 end
 
-% INVERSEDYNAMICS(OBJ, G, ETA)
+% INVERSEDYNAMICS(OBJ, T, ETA)
 if nargin < 4 || isempty(etadot)
   etadot = twistzeros(ns);
 end
 
-% INVERSEDYNAMICS(OBJ, G, ETA, ETADOT)
+% INVERSEDYNAMICS(OBJ, T, ETA, ETADOT)
 if nargin < 5 || isempty(fext)
   fext = zeros(6, ns);
 end
@@ -73,7 +73,7 @@ end
 M = obj.SpatialInertiaMatrix;
 
 % Project external forces from base coordinates to body coordinates
-Fext = permute(pagemult(permute(Ad(g), [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
+Fext = permute(pagemult(permute(Ad(T), [2, 1, 3]), permute(fext, [1, 3, 2])), [1, 3, 2]);
 
 % Needed actuation
 tau = M * etadot + ...
