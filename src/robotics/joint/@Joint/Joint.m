@@ -211,7 +211,11 @@ classdef ( Abstract , Hidden ) Joint < smms.internal.Base ...
     function [T, eta, etadot] = forwardKinematics(obj, varargin)
       %% FORWARDKINEMATICS
       %
-      % FORWARDKINEMATICS(JOINT, XQ)
+      % FORWARDKINEMATICS(JOINT, Q)
+      %
+      % FORWARDKINEMATICS(JOINT, Q, QDOT)
+      %
+      % FORWARDKINEMATICS(JOINT, Q, QDOT, QDDOT)
       %
       % Inputs:
       % 
