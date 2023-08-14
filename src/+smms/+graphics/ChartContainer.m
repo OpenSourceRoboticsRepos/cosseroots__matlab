@@ -10,7 +10,7 @@ classdef ChartContainer < handle ...
     % Child objects as drawn by the chart container. This can be an array of
     % axes, a TiledChartLayout, another ChartContainer, or an array of graphics
     % objects
-    Children (:,1) = []
+    Children (:, 1) = []
     
   end
   
