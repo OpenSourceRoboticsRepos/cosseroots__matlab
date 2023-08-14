@@ -60,6 +60,14 @@ sspan = [ 0.0 , 1.0 ];
 snodes = obj.SpectralNodes;
 if isempty(sout)
   sout = snodes;
+
+% If the out path is given in decreasing order, we will change the direction of
+% integration from positive to negative
+elseif all(sign(sout) <= 0) % numel(sout) > 1 && all(diff(sout) < 0)
+  sout   = abs(sout);
+  sspan  = flip(sspan);
+  snodes = flip(snodes);
+  
 end
 
 % Evaluate strains
