@@ -1,5 +1,13 @@
 classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
   %% JOINTVELOCITYCHARTCONTAINER
+  %
+  % JOINTVELOCITYCHARTCONTAINER(T, QDOT)
+  %
+  % Inputs:
+  %
+  %   T                       Nx1 array of time values.
+  %
+  %   QDOT                    NxV array of joint velocity values over time.
   
   
   

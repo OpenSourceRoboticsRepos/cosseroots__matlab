@@ -1,5 +1,13 @@
 classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
   %% JOINTPOSITIONCHARTCONTAINER
+  %
+  % JOINTPOSITIONCHARTCONTAINER(T, Q)
+  %
+  % Inputs:
+  %
+  %   T                       Nx1 array of time values.
+  %
+  %   Q                       NxV array of joint position values over time.
   
   
   

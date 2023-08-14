@@ -1,5 +1,11 @@
 classdef TimeseriesChartContainer < smms.graphics.ChartContainer
   %% TIMESERIESCHARTCONTAINER
+  %
+  % TIMESERIESCHARTCONTAINER(T)
+  %
+  % Inputs:
+  % 
+  %   T                       Nx1 array of time coordinates.
   
   
   

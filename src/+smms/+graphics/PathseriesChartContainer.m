@@ -1,5 +1,11 @@
 classdef PathseriesChartContainer < smms.graphics.ChartContainer
   %% PATHSERIESCHARTCONTAINER
+  %
+  % PATHSERIESCHARTCONTAINER(X)
+  %
+  % Inputs:
+  % 
+  %   X                       Nx1 array of path coordinates.
   
   
   

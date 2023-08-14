@@ -1,5 +1,15 @@
 classdef JointStateChartContainer < smms.graphics.TimeseriesChartContainer
   %% JOINTSTATECHARTCONTAINER
+  %
+  % JOINTACTUATIONCHARTCONTAINER(T, Q, QDOT)
+  %
+  % Inputs:
+  %
+  %   T                       Nx1 array of time values.
+  %
+  %   Q                       NxV array of joint position values over time.
+  %
+  %   QDOT                    NxV array of joint velocity values over time.
   
   
   
