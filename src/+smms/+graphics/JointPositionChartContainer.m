@@ -1,0 +1,100 @@
+classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
+  %% JOINTPOSITIONCHARTCONTAINER
+  
+  
+  
+  %% PUBLIC PROPERTIES
+  properties
+    
+    Q (:, :) double
+    
+  end
+  
+  
+  
+  %% DEPENDENT READ-ONLY PROPERTIES
+  properties ( Dependent , SetAccess = protected )
+    
+    % Number of generalized coordinates
+    NumQ (1, 1) double
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.NumQ(obj)
+      %% GET.NUMQ
+      
+      
+      
+      v = size(obj.Q, 2);
+      
+    end
+    
+  end
+  
+  
+  
+  %% CONCRETE GRAPHICS METHODS
+  methods ( Access = protected )
+    
+    function setupImpl(obj)
+      %% SETUPIMPL
+      
+      
+      
+      setupImpl@smms.graphics.TimeseriesChartContainer(obj);
+      
+      % Need to know how much Q to plot
+      nq = obj.NumQ;
+      
+      % Initialize children
+      obj.Children = gobjects(nq, 1);
+      
+      % Get axes object
+      ax = getAxes(obj);
+      
+      oldhold = ishold(ax);
+      if ~oldhold
+        hold(ax, 'on');
+        coHold = onCleanup(@() hold(ax, 'off'));
+      end
+      
+      % Loop over all coordinates to plot
+      for iq = 1:nq
+        obj.Children(iq) = plot ( ...
+            ax ...
+          , obj.Time, obj.Q(:,iq) ...
+          , 'DisplayName' , sprintf('$ { q }_{ %.0f } $', iq) ...
+          , 'LineStyle'   , '-' ...
+          , 'Tag'         , [ 'q' , num2str(iq) ] ...
+        );
+        
+      end
+      
+    end
+    
+    
+    function updateImpl(obj)
+      %% UPDATEIMPL
+      
+      
+      
+      nq = obj.NumQ;
+      for iq = 1:nq
+        set( ...
+            obj.Children(iq) ...
+          , 'XData' , obj.Time ...
+          , 'YData' , obj.Q(:,iq) ...
+        );
+        
+      end
+      
+    end
+    
+  end
+  
+end
