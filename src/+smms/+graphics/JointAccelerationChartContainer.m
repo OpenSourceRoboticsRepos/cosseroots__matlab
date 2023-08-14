@@ -105,6 +105,24 @@ classdef JointAccelerationChartContainer < smms.graphics.TimeseriesChartContaine
       
     end
     
+    
+    function decorateImpl(obj)
+      %% DECORATEIMPL
+      
+      
+      
+      % Parent's decoration
+      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      
+      % Our decoration
+      ax = getAxes(obj);
+      ax.Title.String      = 'Joint accelerations';
+      ax.Title.Interpreter = 'latex';
+      ax.Title.FontSize    = 14;
+      ax.YLabel.String     = '$ \ddot{ q }_{ i } / \mathrm{ s }^{ -2 } $';
+      
+    end
+    
   end
   
 end
