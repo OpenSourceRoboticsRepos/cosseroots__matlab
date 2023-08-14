@@ -21,6 +21,10 @@ classdef ChartContainer < handle
     % Parent graphics object of this chart container
     Parent
     
+    % Current axes to plot into. Needed so that subclasses can call parent's
+    % method and won't override the axes
+    Axes
+    
   end
   
   
@@ -56,30 +60,22 @@ classdef ChartContainer < handle
       nin = 2 * np;
       narginchk(nin, Inf);
       
-      % With more than NIN arguments, let's look at the first one
-      if nargin > nin
-        % If the first argument isn't a char, then it is a parent graphics
-        % object
-        % GRAPHICS.CHARTCONTAINER(PARENT, Name, Value, ...)
-        if ~ischar(varargin{1})
-          obj.Parent = varargin{1};
-          varargin(1) = [];
-        
-        % GRAPHICS.CHARTCONTAINER(Name, Value, ..., 'Parent', h, ...)
-        else
-          ind = find(strcmpi(varargin(1:2:end), 'parent'), 1, 'first');
-          if ~isempty(ind)
-            narginchk(nin + 2, Inf);
-            obj.Parent = varargin{ind + 1};
-            % Strip from arguments
-            varargin([ind, ind+1]) = [];
-          end
-          
-        end
-        
-      end
+      % Import some of MATLAB's internal functions
+      import matlab.graphics.chart.internal.inputparsingutils.peelFirstArgParent
+      import matlab.graphics.chart.internal.inputparsingutils.getParent
+      import matlab.graphics.chart.internal.inputparsingutils.prepareAxes
       
-      args = varargin;
+      % Check for first argument parent.
+      throwForInvalid = true;
+      supportDoubleAxesHandle = true;
+      [parent, args] = peelFirstArgParent(varargin, throwForInvalid, supportDoubleAxesHandle);
+      % Check for any parent given the currently processed input data
+      [parent, hasParent] = getParent(parent, args, 2);
+      % And find a parent object
+      [parent, ancestorAxes, nextplot] = prepareAxes(parent, hasParent, true);
+      
+      obj.Axes   = parent;
+      obj.Parent = obj.Axes.Parent;
       
       % Loop over the remaining arguments 
       while numel(args) > 1
@@ -160,21 +156,8 @@ classdef ChartContainer < handle
       
       
       
-      if isempty(obj.Parent)
-        obj.Parent = gcf();
-      end
-      
-      switch class(obj.Parent)
-        case 'matlab.ui.Figure'
-          h = axes(obj.Parent);
-          
-        case 'matlab.graphics.layout.TiledChartLayout'
-          h = nexttile(obj.Parent);
-          
-        case 'matlab.graphics.axis.Axes'
-          h = obj.Parent;
-          
-      end
+      % The `PARENT` property is an axes object
+      h = obj.Axes;
       
     end
     
@@ -184,21 +167,14 @@ classdef ChartContainer < handle
       
       
       
-      reseth = false;
-      
-      if isempty(obj.Parent)
-        obj.Parent = gcf();
-        reseth = true;
-      end
-      
       h = findobj(obj.Parent, 'Type', 'TiledLayout');
       
       if isempty(h)
         h = tiledlayout(obj.Parent, 'flow');
         
-      elseif reseth
-        delete(h.Children);
-        
+%       else
+%         delete(h.Children);
+%         
       end
       
     end
