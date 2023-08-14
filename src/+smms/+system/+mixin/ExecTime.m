@@ -6,7 +6,7 @@ classdef ExecTime < matlab.System
   %% PUBLIC NONTUNABLE PROPERTIES
   properties ( Nontunable )
     
-    ExecutionTime (1, 1) double = 5 * 1e-3
+    ExecutionTime (1, 1) double = 10 * 1e-3
     
   end
   
