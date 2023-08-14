@@ -108,6 +108,8 @@ classdef ChartContainer < handle
       
       % Update the drawing
       update(obj);
+      % Decorate drawing
+      decorate(obj);
       
       % And make the associated figure visible
       set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
@@ -128,6 +130,17 @@ classdef ChartContainer < handle
       
     end
     
+    
+    function decorate(obj)
+      %% DECORATE
+      
+      
+      
+      decorateImpl(obj);
+      
+    end
+    
+    
   end
   
   
@@ -145,6 +158,14 @@ classdef ChartContainer < handle
     
     function updateImpl(obj)
       %% UPDATEIMPL
+      
+      
+      
+    end
+    
+    
+    function decorateImpl(obj)
+      %% DECORATEIMPL
       
       
       
