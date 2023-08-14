@@ -65,6 +65,8 @@ classdef JointStateChartContainer < smms.graphics.TimeseriesChartContainer
         , smms.graphics.JointVelocityChartContainer(nexttile(hl), 'Time', obj.Time, 'Qdot', obj.Qdot) ...
       ];
       
+      hl.Tag = 'JointStateChartContainer';
+      
     end
     
     

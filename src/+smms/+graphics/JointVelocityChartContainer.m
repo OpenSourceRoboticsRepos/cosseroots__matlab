@@ -83,6 +83,8 @@ classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
         
       end
       
+      ax.Tag = 'JointVelocityChartContainer';
+      
     end
     
     

@@ -83,6 +83,8 @@ classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
         
       end
       
+      ax.Tag = 'JointPositionChartContainer';
+      
     end
     
     
