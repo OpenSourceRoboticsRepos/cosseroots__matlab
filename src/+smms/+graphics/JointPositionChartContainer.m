@@ -105,6 +105,24 @@ classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
       
     end
     
+    
+    function decorateImpl(obj)
+      %% DECORATEIMPL
+      
+      
+      
+      % Parent's decoration
+      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      
+      % Our decoration
+      ax = getAxes(obj);
+      ax.Title.String      = 'Joint positions';
+      ax.Title.Interpreter = 'latex';
+      ax.Title.FontSize    = 14;
+      ax.YLabel.String     = '$ q_{ i } / \cdot $';
+      
+    end
+    
   end
   
 end
