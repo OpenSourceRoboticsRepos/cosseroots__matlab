@@ -1,4 +1,5 @@
-classdef ChartContainer < handle
+classdef ChartContainer < handle ...
+    & matlab.mixin.Heterogeneous
   %% CHARTCONTAINER
   
   
