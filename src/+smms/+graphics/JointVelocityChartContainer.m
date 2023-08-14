@@ -105,6 +105,24 @@ classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
       
     end
     
+    
+    function decorateImpl(obj)
+      %% DECORATEIMPL
+      
+      
+      
+      % Parent's decoration
+      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      
+      % Our decoration
+      ax = getAxes(obj);
+      ax.Title.String      = 'Joint velocities';
+      ax.Title.Interpreter = 'latex';
+      ax.Title.FontSize    = 14;
+      ax.YLabel.String     = '$ \dot{ q }_{ i } / \mathrm{ s }^{ -1 } $';
+      
+    end
+    
   end
   
 end
