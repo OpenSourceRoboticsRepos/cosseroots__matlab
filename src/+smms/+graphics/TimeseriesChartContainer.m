@@ -26,7 +26,13 @@ classdef TimeseriesChartContainer < smms.graphics.ChartContainer
       
       
       
-      viz.style.timeseries(getAxes(obj));
+      ax = getAxes(obj);
+      
+      viz.style.timeseries(ax);
+      
+      if ~isempty(obj.Time)
+        ax.XAxis.Limits = obj.Time([1,end]);
+      end
       
     end
     
