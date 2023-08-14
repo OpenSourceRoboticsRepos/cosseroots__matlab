@@ -91,10 +91,17 @@ classdef JointStateChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       
+      % Decorate children
       decorate(obj.Children(1));
       decorate(obj.Children(2));
       
+      % Decorate layout
       hl = getLayout(obj);
+      
+      % Title
+      hl.Title.String      = 'Joint state';
+      hl.Title.FontSize    = 14;
+      hl.Title.Interpreter = 'latex';
       
       % Copy XLabel from one of the axes to the layout
       hl.XLabel.Interpreter = obj.Children(2).Axes.XAxis.Label.Interpreter;
@@ -103,6 +110,9 @@ classdef JointStateChartContainer < smms.graphics.TimeseriesChartContainer
       % Remove all labels in the children
       obj.Children(1).Axes.XLabel.String = [];
       obj.Children(2).Axes.XLabel.String = [];
+      
+      obj.Children(1).Axes.Title.FontSize = 0.80 * obj.Children(1).Axes.Title.FontSize;
+      obj.Children(2).Axes.Title.FontSize = 0.80 * obj.Children(2).Axes.Title.FontSize;
       
       % Link range of X-axes in all plots
       linkaxes([obj.Children.Axes], 'x');
