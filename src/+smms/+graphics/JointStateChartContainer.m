@@ -99,9 +99,9 @@ classdef JointStateChartContainer < smms.graphics.mixin.TimeseriesChartContainer
       hl = getLayout(obj);
       
       % Title
+      hl.Title.Interpreter = 'latex';
       hl.Title.String      = 'Joint state';
       hl.Title.FontSize    = 14;
-      hl.Title.Interpreter = 'latex';
       
       % Copy XLabel from one of the axes to the layout
       hl.XLabel.Interpreter = obj.Children(2).Axes.XAxis.Label.Interpreter;
@@ -115,7 +115,7 @@ classdef JointStateChartContainer < smms.graphics.mixin.TimeseriesChartContainer
       obj.Children(2).Axes.Title.FontSize = 0.80 * obj.Children(2).Axes.Title.FontSize;
       
       % Link range of X-axes in all plots
-      linkaxes([obj.Children.Axes], 'x');
+      linkaxes([ obj.Children.Axes ], 'x');
       
     end
     
