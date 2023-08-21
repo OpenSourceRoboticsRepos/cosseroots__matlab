@@ -1,7 +1,7 @@
-classdef JointAccelerationChartContainer < smms.graphics.mixin.TimeseriesChartContainer
-  %% JOINTACCELERATIONCHARTCONTAINER
+classdef JointAccelerationChart < smms.graphics.mixin.TimeseriesChart
+  %% JOINTACCELERATIONCHART
   %
-  % JOINTACCELERATIONCHARTCONTAINER(T, QDDOT)
+  % JOINTACCELERATIONCHART(T, QDDOT)
   %
   % Inputs:
   %
@@ -54,7 +54,7 @@ classdef JointAccelerationChartContainer < smms.graphics.mixin.TimeseriesChartCo
       
       
       
-      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Need to know how much Q to plot
       nq = obj.NumQddot;
@@ -83,7 +83,7 @@ classdef JointAccelerationChartContainer < smms.graphics.mixin.TimeseriesChartCo
         
       end
       
-      ax.Tag = 'JointAccelerationChartContainer';
+      ax.Tag = 'JointAccelerationChart';
       
     end
     
@@ -112,7 +112,7 @@ classdef JointAccelerationChartContainer < smms.graphics.mixin.TimeseriesChartCo
       
       
       % Parent's decoration
-      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Our decoration
       ax = getAxes(obj);

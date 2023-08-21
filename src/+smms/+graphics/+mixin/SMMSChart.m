@@ -1,5 +1,5 @@
-classdef SMMSChartContainer < smms.graphics.ChartContainer
-  %% SMMSCHARTCONTAINER
+classdef SMMSChart < smms.graphics.mixin.Chart
+  %% SMMSCHART
   
   
   

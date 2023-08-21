@@ -1,5 +1,5 @@
-classdef ( Abstract ) TwistChartContainer < smms.graphics.mixin.TimeseriesChartContainer
-  %% TWISTCHARTCONTAINER
+classdef ( Abstract ) TwistChart < smms.graphics.mixin.TimeseriesChart
+  %% TWISTCHART
   
   
   

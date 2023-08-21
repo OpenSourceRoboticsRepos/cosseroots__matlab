@@ -1,20 +1,20 @@
-classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContainer
-  %% JOINTVELOCITYCHARTCONTAINER
+classdef JointPositionChart < smms.graphics.mixin.TimeseriesChart
+  %% JOINTPOSITIONCHART
   %
-  % JOINTVELOCITYCHARTCONTAINER(T, QDOT)
+  % JOINTPOSITIONCHART(T, Q)
   %
   % Inputs:
   %
   %   T                       Nx1 array of time values.
   %
-  %   QDOT                    NxV array of joint velocity values over time.
+  %   Q                       NxV array of joint position values over time.
   
   
   
   %% PUBLIC PROPERTIES
   properties
     
-    Qdot (:, :) double
+    Q (:, :) double
     
   end
   
@@ -24,7 +24,7 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
   properties ( Dependent , SetAccess = protected )
     
     % Number of generalized coordinates
-    NumQdot (1, 1) double
+    NumQ (1, 1) double
     
   end
   
@@ -33,12 +33,12 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
   %% GETTERS
   methods
     
-    function v = get.NumQdot(obj)
+    function v = get.NumQ(obj)
       %% GET.NUMQ
       
       
       
-      v = size(obj.Qdot, 2);
+      v = size(obj.Q, 2);
       
     end
     
@@ -54,17 +54,16 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
       
       
       
-      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Need to know how much Q to plot
-      nq = obj.NumQdot;
+      nq = obj.NumQ;
       
       % Initialize children
       obj.Children = gobjects(nq, 1);
       
       % Get axes object
       ax = getAxes(obj);
-      
       oldhold = ishold(ax);
       if ~oldhold
         hold(ax, 'on');
@@ -75,15 +74,15 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
       for iq = 1:nq
         obj.Children(iq) = plot ( ...
             ax ...
-          , obj.Time, obj.Qdot(:,iq) ...
-          , 'DisplayName' , sprintf('$ \\dot{ q }_{ %.0f } $', iq) ...
+          , obj.Time, obj.Q(:,iq) ...
+          , 'DisplayName' , sprintf('$ { q }_{ %.0f } $', iq) ...
           , 'LineStyle'   , '-' ...
-          , 'Tag'         , [ 'qdot' , num2str(iq) ] ...
+          , 'Tag'         , [ 'q' , num2str(iq) ] ...
         );
         
       end
       
-      ax.Tag = 'JointVelocityChartContainer';
+      ax.Tag = 'JointPositionChart';
       
     end
     
@@ -93,12 +92,12 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
       
       
       
-      nq = obj.NumQdot;
+      nq = obj.NumQ;
       for iq = 1:nq
         set( ...
             obj.Children(iq) ...
           , 'XData' , obj.Time ...
-          , 'YData' , obj.Qdot(:,iq) ...
+          , 'YData' , obj.Q(:,iq) ...
         );
         
       end
@@ -112,14 +111,14 @@ classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContai
       
       
       % Parent's decoration
-      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Our decoration
       ax = getAxes(obj);
-      ax.Title.String      = 'Joint velocities';
+      ax.Title.String      = 'Joint positions';
       ax.Title.Interpreter = 'latex';
       ax.Title.FontSize    = 14;
-      ax.YLabel.String     = '$ \dot{ q }_{ i } / \mathrm{ s }^{ -1 } $';
+      ax.YLabel.String     = '$ q_{ i } / \cdot $';
       
     end
     

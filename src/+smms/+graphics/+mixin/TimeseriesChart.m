@@ -1,7 +1,7 @@
-classdef TimeseriesChartContainer < smms.graphics.ChartContainer
-  %% TIMESERIESCHARTCONTAINER
+classdef TimeseriesChart < smms.graphics.mixin.Chart
+  %% TIMESERIESCHART
   %
-  % TIMESERIESCHARTCONTAINER(T)
+  % TIMESERIESCHART('Time', T)
   %
   % Inputs:
   % 

@@ -1,7 +1,7 @@
-classdef PathseriesChartContainer < smms.graphics.ChartContainer
-  %% PATHSERIESCHARTCONTAINER
+classdef PathseriesChart < smms.graphics.mixin.Chart
+  %% PATHSERIESCHART
   %
-  % PATHSERIESCHARTCONTAINER(X)
+  % PATHSERIESCHART(X)
   %
   % Inputs:
   % 
