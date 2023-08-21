@@ -56,7 +56,7 @@ classdef ChartContainer < handle ...
       % Remove non-public properties, transient properties, non-copyable
       % properties, or hidden properties
       pl = mc.PropertyList;
-      pl(~strcmp({ pl.SetAccess }, 'public') | [ pl.Transient ] | [ pl.NonCopyable ] | [ pl.Hidden ]) = [];
+      pl(~strcmp({ pl.SetAccess }, 'public') | [ pl.Transient ] | [ pl.NonCopyable ] | [ pl.Hidden ] | [ pl.HasDefault ]) = [];
       np = numel(pl);
       nin = 2 * np;
       narginchk(nin, Inf);
