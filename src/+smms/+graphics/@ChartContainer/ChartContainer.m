@@ -123,9 +123,10 @@ classdef ChartContainer < handle ...
       
       
       
-      % Loop over all given objects in case there are more than one
-      for iobj = 1:numel(obj)
-        updateImpl(obj(iobj));
+      % Ensure updates are only performed as long as the parent graphics object
+      % exists and is valid
+      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+        updateImpl(obj);
         
       end
       
