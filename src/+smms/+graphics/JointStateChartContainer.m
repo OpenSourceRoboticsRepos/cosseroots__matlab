@@ -1,4 +1,4 @@
-classdef JointStateChartContainer < smms.graphics.TimeseriesChartContainer
+classdef JointStateChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% JOINTSTATECHARTCONTAINER
   %
   % JOINTACTUATIONCHARTCONTAINER(T, Q, QDOT)

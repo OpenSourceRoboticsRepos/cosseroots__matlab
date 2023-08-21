@@ -1,4 +1,4 @@
-classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
+classdef JointVelocityChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% JOINTVELOCITYCHARTCONTAINER
   %
   % JOINTVELOCITYCHARTCONTAINER(T, QDOT)
@@ -54,7 +54,7 @@ classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       
-      setupImpl@smms.graphics.TimeseriesChartContainer(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Need to know how much Q to plot
       nq = obj.NumQdot;
@@ -112,7 +112,7 @@ classdef JointVelocityChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       % Parent's decoration
-      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Our decoration
       ax = getAxes(obj);

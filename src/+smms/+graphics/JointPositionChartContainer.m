@@ -1,4 +1,4 @@
-classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
+classdef JointPositionChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% JOINTPOSITIONCHARTCONTAINER
   %
   % JOINTPOSITIONCHARTCONTAINER(T, Q)
@@ -54,7 +54,7 @@ classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       
-      setupImpl@smms.graphics.TimeseriesChartContainer(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Need to know how much Q to plot
       nq = obj.NumQ;
@@ -64,7 +64,6 @@ classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
       
       % Get axes object
       ax = getAxes(obj);
-      
       oldhold = ishold(ax);
       if ~oldhold
         hold(ax, 'on');
@@ -112,7 +111,7 @@ classdef JointPositionChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       % Parent's decoration
-      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Our decoration
       ax = getAxes(obj);

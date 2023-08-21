@@ -1,4 +1,4 @@
-classdef JointActuationChartContainer < smms.graphics.TimeseriesChartContainer
+classdef JointActuationChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% JOINTACTUATIONCHARTCONTAINER
   %
   % JOINTACTUATIONCHARTCONTAINER(T, TAU)
@@ -54,7 +54,7 @@ classdef JointActuationChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       
-      setupImpl@smms.graphics.TimeseriesChartContainer(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Need to know how much Q to plot
       nq = obj.NumTau;
@@ -112,7 +112,7 @@ classdef JointActuationChartContainer < smms.graphics.TimeseriesChartContainer
       
       
       % Parent's decoration
-      decorateImpl@smms.graphics.TimeseriesChartContainer(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
       % Our decoration
       ax = getAxes(obj);
