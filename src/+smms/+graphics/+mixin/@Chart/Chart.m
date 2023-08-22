@@ -21,6 +21,11 @@ classdef Chart < handle ...
     % Tiled chart layout options array
     Layout
     
+    Title
+    XAxis
+    YAxis
+    ZAxis
+    
   end
   
   
@@ -117,6 +122,46 @@ classdef Chart < handle ...
       if isgraphics(obj.Parent, 'TiledLayout')
         v = obj.Axes.Layout;
       end
+      
+    end
+    
+    
+    function v = get.Title(obj)
+      %% GET.TITLE
+      
+      
+      
+      v = obj.Axes.Title;
+      
+    end
+    
+    
+    function v = get.XAxis(obj)
+      %% GET.XAXIS
+      
+      
+      
+      v = obj.Axes.XAxis;
+      
+    end
+    
+    
+    function v = get.YAxis(obj)
+      %% GET.YAXIS
+      
+      
+      
+      v = obj.Axes.YAxis;
+      
+    end
+    
+    
+    function v = get.ZAxis(obj)
+      %% GET.ZAXIS
+      
+      
+      
+      v = obj.Axes.ZAxis;
       
     end
     
