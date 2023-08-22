@@ -49,10 +49,10 @@ if nargin > 3 && ~isempty(q)
 end
 
 % Initialize outputs
-fext = zeros(6, obj.NumBody);
+fext = zeros(6, obj.NumBody, size(wrench, 2));
 
 % And calculate force on the body
-fext(:,bid) = permute(X, [2, 1]) * wrench;
+fext(:,bid,:) = permute(permute(X, [2, 1]) * wrench, [1, 3, 2]);
 
 
 end
