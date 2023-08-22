@@ -1,7 +1,7 @@
 classdef JointPositionChart < smms.graphics.mixin.TimeseriesChart
   %% JOINTPOSITIONCHART
   %
-  % JOINTPOSITIONCHART(T, Q)
+  % JOINTPOSITIONCHART('Time', T, 'Q', Q)
   %
   % Inputs:
   %
