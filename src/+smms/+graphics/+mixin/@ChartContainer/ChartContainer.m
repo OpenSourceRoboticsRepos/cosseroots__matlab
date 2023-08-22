@@ -1,30 +1,39 @@
 classdef ChartContainer < handle ...
     & matlab.mixin.Heterogeneous
-  %% CHARTCONTAINER
+  %% CHART
   
   
   
   %% PUBLIC TRANSIENT PROPERTIES
   properties ( Transient , NonCopyable )
     
-    % Child objects as drawn by the chart container. This can be an array of
-    % axes, a TiledChartLayout, another ChartContainer, or an array of graphics
-    % objects
-    Children (:, 1) = []
+    % Child objects as drawn by the chart container, can be any
+    % SMMS.GRAPHICS.*CHART object
+    Children (:, 1) = gobjects(0, 1)
+    
+  end
+  
+  
+  
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
+    
+    % Tiled chart layout options array
+    Layout
     
   end
   
   
   
   %% INTERNAL PROPERTIES
-  properties ( Hidden, SetAccess = { ?graphics.ChartContainer } )
+  properties ( Hidden, SetAccess = { ?graphics.Chart } )
     
-    % Parent graphics object of this chart container
+    % Parent graphics object of this chart
     Parent
     
-    % Current axes to plot into. Needed so that subclasses can call parent's
-    % method and won't override the axes
-    Axes
+%     % Current axes to plot into. Needed so that subclasses can call parent's
+%     % method and won't override the axes
+%     Axes
     
   end
   
@@ -34,7 +43,7 @@ classdef ChartContainer < handle ...
   properties ( Access = private )
     
     % Flag wheter the chart object is set up or not
-    ChartIsSetup (1, 1) logical = false
+    ContainerIsSetup (1, 1) logical = false
     
   end
   
@@ -48,8 +57,9 @@ classdef ChartContainer < handle ...
       
       
       
-      % Parent constructor
+      % Parents' constructors
       obj@handle();
+      obj@matlab.mixin.Heterogeneous();
       
       % Get public properties so we know how many arguments we need
       mc = meta.class.fromName(class(obj));
@@ -64,7 +74,6 @@ classdef ChartContainer < handle ...
       % Import some of MATLAB's internal functions
       import matlab.graphics.chart.internal.inputparsingutils.peelFirstArgParent
       import matlab.graphics.chart.internal.inputparsingutils.getParent
-      import matlab.graphics.chart.internal.inputparsingutils.prepareAxes
       
       % Check for first argument parent.
       throwForInvalid = true;
@@ -73,10 +82,9 @@ classdef ChartContainer < handle ...
       % Check for any parent given the currently processed input data
       [parent, hasParent] = getParent(parent, args, 2);
       % And find a parent object
-      [parent, ancestorAxes, nextplot] = prepareAxes(parent, hasParent, true);
+      [parent, currentAxes, nextplot] = prepareParent(parent, hasParent, true);
       
-      obj.Axes   = parent;
-      obj.Parent = obj.Axes.Parent;
+      obj.Parent = parent;
       
       % Loop over the remaining arguments 
       while numel(args) > 1
@@ -94,6 +102,46 @@ classdef ChartContainer < handle ...
   
   
   
+  %% GETTERS
+  methods
+    
+    function v = get.Layout(obj)
+      %% GET.LAYOUT
+      
+      
+      
+      % Default value
+      v = [];
+      
+      if isgraphics(obj.Parent, 'TiledLayout')
+        v = obj.Axes.Layout;
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Layout(obj, v)
+      %% SET.LAYOUT
+      
+      
+      
+      if isgraphics(obj.Parent, 'TiledLayout')
+        obj.Axes.Layout = v;
+        
+      end
+      
+    end
+    
+  end
+  
+  
+  
   %% FINAL PUBLIC METHODS
   methods ( Sealed )
     
@@ -103,7 +151,7 @@ classdef ChartContainer < handle ...
       
       
       % Ensure object is set up
-      if ~obj.ChartIsSetup
+      if ~obj.ContainerIsSetup
         setupImpl(obj);
       end
       
@@ -128,6 +176,9 @@ classdef ChartContainer < handle ...
       if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
         updateImpl(obj);
         
+        % Update drawing
+        drawnow(obj, 'limitrate', 'nocallbacks');
+        
       end
       
     end
@@ -138,7 +189,11 @@ classdef ChartContainer < handle ...
       
       
       
-      decorateImpl(obj);
+      % Ensure decorates are only performed as long as the parent graphics
+      % object exists and is valid
+      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+        decorateImpl(obj);
+      end
       
     end
     
@@ -155,8 +210,7 @@ classdef ChartContainer < handle ...
       % DRAWNOW(___)
       nargoutchk(0, 0);
       
-      
-      
+      % Call the drawnow method as requested
       drawnow(varargin{:});
       
     end
@@ -192,34 +246,57 @@ classdef ChartContainer < handle ...
     end
     
     
-    function h = getAxes(obj)
-      %% GETAXES
-      
-      
-      
-      % The `PARENT` property is an axes object
-      h = obj.Axes;
-      
-    end
-    
-    
     function h = getLayout(obj)
       %% GETLAYOUT
       
       
       
-      h = findobj(obj.Parent, 'Type', 'TiledLayout');
-      
-      if isempty(h)
-        h = tiledlayout(obj.Parent, 'flow');
-        
-%       else
-%         delete(h.Children);
-%         
-      end
+      h = findobj(obj.Parent, 'type', 'TiledLayout');
       
     end
     
   end
   
+end
+
+
+function [parent, currentLayout, nextplot] = prepareParent(parent, hasParent, showInteractionInfoPanel)
+%% PREPAREPARENT
+
+
+
+nextplot = [];
+% Some parent object was provided...
+if hasParent
+  % Handle scalar cases only
+  if isscalar(parent)
+    % If it is a figure object, create a new tiled layout
+    if isgraphics(parent, 'Figure')
+      currentLayout = tiledlayout(parent, 'flow');
+      
+    % If it is a TiledLayout object, get a new axes inside this one
+    elseif isgraphics(parent, 'TiledLayout')
+      currentLayout = parent;
+      
+    end
+  
+  % Case of non-scalar parent objects
+  else
+    throwAsCaller(MException(message('MATLAB:graphics:axescheck:NonScalarHandle')));
+    
+  end
+  
+% No parent object was provided at all
+else
+  showInteractionInfoPanel = showInteractionInfoPanel && isempty(get(groot(), 'CurrentFigure'));
+  currentLayout = tiledlayout('flow');
+  parent        = currentLayout.Parent;
+    
+  if showInteractionInfoPanel
+    matlab.graphics.internal.InteractionInfoPanel.maybeShow(parent);
+  end
+  
+end
+
+
 end
