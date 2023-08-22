@@ -1,7 +1,7 @@
 classdef ( Abstract ) PathseriesChart < smms.graphics.mixin.Chart
   %% PATHSERIESCHART
   %
-  % PATHSERIESCHART(X)
+  % PATHSERIESCHART('Path', X)
   %
   % Inputs:
   % 
