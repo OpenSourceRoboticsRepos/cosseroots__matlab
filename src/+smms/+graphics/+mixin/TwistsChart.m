@@ -1,12 +1,12 @@
-classdef ( Abstract ) TwistChart < smms.graphics.mixin.TimeseriesChart
-  %% TWISTCHART
+classdef ( Abstract ) TwistsChart < smms.graphics.mixin.TimeseriesChart
+  %% TWISTSCHART
   
   
   
   %% PUBLIC PROPERTIES
   properties
     
-    % Twist of bodies
+    % Twists of bodies
     V (:, 6, :) double
     
     

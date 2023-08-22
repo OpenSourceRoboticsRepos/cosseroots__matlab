@@ -1,5 +1,5 @@
-classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
-  %% ANGULARTWISTNORMCHART
+classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
+  %% LINEARTWISTSNORMCHART
   
   
   
@@ -7,7 +7,7 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
   properties
     
     % Display variable for legend
-    DisplayVariable (1, :) char = '\Vert \Omega \Vert'
+    DisplayVariable (1, :) char = '\Vert V \Vert'
     
   end
   
@@ -22,7 +22,7 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
       
       
       % Call parent's setup method
-      setupImpl@smms.graphics.mixin.TwistChart(obj);
+      setupImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Prepare place holder for graphics objects
       nb = obj.NumBody;
@@ -41,7 +41,7 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
         % Simple plot
         obj.Children(ib) = plot( ...
             ax ...
-          , obj.Time, vecnorm(obj.VAngular(:,:,ib), 2, 2) ...
+          , obj.Time, vecnorm(obj.VLinear(:,:,ib), 2, 2) ...
           , 'LineStyle'   , '-' ...
           , 'DisplayName' , sprintf('Body $ %0.f $', ib) ...
           , 'Tag'         , sprintf('Body %.0f', ib) ...
@@ -58,7 +58,7 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
       
       
       % Call parent's update method
-      updateImpl@smms.graphics.mixin.TwistChart(obj);
+      updateImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;
@@ -70,7 +70,7 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
               , 'Tag', sprintf('Body %.0f', ib) ...
             ) ...
           , 'XData', obj.Time ...
-          , 'YData', vecnorm(obj.VAngular(:,:,ib), 2, 2) ...
+          , 'YData', vecnorm(obj.VLinear(:,:,ib), 2, 2) ...
         );
           
       end
@@ -83,14 +83,22 @@ classdef AngularTwistNormChart < smms.graphics.mixin.TwistChart
       
       
       
-      decorateImpl@smms.graphics.mixin.TwistChart(obj);
+      % First, let parent decorate the basics
+      decorateImpl@smms.graphics.mixin.TwistsChart(obj);
       
+      % Get axes object
       ax = getAxes(obj);
-      ax.Title.Interpreter  = 'latex';
-      ax.Title.String       = 'Angular twist norm';
-      ax.Title.FontSize     = 14;
-      ax.YLabel.Interpreter = 'latex';
-      ax.YLabel.String      = sprintf('Norm $ %s / \\mathrm{ rad } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      
+      % Title
+      ax.Title.String = 'Linear Twists Norm';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = sprintf('$ \\Vert %s \\Vert / \\mathrm{ m } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      
+      % Tagging
+      ax.Tag = 'LinearTwistsNormChart';
       
     end
     

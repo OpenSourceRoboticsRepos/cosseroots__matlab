@@ -1,5 +1,5 @@
-classdef AngularTwistChart < smms.graphics.mixin.TwistChart
-  %% ANGULARTWISTCHART
+classdef AngularTwistsChart < smms.graphics.mixin.TwistsChart
+  %% ANGULARTWISTSCHART
   
   
   
@@ -22,7 +22,7 @@ classdef AngularTwistChart < smms.graphics.mixin.TwistChart
       
       
       % Call parent's setup method
-      setupImpl@smms.graphics.mixin.TwistChart(obj);
+      setupImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Prepare place holder for graphics objects
       nb = obj.NumBody;
@@ -69,7 +69,7 @@ classdef AngularTwistChart < smms.graphics.mixin.TwistChart
       
       
       % Call parent's update method
-      updateImpl@smms.graphics.mixin.TwistChart(obj);
+      updateImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;
@@ -101,14 +101,22 @@ classdef AngularTwistChart < smms.graphics.mixin.TwistChart
       
       
       
-      decorateImpl@smms.graphics.mixin.TwistChart(obj);
+      % First, let parent decorate the basics
+      decorateImpl@smms.graphics.mixin.TwistsChart(obj);
       
+      % Get axes object
       ax = getAxes(obj);
-      ax.Title.Interpreter  = 'latex';
-      ax.Title.String       = 'Angular twist';
-      ax.Title.FontSize     = 14;
-      ax.YLabel.Interpreter = 'latex';
-      ax.YLabel.String      = sprintf('$ %s / \\mathrm{ rad } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      
+      % Title
+      ax.Title.String = 'Angular Twists';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = sprintf('$ %s / \\mathrm{ rad } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      
+      % Tagging
+      ax.Tag = 'AngularTwistsChart';
       
     end
     
