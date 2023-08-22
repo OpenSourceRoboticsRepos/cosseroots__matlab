@@ -4,7 +4,7 @@ classdef ( Abstract ) SMMSTreeChart < smms.graphics.mixin.Chart
   
   
   %% PUBLIC PROPERTIES
-  properties ( SetAccess = protected )
+  properties ( SetAccess = { ?smms.graphics.mixin.Chart } )
     
     % SMMS tree object
     SMMSTree
