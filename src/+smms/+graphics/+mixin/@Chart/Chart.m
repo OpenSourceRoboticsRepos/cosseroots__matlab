@@ -190,7 +190,11 @@ classdef Chart < handle ...
       
       
       
-      decorateImpl(obj);
+      % Ensure decorates are only performed as long as the parent graphics
+      % object exists and is valid
+      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+        decorateImpl(obj);
+      end
       
     end
     
