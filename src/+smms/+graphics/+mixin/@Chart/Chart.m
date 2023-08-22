@@ -12,6 +12,14 @@ classdef Chart < handle ...
     Children (:, 1) = gobjects(0, 1)
     
   end
+  
+  
+  
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
+    
+    % Tiled chart layout options array
+    Layout
     
   end
   
@@ -88,6 +96,46 @@ classdef Chart < handle ...
       end
       
       setup(obj);
+      
+    end
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.Layout(obj)
+      %% GET.LAYOUT
+      
+      
+      
+      % Default value
+      v = [];
+      
+      if isgraphics(obj.Parent, 'TiledLayout')
+        v = obj.Axes.Layout;
+      end
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.Layout(obj, v)
+      %% SET.LAYOUT
+      
+      
+      
+      if isgraphics(obj.Parent, 'TiledLayout')
+        obj.Axes.Layout = v;
+        
+      end
       
     end
     
