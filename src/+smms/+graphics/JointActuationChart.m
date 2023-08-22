@@ -116,10 +116,17 @@ classdef JointActuationChart < smms.graphics.mixin.TimeseriesChart
       
       % Our decoration
       ax = getAxes(obj);
-      ax.Title.String      = 'Joint actuations';
-      ax.Title.Interpreter = 'latex';
-      ax.Title.FontSize    = 14;
-      ax.YLabel.String     = '$ \tau_{ i } / \mathrm{ s }^{ - 1 } $';
+      
+      % Title
+      ax.Title.String = 'Joint actuations';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = '$ \tau_{ i } / \cdot $';
+      
+      % Tagging
+      ax.ag = 'JointActuationChart';
       
     end
     

@@ -116,10 +116,17 @@ classdef JointAccelerationChart < smms.graphics.mixin.TimeseriesChart
       
       % Our decoration
       ax = getAxes(obj);
-      ax.Title.String      = 'Joint accelerations';
-      ax.Title.Interpreter = 'latex';
-      ax.Title.FontSize    = 14;
-      ax.YLabel.String     = '$ \ddot{ q }_{ i } / \mathrm{ s }^{ -2 } $';
+      
+      % Title
+      ax.Title.String = 'Joint accelerations';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = '$ \ddot{ q }_{ i } / \mathrm{ s }^{ -2 } $';
+      
+      % Tagging
+      ax.Tag = 'JointAccelerationChart';
       
     end
     

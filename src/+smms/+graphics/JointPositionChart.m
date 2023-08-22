@@ -115,10 +115,17 @@ classdef JointPositionChart < smms.graphics.mixin.TimeseriesChart
       
       % Our decoration
       ax = getAxes(obj);
-      ax.Title.String      = 'Joint positions';
-      ax.Title.Interpreter = 'latex';
-      ax.Title.FontSize    = 14;
-      ax.YLabel.String     = '$ q_{ i } / \cdot $';
+      
+      % Title
+      ax.Title.String = 'Joint positions';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = '$ { q }_{ i } / \cdot $';
+      
+      % Tagging
+      ax.Tag = 'JointPositionChart';
       
     end
     

@@ -116,10 +116,17 @@ classdef JointVelocityChart < smms.graphics.mixin.TimeseriesChart
       
       % Our decoration
       ax = getAxes(obj);
-      ax.Title.String      = 'Joint velocities';
-      ax.Title.Interpreter = 'latex';
-      ax.Title.FontSize    = 14;
-      ax.YLabel.String     = '$ \dot{ q }_{ i } / \mathrm{ s }^{ -1 } $';
+      
+      % Title
+      ax.Title.String = 'Joint velocities';
+      
+      % X-Axis
+      
+      % Y-Axis
+      ax.YLabel.String = '$ \dot{ q }_{ i } / \mathrm{ s }^{ -1 } $';
+      
+      % Tagging
+      ax.Tag = 'JointVelocityChart';
       
     end
     
