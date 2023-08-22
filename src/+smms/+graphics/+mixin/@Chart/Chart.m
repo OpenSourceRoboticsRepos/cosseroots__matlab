@@ -153,8 +153,7 @@ classdef Chart < handle ...
       % DRAWNOW(___)
       nargoutchk(0, 0);
       
-      
-      
+      % Call the drawnow method as requested
       drawnow(varargin{:});
       
     end
@@ -195,7 +194,7 @@ classdef Chart < handle ...
       
       
       
-      % The `PARENT` property is an axes object
+      % The `Axes` property is an axes object
       h = obj.Axes;
       
     end
