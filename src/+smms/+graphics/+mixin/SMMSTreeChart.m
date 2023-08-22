@@ -1,4 +1,4 @@
-classdef ( Abstract ) SMMSTreeChart < smms.graphics.mixin.GraphicsObject
+classdef ( Abstract ) SMMSTreeChart < smms.graphics.mixin.Chart
   %% SMMSTREECHART
   
   
