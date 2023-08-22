@@ -63,7 +63,6 @@ classdef Chart < handle ...
       % Import some of MATLAB's internal functions
       import matlab.graphics.chart.internal.inputparsingutils.peelFirstArgParent
       import matlab.graphics.chart.internal.inputparsingutils.getParent
-      import matlab.graphics.chart.internal.inputparsingutils.prepareAxes
       
       % Check for first argument parent.
       throwForInvalid = true;
@@ -72,10 +71,10 @@ classdef Chart < handle ...
       % Check for any parent given the currently processed input data
       [parent, hasParent] = getParent(parent, args, 2);
       % And find a parent object
-      [parent, ancestorAxes, nextplot] = prepareAxes(parent, hasParent, true);
+      [parent, currentAxes, nextplot] = prepareParent(parent, hasParent, true);
       
-      obj.Axes   = parent;
-      obj.Parent = obj.Axes.Parent;
+      obj.Axes   = currentAxes;
+      obj.Parent = parent;
       
       % Loop over the remaining arguments 
       while numel(args) > 1
@@ -218,4 +217,48 @@ classdef Chart < handle ...
     
   end
   
+end
+
+
+function [parent, currentAxes, nextplot] = prepareParent(parent, hasParent, showInteractionInfoPanel)
+%% PREPAREPARENT
+
+
+
+% Some parent object was provided...
+if hasParent
+  % Handle scalar cases only
+  if isscalar(parent)
+    % If it is a figure object, create a new axes
+    if isgraphics(parent, 'Figure')
+      currentAxes = newplot();
+      nextplot = currentAxes.NextPlot;
+      
+    % If it is a TiledLayout object, get a new axes inside this one
+    elseif isgraphics(parent, 'TiledLayout')
+      currentAxes = nexttile(parent);
+      nextplot = currentAxes.NextPlot;
+      
+    end
+  
+  % Case of non-scalar parent objects
+  else
+    throwAsCaller(MException(message('MATLAB:graphics:axescheck:NonScalarHandle')));
+    
+  end
+
+% No parent object was provided at all
+else
+  showInteractionInfoPanel = showInteractionInfoPanel && isempty(get(groot(), 'CurrentFigure'));
+  currentAxes = newplot();
+  parent      = currentAxes.Parent;
+  nextplot    = currentAxes.NextPlot;
+    
+  if showInteractionInfoPanel
+    matlab.graphics.internal.InteractionInfoPanel.maybeShow(parent);
+  end
+  
+end
+
+
 end
