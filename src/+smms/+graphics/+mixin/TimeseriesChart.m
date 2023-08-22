@@ -12,7 +12,7 @@ classdef TimeseriesChart < smms.graphics.mixin.Chart
   %% PUBLIC PROPERTIES
   properties
     
-    Time (:,1) double
+    Time (:, 1) double
     
   end
   
@@ -31,7 +31,7 @@ classdef TimeseriesChart < smms.graphics.mixin.Chart
       viz.style.timeseries(ax);
       
       if ~isempty(obj.Time)
-        ax.XAxis.Limits = obj.Time([1,end]);
+        ax.XAxis.Limits = obj.Time([ 1 , end ]);
       end
       
     end
