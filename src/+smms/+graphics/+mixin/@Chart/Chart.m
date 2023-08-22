@@ -47,8 +47,9 @@ classdef Chart < handle ...
       
       
       
-      % Parent constructor
+      % Parents' constructors
       obj@handle();
+      obj@matlab.mixin.Heterogeneous();
       
       % Get public properties so we know how many arguments we need
       mc = meta.class.fromName(class(obj));
