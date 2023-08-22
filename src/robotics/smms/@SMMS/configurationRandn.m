@@ -3,7 +3,11 @@ function q = configurationRandn(obj, varargin)
 %
 % CONFIGURATIONRANDN(OBJ)
 %
+% CONFIGURATIONRANDN(OBJ, N)
+%
 % CONFIGURATIONRANDN(OBJ, S)
+%
+% CONFIGURATIONRANDN(OBJ, N, S)
 %
 % Authors:
 %   Philipp Tempel <philipp.tempel@ls2n.fr>
@@ -15,9 +19,8 @@ function q = configurationRandn(obj, varargin)
 % CONFIGURATIONRANDN(OBJ)
 % CONFIGURATIONRANDN(OBJ, S)
 % CONFIGURATIONRANDN(OBJ, N)
-% CONFIGURATIONRANDN(OBJ, S)
 % CONFIGURATIONRANDN(OBJ, N, S)
-narginchk(1, 4);
+narginchk(1, 3);
 
 % CONFIGURATIONRANDN(___)
 % Q = CONFIGURATIONRANDN(___)
@@ -29,12 +32,14 @@ prepareObjectForUse(obj);
 
 %% Algorithm
 
-q = zeros(obj.PositionNumber, 1);
+q_ = cell(obj.PositionNumber, 1);
 
 for ib = 1:obj.NumBody
   a = obj.PositionMap(ib,:);
-  q(a(1):a(2)) = configurationRandn(obj.Joint{ib}, varargin{:});
+  q_(a(1):a(2)) = num2cell(configurationRandn(obj.Joint{ib}, varargin{:}), 2);
 end
+
+q = cat(1, q_{:});
 
 
 end

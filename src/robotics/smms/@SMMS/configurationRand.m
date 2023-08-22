@@ -19,9 +19,8 @@ function q = configurationRand(obj, varargin)
 % CONFIGURATIONRAND(OBJ)
 % CONFIGURATIONRAND(OBJ, S)
 % CONFIGURATIONRAND(OBJ, N)
-% CONFIGURATIONRAND(OBJ, S)
 % CONFIGURATIONRAND(OBJ, N, S)
-narginchk(1, 4);
+narginchk(1, 3);
 
 % CONFIGURATIONRAND(___)
 % Q = CONFIGURATIONRAND(___)
@@ -33,12 +32,14 @@ prepareObjectForUse(obj);
 
 %% Algorithm
 
-q = zeros(obj.PositionNumber, 1);
+q_ = cell(obj.PositionNumber, 1);
 
 for ib = 1:obj.NumBody
   a = obj.PositionMap(ib,:);
-  q(a(1):a(2)) = configurationRand(obj.Joint{ib}, varargin{:});
+  q_(a(1):a(2)) = num2cell(configurationRand(obj.Joint{ib}, varargin{:}), 2);
 end
+
+q = cat(1, q_{:});
 
 
 end
