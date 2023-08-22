@@ -7,9 +7,11 @@ classdef Chart < handle ...
   %% PUBLIC TRANSIENT PROPERTIES
   properties ( Transient , NonCopyable )
     
-    % Child objects as drawn by the chart. This can be an array of axes, a
-    % TiledChartLayout, another Chart, or an array of graphics objects
-    Children (:, 1) = []
+    % Child objects as drawn by the chart, can be a PLOT, a QUIVER3, SCATTER, or
+    % any other mid-level graphics object
+    Children (:, 1) = gobjects(0, 1)
+    
+  end
     
   end
   
