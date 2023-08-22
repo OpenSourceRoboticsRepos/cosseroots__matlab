@@ -1,4 +1,4 @@
-classdef TimeseriesChart < smms.graphics.mixin.Chart
+classdef ( Abstract ) TimeseriesChart < smms.graphics.mixin.Chart
   %% TIMESERIESCHART
   %
   % TIMESERIESCHART('Time', T)
