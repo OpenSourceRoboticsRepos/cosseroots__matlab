@@ -177,6 +177,9 @@ classdef Chart < handle ...
       if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
         updateImpl(obj);
         
+        % Update drawing
+        drawnow(obj, 'limitrate', 'nocallbacks');
+        
       end
       
     end
