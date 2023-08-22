@@ -26,7 +26,13 @@ classdef PathseriesChart < smms.graphics.mixin.Chart
       
       
       
-      viz.style.pathseries(getAxes(obj));
+      ax = getAxes(obj);
+      
+      viz.style.pathseries(ax);
+      
+      if ~isempty(obj.Path)
+        ax.XAxis.Limits = obj.Path([ 1 , end ]);
+      end
       
     end
     
