@@ -1,5 +1,4 @@
-classdef JointStateChartContainer < smms.graphics.mixin.ChartContainer ...
-    & smms.graphics.mixin.TimeseriesChart
+classdef JointStateChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% JOINTSTATECHARTCONTAINER
   %
   % JOINTACTUATIONCHARTCONTAINER(T, Q, QDOT)
@@ -59,14 +58,17 @@ classdef JointStateChartContainer < smms.graphics.mixin.ChartContainer ...
       
       
       
+      % First, call parent's setup method
+      setupImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      
+      % Get layout
       hl = getLayout(obj);
       
+      % Create children inside the given layout
       obj.Children = [ ...
-          smms.graphics.JointPositionChart(nexttile(hl), 'Time', obj.Time, 'Q', obj.Q) ...
-        , smms.graphics.JointVelocityChart(nexttile(hl), 'Time', obj.Time, 'Qdot', obj.Qdot) ...
+          smms.graphics.JointPositionChart(hl, 'Time', obj.Time, 'Q', obj.Q) ...
+        , smms.graphics.JointVelocityChart(hl, 'Time', obj.Time, 'Qdot', obj.Qdot) ...
       ];
-      
-      hl.Tag = 'JointStateChartContainer';
       
     end
     
@@ -76,6 +78,7 @@ classdef JointStateChartContainer < smms.graphics.mixin.ChartContainer ...
       
       
       
+      % Update children
       obj.Children(1).Time = obj.Time;
       obj.Children(1).Q = obj.Q;
       update(obj.Children(1));
@@ -83,6 +86,9 @@ classdef JointStateChartContainer < smms.graphics.mixin.ChartContainer ...
       obj.Children(2).Time = obj.Time;
       obj.Children(2).Qdot = obj.Qdot;
       update(obj.Children(2));
+      
+      % In the end, call parent's update method
+      updateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
       
     end
     
@@ -96,27 +102,17 @@ classdef JointStateChartContainer < smms.graphics.mixin.ChartContainer ...
       decorate(obj.Children(1));
       decorate(obj.Children(2));
       
+      % Call parent's decorator
+      decorateImpl@smms.graphics.mixin.TimeseriesChartContainer(obj);
+      
       % Decorate layout
       hl = getLayout(obj);
       
       % Title
-      hl.Title.Interpreter = 'latex';
-      hl.Title.String      = 'Joint state';
-      hl.Title.FontSize    = 14;
+      hl.Title.String = 'Joint state';
       
-      % Copy XLabel from one of the axes to the layout
-      hl.XLabel.Interpreter = obj.Children(2).Axes.XAxis.Label.Interpreter;
-      hl.XLabel.String = obj.Children(2).Axes.XAxis.Label.String;
-      
-      % Remove all labels in the children
-      obj.Children(1).Axes.XLabel.String = [];
-      obj.Children(2).Axes.XLabel.String = [];
-      
-      obj.Children(1).Axes.Title.FontSize = 0.80 * obj.Children(1).Axes.Title.FontSize;
-      obj.Children(2).Axes.Title.FontSize = 0.80 * obj.Children(2).Axes.Title.FontSize;
-      
-      % Link range of X-axes in all plots
-      linkaxes([ obj.Children.Axes ], 'x');
+      % Tagging
+      hl.Tag = 'JointStateChartContainer';
       
     end
     
