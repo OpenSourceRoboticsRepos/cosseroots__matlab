@@ -267,6 +267,32 @@ classdef Chart < handle ...
   
   
   
+  %% PUBLIC METHODS
+  methods
+    
+    function flag = ishghandle(obj)
+      %% ISHGHANDLE
+      
+      
+      
+      flag = isa(obj, 'smms.graphics.mixin.Chart');
+      
+    end
+    
+    
+    function flag = isgraphics(obj)
+      %% ISGRAPHICS
+      
+      
+      
+      flag = isa(obj, 'smms.graphics.mixin.Chart');
+      
+    end
+    
+  end
+  
+  
+  
   %% FINAL PUBLIC METHODS
   methods ( Sealed )
     
