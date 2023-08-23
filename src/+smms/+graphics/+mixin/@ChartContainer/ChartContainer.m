@@ -11,6 +11,9 @@ classdef ChartContainer < handle ...
     % SMMS.GRAPHICS.*CHART object
     Children (:, 1) = gobjects(0, 1)
     
+    % User data field
+    UserData = []
+    
   end
   
   

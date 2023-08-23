@@ -11,6 +11,9 @@ classdef Chart < handle ...
     % any other mid-level graphics object
     Children (:, 1) = gobjects(0, 1)
     
+    % User data field
+    UserData = []
+    
   end
   
   
