@@ -195,7 +195,8 @@ classdef ChartContainer < handle ...
       
       % Ensure updates are only performed as long as the parent graphics object
       % exists and is valid
-      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+      if ~isempty(obj.ContainerLayout) && isvalid(obj.ContainerLayout) && ishghandle(obj.ContainerLayout) ...
+          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
         updateImpl(obj);
         
         % Update drawing
@@ -213,7 +214,8 @@ classdef ChartContainer < handle ...
       
       % Ensure decorates are only performed as long as the parent graphics
       % object exists and is valid
-      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+      if ~isempty(obj.ContainerLayout) && isvalid(obj.ContainerLayout) && ishghandle(obj.ContainerLayout) ...
+          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
         decorateImpl(obj);
       end
       

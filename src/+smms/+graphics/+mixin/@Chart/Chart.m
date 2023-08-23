@@ -324,7 +324,8 @@ classdef Chart < handle ...
       
       % Ensure updates are only performed as long as the parent graphics object
       % exists and is valid
-      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+      if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
+          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
         updateImpl(obj);
         
         % Update drawing
@@ -342,7 +343,8 @@ classdef Chart < handle ...
       
       % Ensure decorates are only performed as long as the parent graphics
       % object exists and is valid
-      if ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+      if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
+          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
         decorateImpl(obj);
       end
       
