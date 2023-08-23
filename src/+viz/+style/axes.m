@@ -52,9 +52,11 @@ textinterpreters(hax, 'latex');
 
 % Axis title defaults
 hax.Title.FontSize = 16;
+hax.Title.Interpreter = 'latex';
 
 % Axis subtitle defaults
 hax.Subtitle.FontSize = 14;
+hax.Subtitle.Interpreter = 'latex';
 
 
 end
