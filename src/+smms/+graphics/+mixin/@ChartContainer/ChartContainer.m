@@ -1,5 +1,6 @@
 classdef ChartContainer < handle ...
-    & matlab.mixin.Heterogeneous
+    & matlab.mixin.Heterogeneous ...
+    & matlab.mixin.SetGet
   %% CHART
   
   
@@ -59,6 +60,7 @@ classdef ChartContainer < handle ...
       % Parents' constructors
       obj@handle();
       obj@matlab.mixin.Heterogeneous();
+      obj@matlab.mixin.SetGet();
       
       % Get public properties so we know how many arguments we need
       mc = meta.class.fromName(class(obj));
@@ -85,14 +87,12 @@ classdef ChartContainer < handle ...
       
       obj.Parent = parent;
       
-      % Loop over the remaining arguments 
-      while numel(args) > 1
-        % And assign it
-        obj.(args{1}) = args{2};
-        % Pop off from list
-        args([1,2]) = [];
+      % Set properties from user-defined arguments
+      if numel(args) > 1
+        set(obj, args(1:2:end), args(2:2:end));
       end
       
+      % And setup chart object
       setup(obj);
       
     end
