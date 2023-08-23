@@ -35,6 +35,9 @@ classdef ChartContainer < handle ...
     % Parent graphics object of this chart
     Parent
     
+    % Tiled layout this container creates
+    ContainerLayout
+    
   end
   
   
@@ -85,7 +88,9 @@ classdef ChartContainer < handle ...
       % And find a parent object
       [parent, currentAxes, nextplot] = prepareParent(parent, hasParent, true);
       
-      obj.Parent = parent;
+      % Set parent and the container layout
+      obj.Parent      = parent;
+      obj.ContainerLayout = tiledlayout(obj.Parent, 'flow');
       
       % Set properties from user-defined arguments
       if numel(args) > 1
@@ -109,12 +114,7 @@ classdef ChartContainer < handle ...
       
       
       
-      % Default value
-      v = [];
-      
-      if isgraphics(obj.Parent, 'TiledLayout')
-        v = obj.Axes.Layout;
-      end
+      v = obj.ContainerLayout.Layout;
       
     end
     
@@ -130,10 +130,7 @@ classdef ChartContainer < handle ...
       
       
       
-      if isgraphics(obj.Parent, 'TiledLayout')
-        obj.Axes.Layout = v;
-        
-      end
+      obj.ContainerLayout.Layout = v;
       
     end
     
@@ -250,7 +247,7 @@ classdef ChartContainer < handle ...
       
       
       
-      h = findobj(obj.Parent, 'type', 'TiledLayout');
+      h = obj.ContainerLayout;
       
     end
     
