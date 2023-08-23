@@ -34,10 +34,6 @@ classdef ChartContainer < handle ...
     % Parent graphics object of this chart
     Parent
     
-%     % Current axes to plot into. Needed so that subclasses can call parent's
-%     % method and won't override the axes
-%     Axes
-    
   end
   
   
