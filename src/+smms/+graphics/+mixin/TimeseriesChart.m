@@ -30,8 +30,8 @@ classdef ( Abstract ) TimeseriesChart < smms.graphics.mixin.Chart
       
       viz.style.timeseries(ax);
       
-      if ~isempty(obj.Time)
-        ax.XAxis.Limits = obj.Time([ 1 , end ]);
+      if numel(obj.Time) > 1
+        ax.XAxis.Limits = sort(obj.Time([ 1 , end ]));
       end
       
     end

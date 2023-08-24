@@ -30,8 +30,8 @@ classdef ( Abstract ) PathseriesChart < smms.graphics.mixin.Chart
       
       viz.style.pathseries(ax);
       
-      if ~isempty(obj.Path)
-        ax.XAxis.Limits = obj.Path([ 1 , end ]);
+      if numel(obj.Path) > 1
+        ax.XAxis.Limits = sort(obj.Path([ 1 , end ]));
       end
       
     end
