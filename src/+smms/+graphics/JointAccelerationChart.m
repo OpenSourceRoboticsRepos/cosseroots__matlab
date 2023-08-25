@@ -83,15 +83,16 @@ classdef JointAccelerationChart < smms.graphics.mixin.TimeseriesChart
         
       end
       
-      ax.Tag = 'JointAccelerationChart';
-      
     end
     
     
-    function drawImpl(obj)
-      %% DRAWIMPL
+    function updateImpl(obj)
+      %% UPDATEIMPL
       
       
+      
+      % Call parent's update method
+      updateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       nq = obj.NumQddot;
       for iq = 1:nq

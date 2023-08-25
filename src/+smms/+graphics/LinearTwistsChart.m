@@ -63,13 +63,13 @@ classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
     end
     
     
-    function drawImpl(obj)
-      %% DRAWIMPL
+    function updateImpl(obj)
+      %% UPDATEIMPL
       
       
       
-      % Call parent's draw method
-      drawImpl@smms.graphics.mixin.TwistsChart(obj);
+      % Call parent's update method
+      updateImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;

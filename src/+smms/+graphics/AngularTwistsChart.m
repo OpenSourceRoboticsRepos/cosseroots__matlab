@@ -63,13 +63,13 @@ classdef AngularTwistsChart < smms.graphics.mixin.TwistsChart
     end
     
     
-    function drawImpl(obj)
-      %% DRAWIMPL
+    function updateImpl(obj)
+      %% UPDATEIMPL
       
       
       
       % Call parent's update method
-      drawImpl@smms.graphics.mixin.TwistsChart(obj);
+      updateImpl@smms.graphics.mixin.TwistsChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;

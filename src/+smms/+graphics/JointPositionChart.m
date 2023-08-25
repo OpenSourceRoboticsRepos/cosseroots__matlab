@@ -82,15 +82,16 @@ classdef JointPositionChart < smms.graphics.mixin.TimeseriesChart
         
       end
       
-      ax.Tag = 'JointPositionChart';
-      
     end
     
     
-    function drawImpl(obj)
-      %% DRAWIMPL
+    function updateImpl(obj)
+      %% UPDATEIMPL
       
       
+      
+      % Call parent's update method
+      updateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       nq = obj.NumQ;
       for iq = 1:nq
