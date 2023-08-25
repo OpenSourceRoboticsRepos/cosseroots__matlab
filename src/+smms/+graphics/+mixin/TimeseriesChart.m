@@ -30,9 +30,13 @@ classdef ( Abstract ) TimeseriesChart < smms.graphics.mixin.Chart
       
       viz.style.timeseries(ax);
       
-      if numel(obj.Time) > 1
-        ax.XAxis.Limits = sort(obj.Time([ 1 , end ]));
-      end
+      % Initial axes limits
+      ax.XAxis.Limits     = [ 0 , 1];
+      % Ensure that the X-axis always has auto-calculated limits
+      ax.XAxis.LimitsMode = 'auto';
+      % Ensure the X-axis' limits are always tight around the data i.e., no
+      % margins left or right
+      ax.XLimitMethod     = 'tight';
       
     end
     
