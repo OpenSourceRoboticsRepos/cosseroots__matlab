@@ -333,6 +333,9 @@ classdef Chart < handle ...
         % And make the associated figure visible
         set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
         
+        % Mark chart as setup
+        obj.ChartIsSetup = true;
+        
       end
       
     end
