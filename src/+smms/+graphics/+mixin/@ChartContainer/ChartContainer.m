@@ -235,9 +235,6 @@ classdef ChartContainer < handle ...
           % Trigger post event
           notify(obj_, 'PostUpdate');
           
-          % Update drawing
-          drawnow(obj_, 'limitrate', 'nocallbacks');
-          
         end
         
       end
