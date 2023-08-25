@@ -194,6 +194,7 @@ classdef Chart < handle ...
     
     % Flag wheter the chart object is set up or not
     ChartIsSetup (1, 1) logical = false
+    ChartIsDecorated (1, 1) logical = false
     
     DynamicProperties (:, 1) = meta.DynamicProperty.empty(0, 1);
     
@@ -204,14 +205,12 @@ classdef Chart < handle ...
   %% Events
   events
     
-    PreSetup
-    PostSetup
     PreDraw
     PostDraw
-    PreUpdate
-    PostUpdate
     PreDecorate
     PostDecorate
+    PreSetup
+    PostSetup
     
   end
   
@@ -230,15 +229,8 @@ classdef Chart < handle ...
       obj@matlab.mixin.Heterogeneous();
       obj@matlab.mixin.SetGet();
       
-      % Get public properties so we know how many arguments we need
-      mc = meta.class.fromName(class(obj));
-      % Remove non-public properties, transient properties, non-copyable
-      % properties, or hidden properties
-      pl = mc.PropertyList;
-      pl(~strcmp({ pl.GetAccess }, 'public') | ~strcmp({ pl.SetAccess }, 'public') | [ pl.Transient ] | [ pl.NonCopyable ] | [ pl.Hidden ] | [ pl.HasDefault ]) = [];
-      np = numel(pl);
-      nin = 2 * np;
-      narginchk(nin, Inf);
+      % Infinitely many arguments
+      narginchk(0, Inf);
       
       % Import some of MATLAB's internal functions
       import matlab.graphics.chart.internal.inputparsingutils.peelFirstArgParent
@@ -260,13 +252,9 @@ classdef Chart < handle ...
       % Setup exposed properties
       exposeProperties(obj);
       
-      % Set properties from user-defined arguments
-      if numel(args) > 1
-        set(obj, args(1:2:end), args(2:2:end));
-      end
-      
-      % And setup chart object
-      setup(obj);
+      % Decorate chart, then update it with the given data
+      decorate(obj);
+      draw(obj, args{:});
       
     end
     
@@ -319,57 +307,36 @@ classdef Chart < handle ...
         % Trigger post event
         notify(obj, 'PostSetup');
         
-        % Decorate drawing
-        decorate(obj);
-        
-        % And make the associated figure visible
-        set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
-        
         % Mark chart as setup
-        obj.ChartIsSetup = true;
+        obj.ChartIsSetup = numel(obj.Children) > 0;
         
       end
       
     end
     
     
-    function draw(obj)
+    function draw(obj, varargin)
       %% DRAW
       
       
       
-      % Trigger pre event
+      % Trigger pre-event
       notify(obj, 'PreDraw');
       
-      % Call chart's specific implementation of drawing
-      drawImpl(obj);
-      
-      % Trigger post event
-      notify(obj, 'PostDraw');
-      
-    end
-    
-    
-    function update(obj, varargin)
-      %% UPDATE
-      
-      
-      
-      % If more than two arguments i.e, UPDATE(OBJ, Name, Value, ...)
+      % DRAW(OBJ, Name, Value, ...)
       if nargin > 2
-        % Trigger pre-event
-        notify(obj, 'PreUpdate');
-        
-        % Update properties
-        set(obj, varargin{:})
-        
-        % Draw chart
-        draw(obj);
-        
-        % Trigger post-event
-        notify(obj, 'PostUpdate');
-        
+        set(obj, varargin{:});
       end
+      
+      % Ensure chart is set up
+      setup(obj);
+      
+      % Call user-defined update method so chart is populated with the correct
+      % data
+      updateImpl(obj);
+      
+      % Trigger post-event
+      notify(obj, 'PostDraw');
       
     end
     
@@ -379,10 +346,8 @@ classdef Chart < handle ...
       
       
       
-      % Ensure decorates are only performed as long as the parent graphics
-      % object exists and is valid
-      if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
-          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
+      % If chart has not yet been decorated, then decorate it
+      if ~obj.ChartIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         
@@ -391,6 +356,9 @@ classdef Chart < handle ...
         
         % Trigger post event
         notify(obj, 'PostDecorate');
+        
+        % And set flag that chart is decorated to true
+        obj.ChartIsDecorated = true;
         
       end
       
@@ -411,8 +379,8 @@ classdef Chart < handle ...
     end
     
     
-    function drawImpl(obj)
-      %% DRAWIMPL
+    function updateImpl(obj)
+      %% UPDATEIMPL
       
       
       
