@@ -216,6 +216,8 @@ classdef Chart < handle ...
     
     PreSetup
     PostSetup
+    PreDraw
+    PostDraw
     PreUpdate
     PostUpdate
     PreDecorate
