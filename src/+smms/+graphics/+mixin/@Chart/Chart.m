@@ -345,21 +345,29 @@ classdef Chart < handle ...
       
       
       
-      % Ensure updates are only performed as long as the parent graphics object
-      % exists and is valid
-      if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
-          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
-        % Trigger pre event
-        notify(obj, 'PreUpdate');
+      % Loop over all given objects
+      nobj = numel(obj);
+      for iobj = 1:nobj
+        % Get specific object
+        obj_ = obj(iobj);
         
-        % Call actual update implementation
-        updateImpl(obj);
-        
-        % Trigger post event
-        notify(obj, 'PostUpdate');
-        
-        % Update drawing
-        drawnow(obj, 'limitrate', 'nocallbacks');
+        % Ensure updates are only performed as long as the parent graphics object
+        % exists and is valid
+        if ~isempty(obj_.Axes) && isvalid(obj_.Axes) && ishghandle(obj_.Axes) ...
+            && ~isempty(obj_.Parent) && isvalid(obj_.Parent) && ishghandle(obj_.Parent)
+          % Trigger pre event
+          notify(obj_, 'PreUpdate');
+          
+          % Call actual update implementation
+          updateImpl(obj_);
+          
+          % Trigger post event
+          notify(obj_, 'PostUpdate');
+          
+          % Update drawing
+          drawnow(obj_, 'limitrate', 'nocallbacks');
+          
+        end
         
       end
       
