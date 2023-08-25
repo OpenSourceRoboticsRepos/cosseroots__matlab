@@ -126,7 +126,7 @@ classdef JointActuationChart < smms.graphics.mixin.TimeseriesChart
       ax.YLabel.String = '$ \tau_{ i } / \cdot $';
       
       % Tagging
-      ax.ag = 'JointActuationChart';
+      ax.Tag = 'JointActuationChart';
       
     end
     
