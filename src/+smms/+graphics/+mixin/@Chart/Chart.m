@@ -210,6 +210,20 @@ classdef Chart < handle ...
   
   
   
+  %% Events
+  events
+    
+    PreSetup
+    PostSetup
+    PreUpdate
+    PostUpdate
+    PreDecorate
+    PostDecorate
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -303,16 +317,25 @@ classdef Chart < handle ...
       
       % Ensure object is set up
       if ~obj.ChartIsSetup
+        % Trigger pre event
+        notify(obj, 'PreSetup');
+        
+        % Call actual setup implementation
         setupImpl(obj);
+        
+        % Trigger post event
+        notify(obj, 'PostSetup');
+      
+        % Update the drawing
+        update(obj);
+        
+        % Decorate drawing
+        decorate(obj);
+        
+        % And make the associated figure visible
+        set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
+        
       end
-      
-      % Update the drawing
-      update(obj);
-      % Decorate drawing
-      decorate(obj);
-      
-      % And make the associated figure visible
-      set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
       
     end
     
@@ -326,7 +349,14 @@ classdef Chart < handle ...
       % exists and is valid
       if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
           && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
+        % Trigger pre event
+        notify(obj, 'PreUpdate');
+        
+        % Call actual update implementation
         updateImpl(obj);
+        
+        % Trigger post event
+        notify(obj, 'PostUpdate');
         
         % Update drawing
         drawnow(obj, 'limitrate', 'nocallbacks');
@@ -345,7 +375,15 @@ classdef Chart < handle ...
       % object exists and is valid
       if ~isempty(obj.Axes) && isvalid(obj.Axes) && ishghandle(obj.Axes) ...
           && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishghandle(obj.Parent)
+        % Trigger pre event
+        notify(obj, 'PreDecorate');
+        
+        % Call actual decorate implementation
         decorateImpl(obj);
+        
+        % Trigger post event
+        notify(obj, 'PostDecorate');
+        
       end
       
     end
