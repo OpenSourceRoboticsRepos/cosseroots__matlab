@@ -52,6 +52,20 @@ classdef ChartContainer < handle ...
   
   
   
+  %% Events
+  events
+    
+    PreSetup
+    PostSetup
+    PreUpdate
+    PostUpdate
+    PreDecorate
+    PostDecorate
+    
+  end
+  
+  
+  
   %% CONSTRUCTOR METHODS
   methods
     
@@ -174,16 +188,25 @@ classdef ChartContainer < handle ...
       
       % Ensure object is set up
       if ~obj.ContainerIsSetup
+        % Trigger pre event
+        notify(obj, 'PreSetup');
+        
+        % Call actual setup implementation
         setupImpl(obj);
+        
+        % Trigger post event
+        notify(obj, 'PostSetup');
+      
+        % Update the drawing
+        update(obj);
+        
+        % Decorate drawing
+        decorate(obj);
+        
+        % And make the associated figure visible
+        set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
+        
       end
-      
-      % Update the drawing
-      update(obj);
-      % Decorate drawing
-      decorate(obj);
-      
-      % And make the associated figure visible
-      set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
       
     end
     
@@ -193,14 +216,29 @@ classdef ChartContainer < handle ...
       
       
       
-      % Ensure updates are only performed as long as the parent graphics object
-      % exists and is valid
-      if ~isempty(obj.ContainerLayout) && isvalid(obj.ContainerLayout) && ishghandle(obj.ContainerLayout) ...
-          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
-        updateImpl(obj);
+      % Loop over all given objects
+      nobj = numel(obj);
+      for iobj = 1:nobj
+        % Get specific object
+        obj_ = obj(iobj);
         
-        % Update drawing
-        drawnow(obj, 'limitrate', 'nocallbacks');
+        % Ensure updates are only performed as long as the parent graphics object
+        % exists and is valid
+        if ~isempty(obj_.ContainerLayout) && isvalid(obj_.ContainerLayout) && ishghandle(obj_.ContainerLayout) ...
+            && ~isempty(obj_.Parent) && isvalid(obj_.Parent) && ishghandle(obj_.Parent)
+          % Trigger pre event
+          notify(obj_, 'PreUpdate');
+          
+          % Call actual update implementation
+          updateImpl(obj_);
+          
+          % Trigger post event
+          notify(obj_, 'PostUpdate');
+          
+          % Update drawing
+          drawnow(obj_, 'limitrate', 'nocallbacks');
+          
+        end
         
       end
       
@@ -216,7 +254,15 @@ classdef ChartContainer < handle ...
       % object exists and is valid
       if ~isempty(obj.ContainerLayout) && isvalid(obj.ContainerLayout) && ishghandle(obj.ContainerLayout) ...
           && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+        % Trigger pre event
+        notify(obj, 'PreDecorate');
+        
+        % Call actual decorate implementation
         decorateImpl(obj);
+        
+        % Trigger post event
+        notify(obj, 'PostDecorate');
+        
       end
       
     end
