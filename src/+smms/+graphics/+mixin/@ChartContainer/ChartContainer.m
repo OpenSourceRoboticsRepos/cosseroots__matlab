@@ -46,7 +46,8 @@ classdef ChartContainer < handle ...
   properties ( Access = private )
     
     % Flag wheter the chart object is set up or not
-    ContainerIsSetup (1, 1) logical = false
+    ContainerIsSetup     (1, 1) logical = false
+    ContainerIsDecorated (1, 1) logical = false
     
   end
   
@@ -55,12 +56,12 @@ classdef ChartContainer < handle ...
   %% Events
   events
     
-    PreSetup
-    PostSetup
-    PreUpdate
-    PostUpdate
+    PreDraw
+    PostDraw
     PreDecorate
     PostDecorate
+    PreSetup
+    PostSetup
     
   end
   
@@ -79,16 +80,6 @@ classdef ChartContainer < handle ...
       obj@matlab.mixin.Heterogeneous();
       obj@matlab.mixin.SetGet();
       
-      % Get public properties so we know how many arguments we need
-      mc = meta.class.fromName(class(obj));
-      % Remove non-public properties, transient properties, non-copyable
-      % properties, or hidden properties
-      pl = mc.PropertyList;
-      pl(~strcmp({ pl.SetAccess }, 'public') | [ pl.Transient ] | [ pl.NonCopyable ] | [ pl.Hidden ] | [ pl.HasDefault ]) = [];
-      np = numel(pl);
-      nin = 2 * np;
-      narginchk(nin, Inf);
-      
       % Import some of MATLAB's internal functions
       import matlab.graphics.chart.internal.inputparsingutils.peelFirstArgParent
       import matlab.graphics.chart.internal.inputparsingutils.getParent
@@ -103,16 +94,13 @@ classdef ChartContainer < handle ...
       [parent, currentAxes, nextplot] = prepareParent(parent, hasParent, true);
       
       % Set parent and the container layout
-      obj.Parent      = parent;
+      obj.Parent          = parent;
       obj.ContainerLayout = tiledlayout(obj.Parent, 'flow');
       
-      % Set properties from user-defined arguments
-      if numel(args) > 1
-        set(obj, args(1:2:end), args(2:2:end));
-      end
-      
-      % And setup chart object
+      % Set up chart container with data given
       setup(obj);
+      decorate(obj);
+      draw(obj, args{:});
       
     end
     
@@ -196,48 +184,37 @@ classdef ChartContainer < handle ...
         
         % Trigger post event
         notify(obj, 'PostSetup');
-      
-        % Update the drawing
-        update(obj);
         
-        % Decorate drawing
-        decorate(obj);
-        
-        % And make the associated figure visible
-        set(ancestor(obj.Parent, 'figure'), 'Visible', 'on');
+        % Mark chart container as setup
+        obj.ContainerIsSetup = numel(obj.Children) > 0;
         
       end
       
     end
     
     
-    function update(obj)
-      %% UPDATE
+    function draw(obj, varargin)
+      %% DRAW
       
       
       
-      % Loop over all given objects
-      nobj = numel(obj);
-      for iobj = 1:nobj
-        % Get specific object
-        obj_ = obj(iobj);
-        
-        % Ensure updates are only performed as long as the parent graphics object
-        % exists and is valid
-        if ~isempty(obj_.ContainerLayout) && isvalid(obj_.ContainerLayout) && ishghandle(obj_.ContainerLayout) ...
-            && ~isempty(obj_.Parent) && isvalid(obj_.Parent) && ishghandle(obj_.Parent)
-          % Trigger pre event
-          notify(obj_, 'PreUpdate');
-          
-          % Call actual update implementation
-          updateImpl(obj_);
-          
-          % Trigger post event
-          notify(obj_, 'PostUpdate');
-          
-        end
-        
+      % Trigger pre-event
+      notify(obj, 'PreDraw');
+      
+      % DRAW(OBJ, Name, Value, ...)
+      if nargin > 2
+        set(obj, varargin{:});
       end
+      
+      % Ensure chart container is set up, now that it also has data
+      setup(obj);
+      
+      % Call user-defined update implementation in case there is more to be
+      % done
+      updateImpl(obj);
+      
+      % Trigger post-event
+      notify(obj, 'PostDraw');
       
     end
     
@@ -247,10 +224,8 @@ classdef ChartContainer < handle ...
       
       
       
-      % Ensure decorates are only performed as long as the parent graphics
-      % object exists and is valid
-      if ~isempty(obj.ContainerLayout) && isvalid(obj.ContainerLayout) && ishghandle(obj.ContainerLayout) ...
-          && ~isempty(obj.Parent) && isvalid(obj.Parent) && ishandle(obj.Parent)
+      % If chart container has not yet been decorated, then decorate it
+      if ~obj.ContainerIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         
@@ -260,6 +235,9 @@ classdef ChartContainer < handle ...
         % Trigger post event
         notify(obj, 'PostDecorate');
         
+        % And set flag that chart container is decorated to true
+        obj.ContainerIsDecorated = true;
+        
       end
       
     end
@@ -268,7 +246,7 @@ classdef ChartContainer < handle ...
   
   
   
-  %% INTERNAL ABSTRACT CHART METHODS
+  %% INTERNAL ABSTRACT CHART CONTAINER METHODS
   methods ( Access = protected )
     
     function setupImpl(obj)
