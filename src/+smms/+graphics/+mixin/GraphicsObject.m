@@ -14,8 +14,8 @@ classdef GraphicsObject < handle
     end
     
     
-    function updateImpl(obj)
-      %% UPDATEIMPL
+    function drawImpl(obj)
+      %% DRAWIMPL
       
       
       

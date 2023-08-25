@@ -326,9 +326,6 @@ classdef Chart < handle ...
         
         % Trigger post event
         notify(obj, 'PostSetup');
-      
-        % Update the drawing
-        update(obj);
         
         % Decorate drawing
         decorate(obj);
@@ -341,34 +338,41 @@ classdef Chart < handle ...
     end
     
     
-    function update(obj)
+    function draw(obj)
+      %% DRAW
+      
+      
+      
+      % Trigger pre event
+      notify(obj, 'PreDraw');
+      
+      % Call chart's specific implementation of drawing
+      drawImpl(obj);
+      
+      % Trigger post event
+      notify(obj, 'PostDraw');
+      
+    end
+    
+    
+    function update(obj, varargin)
       %% UPDATE
       
       
       
-      % Loop over all given objects
-      nobj = numel(obj);
-      for iobj = 1:nobj
-        % Get specific object
-        obj_ = obj(iobj);
+      % If more than two arguments i.e, UPDATE(OBJ, Name, Value, ...)
+      if nargin > 2
+        % Trigger pre-event
+        notify(obj, 'PreUpdate');
         
-        % Ensure updates are only performed as long as the parent graphics object
-        % exists and is valid
-        if ~isempty(obj_.Axes) && isvalid(obj_.Axes) && ishghandle(obj_.Axes) ...
-            && ~isempty(obj_.Parent) && isvalid(obj_.Parent) && ishghandle(obj_.Parent)
-          % Trigger pre event
-          notify(obj_, 'PreUpdate');
-          
-          % Call actual update implementation
-          updateImpl(obj_);
-          
-          % Trigger post event
-          notify(obj_, 'PostUpdate');
-          
-          % Update drawing
-          drawnow(obj_, 'limitrate', 'nocallbacks');
-          
-        end
+        % Update properties
+        set(obj, varargin{:})
+        
+        % Draw chart
+        draw(obj);
+        
+        % Trigger post-event
+        notify(obj, 'PostUpdate');
         
       end
       
@@ -412,8 +416,8 @@ classdef Chart < handle ...
     end
     
     
-    function updateImpl(obj)
-      %% UPDATEIMPL
+    function drawImpl(obj)
+      %% DRAWIMPL
       
       
       

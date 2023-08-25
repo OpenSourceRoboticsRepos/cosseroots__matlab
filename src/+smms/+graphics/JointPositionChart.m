@@ -87,8 +87,8 @@ classdef JointPositionChart < smms.graphics.mixin.TimeseriesChart
     end
     
     
-    function updateImpl(obj)
-      %% UPDATEIMPL
+    function drawImpl(obj)
+      %% DRAWIMPL
       
       
       
