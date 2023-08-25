@@ -267,24 +267,6 @@ classdef ChartContainer < handle ...
       
     end
     
-    
-    function drawnow(obj, varargin)
-      %% DRAWNOW
-      
-      
-      
-      % DRAWNOW(OBJ)
-      % DRAWNOW(OBJ, ...)
-      narginchk(1, Inf);
-      
-      % DRAWNOW(___)
-      nargoutchk(0, 0);
-      
-      % Call the drawnow method as requested
-      drawnow(varargin{:});
-      
-    end
-    
   end
   
   
