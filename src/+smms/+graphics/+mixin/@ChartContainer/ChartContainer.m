@@ -30,7 +30,7 @@ classdef ChartContainer < handle ...
   
   
   %% INTERNAL PROPERTIES
-  properties ( Hidden, SetAccess = { ?graphics.Chart } )
+  properties ( Hidden, SetAccess = { ?smms.graphics.mixin.Chart } )
     
     % Parent graphics object of this chart
     Parent
