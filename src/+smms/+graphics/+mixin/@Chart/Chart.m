@@ -20,16 +20,6 @@ classdef Chart < handle ...
   
   
   
-  %% PUBLIC DEPENDENT PROPERTIES
-  properties ( Dependent )
-    
-%     % Tiled chart layout options array
-%     Layout
-    
-  end
-  
-  
-  
   %% INTERNAL PROPERTIES
   properties ( Hidden, SetAccess = { ?graphics.Chart } )
     
