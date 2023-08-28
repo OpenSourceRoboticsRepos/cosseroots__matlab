@@ -48,12 +48,24 @@ end
 
 %% Algorithm
 
+% Original size of T
+szT = size(T);
+
+% Ensure any number of pages and higher dimensions is squeezed down onto pages
+T = reshape(T, 4, 4, []);
+
+% Extract rotation and translation components
 R = T(1:3,1:3,:);
 t = T(1:3,4,:);
 
+% Error of rotation
 w = logSO3(R, stol);
 
-wu = cat(1, w, permute(pagemult(Vinv(w, stol), t), [1, 3, 2]));
+% Combined error in SE(3)
+wu_ = cat(1, w, permute(pagemult(Vinv(w, stol), t), [1, 3, 2]));
+
+% And reshape to match original number of pages and higher-dimensions
+wu = reshape(wu_, [ 6 , szT(3:end) ]);
 
 
 end
