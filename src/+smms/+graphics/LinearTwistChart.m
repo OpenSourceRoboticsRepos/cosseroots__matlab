@@ -1,13 +1,46 @@
-classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
-  %% LINEARTWISTSCHART
+classdef LinearTwistChart < smms.graphics.mixin.TimeseriesChart ...
+    & smms.graphics.mixin.TwistChart
+  %% LINEARTWISTCHART
   
   
   
-  %% PUBLIC PROPERTIES
-  properties
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
     
-    % Display variable for legend
-    DisplayVariable (1, :) char = 'V'
+    % Linear twists [ T , U , B ]
+    U (:, 3, :)
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.U(obj)
+      %% GET.U
+      
+      
+      
+      v = obj.Twist;
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.U(obj, v)
+      %% SET.U
+      
+      
+      
+      obj.Twist = v;
+      
+    end
     
   end
   
@@ -22,7 +55,7 @@ classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
       
       
       % Call parent's setup method
-      setupImpl@smms.graphics.mixin.TwistsChart(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Prepare place holder for graphics objects
       nb = obj.NumBody;
@@ -41,19 +74,18 @@ classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
         % Create a group to hold the angular and linear groups
         obj.Children(ib) = hggroup( ...
             ax ...
-          , 'Tag', sprintf('Body %.0f', ib) ...
+          , 'Tag', sprintf('B%.0f', ib) ...
         );
         
         % Plot components
-        for ic = 1:3
-          % Linear
+        for ic = 1:obj.NumTwist
           plot( ...
               ax ...
             , NaN, NaN ...
             , 'LineStyle'   , '-' ...
             , 'Parent'      , obj.Children(ib) ...
-            , 'DisplayName' , sprintf('$ %s_{ %.0f } $', obj.DisplayVariable, ic) ...
-            , 'Tag'         , sprintf('VLinear %.0f', ic) ...
+            , 'DisplayName' , sprintf('$ %s_{ %.0f } $', obj.LinearName, ic) ...
+            , 'Tag'         , sprintf('U%.0f', ic) ...
           );
           
         end
@@ -69,24 +101,23 @@ classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
       
       
       % Call parent's update method
-      updateImpl@smms.graphics.mixin.TwistsChart(obj);
+      updateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;
       for ib = 1:nb
         % Get group for body
-        hc = findobj(obj.Children, 'Tag', sprintf('Body %.0f', ib));
+        hc = findobj(obj.Children, 'Tag', sprintf('B%.0f', ib));
         
         % Update components
-        for ic = 1:3
-          % Linear
+        for ic = 1:obj.NumTwist
           set( ...
               findobj( ...
                   hc ...
-                , 'Tag', sprintf('VLinear %.0f', ic) ...
+                , 'Tag', sprintf('U%.0f', ic) ...
               ) ...
             , 'XData', obj.Time ...
-            , 'YData', obj.VLinear(:,ic,ib) ...
+            , 'YData', obj.U(:,ic,ib) ...
           );
           
         end
@@ -102,21 +133,23 @@ classdef LinearTwistsChart < smms.graphics.mixin.TwistsChart
       
       
       % First, let parent decorate the basics
-      decorateImpl@smms.graphics.mixin.TwistsChart(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Get axes object
       ax = getAxes(obj);
       
       % Title
-      ax.Title.String = 'Linear Twists';
+      ax.Title.Interpreter = 'latex';
+      ax.Title.String      = 'Linear Twists';
       
       % X-Axis
       
       % Y-Axis
-      ax.YLabel.String = sprintf('$ %s / \\mathrm{ m } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      ax.YLabel.Interpreter = 'latex';
+      ax.YLabel.String      = sprintf('$ %s / \\mathrm{ m } \\, \\mathrm{ s }^{ -1 } $', obj.LinearName);
       
       % Tagging
-      ax.Tag = 'LinearTwistsChart';
+      ax.Tag = 'LinearTwistChart';
       
     end
     

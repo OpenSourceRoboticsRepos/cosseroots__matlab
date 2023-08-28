@@ -1,13 +1,46 @@
-classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
-  %% LINEARTWISTSNORMCHART
+classdef AngularTwistNormChart < smms.graphics.mixin.TimeseriesChart ....
+    & smms.graphics.mixin.TwistChart
+  %% ANGULARTWISTNORMCHART
   
   
   
-  %% PUBLIC PROPERTIES
-  properties
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
     
-    % Display variable for legend
-    DisplayVariable (1, :) char = '\Vert V \Vert'
+    % Angular twists [ T , W , B ]
+    W (:, 3, :)
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.W(obj)
+      %% GET.W
+      
+      
+      
+      v = obj.Twist;
+      
+    end
+    
+  end
+  
+  
+  
+  %% SETTERS
+  methods
+    
+    function set.W(obj, v)
+      %% SET.W
+      
+      
+      
+      obj.Twist = v;
+      
+    end
     
   end
   
@@ -22,7 +55,7 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
       
       
       % Call parent's setup method
-      setupImpl@smms.graphics.mixin.TwistsChart(obj);
+      setupImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Prepare place holder for graphics objects
       nb = obj.NumBody;
@@ -30,11 +63,7 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
       
       % Prepare axes object
       ax = getAxes(obj);
-      oldhold = ishold(ax);
-      if ~oldhold
-        hold(ax, 'on');
-        coHold = onCleanup(@() hold(ax, 'off'));
-      end
+      hold(ax, 'on');
       
       % Loop over each body
       for ib = 1:nb
@@ -44,7 +73,7 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
           , NaN, NaN ...
           , 'LineStyle'   , '-' ...
           , 'DisplayName' , sprintf('Body $ %0.f $', ib) ...
-          , 'Tag'         , sprintf('Body %.0f', ib) ...
+          , 'Tag'         , sprintf('B%.0f', ib) ...
         );
         
       end
@@ -58,7 +87,7 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
       
       
       % Call parent's update method
-      updateImpl@smms.graphics.mixin.TwistsChart(obj);
+      updateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Loop over each body
       nb = obj.NumBody;
@@ -67,10 +96,10 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
         set( ...
             findobj( ...
                 obj.Children ...
-              , 'Tag', sprintf('Body %.0f', ib) ...
+              , 'Tag', sprintf('B%.0f', ib) ...
             ) ...
           , 'XData', obj.Time ...
-          , 'YData', vecnorm(obj.VLinear(:,:,ib), 2, 2) ...
+          , 'YData', vecnorm(obj.W(:,:,ib), 2, 2) ...
         );
           
       end
@@ -84,7 +113,7 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
       
       
       % First, let parent decorate the basics
-      decorateImpl@smms.graphics.mixin.TwistsChart(obj);
+      decorateImpl@smms.graphics.mixin.TimeseriesChart(obj);
       
       % Get axes object
       ax = getAxes(obj);
@@ -95,10 +124,10 @@ classdef LinearTwistsNormChart < smms.graphics.mixin.TwistsChart
       % X-Axis
       
       % Y-Axis
-      ax.YLabel.String = sprintf('$ \\Vert %s \\Vert / \\mathrm{ m } \\, \\mathrm{ s }^{ -1 } $', obj.DisplayVariable);
+      ax.YLabel.String = sprintf('$ \\Vert %s \\Vert / \\mathrm{ rad } \\, \\mathrm{ s }^{ -1 } $', obj.AngularName);
       
       % Tagging
-      ax.Tag = 'LinearTwistsNormChart';
+      ax.Tag = 'AngularTwistNormChart';
       
     end
     

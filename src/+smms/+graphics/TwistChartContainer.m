@@ -1,22 +1,49 @@
-classdef TwistsChartContainer < smms.graphics.mixin.TimeseriesChartContainer
-  %% TWISTSCHARTCONTAINER
+classdef TwistChartContainer < smms.graphics.mixin.TimeseriesChartContainer
+  %% TWISTCHARTCONTAINER
   
   
   
   %% PUBLIC PROPERTIES
-  properties
+  properties 
     
     % Spatial twists of bodies
-    V (:, 6, :) double
+    WU (:, 6, :) double
     
   end
   
   
   
-  %% READ-ONLY PROPERTIES
-  properties ( SetAccess = protected )
+  %% PUBLIC DEPENDENT PROPERTIES
+  properties ( Dependent )
     
-    Objects
+    W (:, 3, :) double
+    U (:, 3, :) double
+    
+  end
+  
+  
+  
+  %% GETTERS
+  methods
+    
+    function v = get.W(obj)
+      %% GET.W
+      
+      
+      
+      v = obj.WU(:,1:3,:);
+      
+    end
+    
+    
+    function v = get.U(obj)
+      %% GET.U
+      
+      
+      
+      v = obj.WU(:,4:6,:);
+      
+    end
     
   end
   
@@ -36,11 +63,12 @@ classdef TwistsChartContainer < smms.graphics.mixin.TimeseriesChartContainer
       
       % Get layout
       hl = getLayout(obj);
+      hl.GridSize = [ 2 , 1 ];
       
       % Create children inside the given layout
       obj.Children = [ ...
-          smms.graphics.AngularTwistsChart(hl) ...
-        , smms.graphics.LinearTwistsChart(hl) ...
+          smms.graphics.AngularTwistChart(hl) ...
+        , smms.graphics.LinearTwistChart(hl) ...
       ];
       
     end
@@ -58,12 +86,12 @@ classdef TwistsChartContainer < smms.graphics.mixin.TimeseriesChartContainer
       draw( ...
           obj.Children(1) ...
         , 'Time', obj.Time ...
-        , 'V'   , obj.V ...
+        , 'W'   , obj.W ...
       );
       draw( ...
           obj.Children(2) ...
         , 'Time', obj.Time ...
-        , 'V'   , obj.V ...
+        , 'U'   , obj.U ...
       );
       
     end
@@ -88,7 +116,7 @@ classdef TwistsChartContainer < smms.graphics.mixin.TimeseriesChartContainer
       hl.Title.String = 'Angular and Linear Twists';
       
       % Tagging
-      hl.Tag = 'TwistsStateChartContainer';
+      hl.Tag = 'TwistStateChartContainer';
       
     end
     
