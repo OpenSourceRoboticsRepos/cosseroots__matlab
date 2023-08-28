@@ -1,5 +1,7 @@
 classdef TwistNormChartContainer < smms.graphics.mixin.TimeseriesChartContainer
   %% TWISTNORMCHARTCONTAINER
+  %
+  % TWISTNORMCHARTCONTAINER('Time', T, 'WU', WU)
   
   
   

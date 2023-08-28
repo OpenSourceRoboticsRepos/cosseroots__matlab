@@ -1,5 +1,7 @@
 classdef SMMSTreeChart < smms.graphics.mixin.SMMSTreeChart
   %% SMMSTREECHART
+  %
+  % SMMSTREECHART('SMMSTree', SMMSTree, 'Q', Q)
   
   
   

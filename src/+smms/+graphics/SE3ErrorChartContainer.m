@@ -1,5 +1,14 @@
 classdef SE3ErrorChartContainer < smms.graphics.TwistChartContainer
   %% SE3ERRORCHARTCONTAINER
+  %
+  % SE3ERRORCHARTCONTAINER('Time', T, 'Error', E)
+  %
+  % Inputs:
+  %
+  %   T                     Nx1 array of time values
+  %
+  %   E                     Nx6xB array of errors where B is the number of
+  %                         bodies for which to display the SE3 errors.
   
   
   

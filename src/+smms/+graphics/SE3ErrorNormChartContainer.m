@@ -1,5 +1,7 @@
 classdef SE3ErrorNormChartContainer < smms.graphics.TwistNormChartContainer
   %% SE3ERRORNORMCHARTCONTAINER
+  %
+  % SE3ERRORNORMCHARTCONTAINER('Time', T, 'Error', E)
   
   
   

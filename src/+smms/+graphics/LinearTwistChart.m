@@ -1,6 +1,8 @@
 classdef LinearTwistChart < smms.graphics.mixin.TimeseriesChart ...
     & smms.graphics.mixin.TwistChart
   %% LINEARTWISTCHART
+  %
+  % LINEARTWISTCHART('Time', T, 'U', U)
   
   
   

@@ -1,7 +1,7 @@
 classdef JointAccelerationChart < smms.graphics.mixin.TimeseriesChart
   %% JOINTACCELERATIONCHART
   %
-  % JOINTACCELERATIONCHART(T, QDDOT)
+  % JOINTACCELERATIONCHART('Time', T, 'Qddot', QDDOT)
   %
   % Inputs:
   %

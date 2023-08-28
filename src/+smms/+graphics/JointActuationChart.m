@@ -1,7 +1,7 @@
 classdef JointActuationChart < smms.graphics.mixin.TimeseriesChart
   %% JOINTACTUATIONCHART
   %
-  % JOINTACTUATIONCHART(T, TAU)
+  % JOINTACTUATIONCHART('Time', T, 'Tau', TAU)
   %
   % Inputs:
   %

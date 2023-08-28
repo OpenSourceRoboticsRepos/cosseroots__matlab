@@ -1,5 +1,7 @@
 classdef R3ErrorChart < smms.graphics.LinearTwistChart
   %% R3ERRORCHART
+  %
+  % R3ERRORCHART('Time', T, 'Error', E)
   
   
   

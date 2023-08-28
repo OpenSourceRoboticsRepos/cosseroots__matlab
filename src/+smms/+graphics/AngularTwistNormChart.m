@@ -1,6 +1,8 @@
 classdef AngularTwistNormChart < smms.graphics.mixin.TimeseriesChart ....
     & smms.graphics.mixin.TwistChart
   %% ANGULARTWISTNORMCHART
+  %
+  % ANGULARTWISTNORMCHART('Time', T, 'W', W)
   
   
   

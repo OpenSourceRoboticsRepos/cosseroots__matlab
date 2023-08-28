@@ -1,5 +1,7 @@
 classdef SO3ErrorNormChart < smms.graphics.AngularTwistNormChart
   %% SO3ERRORNORMCHART
+  %
+  % SO3ERRORNORMCHART('Time', T, 'Error', E)
   
   
   
