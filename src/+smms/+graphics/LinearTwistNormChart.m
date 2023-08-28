@@ -63,11 +63,7 @@ classdef LinearTwistNormChart < smms.graphics.mixin.TimeseriesChart ...
       
       % Prepare axes object
       ax = getAxes(obj);
-      oldhold = ishold(ax);
-      if ~oldhold
-        hold(ax, 'on');
-        coHold = onCleanup(@() hold(ax, 'off'));
-      end
+      hold(ax, 'on');
       
       % Loop over each body
       for ib = 1:nb

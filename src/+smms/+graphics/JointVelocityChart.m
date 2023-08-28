@@ -64,12 +64,7 @@ classdef JointVelocityChart < smms.graphics.mixin.TimeseriesChart
       
       % Get axes object
       ax = getAxes(obj);
-      
-      oldhold = ishold(ax);
-      if ~oldhold
-        hold(ax, 'on');
-        coHold = onCleanup(@() hold(ax, 'off'));
-      end
+      hold(ax, 'on');
       
       % Loop over all coordinates to plot
       for iq = 1:nq
