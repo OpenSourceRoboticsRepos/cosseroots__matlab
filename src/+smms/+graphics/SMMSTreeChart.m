@@ -20,6 +20,10 @@ classdef SMMSTreeChart < smms.graphics.mixin.SMMSTreeChart
       
       
       
+      if isempty(obj.Q)
+        obj.Q = configurationHome(obj.SMMSTree);
+      end
+      
       obj.Children = draw(obj.SMMSTree, obj.Q);
       
     end
