@@ -67,7 +67,7 @@ classdef LinearTwistChart < smms.graphics.mixin.TimeseriesChart ...
       
       % Create enough line styles for all bodies
       ls = ax.LineStyleOrder;
-      nls = numel(s);
+      nls = numel(ls);
       if nb > nls
         ls = padarray(ls, nb - nls, 'circular', 'post');
       end
