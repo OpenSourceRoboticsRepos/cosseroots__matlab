@@ -37,7 +37,7 @@ classdef PVCRod < Rod
       % Poisson's ratio
       nu = 0.40;
       % Shear modulus
-      G  = shearmodulus(E, nu);
+      G = 1.05 * 1e9;
       
       % Material properties
       obj.Length               = L;
