@@ -41,8 +41,22 @@ classdef ( Abstract ) TimeseriesChartContainer < smms.graphics.mixin.ChartContai
         obj.Children(ic).Axes.Title.FontSize = 0.80 * hl.Title.FontSize;
       end
       
-      % Link all axes' x-axis
-      linkaxes([ obj.Children.Axes ], 'x');
+      % Get all childrens' X-Axis
+      xax = get([ obj.Children.Axes ], 'XAxis');
+      xax = cat(1, xax{:});
+      % Set some defaults on all X-Axis
+      set( ...
+          xax...
+        ... % Default limits
+        , 'Limits', [ 0 , 1 ] ...
+        ... % Default mode for rescaling limits
+        , 'LimitsMode', 'auto' ...
+      );
+      % Ensure X-Axis has its limits always tight
+      set( ...
+          [ obj.Children.Axes ] ...
+        , 'XLimitMethod', 'tight' ...
+      );
       
     end
     
