@@ -288,6 +288,162 @@ classdef Chart < handle ...
   
   
   
+  %% CONVENIENCE METHODS
+  methods
+    
+    function varargout = title(obj, varargin)
+      %% TITLE
+      
+      
+      
+      [varargout{1:nargout}] = title(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = subtitle(obj, varargin)
+      %% SUBTITLE
+      
+      
+      
+      [varargout{1:nargout}] = subtitle(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = xlabel(obj, varargin)
+      %% XLABEL
+      
+      
+      
+      [varargout{1:nargout}] = xlabel(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = ylabel(obj, varargin)
+      %% YLABEL
+      
+      
+      
+      [varargout{1:nargout}] = ylabel(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = zlabel(obj, varargin)
+      %% ZLABEL
+      
+      
+      
+      [varargout{1:nargout}] = zlabel(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = xlim(obj, varargin)
+      %% XLIM
+      
+      
+      
+      [varargout{1:nargout}] = xlim(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = ylim(obj, varargin)
+      %% YLIM
+      
+      
+      
+      [varargout{1:nargout}] = ylim(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = zlim(obj, varargin)
+      %% ZLIM
+      
+      
+      
+      [varargout{1:nargout}] = zlim(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = xticks(obj, varargin)
+      %% XTICKS
+      
+      
+      
+      [varargout{1:nargout}] = xticks(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = yticks(obj, varargin)
+      %% YTICKS
+      
+      
+      
+      [varargout{1:nargout}] = yticks(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = zticks(obj, varargin)
+      %% ZTICKS
+      
+      
+      
+      [varargout{1:nargout}] = zticks(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = xticklabels(obj, varargin)
+      %% XTICKLABELS
+      
+      
+      
+      [varargout{1:nargout}] = xticklabels(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = yticklabels(obj, varargin)
+      %% YTICKLABELS
+      
+      
+      
+      [varargout{1:nargout}] = yticklabels(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = zticklabels(obj, varargin)
+      %% ZTICKLABELS
+      
+      
+      
+      [varargout{1:nargout}] = zticklabels(obj.Axes, varargin{:});
+      
+    end
+    
+    
+    function varargout = view(obj, varargin)
+      %% VIEW
+      
+      
+      
+      [varargout{1:nargout}] = view(obj.Axes, varargin{:});
+      
+    end
+    
+  end
+  
+  
+  
   %% FINAL PUBLIC METHODS
   methods ( Sealed )
     
