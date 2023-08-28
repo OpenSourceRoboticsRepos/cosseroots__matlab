@@ -29,7 +29,7 @@ classdef SMMSTreeChart < smms.graphics.mixin.SMMSTreeChart
     end
     
     
-    function drawImpl(obj)
+    function updateImpl(obj)
       %% DRAWIMPL
       
       
