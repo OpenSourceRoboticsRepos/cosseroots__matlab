@@ -1,6 +1,14 @@
 classdef PIDControl < matlab.System ...
     & smms.system.mixin.ExecTime
   %% PIDCONTROL
+  %
+  % PIDCONTROL('Kp', KP)
+  %
+  % PIDCONTROL('Kp', KP, 'Ki', Ki)
+  %
+  % PIDCONTROL('Kp', KP, 'Ki', Ki, 'Kd', Kd)
+  %
+  % PIDCONTROL('Kp', KP, 'Ki', Ki, 'Kd', Kd, 'VelocityInput', vinpt)
   
   
   
