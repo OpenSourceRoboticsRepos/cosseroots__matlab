@@ -1,5 +1,5 @@
 classdef SE3ErrorChartContainer < smms.graphics.TwistChartContainer
-  %% SO3ERRORCHART
+  %% SE3ERRORCHARTCONTAINER
   
   
   

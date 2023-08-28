@@ -60,7 +60,7 @@ classdef R3ErrorChart < smms.graphics.LinearTwistChart
       ax = getAxes(obj);
       
       % Title
-      ax.Title.String = '$ \mathrm{ R }^{ 3 } $ error';
+      ax.Title.String = '$ \mathrm{ R }^{ 3 } $ Error';
       
       % Y-Axis
       ax.YAxis.Label.String = sprintf('$ %s / \\mathrm{ m } $', obj.LinearName);

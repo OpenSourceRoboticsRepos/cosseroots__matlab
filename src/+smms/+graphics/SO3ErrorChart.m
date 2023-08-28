@@ -60,7 +60,7 @@ classdef SO3ErrorChart < smms.graphics.AngularTwistChart
       ax = getAxes(obj);
       
       % Title
-      ax.Title.String = '$ \mathrm{ SO }(3) $ error';
+      ax.Title.String = '$ \mathrm{ SO }(3) $ Error';
       
       % Y-Axis
       ax.YAxis.Label.String = sprintf('$ %s / \\mathrm{ rad } $', obj.AngularName);
