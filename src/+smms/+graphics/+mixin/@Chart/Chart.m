@@ -30,6 +30,9 @@ classdef Chart < handle ...
     % method and won't override the axes
     Axes
     
+    % Handle to legend object, if defined
+    LegendHandle
+    
   end
   
   
@@ -520,6 +523,33 @@ classdef Chart < handle ...
       
     end
     
+    
+    function lgd = legend(obj, varargin)
+      %% LEGEND
+      
+      
+      
+      % LEGEND(OBJ)
+      % LEGEND(OBJ, ___)
+      narginchk(1, Inf);
+      
+      % LEGEND(___)
+      % LGD = LEGEND(___)
+      nargoutchk(0, 1);
+      
+      % Ensure chart exists
+      setup(obj);
+      
+      % Then create legend
+      obj.LegendHandle = legendImpl(obj, varargin{:});
+      
+      % LGD = LEGEND(___)
+      if nargout > 0
+        lgd = obj.LegendHandle;
+      end
+      
+    end
+    
   end
   
   
@@ -547,6 +577,28 @@ classdef Chart < handle ...
       %% DECORATEIMPL
       
       
+      
+    end
+    
+    
+    function lgd = legendImpl(obj, varargin)
+      %% LEGENDIMPL
+      
+      
+      
+      % By default, just add a legend based on the last axes' childrens
+      lgd = legend( ...
+          obj.Children ...
+        , 'Interpreter' , 'latex' ...
+        , 'Location'    , 'bestoutside' ...
+        , varargin{:} ...
+      );
+      
+      % Adjust position and layout of legend
+      if numel(lgd.String) > 4
+        lgd.NumColumns = ceil( numel(lgd.String) / 6 );
+        
+      end
       
     end
     

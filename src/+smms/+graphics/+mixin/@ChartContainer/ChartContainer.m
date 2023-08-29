@@ -38,6 +38,9 @@ classdef ChartContainer < handle ...
     % Tiled layout this container creates
     ContainerLayout
     
+    % Handle to legend object, if defined
+    LegendHandle
+    
   end
   
   
@@ -193,6 +196,33 @@ classdef ChartContainer < handle ...
     end
     
     
+    function lgd = legend(obj, varargin)
+      %% LEGEND
+      
+      
+      
+      % LEGEND(OBJ)
+      % LEGEND(OBJ, ___)
+      narginchk(1, Inf);
+      
+      % LEGEND(___)
+      % LGD = LEGEND(___)
+      nargoutchk(0, 1);
+      
+      % Ensure chart container exists
+      setup(obj);
+      
+      % Then create legend
+      obj.LegendHandle = legendImpl(obj, varargin{:});
+      
+      % LGD = LEGEND(___)
+      if nargout > 0
+        lgd = obj.LegendHandle;
+      end
+      
+    end
+    
+    
     function draw(obj, varargin)
       %% DRAW
       
@@ -269,6 +299,26 @@ classdef ChartContainer < handle ...
       %% DECORATEIMPL
       
       
+      
+    end
+    
+    
+    function lgd = legendImpl(obj, varargin)
+      %% LEGENDIMPL
+      
+      
+      
+      % By default, add a legend to the last axes, then move it to the layout
+      lgd = legend(obj.Children(1), varargin{:});
+      lgd.Parent = obj.ContainerLayout;
+      lgd.Layout.Tile = 'north';
+      
+      % Adjust position and layout of legend
+      lgd.Orientation = 'horizontal';
+      if numel(lgd.String) > 4
+        lgd.NumColumns = ceil( numel(lgd.String) / 3 );
+        
+      end
       
     end
     
