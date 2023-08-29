@@ -169,6 +169,22 @@ classdef Rod < ElasticJoint
     Dee = generalizedDamping(obj, mode, options)
       %% GENERALIZEDDAMPING
     
+    
+    E = twistEnergy(obj, q)
+      %% TWISTENERGY
+    
+    
+    E = bendEnergy(obj, q)
+      %% BENDENERGY
+    
+    
+    E = stretchEnergy(obj, q)
+      %% STRETCHENERGY
+    
+    
+    E = shearEnergy(obj, q)
+      %% SHEARENERGY
+    
   end
   
   
@@ -518,6 +534,16 @@ classdef Rod < ElasticJoint
       ];
       
     end
+    
+  end
+  
+  
+  
+  %% INTERNAL ENERGY METHODS
+  methods ( Access = protected )
+    
+    e = generalizedDeformationEnergy(obj, q, SE)
+      %% GENERALIZEDDEFORMATIONENERGY
     
   end
   
