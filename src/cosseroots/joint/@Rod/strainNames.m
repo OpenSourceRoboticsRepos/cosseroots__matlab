@@ -44,13 +44,19 @@ function [sn, lsn] = strainNames(xia)
 
 %% Parse arguments
 
+% STRAINNAMES()
 % STRAINNAMES(XIA)
-narginchk(1, 1);
+narginchk(0, 1);
 
 % STRAINNAMES(___)
 % SN = STRAINNAMES(___)
 % [SN, LSN] = STRAINNAMES(___)
 nargoutchk(0, 2);
+
+% STRAINNAMES()
+if nargin < 1 || isempty(xia)
+  xia = ones(6, 1);
+end
 
 
 
