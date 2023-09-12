@@ -27,7 +27,7 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
       end
       
       % Pop time vector off of all arguments
-      t = args{1};
+      t = reshape(args{1}, [], 1);
       args(1) = [];
       
       % Validate inputs
@@ -47,9 +47,8 @@ classdef ( Abstract ) Animatable < smms.mixin.Drawable
         warning('Frame rate higher than simulation rate. Setting frame rate to simulation rate');
         tframe = tdelta;
       end
-      tanim = unique([t(1):tframe:t(end), t(end)]);
-      [row, col] = find( 0 <= ( t(:) - tanim ));
-      indT = accumarray(col, row, [], @min);
+      tanim = reshape(unique([t(1):tframe:t(end), t(end)]), [], 1);
+      [~, indT] = min(abs(reshape(t, 1, []) - reshape(tanim, [], 1)), [], 2);
       nframes = numel(indT);
 
       % Initialize animation variables
