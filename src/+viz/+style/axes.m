@@ -23,7 +23,7 @@ end
 
 
 
-%% Prepare axis
+%% Prepare Axes
 
 % Get correct axes handle
 if isempty(hax)
@@ -32,6 +32,7 @@ end
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(hax)
+  hold(hax, 'on');
   coRelease = onCleanup(@() hold(hax, 'off'));
 end
 hold(hax, 'on');

@@ -32,11 +32,11 @@ end
 
 % Check old hold status and make sure we are adding to the axes
 if ~ishold(hax)
+  hold(hax, 'on');
   coRelease = onCleanup(@() hold(hax, 'off'));
 end
-hold(hax, 'on');
-% Get parent figure
-hf = ancestor(hax, 'figure');
+% Get parent figure(s)
+hf = unique(ancestor(hax, 'figure'));
 
 
 
