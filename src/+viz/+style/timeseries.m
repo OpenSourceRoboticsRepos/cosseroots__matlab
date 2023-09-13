@@ -15,8 +15,11 @@ narginchk(0, 1);
 % TIMESERIES(___)
 nargoutchk(0, 0);
 
-% Split axes from all arguments
-[hax, args] = axescheck(varargin{:});
+hax = [];
+if nargin > 0 && isa(varargin{1}, 'matlab.graphics.axis.Axes')
+  hax = varargin{1};
+  varargin(1) = [];
+end
 
 
 

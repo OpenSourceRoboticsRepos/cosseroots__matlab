@@ -27,10 +27,12 @@ narginchk(1, 2);
 % AXIS(___)
 nargoutchk(0, 0);
 
-% Extract axes handle, if exists
-[hax, args] = axescheck(name, varargin{:});
-name = args{1};
-args(1) = [];
+hax = [];
+if nargin > 1 && isa(name, 'matlab.graphics.axis.Axes')
+  hax = name;
+  name = varargin{1};
+  varargin(1) = [];
+end
 
 
 
