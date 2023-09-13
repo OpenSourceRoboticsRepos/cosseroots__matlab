@@ -35,32 +35,49 @@ if ~ishold(hax)
   hold(hax, 'on');
   coRelease = onCleanup(@() hold(hax, 'off'));
 end
-hold(hax, 'on');
 
 
 
-%% Algorithm
+%% General Styles
 
 % Style each axis
 viz.style.axis(hax, 'x');
 viz.style.axis(hax, 'y');
 viz.style.axis(hax, 'z');
 
-% Axes padded
-hax.XLimitMethod = 'padded';
-hax.YLimitMethod = 'padded';
-hax.ZLimitMethod = 'padded';
+
+
+%% Limits and Interpreters
+
+set( ...
+  hax ...
+  , 'XLimitMethod', 'padded' ...
+  , 'YLimitMethod', 'padded' ...
+  , 'ZLimitMethod', 'padded' ...
+);
 
 % Set all text interpreters to be the same
 textinterpreters(hax, 'latex');
 
-% Axis title defaults
-hax.Title.FontSize = 16;
-hax.Title.Interpreter = 'latex';
 
-% Axis subtitle defaults
-hax.Subtitle.FontSize = 14;
-hax.Subtitle.Interpreter = 'latex';
+
+%% Title
+
+set( ...
+    [ hax.Title ] ...
+  , 'FontSize'    , 16 ...
+  , 'Interpreter' , 'latex' ...
+);
+
+
+
+%% Subtitle
+
+set( ...
+    [ hax.Subtitle ] ...
+  , 'FontSize'    , 14 ...
+  , 'Interpreter' , 'latex' ...
+);
 
 
 end

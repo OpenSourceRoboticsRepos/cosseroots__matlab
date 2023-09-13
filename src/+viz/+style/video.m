@@ -48,41 +48,40 @@ viz.style.smms(hax);
 % Adjust all axes
 viz.style.axes(hax);
 
-% Aspect ratio of axes
-hax.DataAspectRatio = [ 1 , 1 , 1 ];
+% General aspects
+set( ...
+    hax ...
+  , 'DataAspectRatio' , [ 1 , 1 , 1 ] ...
+  , 'Color'           , [ 1 , 1 , 1 ] ...
+  , 'Clipping'        , 'off' ...
+  , 'Projection'      , 'perspective' ...
+  , 'View'            , [ 40 , 10 ] ...
+  , 'Box'             , 'off' ...
+  , 'XGrid'           , 'off' ...
+  , 'YGrid'           , 'off' ...
+  , 'ZGrid'           , 'off' ...
+);
 
-% Color to white of both axes and figure
-hax.Color = [ 1 , 1 , 1 ];
-hf.Color  = [ 1 , 1 , 1 ];
-
-% Disable clipping so everything is visible
-hax.Clipping = 'off';
-
-% Perspective viewing and a given azimuth/elevation
-hax.Projection = 'perspective';
-hax.View = [ 40 , 10 ];
+% Figure color
+set( ...
+    hf ...
+  , 'Color', [ 1 , 1 , 1 ] ...
+);
 
 
 
-%% Axes, Grid, and Boxes
+%% Styling of Plot Axes X, Y, Z
 
-% All axes without color
-hax.XAxis.Color = 'none';
-hax.YAxis.Color = 'none';
-hax.ZAxis.Color = 'none';
+% Get X, Y, and Z axis separately
+haxx = [ hax.XAxis ];
+haxy = [ hax.YAxis ];
+haxz = [ hax.ZAxis ];
 
-% Axes box
-hax.Box = 'off';
-
-% Major grid
-hax.XGrid = 'off';
-hax.YGrid = 'off';
-hax.ZGrid = 'off';
-
-% Minor grid style
-hax.XMinorGrid = 'off';
-hax.YMinorGrid = 'off';
-hax.ZMinorGrid = 'off';
+% Color of each axis
+set( ...
+    [ haxx , haxy , haxz ]...
+  , 'Color'  , 'none' ...
+);
 
 
 

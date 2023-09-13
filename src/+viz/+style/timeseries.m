@@ -44,10 +44,17 @@ end
 viz.style.axes(hax);
 
 % Ensure X-Axis is tight
-hax.XLimitMethod = 'tight';
+set( ...
+    hax ...
+  , 'XLimitMethod' , 'tight' ...
+);
 
 % Set X-Axis label
-hax.XAxis.Label.String = 'Time $ t / \mathrm{ s } $';
+haxx = [ hax.XAxis ];
+set( ...
+    [ haxx.Label ] ...
+  , 'String', 'Time $ t / \mathrm{ s } $' ...
+);
 
 
 end

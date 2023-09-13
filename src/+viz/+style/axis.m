@@ -36,30 +36,51 @@ end
 
 
 
-%% Algorithm
+%% Prepare Axes
+
+% Get correct axes handle
+if isempty(hax)
+  hax = gca();
+end
+
+% Check old hold status and make sure we are adding to the axes
+if ~ishold(hax)
+  hold(hax, 'on');
+  coRelease = onCleanup(@() hold(hax, 'off'));
+end
 
 % Get axis handle
-ax = get(hax, [ upper(name), 'Axis' ]);
-nax = numel(ax);
+f = [ upper(name) , 'Axis' ];
+ax = [ hax.(f) ];
 
-% Loop over all axes found in the axes (e.g., in a `YYAXIS` plot, there are two
-% Y-axes)
-for iax = 1:nax
-  ax_ = ax(iax);
-  % General
-  ax_.FontSize = 12;
 
-  % Label
-  ax_.Label.Interpreter = 'latex';
-  ax_.Label.FontSize    = 12;
 
-  % Ticks
-  ax_.TickLabelInterpreter = 'latex';
-  ax_.TickValuesMode       = 'auto';
-  ax_.MinorTick            = 'on';
-  ax_.MinorTickValuesMode  = 'auto';
-  
-end
+%% Axes Properties
+
+set( ...
+    ax ...
+  ... 
+  ... % General stuff
+  , 'FontSize'            , 12 ....
+  ... 
+  ... % Major ticks
+  , 'TickLabelInterpreter', 'latex' ...
+  , 'TickValuesMode'      , 'auto' ...
+  ...
+  ... % Minor ticks
+  , 'MinorTick'           , 'on' ...
+  , 'MinorTickValuesMode' , 'auto' ...
+);
+
+
+
+%% Label Properties
+
+set( ...
+    [ ax.Label ] ...
+  , 'Interpreter' , 'latex' ...
+  , 'FontSize'    , 12 ...
+);
 
 
 end

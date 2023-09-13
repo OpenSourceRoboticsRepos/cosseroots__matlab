@@ -44,10 +44,17 @@ end
 viz.style.axes(hax);
 
 % Ensure X-Axis is tight
-hax.XLimitMethod = 'tight';
+set( ...
+    hax ...
+  , 'XLimitMethod', 'tight' ...
+);
 
 % Set X-Axis label
-hax.XAxis.Label.String = 'Path $ \xi / \mathrm{ m } $';
+haxx = [ hax.XAxis ];
+set( ...
+    [ haxx.Label ] ...
+  , 'String', 'Path $ \xi / \mathrm{ m } $' ...
+);
 
 
 end
