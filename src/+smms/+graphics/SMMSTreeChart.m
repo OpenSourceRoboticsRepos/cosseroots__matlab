@@ -22,13 +22,9 @@ classdef SMMSTreeChart < smms.graphics.mixin.SMMSTreeChart
       
       
       
-      % If no state has been defined, we will set a default one
-      if isempty(obj.Q)
-        obj.Q = configurationHome(obj.SMMSTree);
-        
+      if ~isempty(obj.Q)
+        obj.Children = draw(obj.SMMSTree, obj.Q);
       end
-      
-      obj.Children = draw(obj.SMMSTree, obj.Q);
       
     end
     
