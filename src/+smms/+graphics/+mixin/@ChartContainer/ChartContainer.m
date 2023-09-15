@@ -193,6 +193,9 @@ classdef ChartContainer < handle ...
         
       end
       
+      % Finally, decorate chart container
+      decorate(obj);
+      
     end
     
     
@@ -239,9 +242,11 @@ classdef ChartContainer < handle ...
       % Ensure chart container is set up, now that it also has data
       setup(obj);
       
-      % Call user-defined update implementation in case there is more to be
-      % done
-      updateImpl(obj);
+      if obj.ContainerIsSetup
+        % Call user-defined update implementation in case there is more to be
+        % done
+        updateImpl(obj);
+      end
       
       % Trigger post-event
       notify(obj, 'PostDraw');
@@ -255,7 +260,7 @@ classdef ChartContainer < handle ...
       
       
       % If chart container has not yet been decorated, then decorate it
-      if ~obj.ContainerIsDecorated
+      if obj.ContainerIsSetup && ~obj.ContainerIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         
