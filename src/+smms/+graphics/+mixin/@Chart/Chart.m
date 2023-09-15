@@ -256,6 +256,7 @@ classdef Chart < handle ...
       exposeProperties(obj);
       
       % Decorate chart, then update it with the given data
+      setup(obj);
       decorate(obj);
       draw(obj, args{:});
       
@@ -471,6 +472,9 @@ classdef Chart < handle ...
         
       end
       
+      % Finally, decorate chart
+      decorate(obj);
+      
     end
     
     
@@ -490,9 +494,11 @@ classdef Chart < handle ...
       % Ensure chart is set up
       setup(obj);
       
-      % Call user-defined update method so chart is populated with the correct
-      % data
-      updateImpl(obj);
+      if obj.ChartIsSetup
+        % Call user-defined update method so chart is populated with the correct
+        % data
+        updateImpl(obj);
+      end
       
       % Trigger post-event
       notify(obj, 'PostDraw');
@@ -506,7 +512,7 @@ classdef Chart < handle ...
       
       
       % If chart has not yet been decorated, then decorate it
-      if ~obj.ChartIsDecorated
+      if obj.ChartIsSetup && ~obj.ChartIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         
