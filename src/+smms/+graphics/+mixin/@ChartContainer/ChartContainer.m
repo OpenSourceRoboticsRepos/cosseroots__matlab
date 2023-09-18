@@ -91,6 +91,7 @@ classdef ChartContainer < handle ...
       throwForInvalid = true;
       supportDoubleAxesHandle = true;
       [parent, args] = peelFirstArgParent(varargin, throwForInvalid, supportDoubleAxesHandle);
+      nargs = numel(args);
       % Check for any parent given the currently processed input data
       [parent, hasParent] = getParent(parent, args, 2);
       % And find a parent object
@@ -101,8 +102,10 @@ classdef ChartContainer < handle ...
       obj.ContainerLayout = tiledlayout(obj.Parent, 'flow');
       
       % Set up chart container with data given
+      if nargs > 0
+        set(obj, args{:});
+      end
       setup(obj);
-      decorate(obj);
       draw(obj, args{:});
       
     end
