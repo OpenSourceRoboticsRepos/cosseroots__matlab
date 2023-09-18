@@ -22,8 +22,10 @@ classdef SMMSTreeChart < smms.graphics.mixin.SMMSTreeChart
       
       
       
+      ax = getAxes(obj);
+      
       if ~isempty(obj.Q)
-        obj.Children = draw(obj.SMMSTree, obj.Q);
+        obj.Children = draw(obj.SMMSTree, ax, obj.Q);
       end
       
     end
