@@ -243,6 +243,7 @@ classdef Chart < handle ...
       throwForInvalid = true;
       supportDoubleAxesHandle = true;
       [parent, args] = peelFirstArgParent(varargin, throwForInvalid, supportDoubleAxesHandle);
+      nargs = numel(args);
       % Check for any parent given the currently processed input data
       [parent, hasParent] = getParent(parent, args, 2);
       % And find a parent object
@@ -255,9 +256,11 @@ classdef Chart < handle ...
       % Setup exposed properties
       exposeProperties(obj);
       
-      % Decorate chart, then update it with the given data
+      % Setup chart, then draw to it
+      if nargs > 0
+        set(obj, args{:});
+      end
       setup(obj);
-      decorate(obj);
       draw(obj, args{:});
       
     end
