@@ -269,6 +269,26 @@ classdef Chart < handle ...
   %% PUBLIC METHODS
   methods
     
+    function flag = issetup(obj)
+      %% ISSETUP
+      
+      
+      
+      flag = obj.ChartIsSetup;
+      
+    end
+    
+    
+    function flag = isdecorated(obj)
+      %% ISDECORATED
+      
+      
+      
+      flag = obj.ChartIsDecorated;
+      
+    end
+    
+    
     function flag = ishghandle(obj)
       %% ISHGHANDLE
       
