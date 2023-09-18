@@ -286,7 +286,7 @@ classdef ChartContainer < handle ...
       
       
       % If chart container has not yet been decorated, then decorate it
-      if obj.ContainerIsSetup && ~obj.ContainerIsDecorated
+      if ~obj.ContainerIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         

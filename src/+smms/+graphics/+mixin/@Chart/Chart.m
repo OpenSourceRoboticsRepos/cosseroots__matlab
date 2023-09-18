@@ -537,7 +537,7 @@ classdef Chart < handle ...
       
       
       % If chart has not yet been decorated, then decorate it
-      if obj.ChartIsSetup && ~obj.ChartIsDecorated
+      if ~obj.ChartIsDecorated
         % Trigger pre event
         notify(obj, 'PreDecorate');
         
