@@ -234,9 +234,6 @@ classdef ChartContainer < handle ...
       
       
       
-      % Trigger pre-event
-      notify(obj, 'PreDraw');
-      
       % DRAW(OBJ, Name, Value, ...)
       if nargin > 2
         set(obj, varargin{:});
@@ -245,14 +242,20 @@ classdef ChartContainer < handle ...
       % Ensure chart container is set up, now that it also has data
       setup(obj);
       
+      % If container is set up i.e., it has all its children defined, we can
+      % draw onto it
       if obj.ContainerIsSetup
+        % Trigger pre-event
+        notify(obj, 'PreDraw');
+        
         % Call user-defined update implementation in case there is more to be
         % done
         updateImpl(obj);
+        
+        % Trigger post-event
+        notify(obj, 'PostDraw');
+        
       end
-      
-      % Trigger post-event
-      notify(obj, 'PostDraw');
       
     end
     
