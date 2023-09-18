@@ -506,9 +506,6 @@ classdef Chart < handle ...
       
       
       
-      % Trigger pre-event
-      notify(obj, 'PreDraw');
-      
       % DRAW(OBJ, Name, Value, ...)
       if nargin > 2
         set(obj, varargin{:});
@@ -517,14 +514,19 @@ classdef Chart < handle ...
       % Ensure chart is set up
       setup(obj);
       
+      % If chart is setup, we can draw onto it
       if obj.ChartIsSetup
+        % Trigger pre-event
+        notify(obj, 'PreDraw');
+        
         % Call user-defined update method so chart is populated with the correct
         % data
         updateImpl(obj);
+        
+        % Trigger post-event
+        notify(obj, 'PostDraw');
+        
       end
-      
-      % Trigger post-event
-      notify(obj, 'PostDraw');
       
     end
     
