@@ -149,6 +149,26 @@ classdef ChartContainer < handle ...
   %% PUBLIC METHODS
   methods
     
+    function flag = issetup(obj)
+      %% ISSETUP
+      
+      
+      
+      flag = obj.ContainerIsSetup;
+      
+    end
+    
+    
+    function flag = isdecorated(obj)
+      %% ISDECORATED
+      
+      
+      
+      flag = obj.ContainerIsDecorated;
+      
+    end
+    
+    
     function flag = ishghandle(obj)
       %% ISHGHANDLE
       
